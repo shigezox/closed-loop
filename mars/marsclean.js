@@ -32,3 +32,13 @@ goals = function () {
 };
 // 苗の選択パネル：「売値」→「収穫量」（火星では売らない）
 { const _op = openPicker; openPicker = function (i) { const r = _op(i); const c = $('picker'); if (c) c.innerHTML = c.innerHTML.replace(/<dt>売値<\/dt>/g, '<dt>収穫量</dt>'); return r; }; }
+// 豆知識：お金・売り買いの話を外す（火星では売らない・買わない）。お金の話だけの項目は丸ごと外し、混じっている文は文ごと消す
+{ for (let i = TIPS.length - 1; i >= 0; i--) if (['elec', 'hobbymoney', 'channel', 'robot', 'labor', 'goldfish', 'cover'].includes(TIPS[i].id)) TIPS.splice(i, 1);
+  const JA = /円|¥|売|買|電気代|水道代|直売|ご近所|引き取|小遣い|評判/, EN = /\byen\b|¥|\bsell|\bsold\b|\bbuy|\bbought\b|\bprice|electricity bill|water bill|power bill|neighbo|allowance|reputation|\bshop\b/i;
+  const scrub = s => { if (typeof s !== 'string') return s; if (/[぀-ヿ一-鿿]/.test(s)) return s.split(/(?<=。)/).filter(x => !JA.test(x)).join(''); return s.split(/(?<=[.!?])\s+/).filter(x => !EN.test(x)).join(' '); };
+  for (const t of TIPS) for (const k of Object.keys(t)) if (k !== 'id' && k !== 'cat') t[k] = scrub(t[k]); }
+
+// 魚の説明カードの見出し「売れる」→「食べ頃」、豆知識の分類「お金…」→「資源と食料」
+for (const t of TIPS) if (t.cat && /お金|Money|money/.test(t.cat)) t.cat = L('資源と食料', 'Resources and food');
+TIP_CATS.length = 0; TIP_CATS.push(...new Set(TIPS.map(t => t.cat))); // 分類の一覧を作り直す（空の「お金」を消す）
+{ const _fc = fishCard; fishCard = function (sp) { return String(_fc(sp)).replace('<dt>売れる</dt>', '<dt>食べ頃</dt>').replace('<dt>Sells</dt>', '<dt>Eating size</dt>'); }; }

@@ -14022,5 +14022,248 @@
 ],
 "n": 1,
 "tpl": false
+},
+{
+"id": 9701,
+"ja": "電力",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9702,
+"ja": "きょう {0} / {1} kWh・パネルの砂 {2}%",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9703,
+"ja": "魚を食卓へ",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9704,
+"ja": "食べられる大きさ {0}匹（可食部 約{1}g）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9705,
+"ja": "1匹ずつ選べる・250g未満はほとんど食べる所が無い",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9706,
+"ja": "<span class=\"fp\">{0}g<small>{1}</small></span><button class=\"btn\" data-a=\"sellone\" data-id=\"{2}\" {3}>食卓へ</button>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9707,
+"ja": "{0} を出庫した（{1}kg）。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9708,
+"ja": "<button class=\"btn primary\" data-a=\"sellbig\">食べられる大きさ{0}匹をまとめて食卓へ（可食部 約{1}g）</button>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9709,
+"ja": "<div class=\"frow {0}\"><span class=\"fn\">{1}<small>{2}{3}{4}</small></span><span class=\"fw\">{5}g・{6}cm</span><span class=\"fp\">{7}g<small>{8}</small></span><button class=\"btn\" data-a=\"sellone\" data-id=\"{9}\" {10}>食卓へ</button></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9710,
+"ja": "{0}（{1}g・{2}cm）を食卓へ回しました。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9711,
+"ja": "もう一度押すと決まる",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9712,
+"ja": "ベッドに水が回らず、作物もバクテリアも弱ります。予備ポンプに交換を（マニフェスト）。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9713,
+"ja": "ポンプが空運転で壊れました。マニフェストの予備ポンプに交換してください。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9714,
+"ja": "・食べられる大きさ{0}匹（可食部 約{1}g）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9715,
+"ja": "予備ヒーターを出庫",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9716,
+"ja": "交換する（マニフェスト）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9717,
+"ja": "卵をくわえているメスは食卓へ回せません。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9718,
+"ja": "大きくなった魚（{0}）を食卓へ回しました。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9719,
+"ja": "小さい魚{0}匹を間引きました。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9720,
+"ja": "汚泥を抜く道具がありません。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9721,
+"ja": "食べられる大きさの魚がいません（250g以上）。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9722,
+"ja": "餌が足りません。マニフェストから出庫してください。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9723,
+"ja": "餌を出庫する",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9724,
+"ja": "魚が多すぎて、バクテリアも酸素も追いつかなくなります。大きい魚を食卓へ回すか、タンク02を開けて分けましょう。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9725,
+"ja": "魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を食卓へ回すか、餌を控えるか、どちらかを。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9726,
+"ja": "<div class=\"set\"><label>効果音</label><button class=\"btn\" data-a=\"snd\">{0}</button></div>\n    <div class=\"set\"><label>悪い出来事が起きたら実時間に戻す</label><button class=\"btn\" data-a=\"autop\">{1}</button></div>\n    <p class=\"fine\">機材名は実在の物に寄せています。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9727,
+"ja": "回数を増やすか、手で足す",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
 }
 ]

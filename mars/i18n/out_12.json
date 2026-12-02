@@ -172,15 +172,131 @@
 "en": "No water reaches the racks and crops wilt. Swap in the spare pump."
 },
 {
-"id": 9610,
-"en": "To manifest"
-},
-{
 "id": 9611,
 "en": "Racks · stock"
 },
 {
 "id": 9700,
 "en": "<div class=\"set\"><label>Test only: add stores</label><button class=\"btn\" data-a=\"cheat\">+50 kg</button></div>"
+},
+{
+"id": 9701,
+"en": "Power"
+},
+{
+"id": 9702,
+"en": "today {0} / {1} kWh · panel dust {2}%"
+},
+{
+"id": 9703,
+"en": "Fish to the galley"
+},
+{
+"id": 9704,
+"en": "{0} at eating size (≈ {1} g edible)"
+},
+{
+"id": 9705,
+"en": "pick one by one · under 250 g there is little to eat"
+},
+{
+"id": 9706,
+"en": "<span class=\"fp\">{0} g<small>{1}</small></span><button class=\"btn\" data-a=\"sellone\" data-id=\"{2}\" {3}>To galley</button>"
+},
+{
+"id": 515,
+"en": "pick from the list"
+},
+{
+"id": 9707,
+"en": "Issued {0} from stores ({1} kg)."
+},
+{
+"id": 9708,
+"en": "<button class=\"btn primary\" data-a=\"sellbig\">Send all {0} eating-size fish to the galley (≈ {1} g edible)</button>"
+},
+{
+"id": 9709,
+"en": "<div class=\"frow {0}\"><span class=\"fn\">{1}<small>{2}{3}{4}</small></span><span class=\"fw\">{5} g · {6} cm</span><span class=\"fp\">{7} g<small>{8}</small></span><button class=\"btn\" data-a=\"sellone\" data-id=\"{9}\" {10}>To galley</button></div>"
+},
+{
+"id": 9710,
+"en": "{0} ({1} g · {2} cm) sent to the galley."
+},
+{
+"id": 9711,
+"en": "press again to confirm"
+},
+{
+"id": 9712,
+"en": "No water reaches the racks; crops and bacteria weaken. Swap in the spare pump (manifest)."
+},
+{
+"id": 9713,
+"en": "The pump ran dry and broke. Swap in the spare pump from the manifest."
+},
+{
+"id": 9714,
+"en": " · {0} at eating size (≈ {1} g edible)"
+},
+{
+"id": 9715,
+"en": "Issue the spare heater"
+},
+{
+"id": 9716,
+"en": "Swap (manifest)"
+},
+{
+"id": 9717,
+"en": "A female brooding eggs cannot go to the galley."
+},
+{
+"id": 9718,
+"en": "Sent the grown fish ({0}) to the galley."
+},
+{
+"id": 9719,
+"en": "Culled {0} small fish."
+},
+{
+"id": 9720,
+"en": "No tool to drain the sludge."
+},
+{
+"id": 9721,
+"en": "No fish at eating size (250 g and up)."
+},
+{
+"id": 9722,
+"en": "Not enough feed. Issue some from the manifest."
+},
+{
+"id": 9723,
+"en": "Issue feed"
+},
+{
+"id": 9724,
+"en": "Too many fish: the bacteria and the oxygen cannot keep up. Send the big fish to the galley, or open tank 02 and split them."
+},
+{
+"id": 9725,
+"en": "The fish have grown past what the biofilter can process. Past that line, ammonia and nitrite jump. Either send the big fish to the galley or cut back the feed."
+},
+{
+"id": 9610,
+"en": "To manifest"
+},
+{
+"id": 1189,
+"en": "Swap in the spare pump (manifest)"
+},
+{
+"id": 9726,
+"en": "<div class=\"set\"><label>Sound effects</label><button class=\"btn\" data-a=\"snd\">{0}</button></div>\n    <div class=\"set\"><label>Return to real time when a bad event occurs</label><button class=\"btn\" data-a=\"autop\">{1}</button></div>\n    <p class=\"fine\">Equipment names follow real hardware. The numeric model is based on real nitrogen-cycle and free-ammonia equations, simplified for the game.</p>"
+},
+{
+"id": 9727,
+"en": "feed more often, or top up by hand"
 }
 ]

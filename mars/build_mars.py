@@ -33,6 +33,21 @@ for a,b in grep:
 ui=ui.replace("ctx.fillStyle = '#fff'; ctx.fillRect(x + 40, y + 20, 48, 20); ctx.fillStyle = '#18302a';\n  ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.fillText(S.T.toFixed(1) + '℃', x + 43, y + 35);", "")
 
 ui=ui.replace("(worst ? `育ちを止めている原因：${worst[0]}` : 'よく育っている')","(worst ? `育ちを止めている原因：${({ 光: TXT('光', 'light'), 温度: TXT('温度', 'temperature'), pH: 'pH', '肥料（硝酸）': TXT('肥料（硝酸）', 'nutrients (nitrate)'), 鉄: TXT('鉄', 'iron'), 害虫: TXT('害虫', 'pests') })[worst[0]] || worst[0]}` : 'よく育っている')")
+ui=ui.replace("R('お金', S.money < 0 ? 'bad' : S.money < 2000 ? 'warn' : 'good', `電気代 1日約${Math.round(elecDay)}円（月${Math.round(elecDay * 30).toLocaleString()}円ペース）・売上累計 ${yen(S.stats.earned)}・評判${Math.floor(S.rep)}`, 'elec');","R('電力', (S.kwhToday || 0) > (S.kwhCap || 9) * 0.9 ? 'bad' : (S.kwhToday || 0) > (S.kwhCap || 9) * 0.7 ? 'warn' : 'good', `きょう ${(S.kwhToday || 0).toFixed(1)} / ${(S.kwhCap || 9).toFixed(1)} kWh・パネルの砂 ${Math.round((S.dustFilm || 0) * 100)}%`, 'dust');")
+ui=ui.replace("out.push(B('sellfish', '魚を売る', big ? `出荷サイズ ${big}匹（約¥${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()}）` : '1匹ずつ選べる・小さい魚は安い'));","out.push(B('sellfish', '魚を食卓へ', big ? `食べられる大きさ ${big}匹（可食部 約${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()}g）` : '1匹ずつ選べる・250g未満はほとんど食べる所が無い'));")
+ui=ui.replace('<span class="fp">¥${fishPrice(f).toLocaleString()}<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? \'\' : \'disabled\'}>売る</button>','<span class="fp">${fishPrice(f).toLocaleString()}g<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? \'\' : \'disabled\'}>食卓へ</button>')
+ui=ui.replace("{ a: 'sellfish', label: '魚をまとめて売る', sub: '一覧から選ぶ' }","{ a: 'sellfish', label: '魚を食卓へ', sub: '一覧から選ぶ' }")
+sim=sim.replace("addLog(S, `${it.name} を ¥${it.price.toLocaleString()} で買いました。`, 'info');","addLog(S, `${it.name} を出庫した（${(it.mass || 0).toFixed(1)}kg）。`, 'info');")
+import mars_text
+for a,b_ in mars_text.UI:
+    if a in ui: ui=ui.replace(a,b_)
+    else: print('MISS-UI', a[:50])
+for a,b_ in mars_text.SIM:
+    if a in sim: sim=sim.replace(a,b_)
+    else: print('MISS-SIM', a[:50])
+for a,b_ in mars_text.GFX:
+    if a in gfx: gfx=gfx.replace(a,b_)
+    else: print('MISS-GFX', a[:50])
 # --- 地球の名残の掃除 2（機材銘柄・売値・電気代・売り先） ---
 for a,b in [
  ("`今売ると 約¥${salePrice(S, p)}（${p.ripe}個）` : `熟したら1個 約¥${salePrice(S, Object.assign({}, p, { ripe: 1 }))}`","`収穫 約${salePrice(S, p)}g（${p.ripe}個）` : `熟したら1個 約${salePrice(S, Object.assign({}, p, { ripe: 1 }))}g`"),

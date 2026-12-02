@@ -672,7 +672,7 @@ function tick(S) {
   if (S.eq.pump && S.pumpOk && S.vol < S.cap * 0.72 && !S.outage) {
     S.dryHours = (S.dryHours || 0) + 1;
     if (S.dryHours === 1) addLog(S, TXT('水位が下がってポンプが空回りしています。足し水を！', 'Water level has dropped and the pump is running dry. Top up the water!'), 'bad');
-    if (S.dryHours > 10) { S.pumpOk = false; addLog(S, TXT('ポンプが空運転で壊れました。ショップで買い直してください。', 'The pump ran dry and broke. Buy a new one at the shop.'), 'bad'); }
+    if (S.dryHours > 10) { S.pumpOk = false; addLog(S, TXT('ポンプが空運転で壊れました。マニフェストの予備ポンプに交換してください。', 'The pump ran dry and broke. Swap in the spare pump from the manifest.'), 'bad'); }
   } else S.dryHours = 0;
 
   const ph = pH(S);
@@ -1019,7 +1019,7 @@ function cullFry(S) {
   for (const f of small) yen += fishSp(f).fryPrice;
   S.fish = S.fish.filter(f => !small.includes(f));
   S.money += yen; S.stats.earned += yen; ledger(S, 'fish', yen);
-  addLog(S, TXT(`小さい魚${small.length}匹を間引いて、¥${yen} で引き取ってもらいました。`, `Culled ${small.length} small fish; they were taken for ¥${yen}.`), 'info');
+  addLog(S, TXT(`小さい魚${small.length}匹を間引きました。`, `Culled ${small.length} small fish.`), 'info');
   return null;
 }
 // 作物が感じる温度：葉と茎は部屋の空気、根はベッドを流れる水（＝水温）に浸かっている。おおよそ 気温6：水温4 で効く
@@ -1108,7 +1108,7 @@ function newDay(S) {
 
 // ---- プレイヤーの操作 ----
 function feed(S, g, auto) {
-  if (S.inv.feed < g) { if (!auto) return TXT('餌が足りません。ショップで買えます。', 'Not enough feed. Available at the shop.'); return; }
+  if (S.inv.feed < g) { if (!auto) return TXT('餌が足りません。マニフェストから出庫してください。', 'Not enough feed. Issue some from the manifest.'); return; }
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;
   return null;
 }
@@ -1153,7 +1153,7 @@ function topOff(S) {
   return tapWater(S, L) || null;
 }
 function vacuumGravel(S) { // プロホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
-  if (!S.eq.siphon) return TXT('プロホース（底床掃除ホース）がありません。ショップで買えます。', 'No gravel siphon (substrate cleaner). Available at the shop.');
+  if (!S.eq.siphon) return TXT('汚泥を抜く道具がありません。', 'No tool to drain the sludge.');
   if ((S.waste || 0) < 0.05) return TXT('底はきれいです。', 'The bottom is clean.');
   const L = S.vol * 0.1;
   S.wFood = (S.wFood || 0) * 0.3; S.wPoop = (S.wPoop || 0) * 0.3; S.waste *= 0.3; S.food *= 0.7; S.cloud = (S.cloud || 0) * 0.85;
@@ -1326,23 +1326,23 @@ function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (
 function sellFishById(S, id) {
   const f = S.fish.find(x => x.id === id && !x.dead);
   if (!f) return TXT('その魚はいません。', 'That fish isn\'t here.');
-  if (f.brood > 0) return TXT('卵をくわえているメスは売れません。', 'A female holding eggs can\'t be sold.');
+  if (f.brood > 0) return TXT('卵をくわえているメスは食卓へ回せません。', 'A female brooding eggs cannot go to the galley.');
   const yen = fishPrice(f), sp = fishSp(f);
   S.fish = S.fish.filter(x => x !== f);
   S.money += yen; S.stats.earned += yen; S.stats.fishSold++; ledger(S, 'fish', yen);
   if (f.sp === 'tilapia' && f.w >= sp.sellMinW) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + 1;
-  addLog(S, TXT(`${sp.name}（${f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm）を ¥${yen.toLocaleString()} で売りました。`, `Sold ${sp.name} (${f.w.toFixed(0)} g · ${fishLen(f).toFixed(0)} cm) for ¥${yen.toLocaleString()}.`), 'good');
+  addLog(S, TXT(`${sp.name}（${f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm）を食卓へ回しました。`, `${sp.name} (${f.w.toFixed(0)} g · ${fishLen(f).toFixed(0)} cm) sent to the galley.`), 'good');
   return null;
 }
 function sellBigFish(S) {
   const big = bigFish(S);
-  if (!big.length) return TXT('売れる大きさの魚がいません（金魚40g・ティラピア250g以上）。', 'No fish of sellable size (goldfish 40 g, tilapia 250 g and up).');
+  if (!big.length) return TXT('食べられる大きさの魚がいません（250g以上）。', 'No fish at eating size (250 g and up).');
   let yen = 0; const cnt = {};
   for (const f of big) { yen += fishSp(f).sell(f.w); cnt[fishSp(f).name] = (cnt[fishSp(f).name] || 0) + 1; }
   S.fish = S.fish.filter(f => !big.includes(f));
   S.money += yen; S.stats.earned += yen; S.stats.fishSold += big.length; ledger(S, 'fish', yen);
   if (big.some(f => f.sp === 'tilapia')) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + big.filter(f => f.sp === 'tilapia').length;
-  addLog(S, TXT(`大きくなった魚（${Object.entries(cnt).map(([k, v]) => k + v + TXT('匹', 'fish')).join(TXT('・', ' · '))}）を ¥${yen.toLocaleString()} で売りました。`, `Sold a grown fish (${Object.entries(cnt).map(([k, v]) => k + v + TXT('匹', 'fish')).join(TXT('・', ' · '))}) for ¥${yen.toLocaleString()}.`), 'good');
+  addLog(S, TXT(`大きくなった魚（${Object.entries(cnt).map(([k, v]) => k + v + TXT('匹', 'fish')).join(TXT('・', ' · '))}）を食卓へ回しました。`, `Sent the grown fish (${Object.entries(cnt).map(([k, v]) => k + v + TXT('匹', 'fish')).join(TXT('・', ' · '))}) to the galley.`), 'good');
   return null;
 }
 
@@ -1429,7 +1429,7 @@ function buy(S, id) {
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
   if (it.channel) { S.channels[it.channel] = true; S.channel = it.channel; }
-  addLog(S, TXT(`${it.name} を ¥${it.price.toLocaleString()} で買いました。`, `Bought ${it.name} for ¥${it.price.toLocaleString()}.`), 'info');
+  addLog(S, TXT(`${it.name} を出庫した（${(it.mass || 0).toFixed(1)}kg）。`, `Issued ${it.name} from stores (${(it.mass || 0).toFixed(1)} kg).`), 'info');
   return null;
 }
 
@@ -2145,7 +2145,7 @@ function todoItems() {
   if (pest.length) add(pest.some(p => p.pest > 0.5) ? 'urgent' : 'warn', TXT(`アブラムシ（${[...new Set(pest.map(p => PLANT[p.sp].short))].join(TXT('・', ' · '))}）`, `Aphids (${[...new Set(pest.map(p => PLANT[p.sp].short))].join(TXT('・', ' · '))})`), TXT('株をタップすると手で取れます', 'Tap a plant to remove them by hand'), 'focusplant', { go: TXT('株へ', 'To plants') });
   if (!t || S.t - t.t > 24 * 4) add('', t ? TXT(`${Math.floor((S.t - t.t) / 24)}日間 水を測っていない`, `No water test for ${Math.floor((S.t - t.t) / 24)} days`) : TXT('まだ水を測っていない', 'Water not tested yet'), TXT('pH・KH・亜硝酸・硝酸が分かります', 'Shows pH, KH, nitrite and nitrate'), S.inv.strip > 0 ? 'strip' : 'goshop', { go: S.inv.strip > 0 ? TXT('試験紙で測る', 'Test strip') : TXT('試験紙を買う', 'Buy test strips') });
   if (t && S.t - t.t < 72) {
-    if (t.ph <= 6.4 || t.kh <= 1) add(t.ph <= 6.0 ? 'urgent' : 'warn', t.ph <= 6.4 ? TXT(`pHが落ちている（${t.ph.toFixed(1)}）`, `pH is dropping (${t.ph.toFixed(1)})`) : TXT('KHが尽きかけている', 'KH nearly depleted'), TXT('菌がアンモニアを分解するたびにKH（クッション）が減り、無くなるとpHが急落します', 'Each time bacteria break down ammonia, KH (the cushion) drops; when it runs out, pH crashes'), S.inv.k2co3 >= 1 ? 'potash' : 'goshop', { go: S.inv.k2co3 >= 1 ? TXT('炭酸カリウム1g', 'Potassium carbonate 1 g') : S.shell > 0 ? TXT('お店へ', 'To shop') : TXT('カキ殻を買う', 'Buy oyster shell') });
+    if (t.ph <= 6.4 || t.kh <= 1) add(t.ph <= 6.0 ? 'urgent' : 'warn', t.ph <= 6.4 ? TXT(`pHが落ちている（${t.ph.toFixed(1)}）`, `pH is dropping (${t.ph.toFixed(1)})`) : TXT('KHが尽きかけている', 'KH nearly depleted'), TXT('菌がアンモニアを分解するたびにKH（クッション）が減り、無くなるとpHが急落します', 'Each time bacteria break down ammonia, KH (the cushion) drops; when it runs out, pH crashes'), S.inv.k2co3 >= 1 ? 'potash' : 'goshop', { go: S.inv.k2co3 >= 1 ? TXT('炭酸カリウム1g', 'Potassium carbonate 1 g') : S.shell > 0 ? TXT('マニフェストへ', 'To manifest') : TXT('カキ殻を買う', 'Buy oyster shell') });
     
   }
   if (S.vol < S.cap * 0.9) add('warn', TXT('水位が下がっている', 'Water level is low'), TXT(`${(S.cap - S.vol).toFixed(1)}L 足りません`, `${(S.cap - S.vol).toFixed(1)} L short`), 'top', { go: TXT('足し水', 'Top up') });
@@ -2154,9 +2154,9 @@ function todoItems() {
   if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? TXT('底に食べ残しが溜まっている', 'Uneaten feed on the bottom') : TXT('底にフンが溜まっている', 'Waste on the bottom'), TXT(`フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, `Waste ${(S.wPoop || 0).toFixed(1)} g · uneaten feed ${(S.wFood || 0).toFixed(1)} g. Rots into ammonia`), S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? TXT('吸い出す', 'Siphon') : TXT('プロホースを買う', 'Buy a gravel siphon') });
   const empty = S.plants.findIndex((p, i) => !p && i < S.slots);
   if (empty >= 0 && S.money >= 80) add('', TXT('ベッドに空きがある', 'Bed has open space'), TXT('苗を植えると約40日で収穫', 'Plant a seedling; harvest in about 40 days'), 'picker', { go: TXT('植える', 'Plant'), i: empty });
-  if (alive.length && S.inv.feed < 20) add('warn', TXT('餌の在庫が少ない', 'Feed stock is low'), TXT(`残り ${S.inv.feed.toFixed(0)}g`, `${S.inv.feed.toFixed(0)} g left`), 'goshop', { go: TXT('餌を買う', 'Buy feed') });
+  if (alive.length && S.inv.feed < 20) add('warn', TXT('餌の在庫が少ない', 'Feed stock is low'), TXT(`残り ${S.inv.feed.toFixed(0)}g`, `${S.inv.feed.toFixed(0)} g left`), 'goshop', { go: TXT('餌を出庫する', 'Issue feed') });
   const tila = alive.filter(f => f.sp === 'tilapia');
-  if (tila.length && S.T < 17 && !S.eq.heater) add('urgent', TXT('ティラピアに水が冷たい', 'Water too cold for tilapia'), TXT(`${S.T.toFixed(1)}℃。12℃を切ると死にます`, `${S.T.toFixed(1)}°C. They die below 12°C`), 'goshop', { go: TXT('ヒーターを買う', 'Buy a heater') });
+  if (tila.length && S.T < 17 && !S.eq.heater) add('urgent', TXT('ティラピアに水が冷たい', 'Water too cold for tilapia'), TXT(`${S.T.toFixed(1)}℃。12℃を切ると死にます`, `${S.T.toFixed(1)}°C. They die below 12°C`), 'goshop', { go: TXT('予備ヒーターを出庫', 'Issue the spare heater') });
   return out;
 }
 function todoHtml(items) {
@@ -2222,9 +2222,9 @@ function recPane() {
     <textarea id="xcode" rows="3" placeholder="Paste transfer code here" aria-label="Transfer code"></textarea></div>`);
   if (recView === 'set') return TXT(`<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? TXT('オン', 'On') : TXT('オフ', 'Off')}</button></div>
     <div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? TXT('する', 'Yes') : TXT('しない', 'No')}</button></div>
-    <p class="fine">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`, `<div class="set"><label>Sound effects</label><button class="btn" data-a="snd">${SFX.on ? TXT('オン', 'On') : TXT('オフ', 'Off')}</button></div>
+    <p class="fine">機材名は実在の物に寄せています。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`, `<div class="set"><label>Sound effects</label><button class="btn" data-a="snd">${SFX.on ? TXT('オン', 'On') : TXT('オフ', 'Off')}</button></div>
     <div class="set"><label>Return to real time when a bad event occurs</label><button class="btn" data-a="autop">${autoPause ? TXT('する', 'Yes') : TXT('しない', 'No')}</button></div>
-    <p class="fine">Equipment names and prices are reference street prices as of 2026. The numeric model is based on real nitrogen-cycle and free-ammonia equations, simplified for the game.</p>`);
+    <p class="fine">Equipment names follow real hardware. The numeric model is based on real nitrogen-cycle and free-ammonia equations, simplified for the game.</p>`);
   return '';
 }
 
@@ -2477,7 +2477,7 @@ function diagnosis() {
     const cls = hp < 45 || dens > 8 ? 'bad' : hp < 80 || notes.length ? 'warn' : 'good';
     const big = alive.reduce((a, f) => f.w > a.w ? f : a, alive[0]);
     const bigN = bigFish(S).length, bigY = bigFish(S).reduce((a, f) => a + fishPrice(f), 0);
-    R(TXT('魚', 'Fish'), cls, TXT(`${alive.length}匹${bigN ? TXT(`・出荷サイズ${bigN}匹（約¥${bigY.toLocaleString()}）`, ` · market size: ${bigN} fish (approx. ¥${bigY.toLocaleString()})`) : ''}・合計${fishBiomass(S).toFixed(0)}g・平均${(fishBiomass(S) / alive.length).toFixed(1)}g・元気${Math.round(hp)}・一番大きい${FISH[big.sp || 'goldfish'].name} ${fishLen(big).toFixed(0)}cm（${big.w.toFixed(0)}g）・1Lあたり${dens.toFixed(1)}g${fry ? TXT(`・稚魚${fry}`, ` · fry: ${fry}`) : ''}${notes.length ? TXT('・', ' · ') + notes.join(TXT('・', ' · ')) : ''}`, `${alive.length} fish${bigN ? TXT(`・出荷サイズ${bigN}匹（約¥${bigY.toLocaleString()}）`, ` · market size: ${bigN} fish (approx. ¥${bigY.toLocaleString()})`) : ''} · total ${fishBiomass(S).toFixed(0)} g · avg ${(fishBiomass(S) / alive.length).toFixed(1)} g · healthy ${Math.round(hp)} · largest ${FISH[big.sp || 'goldfish'].name} ${fishLen(big).toFixed(0)} cm (${big.w.toFixed(0)} g) · ${dens.toFixed(1)} g per L${fry ? TXT(`・稚魚${fry}`, ` · fry: ${fry}`) : ''}${notes.length ? TXT('・', ' · ') + notes.join(TXT('・', ' · ')) : ''}`), notes.includes(TXT('過密', 'Overcrowded')) ? 'stocking' : 'feeding');
+    R(TXT('魚', 'Fish'), cls, TXT(`${alive.length}匹${bigN ? TXT(`・食べられる大きさ${bigN}匹（可食部 約${bigY.toLocaleString()}g）`, ` · ${bigN} at eating size (≈ ${bigY.toLocaleString()} g edible)`) : ''}・合計${fishBiomass(S).toFixed(0)}g・平均${(fishBiomass(S) / alive.length).toFixed(1)}g・元気${Math.round(hp)}・一番大きい${FISH[big.sp || 'goldfish'].name} ${fishLen(big).toFixed(0)}cm（${big.w.toFixed(0)}g）・1Lあたり${dens.toFixed(1)}g${fry ? TXT(`・稚魚${fry}`, ` · fry: ${fry}`) : ''}${notes.length ? TXT('・', ' · ') + notes.join(TXT('・', ' · ')) : ''}`, `${alive.length} fish${bigN ? TXT(`・食べられる大きさ${bigN}匹（可食部 約${bigY.toLocaleString()}g）`, ` · ${bigN} at eating size (≈ ${bigY.toLocaleString()} g edible)`) : ''} · total ${fishBiomass(S).toFixed(0)} g · avg ${(fishBiomass(S) / alive.length).toFixed(1)} g · healthy ${Math.round(hp)} · largest ${FISH[big.sp || 'goldfish'].name} ${fishLen(big).toFixed(0)} cm (${big.w.toFixed(0)} g) · ${dens.toFixed(1)} g per L${fry ? TXT(`・稚魚${fry}`, ` · fry: ${fry}`) : ''}${notes.length ? TXT('・', ' · ') + notes.join(TXT('・', ' · ')) : ''}`), notes.includes(TXT('過密', 'Overcrowded')) ? 'stocking' : 'feeding');
   } else R(TXT('魚', 'Fish'), 'bad', TXT('いない（作物の肥料が作られない）', 'None (no fertilizer made for crops)'), 'feedratio');
   // 作物：育ちを止めている一番の原因
   const ps = S.plants.filter(Boolean);
@@ -2505,7 +2505,7 @@ function diagnosis() {
   R(TXT('水温', 'Water'), tcls, TXT(`${S.T.toFixed(1)}℃・1か月後の外の平均 約${outMean.toFixed(0)}℃`, `${S.T.toFixed(1)}°C · outside avg in 1 month approx. ${outMean.toFixed(0)}°C`) + (outMean < 10 && !S.eq.heater ? TXT('（ヒーターが要りそう）', '(heater likely needed)') : outMean > 26 && !S.eq.fan ? TXT('（冷却ファンが要りそう）', '(cooling fan likely needed)') : ''), 'temp');
   // お金：今月の電気代のペース
   const d = dateOf(S).d, elecDay = S.stats.elecMonth / Math.max(1, d - 1 + hourOf(S) / 24);
-  R(TXT('お金', 'Money'), S.money < 0 ? 'bad' : S.money < 2000 ? 'warn' : 'good', TXT(`電気代 1日約${Math.round(elecDay)}円（月${Math.round(elecDay * 30).toLocaleString()}円ペース）・売上累計 ${yen(S.stats.earned)}・評判${Math.floor(S.rep)}`, `Power approx. ${Math.round(elecDay)} yen/day (${Math.round(elecDay * 30).toLocaleString()} yen/month pace) · total sales ${yen(S.stats.earned)} · reputation ${Math.floor(S.rep)}`), 'elec');
+  R(TXT('電力', 'Power'), (S.kwhToday || 0) > (S.kwhCap || 9) * 0.9 ? 'bad' : (S.kwhToday || 0) > (S.kwhCap || 9) * 0.7 ? 'warn' : 'good', TXT(`きょう ${(S.kwhToday || 0).toFixed(1)} / ${(S.kwhCap || 9).toFixed(1)} kWh・パネルの砂 ${Math.round((S.dustFilm || 0) * 100)}%`, `today ${(S.kwhToday || 0).toFixed(1)} / ${(S.kwhCap || 9).toFixed(1)} kWh · panel dust ${Math.round((S.dustFilm || 0) * 100)}%`), 'dust');
   // 透明度
   const cl = S.cloud || 0, gr = S.green || 0;
   R(TXT('透明度', 'Clarity'), cl > 0.35 || gr > 0.5 ? 'bad' : cl > 0.12 || gr > 0.2 || (S.rust || 0) > 0.3 ? 'warn' : 'good', (S.rust || 0) > 0.3 && cl <= 0.12 && gr <= 0.2 ? TXT('錆色（鉄釘の錆。水換えで薄まる）', 'Rust-colored (rust from iron nails; water changes dilute it)') : cl > 0.12 ? TXT(`白く濁っている（漂う細菌が増えすぎ）`, `Cloudy white (too many free-floating bacteria)`) + (gr > 0.2 ? TXT('・緑がかっている', ' · greenish') : '') : gr > 0.2 ? TXT('緑色（アオコ。窓の光と硝酸で増える）', 'Green (algae bloom; grows with window light and nitrate)') : TXT('澄んでいる', 'Clear'), cl > 0.12 ? 'cloudy' : 'greenwater');
@@ -2664,7 +2664,7 @@ function coachInner() {
   const hasTomato = S.plants.some(p => p && PLANT[p.sp].type === 'fruit' && p.g >= 1);
   const T = (b, t) => `<b>${b}</b> ${t}`;
   if (dead) return T(TXT('死骸が沈んでいます。', 'A carcass is on the bottom.'), TXT('放っておくと腐ってアンモニアが急増します。「死骸を回収」を。', 'Left alone it rots and ammonia spikes. Use "Remove carcass".'));
-  if (!S.pumpOk) return T(TXT('ポンプが止まっています。', 'The pump is stopped.'), TXT('ベッドに水が回らず、作物もバクテリアも弱ります。ショップで買い直しを。', 'No water reaches the beds; crops and bacteria weaken. Buy a replacement in the shop.'));
+  if (!S.pumpOk) return T(TXT('ポンプが止まっています。', 'The pump is stopped.'), TXT('ベッドに水が回らず、作物もバクテリアも弱ります。予備ポンプに交換を（マニフェスト）。', 'No water reaches the racks; crops and bacteria weaken. Swap in the spare pump (manifest).'));
   if (S.outage) return T(TXT('停電中。', 'Power outage.'), TXT('ポンプもエアも止まっています。魚の酸素と作物の水切れに注意。', 'Pump and air are both off. Watch fish oxygen and crops drying out.'));
   if (S.vol < S.cap * 0.82) return T(TXT('水位が下がっています。', 'Water level is low.'), TXT('蒸発した分を「足し水」で戻しましょう（カルキ抜きを忘れずに）。', 'Replace what evaporated with "Top up" (dechlorinate first).'));
   if (alive.length && S.DO < 3.2) return T(TXT('金魚が水面で口をパクパクさせています（鼻上げ）。', 'The goldfish are gasping at the surface.'), TXT('酸素不足です。エアポンプを入れるか、食べ残しを減らしましょう。', 'Low oxygen. Add an air pump or cut uneaten feed.'));
@@ -2672,7 +2672,7 @@ function coachInner() {
   if (S.eggs && !S.eggs.sep) return T(TXT('金魚が卵を産みました！', 'The goldfish have spawned!'), TXT('金魚の親は自分の卵を食べてしまいます。「卵を隔離する」で隔離ケースに移すと、たくさん孵ります。', 'Goldfish parents eat their own eggs. "Isolate eggs" moves them to a breeder box so many more hatch.'));
   if (tila.length && S.T < 17) return T(TXT('ティラピアには寒すぎます。', 'Too cold for tilapia.'), TXT('熱帯の魚なので、16℃を下回ると食べなくなり、12℃を切ると死にます。ヒーターを24℃以上に。', 'They are tropical: below 16°C they stop eating, below 12°C they die. Set the heater to 24°C or higher.'));
   if (S.bullies && alive.some(f => f.sp === 'goldfish')) return T(TXT('ティラピアのオスが金魚を追い回しています。', 'A male tilapia is chasing the goldfish.'), TXT('縄張り意識の強いオスに、金魚がヒレをかじられて弱っていきます。ウィローモスで逃げ場を作るか、オスを売るか、金魚を減らしましょう。', 'The territorial male nips the goldfish\'s fins and wears them down. Add willow moss for cover, sell the male, or reduce the goldfish.'));
-  if (alive.length >= 30 || fishBiomass(S) / S.vol > 8) return T(TXT('過密です。', 'Overstocked.'), TXT('魚が多すぎて、バクテリアも酸素も追いつかなくなります。大きい魚を売るか、小さい魚を間引きましょう。', 'Too many fish; bacteria and oxygen can\'t keep up. Sell the big fish or cull the small ones.'));
+  if (alive.length >= 30 || fishBiomass(S) / S.vol > 8) return T(TXT('過密です。', 'Overstocked.'), TXT('魚が多すぎて、バクテリアも酸素も追いつかなくなります。大きい魚を食卓へ回すか、タンク02を開けて分けましょう。', 'Too many fish: the bacteria and the oxygen cannot keep up. Send the big fish to the galley, or open tank 02 and split them.'));
   if (S.ich && S.ich.on) return T(TXT('白点病が出ています。', 'Ich (white spot) has broken out.'), TXT(`ヒーターを28℃に設定すると白点虫が早く離れて治りやすくなります。治療の進み ${Math.round(S.ich.cure * 100)}%`, `Setting the heater to 28°C makes the parasites drop off sooner and speeds recovery. Treatment progress ${Math.round(S.ich.cure * 100)}%`));
   if ((S.cloud || 0) > 0.3) return T(TXT('水が白く濁っています。', 'The water is cloudy white.'), TXT('有機物（食べ残し・フン）に対して、ろ材に住む菌がまだ育っていないと、水中を漂う細菌が一気に増えて白く濁ります。餌を減らせば数日で澄みます。水換えで一時的に薄まりますが、換えすぎると立ち上げが遅れます。', 'When the bacteria on the media haven\'t grown enough for the organic load (uneaten feed, waste), free-floating bacteria bloom and turn the water white. Cut feed and it clears in a few days. A water change dilutes it briefly, but too much delays cycling.'));
   if ((S.green || 0) > 0.5) return T(TXT('水が緑色です（アオコ）。', 'The water is green (algae bloom).'), TXT('窓の光が水槽に当たり、硝酸を肥料に植物プランクトンが増えています。昼は酸素を出しますが、夜は酸素を使うので明け方に酸欠になりがち。水槽に光を当てない工夫を。', 'Window light is hitting the tank and phytoplankton are feeding on the nitrate. They give off oxygen by day but use it at night, so oxygen often crashes before dawn. Keep light off the tank.'));
@@ -2684,7 +2684,7 @@ function coachInner() {
   }
   if (hasFeeder(S) && !alive.length) return T(TXT('魚がいないのに自動給餌器が動いています。', 'The auto feeder is running with no fish.'), TXT('餌が全部腐ります。魚を入れるまで「設備と設定」で量を減らすか、おまかせにしましょう。', 'All the feed will rot. Until fish go in, lower the amount in "Equipment & Settings" or set it to auto.'));
   { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (S.bedL * 10);
-    if (alive.length && load > 0.9) return T(TXT(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, `Filtration is about to fall behind (${Math.round(load * 100)}%).`), TXT('魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。', 'The fish have grown and are nearing what the bed bacteria can break down. Past that, ammonia and nitrite jump at once. Sell big fish, add a grow bed, or hold back feed.')); }
+    if (alive.length && load > 0.9) return T(TXT(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, `Filtration is about to fall behind (${Math.round(load * 100)}%).`), TXT('魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を食卓へ回すか、餌を控えるか、どちらかを。', 'The fish have grown past what the biofilter can process. Past that line, ammonia and nitrite jump. Either send the big fish to the galley or cut back the feed.')); }
   if (S.waste > 0.5) return T(TXT('底にフンと食べ残しが溜まっています。', 'Waste and uneaten feed are piling up on the bottom.'), TXT(`腐るとアンモニアと酸欠のもと。${S.eq.siphon ? TXT('プロホースで吸い出しましょう（水を長押し）。', 'Siphon it out with the gravel vacuum (press and hold the water).') : TXT('普通の水槽と同じで、プロホースで吸い出す手入れが要ります。', 'Like any aquarium, it needs siphoning with a gravel vacuum.')}餌は魚が食べきれる量だけに。`, `As it rots it feeds ammonia and low oxygen. ${S.eq.siphon ? TXT('プロホースで吸い出しましょう（水を長押し）。', 'Siphon it out with the gravel vacuum (press and hold the water).') : TXT('普通の水槽と同じで、プロホースで吸い出す手入れが要ります。', 'Like any aquarium, it needs siphoning with a gravel vacuum.')}Feed only what the fish can finish.`));
   if (!S.test || S.t - S.test.t > 24 * 4) return T(TXT('しばらく水を測っていません。', 'The water hasn\'t been tested for a while.'), TXT('「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。', 'Use "Test strip" to check pH, nitrite and nitrate. The changes you can\'t see are the scary ones.'));
   if (S.test.no2 >= 1) {
@@ -2736,7 +2736,7 @@ function actions() {
   out.push(B('pick', TXT('アブラムシを手で取る', 'Hand-pick aphids'), S.pickCd ? TXT(`あと${S.pickCd}時間`, `${S.pickCd} h left`) : (anyPest ? TXT('付いている', 'Present') : TXT('見回り', 'Inspect')), { dis: S.pickCd > 0 }));
   if (has) out.push(B('pollen', TXT('トマトを受粉させる', 'Pollinate tomatoes'), S.pollen ? TXT(`有効あと${Math.ceil(S.pollen / 24)}日`, `Valid ${Math.ceil(S.pollen / 24)} more days`) : TXT('花を揺らす', 'Shake flowers')));
   if (S.eggs && !S.eggs.sep) out.push(B('sepEggs', TXT('卵を隔離する', 'Isolate the eggs'), TXT(`約${S.eggs.n}個・親が食べる前に`, `About ${S.eggs.n} · before the parents eat them`), { cls: 'primary' }));
-  if (S.fish.some(f => !f.dead)) out.push(B('sellfish', TXT('魚を売る', 'Sell fish'), big ? TXT(`出荷サイズ ${big}匹（約¥${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()}）`, `${big} at market size (about ¥${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()})`) : TXT('1匹ずつ選べる・小さい魚は安い', 'Pick one by one · small fish sell cheap')));
+  if (S.fish.some(f => !f.dead)) out.push(B('sellfish', TXT('魚を食卓へ', 'Fish to the galley'), big ? TXT(`食べられる大きさ ${big}匹（可食部 約${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()}g）`, `${big} at eating size (≈ ${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()} g edible)`) : TXT('1匹ずつ選べる・250g未満はほとんど食べる所が無い', 'pick one by one · under 250 g there is little to eat')));
   if (fry >= 6) out.push(B('cull', TXT('小さい魚を間引く', 'Cull small fish'), TXT(`2g未満の稚魚 ${fry}匹`, `${fry} fry under 2 g`)));
   return out.join('');
 }
@@ -2789,12 +2789,12 @@ function openFishPicker() {
   const alive = S.fish.filter(f => !f.dead).sort((a, b) => b.w - a.w);
   const big = bigFish(S), bigYen = big.reduce((a, f) => a + fishPrice(f), 0);
   const rows = alive.map(f => { const sp = fishSp(f), ok = !(f.brood > 0), ship = f.w >= sp.sellMinW;
-    return TXT(`<div class="frow ${ship ? 'ship' : ''}"><span class="fn">${sp.name}<small>${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')}${f.brood > 0 ? TXT('・子育て中', ' · brooding') : ''}${f.hp < 60 ? TXT('・弱っている', ' · weak') : ''}</small></span><span class="fw">${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm</span><span class="fp">¥${fishPrice(f).toLocaleString()}<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? '' : 'disabled'}>売る</button></div>`, `<div class="frow ${ship ? 'ship' : ''}"><span class="fn">${sp.name}<small>${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')}${f.brood > 0 ? TXT('・子育て中', ' · brooding') : ''}${f.hp < 60 ? TXT('・弱っている', ' · weak') : ''}</small></span><span class="fw">${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)} g · ${fishLen(f).toFixed(0)} cm</span><span class="fp">¥${fishPrice(f).toLocaleString()}<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? '' : 'disabled'}>Sell</button></div>`); }).join('');
+    return TXT(`<div class="frow ${ship ? 'ship' : ''}"><span class="fn">${sp.name}<small>${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')}${f.brood > 0 ? TXT('・子育て中', ' · brooding') : ''}${f.hp < 60 ? TXT('・弱っている', ' · weak') : ''}</small></span><span class="fw">${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm</span><span class="fp">${fishPrice(f).toLocaleString()}g<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? '' : 'disabled'}>食卓へ</button></div>`, `<div class="frow ${ship ? 'ship' : ''}"><span class="fn">${sp.name}<small>${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')}${f.brood > 0 ? TXT('・子育て中', ' · brooding') : ''}${f.hp < 60 ? TXT('・弱っている', ' · weak') : ''}</small></span><span class="fw">${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)} g · ${fishLen(f).toFixed(0)} cm</span><span class="fp">${fishPrice(f).toLocaleString()} g<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? '' : 'disabled'}>To galley</button></div>`); }).join('');
   const c = $('picker');
   c.innerHTML = TXT(`<div class="pk-head"><b>魚を食卓へ</b><span>可食サイズはティラピア250g以上（可食部は体重の45%）。小さい魚はさばく意味が薄い</span><button class="btn" data-a="pickclose">閉じる</button></div>
-    <div class="frow head"><span class="fn">${alive.length}匹</span><span class="fw">合計 ${fishBiomass(S).toFixed(0)}g</span><span class="fp"></span>${big.length ? TXT(`<button class="btn primary" data-a="sellbig">出荷サイズ${big.length}匹をまとめて売る ¥${bigYen.toLocaleString()}</button>`, `<button class="btn primary" data-a="sellbig">Sell all ${big.length} market-size fish ¥${bigYen.toLocaleString()}</button>`) : TXT('<span class="fine">出荷サイズの魚はまだいません</span>', '<span class="fine">No market-size fish yet</span>')}</div>
+    <div class="frow head"><span class="fn">${alive.length}匹</span><span class="fw">合計 ${fishBiomass(S).toFixed(0)}g</span><span class="fp"></span>${big.length ? TXT(`<button class="btn primary" data-a="sellbig">食べられる大きさ${big.length}匹をまとめて食卓へ（可食部 約${bigYen.toLocaleString()}g）</button>`, `<button class="btn primary" data-a="sellbig">Send all ${big.length} eating-size fish to the galley (≈ ${bigYen.toLocaleString()} g edible)</button>`) : TXT('<span class="fine">出荷サイズの魚はまだいません</span>', '<span class="fine">No market-size fish yet</span>')}</div>
     <div class="flist">${rows || TXT('<p class="fine">魚がいません。</p>', '<p class="fine">No fish.</p>')}</div>`, `<div class="pk-head"><b>Fish to the galley</b><span>Edible size is 250 g and up (45% of body weight is edible). Small fish are hardly worth dressing.</span><button class="btn" data-a="pickclose">Close</button></div>
-    <div class="frow head"><span class="fn">${alive.length} fish</span><span class="fw">total ${fishBiomass(S).toFixed(0)} g</span><span class="fp"></span>${big.length ? TXT(`<button class="btn primary" data-a="sellbig">出荷サイズ${big.length}匹をまとめて売る ¥${bigYen.toLocaleString()}</button>`, `<button class="btn primary" data-a="sellbig">Sell all ${big.length} market-size fish ¥${bigYen.toLocaleString()}</button>`) : TXT('<span class="fine">出荷サイズの魚はまだいません</span>', '<span class="fine">No market-size fish yet</span>')}</div>
+    <div class="frow head"><span class="fn">${alive.length} fish</span><span class="fw">total ${fishBiomass(S).toFixed(0)} g</span><span class="fp"></span>${big.length ? TXT(`<button class="btn primary" data-a="sellbig">食べられる大きさ${big.length}匹をまとめて食卓へ（可食部 約${bigYen.toLocaleString()}g）</button>`, `<button class="btn primary" data-a="sellbig">Send all ${big.length} eating-size fish to the galley (≈ ${bigYen.toLocaleString()} g edible)</button>`) : TXT('<span class="fine">出荷サイズの魚はまだいません</span>', '<span class="fine">No market-size fish yet</span>')}</div>
     <div class="flist">${rows || TXT('<p class="fine">魚がいません。</p>', '<p class="fine">No fish.</p>')}</div>`);
   c.hidden = false;
 }
@@ -3127,7 +3127,7 @@ function fishMenu(f, q) {
     if (f.dead) return sceneMenu(TXT(`${sp.name}（死んでいる）`, `${sp.name} (dead)`), [{ a: 'corpse', label: TXT('死骸を回収する', 'Remove carcass'), sub: TXT('放っておくとアンモニアが増える', 'Left alone, ammonia will rise'), cls: 'primary' }], q);
     sceneMenu(TXT(`${sp.name} ${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')}・${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm・元気${Math.round(f.hp)}`, `${sp.name} ${f.sex === 'm' ? TXT('オス', 'Male') : TXT('メス', 'Female')} · ${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)} g · ${fishLen(f).toFixed(0)} cm · health ${Math.round(f.hp)}`), [
       { a: 'feed1', label: TXT('餌をひとつまみ', 'A pinch of feed'), sub: TXT(`0.2g・在庫${S.inv.feed.toFixed(0)}g`, `0.2 g · ${S.inv.feed.toFixed(0)} g in stock`), dis: S.inv.feed < 0.2 },
-      { a: 'sellask', id: f.id, label: ask ? TXT(`本当にさばく（可食部${fishPrice(f)}g）`, `Confirm: dress this fish (${fishPrice(f)} g edible)`) : TXT(`この魚を食卓へ（可食部${fishPrice(f)}g）`, `Send this fish to the galley (${fishPrice(f)} g edible)`), sub: ask ? TXT('もう一度押すと売ります', 'Press again to sell') : fishPriceLabel(f), dis: f.brood > 0, cls: ask ? 'primary' : '' },
+      { a: 'sellask', id: f.id, label: ask ? TXT(`本当にさばく（可食部${fishPrice(f)}g）`, `Confirm: dress this fish (${fishPrice(f)} g edible)`) : TXT(`この魚を食卓へ（可食部${fishPrice(f)}g）`, `Send this fish to the galley (${fishPrice(f)} g edible)`), sub: ask ? TXT('もう一度押すと決まる', 'press again to confirm') : fishPriceLabel(f), dis: f.brood > 0, cls: ask ? 'primary' : '' },
       { a: 'tip', id: f.sp === 'tilapia' ? 'tilapia' : 'goldfish', label: TXT('この魚について', 'About this fish') },
     ], q);
   };
@@ -3149,7 +3149,7 @@ function waterMenu(q) {
       S.inv.fe >= 0.4 ? { a: 'iron', label: TXT('鉄キレート 0.4g', 'Iron chelate 0.4 g'), sub: TXT(`残り${S.inv.fe.toFixed(1)}g`, `${S.inv.fe.toFixed(1)} g left`) } : null,
       S.inv.starter > 0 ? { a: 'starter', label: TXT('硝化菌スターター', 'Nitrifier starter'), sub: TXT(`残り${S.inv.starter}本`, `${S.inv.starter} bottles left`) } : null,
       fry >= 6 ? { a: 'cull', label: TXT('小さい魚を間引く', 'Cull small fish'), sub: TXT(`2g未満の稚魚 ${fry}匹`, `${fry} fry under 2 g`) } : null,
-      S.fish.some(f => !f.dead) ? { a: 'sellfish', label: TXT('魚をまとめて食卓へ', 'Send several fish to the galley'), sub: TXT('一覧から選ぶ', 'Choose from list') } : null,
+      S.fish.some(f => !f.dead) ? { a: 'sellfish', label: TXT('魚をまとめて食卓へ', 'Send several fish to the galley'), sub: TXT('一覧から選ぶ', 'pick from the list') } : null,
     ], q);
   };
   MENU.rebuild = build; build();
@@ -3167,14 +3167,14 @@ function sceneTap(q) {
     { a: 'goshop', label: TXT('餌を出庫する（マニフェスト）', 'Issue feed (manifest)') }], q);
   if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) { S.touched.feeder = true; } if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) return sceneMenu(TXT(`自動給餌器・残り ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)}g`, `Auto feeder · ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)} g left`), [
     { a: 'refill', label: TXT('餌を補充する', 'Refill feed'), cls: 'primary' },
-    feederShort(S) ? { a: 'goshop', label: TXT(`1回${feederMax(S)}gでは足りない（必要 約${feederShort(S).toFixed(1)}g）`, `${feederMax(S)} g per feeding is not enough (approx. ${feederShort(S).toFixed(1)} g needed)`), sub: TXT('池用の大型給餌器をショップで', 'Get a large pond feeder at the shop') } : null,
+    feederShort(S) ? { a: 'goshop', label: TXT(`1回${feederMax(S)}gでは足りない（必要 約${feederShort(S).toFixed(1)}g）`, `${feederMax(S)} g per feeding is not enough (approx. ${feederShort(S).toFixed(1)} g needed)`), sub: TXT('回数を増やすか、手で足す', 'feed more often, or top up by hand') } : null,
     { a: 'goequip', label: TXT('量とおまかせの設定', 'Amount and auto settings') }], q);
   if (S.eq.wormbin && inRect(q, WORM_RECT.x - 6, WORM_RECT.y - 10, WORM_RECT.w + 12, WORM_RECT.h + 14)) { S.touched.worm = true; return sceneMenu(TXT(`ミミズコンポスト・堆肥 ${(S.castings || 0).toFixed(0)}g・未分解 ${(S.wormFood || 0).toFixed(0)}g`, `Worm compost · compost ${(S.castings || 0).toFixed(0)} g · undecomposed ${(S.wormFood || 0).toFixed(0)} g`), [
     { a: 'castings', label: TXT('堆肥50gをベッドにまく', 'Spread 50 g compost on the bed'), sub: TXT('カリウム・鉄・微量要素がゆっくり出る', 'Slow release of potassium, iron and micronutrients'), dis: (S.castings || 0) < 50, cls: (S.castings || 0) >= 50 ? 'primary' : '' },
     { a: 'scraps', label: TXT('台所の野菜くずを入れる', 'Add kitchen vegetable scraps'), sub: TXT('1日1回・約150g', 'Once a day · approx. 150 g'), dis: S.scrapsDay === Math.floor(S.t / 24) },
     { a: 'tip', id: 'compost', label: TXT('ミミズコンポストについて', 'About worm compost') }], q); }
   if (S.eq.heater && inRect(q, TANK_RECT.x + 8, TANK_RECT.y + 14, 24, TANK_RECT.h * 0.7)) return sceneMenu(TXT('ヒーター', 'Heater'), [{ a: 'goequip', label: TXT('設定温度を変える', 'Change setpoint') }], q);
-  if (inRect(q, TANK_RECT.x + TANK_RECT.w - 64, TANK_RECT.y + TANK_RECT.h - 48, 48, 40)) return sceneMenu(S.pumpOk ? TXT('ポンプ（運転中）', 'Pump (running)') : TXT('ポンプ（故障）', 'Pump (broken)'), [S.pumpOk ? { a: 'goequip', label: TXT('設備を見る', 'View equipment') } : { a: 'goshop', label: TXT('買い直す（ショップ）', 'Buy again (shop)'), cls: 'primary' }], q);
+  if (inRect(q, TANK_RECT.x + TANK_RECT.w - 64, TANK_RECT.y + TANK_RECT.h - 48, 48, 40)) return sceneMenu(S.pumpOk ? TXT('ポンプ（運転中）', 'Pump (running)') : TXT('ポンプ（故障）', 'Pump (broken)'), [S.pumpOk ? { a: 'goequip', label: TXT('設備を見る', 'View equipment') } : { a: 'goshop', label: TXT('交換する（マニフェスト）', 'Swap (manifest)'), cls: 'primary' }], q);
   if (S.eq.led && inRect(q, 400, 36, 300, 32)) return sceneMenu('LED', [{ a: 'goequip', label: TXT('点灯時間を変える', 'Change lighting hours') }], q);
   if (inWater(q)) { tankKnock(q); S.touched.water = true; showWaterChip(q); }
 }
@@ -3317,7 +3317,7 @@ function drawTank(time) {
   tankBack(x, y, w, h, wy, time);
   if (S.eq.heater) drawHeater(x + 14, y, h);
   drawPump(x + w - 60, y + h - 40, time);
-  if (!S.pumpOk) badge(x + w - 40, y + h - 56, 'bad', time, '!', { title: TXT('ポンプ：故障', 'Pump: broken'), why: TXT('ポンプが壊れて水が回っていません。ベッドに水が行かず作物がしおれ、ろ材の菌も弱ります。', 'The pump is broken and water isn\'t circulating. The bed gets no water, crops wilt, and the bacteria in the media weaken.'), items: [{ a: 'goshop', label: TXT('ポンプを買い直す', 'Buy a new pump'), cls: 'primary' }] }); // ポンプの故障
+  if (!S.pumpOk) badge(x + w - 40, y + h - 56, 'bad', time, '!', { title: TXT('ポンプ：故障', 'Pump: broken'), why: TXT('ポンプが壊れて水が回っていません。ベッドに水が行かず作物がしおれ、ろ材の菌も弱ります。', 'The pump is broken and water isn\'t circulating. The bed gets no water, crops wilt, and the bacteria in the media weaken.'), items: [{ a: 'goshop', label: TXT('予備ポンプに交換（マニフェスト）', 'Swap in the spare pump (manifest)'), cls: 'primary' }] }); // ポンプの故障
   if (hasFeeder(S)) { // 自動給餌器：ふちに掛けた小箱。透明のホッパーに餌が見え、落とす口が水面の上
     const R = FEEDER_RECT, lv = Math.max(0, Math.min(1, (S.feederStock || 0) / feederCap(S)));
     ctx.fillStyle = '#2b3338'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(R.x, R.y, R.w, 2);
@@ -3328,7 +3328,7 @@ function drawTank(time) {
       ctx.save(); ctx.translate(R.x + R.w / 2, R.y + R.h - 2); ctx.rotate(spin); ctx.fillStyle = '#5b6871'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 7); ctx.fill(); ctx.fillStyle = '#2b3338'; ctx.fillRect(-4.5, -0.8, 9, 1.6); ctx.fillRect(-0.8, -4.5, 1.6, 9); ctx.restore(); }
     ctx.fillStyle = lv < 0.2 ? '#ef6b5a' : '#5cc27e'; ctx.beginPath(); ctx.arc(R.x + R.w - 5, R.y + R.h - 4, 1.4, 0, 7); ctx.fill(); // 残量ランプ
     if (lv >= 0.2 && feederShort(S)) badge(R.x + R.w / 2, R.y - 10, 'warn', time, '!', { title: TXT('自動給餌器：量が足りない', 'Auto feeder: not enough per feeding'), why: TXT(`魚が大きくなり1回 約${feederShort(S).toFixed(1)}g 必要ですが、この給餌器は1回${feederMax(S)}gが上限です。足りない分だけ魚が痩せます。`, `The fish have grown and need approx. ${feederShort(S).toFixed(1)} g per feeding, but this feeder maxes out at ${feederMax(S)} g. They lose weight on the shortfall.`), items: [{ a: 'goshop', label: TXT('大型の給餌器をショップで', 'Get a large feeder at the shop'), cls: 'primary' }, { a: 'feed1', label: TXT('今は手で足す（ひとつまみ）', 'Add by hand for now (a pinch)') }] });
-    if (lv < 0.2) badge(R.x + R.w / 2, R.y - 10, lv <= 0.01 ? 'bad' : 'warn', time, '!', { title: TXT('自動給餌器：', 'Auto feeder: ') + (lv <= 0.01 ? TXT('空', 'empty') : TXT('残りわずか', 'almost out')), why: TXT(`餌が${lv <= 0.01 ? TXT('空です。魚に餌が行きません', 'Empty. The fish get no feed') : TXT(`残り${(S.feederStock || 0).toFixed(0)}gです`, `${(S.feederStock || 0).toFixed(0)} g left`)}。`, `Feed: ${lv <= 0.01 ? TXT('空です。魚に餌が行きません', 'Empty. The fish get no feed') : TXT(`残り${(S.feederStock || 0).toFixed(0)}gです`, `${(S.feederStock || 0).toFixed(0)} g left`)}.`), items: [{ a: 'refill', label: TXT('餌を補充する', 'Refill feed'), cls: 'primary', dis: S.inv.feed < 1 }, S.inv.feed < 1 ? { a: 'goshop', label: TXT('餌を買う', 'Buy feed') } : null] });
+    if (lv < 0.2) badge(R.x + R.w / 2, R.y - 10, lv <= 0.01 ? 'bad' : 'warn', time, '!', { title: TXT('自動給餌器：', 'Auto feeder: ') + (lv <= 0.01 ? TXT('空', 'empty') : TXT('残りわずか', 'almost out')), why: TXT(`餌が${lv <= 0.01 ? TXT('空です。魚に餌が行きません', 'Empty. The fish get no feed') : TXT(`残り${(S.feederStock || 0).toFixed(0)}gです`, `${(S.feederStock || 0).toFixed(0)} g left`)}。`, `Feed: ${lv <= 0.01 ? TXT('空です。魚に餌が行きません', 'Empty. The fish get no feed') : TXT(`残り${(S.feederStock || 0).toFixed(0)}gです`, `${(S.feederStock || 0).toFixed(0)} g left`)}.`), items: [{ a: 'refill', label: TXT('餌を補充する', 'Refill feed'), cls: 'primary', dis: S.inv.feed < 1 }, S.inv.feed < 1 ? { a: 'goshop', label: TXT('餌を出庫する', 'Issue feed') } : null] });
   }
   ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + w - 40, y + h - 40); ctx.lineTo(x + w - 40, y - 52); ctx.lineTo(x + w - 70, y - 52); ctx.stroke();
   if (pumpRunning(S)) {
@@ -4784,7 +4784,7 @@ function plantBadge(cx, base, p, time) {
   let kind = null, glyph = '!', why = '', fix = [];
   const i = S.plants.indexOf(p), Tc = cropT(S);
   const harvestItem = { a: 'harvest', i, label: P.type === 'fruit' ? TXT('熟した実を収穫', 'Harvest ripe fruit') : TXT('収穫して食卓へ', 'Harvest to the galley'), cls: 'primary' };
-  if (!pumpRunning(S)) { kind = 'bad'; why = TXT('水が来ていません。ポンプが止まっていて根が乾き、しおれています。', 'No water. The pump is stopped; roots have dried out and the plant is wilting.'); fix = [S.pumpOk ? { a: 'goequip', label: TXT('設備を見る', 'View equipment') } : { a: 'goshop', label: TXT('ポンプを買い直す', 'Buy a new pump'), cls: 'primary' }]; }
+  if (!pumpRunning(S)) { kind = 'bad'; why = TXT('水が来ていません。ポンプが止まっていて根が乾き、しおれています。', 'No water. The pump is stopped; roots have dried out and the plant is wilting.'); fix = [S.pumpOk ? { a: 'goequip', label: TXT('設備を見る', 'View equipment') } : { a: 'goshop', label: TXT('予備ポンプに交換（マニフェスト）', 'Swap in the spare pump (manifest)'), cls: 'primary' }]; }
   else if (p.pest > 0.5) { kind = 'bad'; why = TXT(`アブラムシの大発生（${Math.round(p.pest * 100)}%）。汁を吸われて生育が止まり、放っておくと隣の株にも移ります。`, `Aphid outbreak (${Math.round(p.pest * 100)}%). They suck sap, growth stops, and left alone they spread to neighboring plants.`); fix = [{ a: 'pick', label: TXT('手で取る（株をタップでも）', 'Remove by hand (or tap plant)'), cls: 'primary' }, S.inv.spray > 0 ? null : { a: 'goshop', label: TXT('防虫ネット・天敵をショップで', 'Insect netting · predators in shop') }]; }
   else if (Tc > P.tMax) { kind = 'bad'; why = TXT(`暑すぎます（作物が感じる温度 ${Tc.toFixed(1)}℃、${P.short}の上限${P.tMax}℃）。傷んで弱っていきます。`, `Too hot (crop-felt temperature ${Tc.toFixed(1)}°C; ${P.short} limit ${P.tMax}°C). Plants are being damaged and weakening.`); fix = [{ a: 'goequip', label: TXT('冷却ファン・遮光を見る', 'Check cooling fan · shading') }]; }
   else if (Tc < P.tMin) { kind = 'bad'; why = TXT(`寒すぎます（作物が感じる温度 ${Tc.toFixed(1)}℃、${P.short}の下限${P.tMin}℃）。生育が止まり、傷みます。`, `Too cold (crop-felt temperature ${Tc.toFixed(1)}°C; ${P.short} minimum ${P.tMin}°C). Growth stops and plants are damaged.`); fix = [{ a: 'goequip', label: TXT('ヒーターの設定を見る', 'Check heater setting') }]; }
@@ -5818,7 +5818,7 @@ function drawFilters(time) {
   label(mbbr.x - 3, mbbr.y + 50, mbbr.w + 6, 'MBBR');
   // ポンプ
   pump.forEach((P, i) => { const on = i === 0 && run; ctx.fillStyle = '#1c1f22'; ctx.beginPath(); ctx.roundRect(P.x, P.y, P.w, P.h, 4); ctx.fill(); ctx.fillStyle = '#2c3034'; ctx.beginPath(); ctx.arc(P.x + P.w / 2, P.y + P.h / 2, 9, 0, 7); ctx.fill(); ctx.save(); ctx.translate(P.x + P.w / 2, P.y + P.h / 2); if (on) ctx.rotate(time * 12); ctx.fillStyle = '#5f656a'; for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); ctx.fillRect(-1, 0, 2, 7); } ctx.restore(); ctx.fillStyle = on ? '#5cc27e' : i === 0 && !S.pumpOk ? '#ef6b5a' : '#444'; ctx.beginPath(); ctx.arc(P.x + P.w - 4, P.y + 4, 1.6, 0, 7); ctx.fill(); ctx.fillStyle = '#9aa0a6'; ctx.font = '800 5px ui-monospace, monospace'; ctx.fillText(i ? 'P2 SPARE' : 'P1', P.x + 3, P.y + P.h - 2); });
-  if (!S.pumpOk) badge(pump[0].x + 14, pump[0].y - 10, 'bad', time, '!', { title: TXT('ポンプ P1：故障', 'Pump P1: failed'), why: TXT('水が回っていません。ラックに水が行かず作物がしおれ、MBBRの菌も弱ります。予備のP2に切り替えてください。', 'Water is not circulating. The racks get no water, crops wilt, and the MBBR bacteria weaken. Switch to the spare, P2.'), items: [{ a: 'goshop', label: TXT('予備ポンプに交換（マニフェスト）', 'Swap in spare pump (manifest)'), cls: 'primary' }] });
+  if (!S.pumpOk) badge(pump[0].x + 14, pump[0].y - 10, 'bad', time, '!', { title: TXT('ポンプ P1：故障', 'Pump P1: failed'), why: TXT('水が回っていません。ラックに水が行かず作物がしおれ、MBBRの菌も弱ります。予備のP2に切り替えてください。', 'Water is not circulating. The racks get no water, crops wilt, and the MBBR bacteria weaken. Switch to the spare, P2.'), items: [{ a: 'goshop', label: TXT('予備ポンプに交換（マニフェスト）', 'Swap in the spare pump (manifest)'), cls: 'primary' }] });
 }
 // --- ラック：黒アルミの支柱、段ごとにNFTチャンネル3本＋LEDバー ---
 function drawRackFrame(r, time) {
@@ -6415,6 +6415,16 @@ goals = function () {
 };
 // 苗の選択パネル：「売値」→「収穫量」（火星では売らない）
 { const _op = openPicker; openPicker = function (i) { const r = _op(i); const c = $('picker'); if (c) c.innerHTML = c.innerHTML.replace(/<dt>売値<\/dt>/g, '<dt>収穫量</dt>'); return r; }; }
+// 豆知識：お金・売り買いの話を外す（火星では売らない・買わない）。お金の話だけの項目は丸ごと外し、混じっている文は文ごと消す
+{ for (let i = TIPS.length - 1; i >= 0; i--) if (['elec', 'hobbymoney', 'channel', 'robot', 'labor', 'goldfish', 'cover'].includes(TIPS[i].id)) TIPS.splice(i, 1);
+  const JA = /円|¥|売|買|電気代|水道代|直売|ご近所|引き取|小遣い|評判/, EN = /\byen\b|¥|\bsell|\bsold\b|\bbuy|\bbought\b|\bprice|electricity bill|water bill|power bill|neighbo|allowance|reputation|\bshop\b/i;
+  const scrub = s => { if (typeof s !== 'string') return s; if (/[぀-ヿ一-鿿]/.test(s)) return s.split(/(?<=。)/).filter(x => !JA.test(x)).join(''); return s.split(/(?<=[.!?])\s+/).filter(x => !EN.test(x)).join(' '); };
+  for (const t of TIPS) for (const k of Object.keys(t)) if (k !== 'id' && k !== 'cat') t[k] = scrub(t[k]); }
+
+// 魚の説明カードの見出し「売れる」→「食べ頃」、豆知識の分類「お金…」→「資源と食料」
+for (const t of TIPS) if (t.cat && /お金|Money|money/.test(t.cat)) t.cat = L('資源と食料', 'Resources and food');
+TIP_CATS.length = 0; TIP_CATS.push(...new Set(TIPS.map(t => t.cat))); // 分類の一覧を作り直す（空の「お金」を消す）
+{ const _fc = fishCard; fishCard = function (sp) { return String(_fc(sp)).replace('<dt>売れる</dt>', '<dt>食べ頃</dt>').replace('<dt>Sells</dt>', '<dt>Eating size</dt>'); }; }
 
 // ===== ビタミン：保存食のビタミン（C・B1など）は時間とともに壊れる。生鮮の作物がそれを埋める。カロリーとは別の軸 =====
 // 単位は「1人1ソルぶんの必要量」。体の貯え（ソル数）は最初60、最大90。0になると壊血病が進み、1で任務終了
@@ -6881,7 +6891,7 @@ function v2Enable(on) {
 }; }
 { const _sfe = sceneFromEvent; sceneFromEvent = function (e) { if (!V2.on) return _sfe(e); const r = cv.getBoundingClientRect(), R = V2.R; return { x: R.x + (e.clientX - r.left) / r.width * R.w, y: R.y + (e.clientY - r.top) / r.height * R.h }; }; }
 { const _sts = sceneToScreen; sceneToScreen = function (p) { if (!V2.on) return _sts(p); const r = cv.getBoundingClientRect(), R = V2.R; return { x: r.left + (p.x - R.x) / R.w * r.width, y: r.top + (p.y - R.y) / R.h * r.height }; }; }
-{ const _co = checkOrientation; checkOrientation = function () { if (V2.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
+checkOrientation = function () { const el = $('rotate'); if (el) el.hidden = true; }; // 縦画面で遊べるので、横向きをすすめる表示は出さない
 // ===== 大きな数字4つ：普段は水温・酸素・亜硝酸・備蓄。危ない物が出たら入れ替わる =====
 function v2Tiles() {
   const p = typeof Pc === 'function' ? Pc(S) : 5, V = S.vit || { store: 60, sev: 0 }, days = foodDaysLeft(S), left = Math.max(0, Math.ceil((S.nextShip - S.t) / 24)), loss = crewLoss(S), cap = S.kwhCap || 9, u = S.kwhToday || 0;

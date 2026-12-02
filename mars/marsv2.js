@@ -103,7 +103,7 @@ function v2Enable(on) {
 }; }
 { const _sfe = sceneFromEvent; sceneFromEvent = function (e) { if (!V2.on) return _sfe(e); const r = cv.getBoundingClientRect(), R = V2.R; return { x: R.x + (e.clientX - r.left) / r.width * R.w, y: R.y + (e.clientY - r.top) / r.height * R.h }; }; }
 { const _sts = sceneToScreen; sceneToScreen = function (p) { if (!V2.on) return _sts(p); const r = cv.getBoundingClientRect(), R = V2.R; return { x: r.left + (p.x - R.x) / R.w * r.width, y: r.top + (p.y - R.y) / R.h * r.height }; }; }
-{ const _co = checkOrientation; checkOrientation = function () { if (V2.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
+checkOrientation = function () { const el = $('rotate'); if (el) el.hidden = true; }; // 縦画面で遊べるので、横向きをすすめる表示は出さない
 // ===== 大きな数字4つ：普段は水温・酸素・亜硝酸・備蓄。危ない物が出たら入れ替わる =====
 function v2Tiles() {
   const p = typeof Pc === 'function' ? Pc(S) : 5, V = S.vit || { store: 60, sev: 0 }, days = foodDaysLeft(S), left = Math.max(0, Math.ceil((S.nextShip - S.t) / 24)), loss = crewLoss(S), cap = S.kwhCap || 9, u = S.kwhToday || 0;
