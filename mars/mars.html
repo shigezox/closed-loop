@@ -5739,7 +5739,31 @@ for (const id of ['bed', 'tank60', 'tank90', 'tank120', 'lp40', 'cover', 'wormbi
   };
 }
 drawMargins = function (mx) { [[-mx, mx], [W, mx]].forEach(([x0, w0]) => { ctx.fillStyle = '#d9dcdd'; ctx.fillRect(x0, 0, w0, 322); ctx.fillStyle = '#15181b'; ctx.fillRect(x0, 0, w0, 26); ctx.fillStyle = '#1c1f22'; ctx.fillRect(x0, 300, w0, 22); const fg = ctx.createLinearGradient(0, 322, 0, 480); fg.addColorStop(0, '#474c51'); fg.addColorStop(1, '#1d2023'); ctx.fillStyle = fg; ctx.fillRect(x0, 322, w0, 158); ctx.fillStyle = '#e4b24a'; ctx.fillRect(x0, 322, w0, 2); ctx.fillStyle = '#111316'; ctx.fillRect(x0, 470, w0, 10); for (let y = 334; y < 480; y += 12) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x0, y, w0, 1); } }); };
-drawMarginsV = function (top, bot) { if (top > 0) { ctx.fillStyle = '#15181b'; ctx.fillRect(-VIEW.mx, -top, W + 2 * VIEW.mx, top); ctx.fillStyle = '#22262a'; for (let y = -top + 20; y < 0; y += 40) ctx.fillRect(-VIEW.mx, y, W + 2 * VIEW.mx, 2); } if (bot > 0) { ctx.fillStyle = '#111316'; ctx.fillRect(-VIEW.mx, H, W + 2 * VIEW.mx, bot); ctx.fillStyle = '#1d2023'; ctx.fillRect(-VIEW.mx, H + 10, W + 2 * VIEW.mx, bot); for (let y = H + 22; y < H + bot; y += 12) { ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(-VIEW.mx, y, W + 2 * VIEW.mx, 1); } } };
+// 上下の余白：天井（ダクト・ケーブルトレイ・照明パネル）と床（グレーチング）。PCで部屋を1画面に収めた時の上下を埋める
+function marginLayer(top, bot, w) { const key = 'mvm' + top + '_' + bot + '_' + w; if (LAYERS[key]) return LAYERS[key]; for (const k in LAYERS) if (k.startsWith('mvm')) delete LAYERS[k];
+  const c = mkLayer(w, top + bot + 1, g => { const X = 0;
+    if (top > 0) { g.fillStyle = '#131619'; g.fillRect(X, 0, w, top);
+      for (let x = (w % 160) / 2; x < w; x += 160) { g.fillStyle = '#1b1f23'; g.fillRect(x, 0, 1, top); } // 天井板の目地
+      if (top > 70) { // 照明パネル（作物の上の白色灯）
+        for (let x = 60; x < w - 80; x += 220) { const y = Math.max(8, top * 0.18); g.fillStyle = '#0c0e10'; g.fillRect(x - 3, y - 3, 126, 22); g.fillStyle = '#d9e2e6'; g.fillRect(x, y, 120, 16); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x + 4, y + 3, 112, 3); for (let k = 1; k < 4; k++) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + k * 30, y, 1, 16); } } }
+      if (top > 40) { // 主ダクト（ECLSSの給気）
+        const y = top - 40; g.fillStyle = '#5b6166'; g.fillRect(X, y, w, 22); g.fillStyle = '#7a8086'; g.fillRect(X, y + 2, w, 5); g.fillStyle = '#3c4146'; g.fillRect(X, y + 19, w, 3);
+        for (let x = 40; x < w; x += 120) { g.fillStyle = '#464b50'; g.fillRect(x, y - 1, 6, 24); }
+        g.font = '700 7px ui-monospace,Menlo,monospace'; g.fillStyle = '#c9ced2'; for (let x = 90; x < w; x += 480) g.fillText('ECLSS SUPPLY  →', x, y + 15);
+        g.fillStyle = '#e4b24a'; for (let x = 330; x < w; x += 480) { g.fillRect(x, y + 9, 26, 6); g.fillStyle = '#111'; g.fillText('O2', x + 6, y + 15); g.fillStyle = '#e4b24a'; } }
+      if (top > 18) { // ケーブルトレイ
+        const y = top - 14; g.fillStyle = '#2a2e32'; g.fillRect(X, y, w, 8); const cols = ['#7fd7ff', '#ef6b5a', '#e4b24a', '#9fe3b1']; cols.forEach((cl, k) => { g.fillStyle = cl; g.globalAlpha = 0.55; g.fillRect(X, y + 1 + k * 1.6, w, 1.2); }); g.globalAlpha = 1;
+        for (let x = 20; x < w; x += 60) { g.fillStyle = '#3a3f44'; g.fillRect(x, y - 2, 3, 12); } }
+    }
+    if (bot > 0) { const y0 = top + 1; g.fillStyle = '#0f1113'; g.fillRect(X, y0, w, bot);
+      g.fillStyle = '#e4b24a'; g.fillRect(X, y0 + 2, w, 5); g.fillStyle = '#111'; for (let x = 0; x < w; x += 14) { g.beginPath(); g.moveTo(x, y0 + 7); g.lineTo(x + 5, y0 + 2); g.lineTo(x + 9, y0 + 2); g.lineTo(x + 4, y0 + 7); g.fill(); } // 縞の縁
+      let y = y0 + 10, hgt = 18; while (y < y0 + bot) { g.fillStyle = '#1b1e21'; g.fillRect(X, y, w, hgt - 2); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(X, y, w, 1);
+        for (let x = 0; x < w; x += 6) { g.fillStyle = '#0b0c0e'; g.fillRect(x + ((y / 2) % 6), y + 3, 3, Math.max(2, hgt - 8)); } // グレーチングの目
+        y += hgt; hgt = Math.min(40, Math.round(hgt * 1.25)); }
+      for (let x = 150; x < w; x += 300) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y0 + 10, 2, bot); }
+      if (bot > 50) { g.font = '700 8px ui-monospace,Menlo,monospace'; g.fillStyle = 'rgba(228,178,74,.5)'; g.fillText('AG MODULE 2  ·  DECK 0  ·  KEEP CLEAR', 40, y0 + 26); } }
+  }); LAYERS[key] = c; return c; }
+drawMarginsV = function (top, bot) { const w = W + 2 * VIEW.mx, L0 = marginLayer(top, bot, w); if (top > 0) ctx.drawImage(L0, 0, 0, w * 2, top * 2, -VIEW.mx, -top, w, top); if (bot > 0) ctx.drawImage(L0, 0, (top + 1) * 2, w * 2, bot * 2, -VIEW.mx, H, w, bot); };
 drawVase = drawMonstera = drawLED = drawCirc = drawWormBin = drawLens = drawNet = drawPlumbing = drawDrain = function () {};
 drawHelper = drawHelperVoice = drawRobot = drawHeater = function () {};
 // --- 配管の部品 ---
@@ -5937,12 +5961,12 @@ fit = function () {
   // 横画面：部屋をまるごと1画面に収める（左のメニューの右側、上の帯の下）。余った高さは天井と床を描き足す
   const dk = $('dock'), dw = land && dk ? dk.offsetWidth : 0, hd0 = $('top'), hh = land && hd0 ? hd0.offsetHeight : 0;
   const sc = land ? Math.min((vh - hh * 0.6) / H, (vw - dw) / W) : vw / W;
-  VIEW.mx = land ? Math.max(0, Math.ceil(((vw - dw) / sc - W) / 2)) : 0;
+  VIEW.mx = land ? Math.max(0, Math.ceil(((vw - dw) / sc - W) / 2)) : 0; const cut = land ? Math.max(0, (W * sc - (vw - dw)) / 2) : 0;
   const slack = land ? Math.max(0, Math.ceil(vh / sc - H)) : Math.ceil(vh / sc - H);
   VIEW.my = land ? Math.min(slack, Math.max(Math.ceil(hh / sc), Math.round(slack * 0.5))) : Math.ceil(slack * 0.42); VIEW.myB = slack - VIEW.my;
   const cw = (W + VIEW.mx * 2) * sc, ch = (H + VIEW.my + VIEW.myB) * sc;
   const minL = Math.min(0, vw - cw), minT = Math.min(0, vh - ch);
-  let left = land ? dw : (VIEW.userLeft != null ? VIEW.userLeft : vw / 2 - 480 * sc); if (!land) left = Math.min(0, Math.max(minL, left));
+  let left = land ? dw - cut : (VIEW.userLeft != null ? VIEW.userLeft : vw / 2 - 480 * sc); if (!land) left = Math.min(0, Math.max(minL, left));
   let top = land ? 0 : Math.min(0, Math.max(minT, vh / 2 - 300 * sc));
   VIEW.scale = sc; VIEW.left = left; VIEW.top = top;
   const st = $('stage'); st.style.left = left + 'px'; st.style.top = top + 'px'; st.style.width = cw + 'px'; st.style.height = ch + 'px';
