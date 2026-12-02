@@ -1,0 +1,130 @@
+[
+{
+"id": 9000,
+"ja": "1個 約60g"
+},
+{
+"id": 9001,
+"ja": "1回 約60g"
+},
+{
+"id": 9002,
+"ja": "1株 約250g"
+},
+{
+"id": 9003,
+"ja": "<div class=\"pcard\"><div class=\"ph\"><b>{0}</b><span>{1}</span></div>\n      <dl class=\"feat\"><dt>収穫まで</dt><dd>約{2}日〜（LEDあり・適温のとき）</dd><dt>売値</dt><dd>{3}</dd>\n      <dt>好きな水温</dt><dd>{4}〜{5}℃（{6}〜{7}℃）　今の水温 {8}</dd>\n      <dt>好きなpH</dt><dd>{9}〜{10}（{11}〜{12}）{13}{14}</dd>\n      <dt>光</dt><dd>1日 {15} mol ほど{16}</dd></dl>\n      <div class=\"w\">{17}</div>\n      <button class=\"btn primary\" data-a=\"plantSp\" data-id=\"{18}\" data-i=\"{19}\" >苗を植える（在庫）</button></div>"
+},
+{
+"id": 9004,
+"ja": "<div class=\"pk-head\"><b>魚を食卓へ</b><span>可食サイズはティラピア250g以上（可食部は体重の45%）。小さい魚はさばく意味が薄い</span><button class=\"btn\" data-a=\"pickclose\">閉じる</button></div>\n    <div class=\"frow head\"><span class=\"fn\">{0}匹</span><span class=\"fw\">合計 {1}g</span><span class=\"fp\"></span>{2}</div>\n    <div class=\"flist\">{3}</div>"
+},
+{
+"id": 9005,
+"ja": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>備蓄と食卓</b><span>{0}kg・{1}kWh</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>出来事</b><span>{2}</span></button>\n    <button data-a=\"recview\" data-id=\"goal\"><b>目標とこの先</b><span>{3}/{4} 達成</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>豆知識</b><span>用語と仕組み {5}項目</span></button>\n    <button data-a=\"recview\" data-id=\"xfer\"><b>別の端末へ</b><span>引き継ぎコード</span></button>\n    <button data-a=\"recview\" data-id=\"set\"><b>設定</b><span>音 {6}・自動停止 {7}</span></button>\n  </div>"
+},
+{
+"id": 9006,
+"ja": "<div class=\"set\"><label>テスト用：補給枠を足す</label><button class=\"btn\" data-a=\"cheat\">¥100,000 もらう</button></div>"
+},
+{
+"id": 9007,
+"ja": "<div class=\"slot\"><div class=\"nm\">空き</div><div class=\"meta\">ロックウールの苗を植穴に</div>\n      <div class=\"row\"><button class=\"btn primary\" data-a=\"picker\" data-i=\"{0}\">作物を選んで植える</button></div></div>"
+},
+{
+"id": 9008,
+"ja": "<div class=\"status\">{0}</div>\n  <h2>作物（NFTラック4台・{1}株）</h2><div class=\"slots\">{2}</div>\n  <h2 id=\"equipSec\">設備</h2>{3}{4}"
+},
+{
+"id": 9009,
+"ja": "ECLSSの回収窒素を入れました"
+},
+{
+"id": 9010,
+"ja": "{0}L・ECLSSの回収水から"
+},
+{
+"id": 9011,
+"ja": "{0}：収穫 約{1}g"
+},
+{
+"id": 9012,
+"ja": "この魚を食卓へ（可食部{0}g）"
+},
+{
+"id": 9013,
+"ja": "まとめて収穫しました"
+},
+{
+"id": 9014,
+"ja": "・100%で約{0}g"
+},
+{
+"id": 9015,
+"ja": "予備部品"
+},
+{
+"id": 9016,
+"ja": "備蓄と食卓"
+},
+{
+"id": 9017,
+"ja": "備蓄・配給・電力・積み荷"
+},
+{
+"id": 9018,
+"ja": "出庫"
+},
+{
+"id": 9019,
+"ja": "分離器の汚泥を抜く・フン{0}g＋食べ残し{1}g・水も1割出る"
+},
+{
+"id": 9020,
+"ja": "収穫して食卓へ"
+},
+{
+"id": 9021,
+"ja": "収穫どきです（約{0}g）。"
+},
+{
+"id": 9022,
+"ja": "摘んで食卓へ"
+},
+{
+"id": 9023,
+"ja": "本当にさばく（可食部{0}g）"
+},
+{
+"id": 9024,
+"ja": "空きに植えました"
+},
+{
+"id": 9025,
+"ja": "約{0}g{1}"
+},
+{
+"id": 9026,
+"ja": "約{0}g（{1}個）"
+},
+{
+"id": 9027,
+"ja": "育つと約{0}g"
+},
+{
+"id": 9028,
+"ja": "船外活動で砂を払いました"
+},
+{
+"id": 9029,
+"ja": "餌がありません。マニフェストから出庫してください。"
+},
+{
+"id": 9030,
+"ja": "餌を出庫する（マニフェスト）"
+},
+{
+"id": 9031,
+"ja": "魚をまとめて食卓へ"
+}
+]

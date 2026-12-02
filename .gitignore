@@ -1,0 +1,4 @@
+__pycache__/
+*.png
+node_modules/
+mars/i18n/miss.json

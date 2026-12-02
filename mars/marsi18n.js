@@ -1,0 +1,10 @@
+// ===== 言語の土台：火星層の文言は L(ja, en) を通す。地球由来の本体の文言は追って移す。?lang=en か 設定で切替 =====
+var LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q) { localStorage.setItem('clm-lang', q); return q; } return localStorage.getItem('clm-lang') || 'ja'; } catch (e) { return 'ja'; } })();
+function TXT(ja, en) { return LANG === 'en' && en != null ? en : ja; }
+var L = TXT; // 手書きの火星層は L() を使う（sim/ui は局所変数 L と衝突するため TXT）
+function setLang(l) { LANG = l; try { localStorage.setItem('clm-lang', l); } catch (e) {} renderAll(true); }
+var PLANT_EN = { lettuce: 'romaine', tomato: 'tomato', basil: 'basil', chard: 'chard', cress: 'watercress', potato: 'potato' };
+// HTML の骨組み（ドック・見出し・ボタン）の文言は、読み込み後に差し替える
+var HTML_EN = { 'やること': 'To do', '通信': 'Comms', '地球との通信': 'EARTH LINK', '水槽の様子': 'Tank', 'タンク': 'Tank', 'タンク 01': 'TANK 01', 'お店': 'Stores', 'マニフェスト': 'Manifest', '記録': 'Log', '実時間': 'Real time', '早送り': 'Fast', 'いまの状態から': 'from the current state', 'たまに見るもの': 'things you check now and then', '水槽の作業 …': 'Tank work …', '横向きにすると水槽が大きく見えます': 'Turn the phone sideways for a larger view', 'このままで': 'Keep this', '閉じる': 'Close', '戻る': 'Back', 'メニュー': 'Menu', '時間の進み方': 'Speed of time', '1秒で1時間': '1 hour per second', '1秒で6時間': '6 hours per second', '現実と同じ速さ（1秒＝1秒）': 'Real time (1 s = 1 s)', '帳簿を見る': 'Open the ledger', '植える作物を選ぶ': 'Choose a crop', '窓辺の水槽と栽培ベッド': 'The module', '餌の袋。水槽までドラッグして餌をやる': 'Feed can. Drag to the tank to feed.' };
+if (LANG === 'en') document.addEventListener('DOMContentLoaded', () => { const walk = n => { for (const c of n.childNodes) { if (c.nodeType === 3) { const t = c.nodeValue.trim(); if (HTML_EN[t]) c.nodeValue = c.nodeValue.replace(t, HTML_EN[t]); } else if (c.nodeType === 1) { for (const a of ['aria-label', 'title', 'placeholder']) { const v = c.getAttribute(a); if (v && HTML_EN[v]) c.setAttribute(a, HTML_EN[v]); } walk(c); } } }; walk(document.body); document.documentElement.lang = 'en'; });
+function setLang(l) { LANG = l; try { localStorage.setItem('clm-lang', l); } catch (e) {} location.reload(); }

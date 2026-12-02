@@ -1,0 +1,27 @@
+<div class="scene" id="scene"><div class="stage" id="stage"><canvas id="cv" width="800" height="480" aria-label="窓辺の水槽と栽培ベッド"></canvas><div class="feedhandle" id="feedhandle" role="button" tabindex="0" aria-label="餌の袋。水槽までドラッグして餌をやる"></div></div></div>
+<header class="top" id="top">
+  <span class="clock" id="clock">4/1 8時 晴れ</span>
+  <div class="speed" id="speed" role="group" aria-label="時間の進み方">
+    <button data-sp="rt" aria-pressed="false" title="現実と同じ速さ（1秒＝1秒）">実時間</button>
+    <button data-sp="1" aria-pressed="true" title="1秒で1時間">早送り</button>
+    <button data-sp="6" aria-pressed="false" title="1秒で6時間">×6</button>
+  </div>
+  <span class="moneybox"><span class="money" id="money">¥15,000</span><button class="mdelta" id="mdelta" data-a="gofin" title="帳簿を見る">今日 +¥0</button></span>
+</header>
+<nav class="dock" id="dock" aria-label="メニュー">
+  <button data-pane="todo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span>やること</span><em class="n" id="todoN" hidden>0</em></button>
+  <button data-pane="tank" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 11c3 2 5-2 8 0s5-2 8 0"/></svg><span>水槽の様子</span></button>
+  <button data-pane="shop" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h18l-1.5 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><span>お店</span></button>
+  <button data-pane="rec" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 12h8M8 16h6"/></svg><span>記録</span></button>
+</nav>
+<section class="sheet" id="sheet-todo" aria-label="やること"><div class="hd"><h2>やること</h2><span class="sub">いまの状態から</span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="todoList"></div></section>
+<section class="sheet" id="sheet-tank" aria-label="水槽の様子"><div class="hd"><h2>水槽の様子</h2><span class="sub" id="tankSub"></span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="tankBody"></div></section>
+<section class="sheet" id="sheet-shop" aria-label="お店"><div class="hd"><h2>お店</h2><span class="sub" id="shopSub"></span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="shopBody"></div></section>
+<section class="sheet" id="sheet-rec" aria-label="記録"><div class="hd"><button class="back" id="recBack" data-a="recview" data-id="" hidden aria-label="戻る">‹</button><h2 id="recTitle">記録</h2><span class="sub" id="recSub">たまに見るもの</span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="recBody"></div></section>
+<button class="wchip" id="wchip" hidden data-a="watermenu">水槽の作業 …</button>
+<div class="rotate" id="rotate" hidden><div class="ph"><i></i></div><p>横向きにすると水槽が大きく見えます</p><button class="btn" data-a="rotateok">このままで</button></div>
+<div class="smenu" id="smenu" hidden role="menu"></div>
+<div class="toast" id="toast" hidden></div>
+<div class="tipcard" id="tipcard" hidden role="status" aria-live="polite"></div>
+<div class="tipcard alertcard" id="alertcard" hidden role="alert"></div>
+<div class="picker" id="picker" hidden role="dialog" aria-label="植える作物を選ぶ"></div>

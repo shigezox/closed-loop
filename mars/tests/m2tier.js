@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'..','mars.html')+'');await p.waitForTimeout(600);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
+await p.evaluate(()=>{setSpeed(0);});
+const sc=async(x,y)=>await p.evaluate(([x,y])=>{const r=cv.getBoundingClientRect();const TW=W+2*VIEW.mx, TH=H+VIEW.my+VIEW.myB;return [r.left+(x+VIEW.mx)/TW*r.width, r.top+(y+VIEW.my)/TH*r.height]},[x,y]);
+const tag=await p.evaluate(()=>[BEDS[1].x+BEDS[1].w+23,BEDS[1].y+2]);
+let [px,py]=await sc(...tag);await p.mouse.click(px,py);await p.waitForTimeout(300);
+const t1=await p.evaluate(()=>document.getElementById('smenu').textContent.slice(0,80));
+await p.click('#smenu [data-a=tierplant][data-id=basil]');await p.waitForTimeout(300);
+const n=await p.evaluate(()=>S.plants.slice(4,8).filter(p=>p&&p.sp==='basil').length);
+await p.evaluate(()=>{S.plants.slice(4,8).forEach(p=>p.g=1.0);});
+[px,py]=await sc(...tag);await p.mouse.click(px,py);await p.waitForTimeout(300);
+const t2=await p.evaluate(()=>document.getElementById('smenu').textContent.slice(0,60));
+await p.click('#smenu [data-a=tierharvest]');await p.waitForTimeout(300);
+const n2=await p.evaluate(()=>[S.plants.slice(4,8).filter(Boolean).length,S.galley.veg]);
+// pan by drag
+const l0=await p.evaluate(()=>VIEW.left);await p.mouse.move(640,300);await p.mouse.down();await p.mouse.move(400,300,{steps:6});await p.mouse.up();await p.waitForTimeout(200);const l1=await p.evaluate(()=>VIEW.left);
+await p.screenshot({path:'m2_pan.png'});
+await p.setViewportSize({width:844,height:390});await p.waitForTimeout(600);await p.screenshot({path:'m2_phone.png'});
+console.log(JSON.stringify({errs,t1,n,t2,n2,pan:[l0,l1]}));await b.close()})();

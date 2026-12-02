@@ -1,0 +1,14026 @@
+[
+{
+"id": 0,
+"ja": "開業支援金 ¥10,000 とアンモニア試薬5回分が届きました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1,
+"ja": "窓辺に40L水槽・ポンプ・ハイドロコーンの栽培ベッドを組みました（スターター一式 約¥15,000）。金魚4匹とレタス苗2株から始めます。家庭用のうちは趣味なので、毎月1日に小遣い¥30,000が入ります。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 2,
+"ja": "立ち上げ直後の水槽には、アンモニアを分解するバクテリアがまだほとんどいません。餌は少なめに。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 3,
+"ja": "問題が起きたので実時間に戻しました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 4,
+"ja": "<div class=\"lb\">{0}</div><p>{1}</p><div class=\"row\"><button class=\"btn\" data-a=\"alertclose\">閉じる</button><button class=\"btn primary\" data-a=\"alertgo\">閉じて再開</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 5,
+"ja": "。",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 6,
+"ja": "<div class=\"lb\">豆知識</div><div class=\"tt\">{0}</div><p>{1}</p><div class=\"row\"><button class=\"btn\" data-a=\"tip\" data-id=\"{2}\">詳しく</button><button class=\"btn\" data-a=\"tipclose\">閉じる</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 7,
+"ja": "餌をひとつまみ（0.2g）",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 8,
+"ja": "餌を3つまみ（0.6g）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9,
+"ja": "どっさり5g！",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 10,
+"ja": "試験紙で測りました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 11,
+"ja": "アンモニアを測りました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 12,
+"ja": "鉄を測りました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 13,
+"ja": "足し水しました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 14,
+"ja": "水を1/4換えました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 15,
+"ja": "底のフンを吸い出しました（水も1割入れ替え）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 16,
+"ja": "野菜くずを入れました。ミミズが食べて堆肥になります",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 17,
+"ja": "ミミズ堆肥50gをベッドにまきました（カリウム・鉄・微量要素）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 18,
+"ja": "炭酸カリウムを1g入れました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 19,
+"ja": "鉄キレートを0.4g入れました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 20,
+"ja": "葉に鉄をスプレーしました（3日ほど効きます）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 21,
+"ja": "硝化菌スターターを入れました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 22,
+"ja": "アブラムシを手で取りました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 23,
+"ja": "トマトの花を揺らして受粉させました（2日間有効）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 24,
+"ja": "死骸を回収しました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 25,
+"ja": "株をタップするとアブラムシを取れます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 26,
+"ja": "卵を隔離ケースに移しました。親に食べられずに孵ります",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 27,
+"ja": "の苗を植えました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 28,
+"ja": "抜きました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 29,
+"ja": "アルバイトは週{0}回（月〜{1}の10時）に来てもらうことにしました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 30,
+"ja": "給餌器に餌を補充しました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 31,
+"ja": "最初からやり直しました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 32,
+"ja": "アルバイトをしばらく休みにしました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 33,
+"ja": "アルバイトにまた毎日来てもらうことにしました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 34,
+"ja": "テスト用に ¥100,000 を受け取りました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 35,
+"ja": "¥100,000 を足しました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 36,
+"ja": "コードを選択しました。「コピー」してください。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 37,
+"ja": "引き継ぎコードをコピーしました",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 38,
+"ja": "引き継ぎました。実時間で進んでいます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 39,
+"ja": "コードを読めませんでした。最初から最後まで全部貼ってください。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 40,
+"ja": "{0}時間前",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 41,
+"ja": "{0}日前",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 42,
+"ja": "晴れ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 43,
+"ja": "くもり",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 44,
+"ja": "雨",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 45,
+"ja": "台風",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 46,
+"ja": "{0}年目 {1}/{2} {3}時 {4}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 47,
+"ja": "今日 {0}¥{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 48,
+"ja": "{0}cm水槽・{1}L",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 49,
+"ja": "所持金 {0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 50,
+"ja": "帳簿",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 51,
+"ja": "売上・小遣い・出費",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 52,
+"ja": "出来事",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 53,
+"ja": "新しい順",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 54,
+"ja": "目標とこの先",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 55,
+"ja": "豆知識",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 56,
+"ja": "用語と仕組み",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 57,
+"ja": "別の端末へ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 58,
+"ja": "引き継ぎコード",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 59,
+"ja": "設定",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 60,
+"ja": "記録",
+"files": [
+"ui.js",
+"body.html"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 61,
+"ja": "たまに見るもの",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 62,
+"ja": "死んだ魚を回収する",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 63,
+"ja": "放っておくとアンモニアが急増します",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 64,
+"ja": "回収",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 65,
+"ja": "ポンプが壊れている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 66,
+"ja": "ベッドに水が行かず、作物がしおれます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 67,
+"ja": "お店へ",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 68,
+"ja": "卵を隔離する",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 69,
+"ja": "約{0}個。親が食べてしまう前に",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 70,
+"ja": "隔離",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 71,
+"ja": "亜硝酸 {0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 72,
+"ja": "魚に危ない値。水を換えると薄まります",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 73,
+"ja": "水換え",
+"files": [
+"ui.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 74,
+"ja": "餌をやる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 75,
+"ja": "今日はまだ {0}g（1日の目安 {1}g）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 76,
+"ja": "ひとつまみ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 77,
+"ja": "給餌器に餌を補充する",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 78,
+"ja": "残り {0}g（あと約{1}日）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 79,
+"ja": "補充",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 80,
+"ja": "給餌器の1回{0}gでは足りない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 81,
+"ja": "今の魚には1回 約{0}g 必要",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 82,
+"ja": "{0}株が収穫どき",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 83,
+"ja": "{0}：今売ると 約¥{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 84,
+"ja": "収穫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 85,
+"ja": "アブラムシ（{0}）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 86,
+"ja": "株をタップすると手で取れます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 87,
+"ja": "株へ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 88,
+"ja": "{0}日間 水を測っていない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 89,
+"ja": "まだ水を測っていない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 90,
+"ja": "pH・KH・亜硝酸・硝酸が分かります",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 91,
+"ja": "試験紙で測る",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 92,
+"ja": "試験紙を買う",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 93,
+"ja": "pHが落ちている（{0}）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 94,
+"ja": "KHが尽きかけている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 95,
+"ja": "菌がアンモニアを分解するたびにKH（クッション）が減り、無くなるとpHが急落します",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 96,
+"ja": "炭酸カリウム1g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 97,
+"ja": "カキ殻を買う",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 98,
+"ja": "KHが薄くなってきた",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 99,
+"ja": "KH {0}°。カキ殻を沈めておくと、pHが7を切ったときだけ溶けて支えます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 100,
+"ja": "水位が下がっている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 101,
+"ja": "{0}L 足りません",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 102,
+"ja": "足し水",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 103,
+"ja": "ミミズ堆肥が {0}g できた",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 104,
+"ja": "ベッドにまくとカリウムと鉄が補えます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 105,
+"ja": "まく",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 106,
+"ja": "ミミズに野菜くずを",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 107,
+"ja": "餌が切れるとミミズが減ります（1日1回）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 108,
+"ja": "入れる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 109,
+"ja": "底に食べ残しが溜まっている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 110,
+"ja": "底にフンが溜まっている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 111,
+"ja": "フン{0}g・食べ残し{1}g。腐るとアンモニアに",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 112,
+"ja": "吸い出す",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 113,
+"ja": "プロホースを買う",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 114,
+"ja": "ベッドに空きがある",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 115,
+"ja": "苗を植えると約40日で収穫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 116,
+"ja": "植える",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 117,
+"ja": "餌の在庫が少ない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 118,
+"ja": "残り {0}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 119,
+"ja": "餌を買う",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 120,
+"ja": "ティラピアに水が冷たい",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 121,
+"ja": "{0}℃。12℃を切ると死にます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 122,
+"ja": "ヒーターを買う",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 123,
+"ja": "<p class=\"empty\">いまやることはありません。早送りで日を進めるか、水槽を眺めましょう。</p>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 124,
+"ja": "<details class=\"tip\" style=\"margin-top:8px\"><summary>詳しい診断を見る</summary>{0}{1}</details>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 125,
+"ja": "<div class=\"status\">{0}</div>\n  <h2>作物（ハイドロコーン {1}L・{2}株）</h2><div class=\"slots\">{3}</div>\n  <h2 id=\"equipSec\">設備</h2>{4}{5}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 126,
+"ja": "おすすめ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 127,
+"ja": "消耗品",
+"files": [
+"ui.js",
+"sim.js",
+"marsecon.js"
+],
+"n": 18,
+"tpl": false
+},
+{
+"id": 128,
+"ja": "餌と消耗品",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 129,
+"ja": "機材",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 26,
+"tpl": false
+},
+{
+"id": 130,
+"ja": "生き物",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 6,
+"tpl": false
+},
+{
+"id": 131,
+"ja": "魚と苗",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 132,
+"ja": "販路",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 5,
+"tpl": false
+},
+{
+"id": 133,
+"ja": "販路と人手",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 134,
+"ja": "<div class=\"reco\">いまのおすすめ</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 135,
+"ja": "<div class=\"reco\" style=\"margin-top:6px\">すべて</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 136,
+"ja": "拡張",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 6,
+"tpl": false
+},
+{
+"id": 137,
+"ja": "人手",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 138,
+"ja": "<div class=\"item\"><div class=\"tx\"><b>錦鯉／チョウザメ</b><div class=\"w\">家庭の水槽には大きすぎます。段階②「ハウス」の1トン水槽から。</div></div></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 139,
+"ja": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>帳簿</b><span>{0}・小遣い 毎月¥{1}</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>出来事</b><span>{2}</span></button>\n    <button data-a=\"recview\" data-id=\"goal\"><b>目標とこの先</b><span>{3}/{4} 達成</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>豆知識</b><span>用語と仕組み {5}項目</span></button>\n    <button data-a=\"recview\" data-id=\"xfer\"><b>別の端末へ</b><span>引き継ぎコード</span></button>\n    <button data-a=\"recview\" data-id=\"set\"><b>設定</b><span>音 {6}・自動停止 {7}</span></button>\n  </div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 140,
+"ja": "<div class=\"xfer\"><p class=\"fine\">「コードをコピー」で今のデータを文字にします。別の端末でこのページを開き、下の欄に貼って「読み込む」を押すと続きから遊べます。</p>\n    <div class=\"row2\"><button class=\"btn\" data-a=\"xcopy\">コードをコピー</button><button class=\"btn\" data-a=\"xload\">読み込む</button></div>\n    <textarea id=\"xcode\" rows=\"3\" placeholder=\"ここに引き継ぎコードを貼る\" aria-label=\"引き継ぎコード\"></textarea></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 141,
+"ja": "<div class=\"set\"><label>効果音</label><button class=\"btn\" data-a=\"snd\">{0}</button></div>\n    <div class=\"set\"><label>悪い出来事が起きたら実時間に戻す</label><button class=\"btn\" data-a=\"autop\">{1}</button></div>\n    <p class=\"fine\">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 142,
+"ja": "<text x=\"4\" y=\"33\" font-size=\"8\" fill=\"var(--mute)\">クッション（酸を受け止める）</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 143,
+"ja": "<text x=\"4\" y=\"20\" font-size=\"10\" fill=\"var(--mute)\">いない</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 144,
+"ja": "<rect x=\"4\" y=\"10\" width=\"{0}\" height=\"10\" rx=\"3\" fill=\"var(--line)\"/>\n    <rect x=\"4\" y=\"10\" width=\"{1}\" height=\"10\" rx=\"3\" fill=\"var(--sun)\"/>\n    <rect x=\"{2}\" y=\"10\" width=\"{3}\" height=\"10\" fill=\"var(--led)\"/>\n    <line x1=\"{4}\" x2=\"{5}\" y1=\"7\" y2=\"23\" stroke=\"var(--ink)\" stroke-dasharray=\"2 2\"/>\n    <text x=\"4\" y=\"32\" font-size=\"8\" fill=\"var(--mute)\">窓</text><text x=\"{6}\" y=\"32\" font-size=\"8\" fill=\"var(--mute)\">レタスに十分</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 145,
+"ja": "<path d=\"M6 6 h24 l2 24 h-28 z\" fill=\"var(--bg)\" stroke=\"var(--line)\"/>\n    <path d=\"M{0} {1} h{2} l{3} {4} h-28 z\" fill=\"#c9893f\"/>\n    <line x1=\"40\" x2=\"94\" y1=\"29\" y2=\"29\" stroke=\"var(--line)\"/>{5}\n    <text x=\"40\" y=\"9\" font-size=\"8\" fill=\"var(--mute)\">水中の食べ残し</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 146,
+"ja": "よい",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 147,
+"ja": "注意",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 148,
+"ja": "危ない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 149,
+"ja": "<span class=\"sk\">{0}{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 150,
+"ja": "説明",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 151,
+"ja": "<div class=\"sr\"><!-- 未測定 -->{0}<span class=\"unkt\">まだ測っていません</span><button class=\"meas\" data-a=\"{1}\">測る</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 152,
+"ja": "硝酸",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 153,
+"ja": "肥料が足りない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 154,
+"ja": "ちょうどよい",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 155,
+"ja": "多め",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 156,
+"ja": "魚に多すぎ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 157,
+"ja": "KH（緩衝力）",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 158,
+"ja": "pHが落ちやすい",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 159,
+"ja": "高め",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 160,
+"ja": "亜硝酸",
+"files": [
+"ui.js"
+],
+"n": 5,
+"tpl": false
+},
+{
+"id": 161,
+"ja": "アンモニア",
+"files": [
+"ui.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 162,
+"ja": "出ていない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 163,
+"ja": "少し",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 164,
+"ja": "魚に負担",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 165,
+"ja": "魚に危険",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 166,
+"ja": "<div class=\"sr {0}{1}\" title=\"{2}{3}\">{4}{5}<span class=\"sv\">{6}{7}{8}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 167,
+"ja": "温度",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 168,
+"ja": "水温",
+"files": [
+"ui.js",
+"tips.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 169,
+"ja": "室温",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 170,
+"ja": "外気",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 171,
+"ja": "水質",
+"files": [
+"ui.js"
+],
+"n": 5,
+"tpl": false
+},
+{
+"id": 172,
+"ja": "pH（計器）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 173,
+"ja": "pH <small>計器</small>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 174,
+"ja": "？",
+"files": [
+"ui.js"
+],
+"n": 6,
+"tpl": false
+},
+{
+"id": 175,
+"ja": "鉄",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 176,
+"ja": "硝化菌",
+"files": [
+"ui.js"
+],
+"n": 5,
+"tpl": false
+},
+{
+"id": 177,
+"ja": "待機",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 178,
+"ja": "十分",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 179,
+"ja": "育成中",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 180,
+"ja": "魚",
+"files": [
+"ui.js",
+"tips.js"
+],
+"n": 21,
+"tpl": false
+},
+{
+"id": 181,
+"ja": "匹",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 182,
+"ja": "魚の元気",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 183,
+"ja": "魚の重さ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 184,
+"ja": "{0}<small>平均{1}g</small>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 185,
+"ja": "総重量",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 186,
+"ja": "ベッド・在庫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 187,
+"ja": "光（ベッド）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 188,
+"ja": "光",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 189,
+"ja": "餌の在庫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 190,
+"ja": "餌",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 191,
+"ja": "<button class=\"linkb\" data-a=\"tip\" data-id=\"{0}\">詳しく</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 192,
+"ja": "<div>{0}</div><button class=\"diagbtn\" data-a=\"diag\" aria-expanded=\"{1}\">{2}</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 193,
+"ja": "まだ測っていない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 194,
+"ja": "硝酸が多い",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 195,
+"ja": "（{0}日前の値）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 196,
+"ja": "・",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 197,
+"ja": "が危険",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 198,
+"ja": "に注意",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 199,
+"ja": "安定",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 200,
+"ja": "（アンモニアは未測定）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 201,
+"ja": "酸素",
+"files": [
+"ui.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 202,
+"ja": "魚がいない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 203,
+"ja": "鼻上げしている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 204,
+"ja": "魚が少し息苦しそう",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 205,
+"ja": "魚は落ち着いている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 206,
+"ja": "（エア{0}）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 207,
+"ja": "（エアなし）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 208,
+"ja": "ろ過の余力",
+"files": [
+"ui.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 209,
+"ja": "負荷なし",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 210,
+"ja": "足りない（{0}%）魚が多すぎる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 211,
+"ja": "ぎりぎり（{0}%）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 212,
+"ja": "余裕あり（{0}%）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 213,
+"ja": "<span style=\"color:#9a6a2a\">■茶＝ニトロソモナス（アンモニア→亜硝酸） {0}%</span>　<span style=\"color:#7a4fb8\">■紫＝ニトロスピラ（亜硝酸→硝酸） {1}%</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 214,
+"ja": "お腹を空かせている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 215,
+"ja": "餌が多すぎ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 216,
+"ja": "過密",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 217,
+"ja": "{0}匹{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 218,
+"ja": " : ''}・合計{0}g・平均{1}g・元気{2}・一番大きい{3} {4}cm（{5}g）・1Lあたり{6}g{7}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 219,
+"ja": " : ''}{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 220,
+"ja": "いない（作物の肥料が作られない）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 221,
+"ja": "作物",
+"files": [
+"ui.js",
+"tips.js"
+],
+"n": 16,
+"tpl": false
+},
+{
+"id": 222,
+"ja": "空き{0}株",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 223,
+"ja": "{0}/{1}株{2}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 224,
+"ja": " : ''}・",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 225,
+"ja": "育ちを止めている原因：{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 226,
+"ja": "よく育っている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 227,
+"ja": "（今日の光 {0} mol）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 228,
+"ja": "{0}℃・1か月後の外の平均 約{1}℃",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 229,
+"ja": "（ヒーターが要りそう）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 230,
+"ja": "（冷却ファンが要りそう）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 231,
+"ja": "お金",
+"files": [
+"ui.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 232,
+"ja": "電気代 1日約{0}円（月{1}円ペース）・売上累計 {2}・評判{3}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 233,
+"ja": "透明度",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 234,
+"ja": "錆色（鉄釘の錆。水換えで薄まる）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 235,
+"ja": "白く濁っている（漂う細菌が増えすぎ）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 236,
+"ja": "・緑がかっている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 237,
+"ja": "緑色（アオコ。窓の光と硝酸で増える）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 238,
+"ja": "澄んでいる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 239,
+"ja": "{0}/{1} {2}時",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 240,
+"ja": "人型ロボットが作業中（8・9・10・17時）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 241,
+"ja": "アルバイトは休み中（設備と設定で呼び戻せます）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 242,
+"ja": "アルバイトが毎日10時に来ます{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 243,
+"ja": "餌あと{0}日",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 244,
+"ja": "試験紙{0}枚",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 245,
+"ja": "カルキ抜き{0}回",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 246,
+"ja": "在庫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 247,
+"ja": "餌はあと{0}分",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 248,
+"ja": "<div class=\"zones\"><div class=\"zhint\">ストライクゾーン：濃い色＝いちばん好き／薄い色＝我慢できる／点線＝全員の重なる所</div>{0}{1}{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 249,
+"ja": "<div class=\"phz\"><div class=\"phzh\">餌のストライクゾーン（1日あたり）</div><div class=\"fzctl\"><span class=\"fzl\">魚がいません。給餌器の餌はすべて腐ります。</span><button class=\"btn\" data-a=\"feederAuto\">{0}</button>{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 250,
+"ja": "1回の量を減らす",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 251,
+"ja": "1回の量を増やす",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 252,
+"ja": "寒くて食べない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 253,
+"ja": "植えていない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 254,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--ink)\">ちょうどいい：1日 {2}〜{3}g（ひとつまみ0.2gで約{4}〜{5}回）</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 255,
+"ja": "菌が育つまで餌は控えめに",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 256,
+"ja": "作物が多くて魚の餌だけでは肥料が足りない",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 257,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--warn)\">全員ちょうどいい量がない：{2}</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 258,
+"ja": "昨日 {0}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 259,
+"ja": "今日 {0}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 260,
+"ja": "魚が食べない水温です",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 261,
+"ja": "<b class=\"ng\">多すぎ</b>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 262,
+"ja": "<b class=\"ng\">菌が追いつかない</b>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 263,
+"ja": "<b class=\"mid\">少なめ</b>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 264,
+"ja": "<b class=\"ok\">ちょうどいい</b>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 265,
+"ja": "<div class=\"fzctl\"><span class=\"fzl\"><i class=\"sw\"></i>給餌器の設定 1日 {0}g {1}　残り{2}g</span>\n      <button class=\"btn\" data-a=\"feederAuto\">{3}</button>\n      {4}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 266,
+"ja": "<div class=\"fzctl\"><span class=\"fzl\">手でやるときは、ちょうどいい範囲に入るまで「ひとつまみ」を押す</span><button class=\"btn\" data-a=\"feed1\">ひとつまみ（0.2g）</button><span class=\"fine\">自動給餌器を買うと、ここで量を決められます</span></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 267,
+"ja": "<div class=\"phz\"><div class=\"phzh\">餌のストライクゾーン（1日あたり）</div>\n    <svg viewBox=\"0 -14 340 {0}\" width=\"100%\" role=\"img\" aria-label=\"1日にあげる餌の量について、魚・菌・作物それぞれのちょうどいい範囲と、今日と昨日にあげた量\">{1}</svg>{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 268,
+"ja": "全員が好き",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 269,
+"ja": "妥協ゾーン",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 270,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--ink)\">{2} {3}〜{4}℃</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 271,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--bad)\">全員が我慢できる水温がない組み合わせ</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 272,
+"ja": "<text x=\"{0}\" y=\"8\" font-size=\"10\" text-anchor=\"middle\" fill=\"var(--bad)\">今 {1}℃</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 273,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9\" text-anchor=\"middle\" fill=\"#3f8f3a\">作物 {2}℃</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 274,
+"ja": "<div class=\"phz\"><div class=\"phzh\">温度のストライクゾーン <small class=\"fine\">＊作物は「気温6：水温4」で感じる温度（緑の点線）</small></div>\n    <svg viewBox=\"0 0 340 {0}\" width=\"100%\" role=\"img\" aria-label=\"魚・硝化菌・作物それぞれの好きな水温の範囲と、いまの水温\">{1}</svg></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 275,
+"ja": "ティラピア",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 276,
+"ja": "金魚",
+"files": [
+"ui.js",
+"sim.js",
+"tips.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 277,
+"ja": "6.5を切ると働きが鈍る",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 278,
+"ja": "<text x=\"{0}\" y=\"{1}\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"var(--ink)\">妥協ゾーン 6.8〜7.0</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 279,
+"ja": "<text x=\"{0}\" y=\"8\" font-size=\"10\" text-anchor=\"middle\" fill=\"var(--bad)\">今 {1}</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 280,
+"ja": "<div class=\"phz\"><div class=\"phzh\">pHのストライクゾーン</div>\n    <svg viewBox=\"0 0 340 {0}\" width=\"100%\" role=\"img\" aria-label=\"魚・硝化菌・作物それぞれの好きなpHの範囲と、いまのpH\">{1}</svg></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 281,
+"ja": "<p class=\"fine\">計器の名前や「詳しく」を押しても、ここに飛べます。</p>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 282,
+"ja": "死骸が沈んでいます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 283,
+"ja": "放っておくと腐ってアンモニアが急増します。「死骸を回収」を。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 284,
+"ja": "ポンプが止まっています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 285,
+"ja": "ベッドに水が回らず、作物もバクテリアも弱ります。ショップで買い直しを。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 286,
+"ja": "停電中。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 287,
+"ja": "ポンプもエアも止まっています。魚の酸素と作物の水切れに注意。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 288,
+"ja": "水位が下がっています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 289,
+"ja": "蒸発した分を「足し水」で戻しましょう（カルキ抜きを忘れずに）。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 290,
+"ja": "金魚が水面で口をパクパクさせています（鼻上げ）。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 291,
+"ja": "酸素不足です。エアポンプを入れるか、食べ残しを減らしましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 292,
+"ja": "金魚が卵を産みました！",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 293,
+"ja": "金魚の親は自分の卵を食べてしまいます。「卵を隔離する」で隔離ケースに移すと、たくさん孵ります。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 294,
+"ja": "ティラピアには寒すぎます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 295,
+"ja": "熱帯の魚なので、16℃を下回ると食べなくなり、12℃を切ると死にます。ヒーターを24℃以上に。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 296,
+"ja": "ティラピアのオスが金魚を追い回しています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 297,
+"ja": "縄張り意識の強いオスに、金魚がヒレをかじられて弱っていきます。ウィローモスで逃げ場を作るか、オスを売るか、金魚を減らしましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 298,
+"ja": "過密です。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 299,
+"ja": "魚が多すぎて、バクテリアも酸素も追いつかなくなります。大きい魚を売るか、小さい魚を間引きましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 300,
+"ja": "白点病が出ています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 301,
+"ja": "ヒーターを28℃に設定すると白点虫が早く離れて治りやすくなります。治療の進み {0}%",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 302,
+"ja": "水が白く濁っています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 303,
+"ja": "有機物（食べ残し・フン）に対して、ろ材に住む菌がまだ育っていないと、水中を漂う細菌が一気に増えて白く濁ります。餌を減らせば数日で澄みます。水換えで一時的に薄まりますが、換えすぎると立ち上げが遅れます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 304,
+"ja": "水が緑色です（アオコ）。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 305,
+"ja": "窓の光が水槽に当たり、硝酸を肥料に植物プランクトンが増えています。昼は酸素を出しますが、夜は酸素を使うので明け方に酸欠になりがち。水槽に光を当てない工夫を。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 306,
+"ja": "自動給餌器が空です。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 307,
+"ja": "「給餌器に餌を補充」を押してください。アルバイトやロボットがいれば、来たときに補充してくれます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 308,
+"ja": "自動給餌器の1回{0}gでは足りません。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 309,
+"ja": "魚が大きくなり、今は1回 約{0}g 必要です。小型の給餌器は1回{1}gが上限なので、魚が痩せていきます。池用の大型給餌器にするか、餌袋から手で足しましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 310,
+"ja": "自動給餌の量が多すぎます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 311,
+"ja": "今の魚と水温なら1回 約{0}g で足ります（設定は{1}g）。食べ残しが腐ってアンモニアと亜硝酸のもとになります。「設備と設定」で減らすか、「おまかせ」にしましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 312,
+"ja": "魚がいないのに自動給餌器が動いています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 313,
+"ja": "餌が全部腐ります。魚を入れるまで「設備と設定」で量を減らすか、おまかせにしましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 314,
+"ja": "ろ過が追いつかなくなりそうです（{0}%）。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 315,
+"ja": "魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 316,
+"ja": "底にフンと食べ残しが溜まっています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 317,
+"ja": "腐るとアンモニアと酸欠のもと。{0}餌は魚が食べきれる量だけに。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 318,
+"ja": "しばらく水を測っていません。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 319,
+"ja": "「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 320,
+"ja": "pHが低い（{0}・KH {1}）→ 炭酸カリウムでKHを3〜4に",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 321,
+"ja": "水温が低い（{0}℃）→ ヒーターで24〜26℃に",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 322,
+"ja": "アンモニアが多くて菌が邪魔されている → 餌を減らす",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 323,
+"ja": "食べ残しが多い → 餌を減らす",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 324,
+"ja": "エアポンプがない（菌も酸素が要る）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 325,
+"ja": "魚が危ないので、まず水換え（1/4）を何回か。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 326,
+"ja": "亜硝酸が出ています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 327,
+"ja": "菌の働きを止めている原因：<br>・",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 328,
+"ja": "<br>・",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 329,
+"ja": "立ち上げ中のサインです。亜硝酸を硝酸に変える菌が育つまでもう少し。餌を控えめに。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 330,
+"ja": "pHが下がっています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 331,
+"ja": "硝化菌はアンモニアを分解するたびに水の緩衝力（KH）を使います。炭酸カリウムで戻しましょう（入れすぎると今度はアンモニアの毒性が上がります）。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 332,
+"ja": "毎回が大変なら、カキ殻を沈めておくか、pHコントローラーで自動化できます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 333,
+"ja": "pHが高めです。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 334,
+"ja": "pHが高いとアンモニアの毒性が上がり、作物は鉄を吸いにくくなります。炭酸カリウムは控えましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 335,
+"ja": "葉が黄色くなっています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 336,
+"ja": "鉄不足です。魚の餌だけでは鉄が足りないので、鉄キレートを少し入れましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 337,
+"ja": "アブラムシが付いています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 338,
+"ja": "魚がいるので農薬は使えません。絵の中の株をタップ（クリック）すると、その株の虫を少しずつ取れます。まとめて取るなら「アブラムシを手で取る」、放っておけるのは天敵（アフィパール）です。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 339,
+"ja": "収穫できる{0}があります。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 340,
+"ja": "摘んでもまた伸びてきます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 341,
+"ja": "育ちすぎると、とう立ちして品質が落ちます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 342,
+"ja": "トマトが熟しています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 343,
+"ja": "8日ほどで落ちてしまうので早めに収穫を。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 344,
+"ja": "トマトの花が咲いています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 345,
+"ja": "室内にはハチがいないので、花を揺らして受粉させないと実が付きにくいです。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 346,
+"ja": "水が冷たく、金魚はほとんど食べません。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 347,
+"ja": "餌は控えめに。食べ残しは腐ります。レタスは寒さに強いですが、光が足りないと育ちません。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 348,
+"ja": "硝酸が溜まりすぎています。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 349,
+"ja": "魚の出す肥料に対して、作物の吸う量が足りません。作物を増やす・魚を減らす・水換えで薄める、のどれかを。作物が育っていないなら、総合診断の「育ちを止めている原因」（鉄・光・水温など）を見てください。400mg/Lを超えると魚が弱り始めます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 350,
+"ja": "硝酸（作物の肥料）が少なめです。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 351,
+"ja": "魚が少ないと作物は育ちません。魚を増やすか、餌を少し増やしましょう。ただし増やしすぎるとバクテリアが追いつきません。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 352,
+"ja": "立ち上げ中。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 353,
+"ja": "餌は1日に2〜3つまみ。数日おきに水を測って、亜硝酸が出て、やがて消えるまで待ちましょう。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 354,
+"ja": "順調です。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 355,
+"ja": "時間を早めて育てましょう。<br>今日の豆知識「{0}」{1}。<button class=\"linkb\" data-a=\"tip\" data-id=\"{2}\">続き</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 356,
+"ja": "死骸を回収",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 357,
+"ja": "急いで",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 358,
+"ja": "餌をひとつまみ",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 359,
+"ja": "0.2g・在庫{0}g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 360,
+"ja": "給餌器に餌を補充",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 361,
+"ja": "残り {0}/{1}g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 362,
+"ja": "残り{0}枚",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 363,
+"ja": "鉄を測る",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 364,
+"ja": "残り{0}回",
+"files": [
+"ui.js"
+],
+"n": 4,
+"tpl": true
+},
+{
+"id": 365,
+"ja": "アンモニアを測る",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 366,
+"ja": "{0}L・カルキ抜き{1}回",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 367,
+"ja": "水換え（1/4）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 368,
+"ja": "アンモニア・亜硝酸を薄める",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 369,
+"ja": "炭酸カリウム 1g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 370,
+"ja": "KH+1・残り{0}g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 371,
+"ja": "鉄キレート 0.4g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 372,
+"ja": "残り{0}g",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 373,
+"ja": "葉面散布（鉄）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 374,
+"ja": "残り{0}回・黄色い葉の応急処置",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 375,
+"ja": "硝化菌スターター",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 376,
+"ja": "残り{0}本",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 377,
+"ja": "アブラムシを手で取る",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 378,
+"ja": "あと{0}時間",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 379,
+"ja": "付いている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 380,
+"ja": "見回り",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 381,
+"ja": "トマトを受粉させる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 382,
+"ja": "有効あと{0}日",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 383,
+"ja": "花を揺らす",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 384,
+"ja": "約{0}個・親が食べる前に",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 385,
+"ja": "魚を売る",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 386,
+"ja": "出荷サイズ {0}匹（約¥{1}）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 387,
+"ja": "1匹ずつ選べる・小さい魚は安い",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 388,
+"ja": "小さい魚を間引く",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 389,
+"ja": "2g未満の稚魚 {0}匹",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": true
+},
+{
+"id": 390,
+"ja": "<div class=\"slot\"><div class=\"nm\">空き</div><div class=\"meta\">ハイドロコーンに苗を挿す</div>\n      <div class=\"row\"><button class=\"btn primary\" data-a=\"picker\" data-i=\"{0}\">作物を選んで植える</button></div></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 391,
+"ja": "生育 {0}%・品質 {1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 392,
+"ja": "実 {0}・熟 {1}・品質 {2}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 393,
+"ja": "・摘みどき",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 394,
+"ja": "アブラムシ",
+"files": [
+"ui.js",
+"gfx.js",
+"tips.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 395,
+"ja": "葉が黄色",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 396,
+"ja": "とう立ち",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 397,
+"ja": "暑すぎ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 398,
+"ja": "寒すぎ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 399,
+"ja": "弱っている",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 400,
+"ja": "今売ると 約¥{0}（{1}個）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 401,
+"ja": "熟したら1個 約¥{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 402,
+"ja": "今売ると 約¥{0}{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 403,
+"ja": "育つと 約¥{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 404,
+"ja": "<div class=\"slot\"><div class=\"nm\">{0}</div><div class=\"bar\"><i style=\"width:{1}%\"></i></div>\n      <div class=\"meta\">{2}{3}</div>\n      <div class=\"meta price\">{4}</div>\n      <div class=\"row\"><button class=\"btn\" data-a=\"harvest\" data-i=\"{5}\" {6}>収穫</button>\n      <button class=\"btn\" data-a=\"uproot\" data-i=\"{7}\">{8}</button>{9}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 405,
+"ja": "<dl class=\"feat\"><dt>水温</dt><dd>{0}</dd><dt>pH</dt><dd>{1}〜{2}（{3}〜{4}）{5}</dd><dt>育ち</dt><dd>{6}</dd><dt>売れる</dt><dd>{7}</dd><dt>繁殖</dt><dd>{8}</dd></dl><div class=\"w\">{9}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 406,
+"ja": "<div class=\"frow {0}\"><span class=\"fn\">{1}<small>{2}{3}{4}</small></span><span class=\"fw\">{5}g・{6}cm</span><span class=\"fp\">¥{7}<small>{8}</small></span><button class=\"btn\" data-a=\"sellone\" data-id=\"{9}\" {10}>売る</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 407,
+"ja": "<div class=\"pk-head\"><b>魚を売る</b><span>出荷サイズ：金魚40g・ティラピア250g以上。小さい魚は安く、稚魚は稚魚の値段です</span><button class=\"btn\" data-a=\"pickclose\">閉じる</button></div>\n    <div class=\"frow head\"><span class=\"fn\">{0}匹</span><span class=\"fw\">合計 {1}g</span><span class=\"fp\"></span>{2}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 408,
+"ja": " : '<span class=\"fine\">出荷サイズの魚はまだいません</span>'}</div>\n    <div class=\"flist\">{0}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 409,
+"ja": "<div class=\"pk-head\"><b>アルバイトは週に何回？</b><span>時給¥{0}・1回あたり最低1時間。月曜から数えてその日数、10時に来ます</span></div>\n    <div class=\"row2\" style=\"padding:10px 12px 14px;gap:8px;flex-wrap:wrap\">{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 410,
+"ja": "一株丸ごと収穫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 411,
+"ja": "摘んでもまた伸びる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 412,
+"ja": "実を何度も収穫",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 413,
+"ja": "1個 約¥{0}（ご近所）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 414,
+"ja": "1回 約¥{0}（ご近所）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 415,
+"ja": "<div class=\"pcard\"><div class=\"ph\"><b>{0}</b><span>{1}</span></div>\n      <dl class=\"feat\"><dt>収穫まで</dt><dd>約{2}日〜（LEDあり・適温のとき）</dd><dt>売値</dt><dd>{3}</dd>\n      <dt>好きな水温</dt><dd>{4}〜{5}℃（{6}〜{7}℃）　今の水温 {8}</dd>\n      <dt>好きなpH</dt><dd>{9}〜{10}（{11}〜{12}）{13}{14}</dd>\n      <dt>光</dt><dd>1日 {15} mol ほど{16}</dd></dl>\n      <div class=\"w\">{17}</div>\n      <button class=\"btn primary\" data-a=\"plantSp\" data-id=\"{18}\" data-i=\"{19}\" {20}>苗を植える ¥{21}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 416,
+"ja": "<div class=\"pk-head\"><b>何を植えますか？</b><span>今の水温 {0}℃・pH {1}</span><button class=\"btn\" data-a=\"pickclose\">閉じる</button></div><div class=\"pk-list\">{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 417,
+"ja": "<span class=\"owned\">設置済み</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 418,
+"ja": "<span class=\"owned\">動いている</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 419,
+"ja": "<span class=\"owned\">引越し済み</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 420,
+"ja": "<span class=\"owned\">準備中</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 421,
+"ja": "<span class=\"owned\">置き場所なし</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 422,
+"ja": "<span class=\"owned\">利用中</span>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 423,
+"ja": "<button class=\"btn\" data-a=\"channel\" data-id=\"{0}\">切り替え</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 424,
+"ja": "<span class=\"pr\">{0}</span><button class=\"btn\" data-a=\"buy\" data-id=\"{1}\" {2}>{3}</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 425,
+"ja": "・在庫 {0}{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 426,
+"ja": "・沈めている {0}握り",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 427,
+"ja": "・活動中 あと{0}日",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 428,
+"ja": "<div class=\"item\">{0}<div class=\"tx\"><b>{1}</b><div class=\"w\">{2}{3}{4}{5}{6}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 429,
+"ja": "<button class=\"btn\" data-a=\"{0}\" data-i=\"{1}\" aria-label=\"{2}\">{3}</button>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 430,
+"ja": "水中ポンプ（エーハイム コンパクトオン 600）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 431,
+"ja": "運転中",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 432,
+"ja": "停止",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 433,
+"ja": "故障",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 434,
+"ja": "<div class=\"set\"><label>エアポンプ {0}（{1}）<br><small class=\"fine\">エアストーン{2}個・空気 約{3}L/分・この水量だと酸素の効き {4}</small></label>{5}<span class=\"num\">{6}%</span>{7}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 435,
+"ja": "ヒーター設定温度 {0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 436,
+"ja": "下げる",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 437,
+"ja": "上げる",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 438,
+"ja": "サーキュレーター（葉に風）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 439,
+"ja": "停電中",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 440,
+"ja": "弱運転・約18W",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 441,
+"ja": "冷却ファンが回り始める温度 {0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 442,
+"ja": " : '（タイマー無し：入は24時間つけっぱなし）'}{0}</label><button class=\"btn\" data-a=\"led\">{1}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 443,
+"ja": "<div class=\"set\"><label>点灯の開始</label>{0}<span class=\"num\">{1}時</span>{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 444,
+"ja": "<div class=\"set\"><label>点灯の終了</label>{0}<span class=\"num\">{1}時</span>{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 445,
+"ja": "<div class=\"set\"><label>菌のルーペ（右上の拡大図）</label><button class=\"btn\" data-a=\"lens\">{0}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 446,
+"ja": "<div class=\"set\"><label>収穫アルバイト（週{0}回・10時・時給¥{1}）これまで {2}{3}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 447,
+"ja": " : ''}</label><span class=\"num\">{0}</span><button class=\"btn\" data-a=\"helper\">{1}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 448,
+"ja": "<div class=\"set\"><label>来てもらう回数（週）</label>{0}<span class=\"num\">週{1}回</span>{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 449,
+"ja": "<div class=\"set\"><label>pHコントローラー（これを切ったら炭酸カリウムを自動で入れる）<br><small class=\"fine\">炭酸カリウムの残り {0}g・これまで{1}g</small></label>{2}<span class=\"num\">pH {3}</span>{4}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 450,
+"ja": "<div class=\"set\"><label>鉄釘（{0}握り・残り約{1}g）{2}</label></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 451,
+"ja": "<div class=\"set\"><label>カキ殻（pHが7を切ると溶けてKHを補う）</label><span class=\"num\">残り {0}g</span></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 452,
+"ja": "<div class=\"set\"><label>アルバイトに朝夕の餌やりも頼む（魚に合わせた量・朝夕1時間ずつ ¥{0}/日）</label><button class=\"btn\" data-a=\"helperFeed\">{1}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 453,
+"ja": "<div class=\"set\"><label>人型ロボット（8・9・10・17時に作業）</label><button class=\"btn\" data-a=\"robot\">{0}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 454,
+"ja": "<div class=\"set\"><label>空いた所に植える作物</label>{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 455,
+"ja": "<div class=\"set\"><label>{0}（8時・17時・1回{1}gまで）残り {2}/{3}g<br><small class=\"fine\">今の魚と水温なら、1回 約{4}g がおすすめ</small></label>\n      <button class=\"btn\" data-a=\"feederAuto\">{5}</button>\n      {6}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 456,
+"ja": "減らす",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 457,
+"ja": "増やす",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 458,
+"ja": "<div class=\"set\"><label>売り先（収穫した物はここで売る）</label>{0}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 459,
+"ja": "<div class=\"set\"><label>今月の電気代（31円/kWh）</label><span class=\"num\">{0}</span></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 460,
+"ja": "<div class=\"set\"><label>悪い出来事が起きたら実時間に戻す</label><button class=\"btn\" data-a=\"autop\">{0}</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 461,
+"ja": "<div class=\"set\"><label>これまで：売上 {0}・収穫 {1}回・電気代 {2}・死なせた魚 {3}匹</label></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 462,
+"ja": "<div class=\"set\"><label>テスト用：お金を足す{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 463,
+"ja": " : ''}</label><button class=\"btn\" data-a=\"cheat\">¥100,000 もらう</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 464,
+"ja": "<div class=\"set confirm\"><label>本当に最初からやり直しますか？今のデータは消えます。</label><button class=\"btn\" data-a=\"reset\">やり直す</button><button class=\"btn\" data-a=\"cancel\">やめる</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 465,
+"ja": "<div class=\"set\"><label>最初からやり直す</label><button class=\"btn\" data-a=\"reset\">やり直す…</button></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 466,
+"ja": "<div class=\"fin\"><div class=\"finsum\">\n    {0}\n    {1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 467,
+"ja": ", '+¥' + Math.round(inc30).toLocaleString(), 'var(--good)')}\n    {0}\n    {1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 468,
+"ja": ", '−¥' + Math.round(out30).toLocaleString(), 'var(--bad)')}\n    {0}\n  </div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 469,
+"ja": "<div class=\"fine\" style=\"margin:-2px 0 0\">機材・拡張・生き物・販路などの一度きりの買い物と、テスト用のお金を除いた「ふだんの収支」のペースだと、30日後の所持金は <b>{0}</b>。{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 470,
+"ja": "約{0}日でお金が尽きます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 471,
+"ja": "お金が足りません。",
+"files": [
+"ui.js",
+"sim.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 472,
+"ja": "<line x1=\"{0}\" x2=\"{1}\" y1=\"{2}\" y2=\"{3}\" stroke=\"var(--line)\" stroke-width=\".6\"/><text x=\"{4}\" y=\"{5}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--mute)\">{6}</text>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 473,
+"ja": "<div class=\"finbox\"><h3>所持金の推移<span>1日ごと</span><span class=\"finrange\">{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 474,
+"ja": "1年",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 475,
+"ja": "日",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 476,
+"ja": ").join('')}</span></h3>\n    <svg viewBox=\"0 0 {0} {1}\" width=\"100%\" role=\"img\" aria-label=\"所持金の推移\">{2}\n      {3}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 477,
+"ja": " : ''}\n      <path d=\"{0}\" fill=\"var(--water)\" opacity=\".12\"/><path d=\"{1}\" fill=\"none\" stroke=\"var(--water)\" stroke-width=\"2\"/>\n      <circle cx=\"{2}\" cy=\"{3}\" r=\"3.5\" fill=\"var(--water)\"/>\n      <text x=\"{4}\" y=\"{5}\" font-size=\"10\" text-anchor=\"end\" fill=\"var(--ink)\">{6}</text>\n      <text x=\"{7}\" y=\"{8}\" font-size=\"9\" fill=\"var(--mute)\">{9}日前</text><text x=\"{10}\" y=\"{11}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--mute)\">今日</text>\n    </svg></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 478,
+"ja": "<div class=\"finbox\"><h3>毎日の収入と支出<span>直近30日・上が収入、下が支出（大きい買い物は棒が振り切れます）</span></h3>\n    <svg viewBox=\"0 0 {0} {1}\" width=\"100%\" role=\"img\" aria-label=\"毎日の収入と支出\">\n      <text x=\"30\" y=\"16\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--good)\">収入</text><text x=\"30\" y=\"{2}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--bad)\">支出</text>\n      {3}<line x1=\"34\" x2=\"{4}\" y1=\"{5}\" y2=\"{6}\" stroke=\"var(--ink)\" stroke-width=\".8\"/></svg></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 479,
+"ja": "<tr><td colspan=\"3\" class=\"fine\">まだありません</td></tr>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 480,
+"ja": "<div class=\"finbox\"><h3>内訳<span>直近{0}日の合計</span></h3>\n    <table class=\"fintable\"><tr><td colspan=\"3\"><b style=\"color:var(--good)\">収入</b></td></tr>{1}\n    <tr><td colspan=\"3\"><b style=\"color:var(--bad)\">支出</b></td></tr>{2}</table></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 481,
+"ja": "<p class=\"fine\">記録はこの更新以降の分から始まります。1日の締めは0時です。</p></div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 482,
+"ja": "<div class=\"{0}\">{1}　{2}</div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 483,
+"ja": "<div class=\"ms\">{0}</div>\n  <h2>この先の段階（準備中）</h2>\n  <div class=\"road\">\n    <div><b>② ハウス（10坪）</b><br>1トン水槽×2・ティラピア30匹。穴あきパイプに苗を挿すNFT、浄化槽にバイオチップ＋エアレーション。サーモスタットとボイラーで冬越し。マス目に機材を置いて配管でつなぐ設計の遊び。</div>\n    <div><b>③ 工場（100坪〜）</b><br>大型プールから細長い栽培プール（DWC）へ、発泡スチロール板に苗。赤青のLED。タワー栽培は土地が安いが収穫に手間。人件費・燃料代。アメリカミズアブで残渣を餌に。ロボットで作業を自動化。</div>\n    <div><b>④ 国</b><br>温帯・乾燥した暑い土地・凍る寒冷地から選ぶ。野菜と魚の自給率100%、残飯を全部虫の資源に、海の魚由来の餌ゼロでエンディング。</div>\n    <div><b>⑤ 火星</b><br>水も空気も持ち込み。すべてが閉じた輪。</div>\n  </div>",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 484,
+"ja": "約¥{0}（{1}個）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 485,
+"ja": "熟した実はまだ無い",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 486,
+"ja": "約¥{0}{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 487,
+"ja": "育つと約¥{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 488,
+"ja": "{0}・生育{1}%・品質{2}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 489,
+"ja": "熟した実を収穫",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 490,
+"ja": "摘んで出荷",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 491,
+"ja": "収穫して出荷",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 492,
+"ja": "株を直接タップしても取れる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 493,
+"ja": "葉に鉄をスプレー",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 494,
+"ja": "残り{0}回{1}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 495,
+"ja": "トマトの花を揺らす（受粉）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 496,
+"ja": "本当に抜く",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 497,
+"ja": "抜く",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 498,
+"ja": "もう一度押すと抜きます",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 499,
+"ja": "この作物について",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 500,
+"ja": "{0}（死んでいる）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 501,
+"ja": "死骸を回収する",
+"files": [
+"ui.js"
+],
+"n": 3,
+"tpl": false
+},
+{
+"id": 502,
+"ja": "放っておくとアンモニアが増える",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 503,
+"ja": "{0} {1}・{2}g・{3}cm・元気{4}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 504,
+"ja": "本当に売る（¥{0}）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 505,
+"ja": "この魚を売る ¥{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 506,
+"ja": "もう一度押すと売ります",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 507,
+"ja": "この魚について",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 508,
+"ja": "水槽 {0}/{1}L・{2}℃",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 509,
+"ja": "pH・KH・亜硝酸・硝酸／残り{0}枚",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 510,
+"ja": "水を1/4換える",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 511,
+"ja": "底のフンを吸い出す",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 512,
+"ja": "プロホース・フン{0}g＋食べ残し{1}g・水も1割出る",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 513,
+"ja": "フンが溜まっている（プロホースをショップで）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 514,
+"ja": "魚をまとめて売る",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 515,
+"ja": "一覧から選ぶ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 516,
+"ja": "餌の袋・在庫{0}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 517,
+"ja": "袋を水槽までドラッグしてもOK",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 518,
+"ja": "餌を買う（ショップ）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 519,
+"ja": "自動給餌器・残り {0}/{1}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 520,
+"ja": "餌を補充する",
+"files": [
+"ui.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 521,
+"ja": "1回{0}gでは足りない（必要 約{1}g）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 522,
+"ja": "池用の大型給餌器をショップで",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 523,
+"ja": "量とおまかせの設定",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 524,
+"ja": "ミミズコンポスト・堆肥 {0}g・未分解 {1}g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 525,
+"ja": "堆肥50gをベッドにまく",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 526,
+"ja": "カリウム・鉄・微量要素がゆっくり出る",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 527,
+"ja": "台所の野菜くずを入れる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 528,
+"ja": "1日1回・約150g",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 529,
+"ja": "ミミズコンポストについて",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 530,
+"ja": "ヒーター",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 531,
+"ja": "設定温度を変える",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 532,
+"ja": "ポンプ（運転中）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 533,
+"ja": "ポンプ（故障）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 534,
+"ja": "設備を見る",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 535,
+"ja": "買い直す（ショップ）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 536,
+"ja": "点灯時間を変える",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 537,
+"ja": "トントン。お腹が空いた魚は寄ってきて、満腹の魚はおどろいて逃げます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 538,
+"ja": "叩きすぎると魚が落ち着きません。ほどほどに。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 539,
+"ja": "{0}のアブラムシを取りきりました。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 540,
+"ja": "餌がありません。ショップで買えます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 541,
+"ja": "ポンプ：故障",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 542,
+"ja": "ポンプが壊れて水が回っていません。ベッドに水が行かず作物がしおれ、ろ材の菌も弱ります。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 543,
+"ja": "ポンプを買い直す",
+"files": [
+"ui.js",
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 544,
+"ja": "自動給餌器：量が足りない",
+"files": [
+"ui.js",
+"mars2.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 545,
+"ja": "魚が大きくなり1回 約{0}g 必要ですが、この給餌器は1回{1}gが上限です。足りない分だけ魚が痩せます。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 546,
+"ja": "大型の給餌器をショップで",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 547,
+"ja": "今は手で足す（ひとつまみ）",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 548,
+"ja": "自動給餌器：",
+"files": [
+"ui.js",
+"mars2.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 549,
+"ja": "空",
+"files": [
+"ui.js",
+"mars2.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 550,
+"ja": "残りわずか",
+"files": [
+"ui.js",
+"mars2.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 551,
+"ja": "餌が{0}",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 552,
+"ja": "}。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 553,
+"ja": "卵は隔離ケースへ",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 554,
+"ja": "{0}：死んでいる",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 555,
+"ja": "{0}。死骸はすぐ腐ってアンモニアが急増し、他の魚も危なくなります。",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 556,
+"ja": "死骸の害について",
+"files": [
+"ui.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 557,
+"ja": "金魚の餌",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 558,
+"ja": "つまんで水槽へ →",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 559,
+"ja": "ここで離すと餌が落ちる",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 560,
+"ja": "水が来ていません。ポンプが止まっていて根が乾き、しおれています。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 561,
+"ja": "アブラムシの大発生（{0}%）。汁を吸われて生育が止まり、放っておくと隣の株にも移ります。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 562,
+"ja": "手で取る（株をタップでも）",
+"files": [
+"gfx.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 563,
+"ja": "防虫ネット・天敵をショップで",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 564,
+"ja": "暑すぎます（作物が感じる温度 {0}℃、{1}の上限{2}℃）。傷んで弱っていきます。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 565,
+"ja": "冷却ファン・遮光を見る",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 566,
+"ja": "寒すぎます（作物が感じる温度 {0}℃、{1}の下限{2}℃）。生育が止まり、傷みます。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 567,
+"ja": "ヒーターの設定を見る",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 568,
+"ja": "かなり弱っています（元気{0}）。原因は{1}。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 569,
+"ja": "抜いて植え直す",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 570,
+"ja": "アブラムシが付いています（{0}%）。少ないうちに取れば広がりません。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 571,
+"ja": "葉が黄色くなっています。鉄が足りないと新しい葉から黄色くなります（クロロシス）。水に鉄を入れても古い葉は戻りにくく、葉面散布なら数日で戻ります。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 572,
+"ja": "葉に鉄をスプレー（応急）",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 573,
+"ja": "鉄キレートを入れる",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 574,
+"ja": "鉄キレートをショップで",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 575,
+"ja": "黄色い葉は戻る？",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 576,
+"ja": "とう立ちしています。芯が伸びて花が咲く準備に入り、葉が固く苦くなります。早めに収穫を。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 577,
+"ja": "暑さでチップバーン（葉先の枯れ）が出やすい温度です（{0}℃、{1}は{2}℃から）。品質が下がります。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 578,
+"ja": "サーキュレーター（風で半減）",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 579,
+"ja": "温度の設定を見る",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 580,
+"ja": "熟した実が付いたまま日が経っています。落ちて腐る前に収穫を。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 581,
+"ja": "少し弱っています（元気{0}）。原因は{1}。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 582,
+"ja": "収穫どきです（今売ると 約¥{0}）。",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 583,
+"ja": "{0}：{1}",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 584,
+"ja": "水切れ（停電や故障でポンプが止まり、根が乾いた）",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 585,
+"ja": "暑さ",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 586,
+"ja": "寒さ",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 587,
+"ja": "暗い時間が無い（LEDつけっぱなし）",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 588,
+"ja": "肥料不足",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 589,
+"ja": "鉄不足",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 590,
+"ja": "pHの偏り",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 591,
+"ja": "光不足",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 592,
+"ja": "と",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 593,
+"ja": "不明",
+"files": [
+"gfx.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 594,
+"ja": "18〜26℃（2〜32℃）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 595,
+"ja": "ゆっくり（1年で約50g）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 596,
+"ja": "40g以上・ペットとして¥180〜",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 597,
+"ja": "春に卵を産む（親が食べる）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 598,
+"ja": "寒さにも汚れにも強い入門魚。食用ではない。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 599,
+"ja": "27〜30℃（12〜38℃）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 600,
+"ja": "速い（28℃で8か月に約500g・30cm、1年で約900g・37cm）。大きいものは50cm・3kgほどまで",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 601,
+"ja": "250g以上・食用 1gあたり約1.3円",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 602,
+"ja": "24℃以上で口の中で子育て。どんどん増える",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 603,
+"ja": "暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。40Lでも稚魚のうちは飼えるが、1匹100gを超えるころには60cm水槽へ引越すか売る。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 604,
+"ja": "ロメインレタス",
+"files": [
+"sim.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 605,
+"ja": "レタス",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 606,
+"ja": "涼しい季節向き。25℃を超えるととう立ちして苦くなる。一株丸ごと収穫。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 607,
+"ja": "中玉トマト",
+"files": [
+"sim.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 608,
+"ja": "トマト",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 609,
+"ja": "光と栄養（特にカリウム）を大量に使う。室内では受粉が必要。半年ほど実を採り続けられる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 610,
+"ja": "スイートバジル",
+"files": [
+"sim.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 611,
+"ja": "バジル",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 612,
+"ja": "暑さに強く、寒さに弱い（10℃以下で傷む）。摘むとまた伸びる。ティラピアと水温が合う。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 613,
+"ja": "スイスチャード",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 614,
+"ja": "チャード",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 615,
+"ja": "赤や黄色の茎がきれい。暑さ寒さにもpH7以上にも強い、アクアポニックス向きの葉物。外葉をかいて何度も収穫。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 616,
+"ja": "クレソン",
+"files": [
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 617,
+"ja": "川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 618,
+"ja": "温帯（四季あり・水は豊富）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 619,
+"ja": "野菜の売上",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 620,
+"ja": "魚の売上",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 621,
+"ja": "毎月の小遣い",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 622,
+"ja": "その他の収入",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 623,
+"ja": "電気代",
+"files": [
+"sim.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 624,
+"ja": "水道代",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 625,
+"ja": "人件費",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 626,
+"ja": "苗代",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 627,
+"ja": "餌・消耗品",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 628,
+"ja": "機材・拡張",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 629,
+"ja": "魚・生き物",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 630,
+"ja": "販路の登録",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 631,
+"ja": "葉面散布液がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 632,
+"ja": "植えている株がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 633,
+"ja": "これ以上入れても錆びるだけです。",
+"files": [
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 634,
+"ja": "自動給餌器がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 635,
+"ja": "給餌器はいっぱいです。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 636,
+"ja": "餌の在庫がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 637,
+"ja": "水作 水心 SSPP-3S",
+"files": [
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 638,
+"ja": "水作 水心 SSPP-7S",
+"files": [
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 639,
+"ja": "安永 LP-40A",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 640,
+"ja": "{0}年目 {1}/{2} {3}時",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 641,
+"ja": "水位が下がってポンプが空回りしています。足し水を！",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 642,
+"ja": "ポンプが空運転で壊れました。ショップで買い直してください。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 643,
+"ja": "カキ殻が溶けきりました。新しいカキ殻を入れましょう。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 644,
+"ja": "{0}が1匹死にました（{1}g）。原因：{2}　死骸を回収しないと水が傷みます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 645,
+"ja": "白点病が治まりました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 646,
+"ja": "ポンプが止まって根が乾いた（{0}）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 647,
+"ja": "アブラムシに汁を吸われ続けた。手で取るか、天敵や防虫ネットで防ぎましょう。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 648,
+"ja": "寿命（植えてから{0}日）。株が老いて終わりました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 649,
+"ja": "暑すぎた（室温{0}℃・水温{1}℃）。{2}は{3}℃を超えると傷みます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 650,
+"ja": "寒すぎた（室温{0}℃・水温{1}℃）。{2}は{3}℃を下回ると傷みます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 651,
+"ja": "弱っていた。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 652,
+"ja": "{0}が枯れました。原因：{1}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 653,
+"ja": "鉄釘が溶けきりました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 654,
+"ja": "停電が復旧しました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 655,
+"ja": "自動給餌器の餌が空になりました。「給餌器に餌を補充」を。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 656,
+"ja": "アンモニアの毒（毒になる分が{0}mg/L）。餌が多すぎるか、バクテリアの分解が追いついていません。pHや水温が高いほど毒が強まります。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 657,
+"ja": "亜硝酸の毒（{0}mg/L）。血が酸素を運べなくなります。亜硝酸を食べる菌が足りていません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 658,
+"ja": "水温が低すぎた（{0}℃）。{1}は{2}℃を下回ると弱ります。ヒーターを。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 659,
+"ja": "水温が高すぎた（{0}℃）。{1}は{2}℃を超えると弱ります。冷却ファンを。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 660,
+"ja": "酸欠（水中の酸素 {0}mg/L）。エアポンプ・食べ残しの片付け・過密の解消を。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 661,
+"ja": "pHが{0}（{1}）。{2}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 662,
+"ja": "硝酸が溜まりすぎた。作物を増やすか水換えを。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 663,
+"ja": "白点病。水温を28℃前後に上げると治りやすくなります。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 664,
+"ja": "ティラピアのオスに追い回されて弱った。ウィローモスで隠れ家を作るか、分けて飼いましょう。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 665,
+"ja": "餌不足で弱った。魚の大きさに合った量をあげましょう。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 666,
+"ja": "少しずつ弱っていた（いくつかの不調が重なった）。総合診断を確認しましょう。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 667,
+"ja": "大きい魚に稚魚が{0}匹食べられました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 668,
+"ja": "金魚が卵を{0}個ほど産みました！ベッドの根や水槽のすみに付いています。このままだと親が食べてしまいます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 669,
+"ja": "金魚の稚魚が{0}匹生まれて、水槽に加わりました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 670,
+"ja": "（過密で{0}匹は育ちませんでした）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 671,
+"ja": "卵はすべて親に食べられてしまいました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 672,
+"ja": "ティラピアのお母さんが口から稚魚を{0}匹放しました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 673,
+"ja": "過密で{0}匹は育ちませんでした。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 674,
+"ja": "ティラピアのメスが卵を口にくわえて守り始めました（約2週間、ほとんど食べません）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 675,
+"ja": "卵はありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 676,
+"ja": "もう隔離しています。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 677,
+"ja": "2g未満の稚魚はいません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 678,
+"ja": "小さい魚{0}匹を間引いて、¥{1} で引き取ってもらいました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 679,
+"ja": "トマトが熟れすぎて落ちました。こまめに収穫を。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 680,
+"ja": "{0}にアブラムシが付きました。{1}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 681,
+"ja": "台風で停電！ {0}時間ほどポンプもエアも止まります。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 682,
+"ja": "金魚の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 683,
+"ja": "{0}月の小遣い ¥{1} を趣味の口座に入れました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 684,
+"ja": "{0}月の電気代は ¥{1} でした。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 685,
+"ja": "餌が足りません。ショップで買えます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 686,
+"ja": "試験紙がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 687,
+"ja": "アンモニア試薬がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 688,
+"ja": "鉄テストがありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 689,
+"ja": "カルキ抜きが無いまま水道水を入れたので、魚とバクテリアが傷みました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 690,
+"ja": "水位は十分です。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 691,
+"ja": "プロホース（底床掃除ホース）がありません。ショップで買えます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 692,
+"ja": "底はきれいです。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 693,
+"ja": "炭酸カリウムがありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 694,
+"ja": "鉄キレートがありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 695,
+"ja": "硝化菌スターターがありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 696,
+"ja": "まだ手が空きません（あと{0}時間）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 697,
+"ja": "アブラムシは見当たりません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 698,
+"ja": "死骸はありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 699,
+"ja": "まだ小さすぎます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 700,
+"ja": "{0}を摘んで ¥{1} で売りました（品質{2}）。また伸びてきます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 701,
+"ja": "{0}を収穫して ¥{1} で売りました（品質{2}）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 702,
+"ja": "熟した実がありません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 703,
+"ja": "{0}を{1}個収穫して ¥{2} で売りました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 704,
+"ja": "ミミズコンポストがありません。",
+"files": [
+"sim.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 705,
+"ja": "今日はもう入れました。1日ぶんの野菜くずは150gほどです。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 706,
+"ja": "堆肥がまだ {0}g。50g 溜まったらまけます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 707,
+"ja": "買ってきた{0}の苗にアブラムシが付いていました。植える前によく見るのが基本です。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 708,
+"ja": "収穫{0}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 709,
+"ja": "植え付け{0}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 710,
+"ja": "アブラムシ取り",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 711,
+"ja": "アルバイトの{0}さんが来ました：{1}（{2}時間・¥{3}）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 712,
+"ja": "ご近所・知人",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 713,
+"ja": "気軽に売れる。安い。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 714,
+"ja": "農産物直売所",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 715,
+"ja": "登録料¥3,000・手数料15%。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 716,
+"ja": "地元レストラン",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 717,
+"ja": "評判60以上・品質80以上だけ買ってくれる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 718,
+"ja": "食用として出荷",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 719,
+"ja": "ペットとして引き取り",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 720,
+"ja": "稚魚として",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 721,
+"ja": "小魚として（安い）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 722,
+"ja": "その魚はいません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 723,
+"ja": "卵をくわえているメスは売れません。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 724,
+"ja": "{0}（{1}g・{2}cm）を ¥{3} で売りました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 725,
+"ja": "売れる大きさの魚がいません（金魚40g・ティラピア250g以上）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 726,
+"ja": "大きくなった魚（{0}）を ¥{1} で売りました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 727,
+"ja": "エアポンプ（約1.5L/分・3.5W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 728,
+"ja": "40〜60L向け。酸素が増え、二酸化炭素が抜けてpHが少し上がる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 729,
+"ja": "エアストーン（分岐・チューブ付き）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 730,
+"ja": "エアストーンを1個追加（最大3個）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 731,
+"ja": "同じポンプの空気を分けて複数の場所から出す。泡が細かく散って酸素の効きが少し上がり、水槽の隅まで水が回る。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 732,
+"ja": "エアポンプ（約3.5L/分・6W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 733,
+"ja": "60〜150L向け。買うと今のエアポンプと入れ替え。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 734,
+"ja": "安永 LP-40A（エアーポンプ・ブロワー）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 735,
+"ja": "大型エアポンプ（約40L/分・32W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 736,
+"ja": "120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 737,
+"ja": "GEX セーフカバー ヒートナビ SH80",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 738,
+"ja": "温度可変ヒーター（80W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 739,
+"ja": "設定温度を下回ると自動で温める。冬と白点病治療に。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 740,
+"ja": "無印良品 サーキュレーター（低騒音・小型）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 741,
+"ja": "葉に風を当てる扇風機（約18W・弱運転）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 742,
+"ja": "植物工場では当たり前の装備。葉のまわりの空気を入れ替えて光合成と蒸散を助け、茎を丈夫にし、チップバーンや病気を減らす。アブラムシも付きにくい。蒸発は少し増える。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 743,
+"ja": "GEX クールウェイ BL-C1",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 744,
+"ja": "水槽用冷却ファン（3W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 745,
+"ja": "設定温度を超えると気化熱で冷やす。蒸発が増える。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 746,
+"ja": "ミミズコンポスト（キャノワーム）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 747,
+"ja": "野菜くずを堆肥に（シマミミズ付き）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 748,
+"ja": "収穫の外葉・抜いた株・台所の野菜くずを入れると、ミミズが食べて堆肥になる。堆肥をベッドにまくとカリウム・鉄・微量要素が補えて、鉄キレートを買う量が減る。室温が低いと遅い。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 749,
+"ja": "水作 プロホース エクストラ M",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 750,
+"ja": "底床掃除ホース（フン取り）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 751,
+"ja": "砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 752,
+"ja": "パナソニック 24時間ダイヤルタイマー WH3301",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 753,
+"ja": "コンセントタイマー",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 754,
+"ja": "LEDの点灯を「何時から何時まで」にできる。無いと入／切だけで、入は24時間つけっぱなし（電気代が倍、実の成る作物は暗い時間が無いと弱る）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 755,
+"ja": "LED植物育成ライト（100W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 756,
+"ja": "タイマーが無ければ入／切のみ（入は24時間）。冬でもレタスが育つ。電気代は月¥1,300ほど。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 757,
+"ja": "カキ殻（ネット入り・1kg）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 758,
+"ja": "入れっぱなしでpHを支える",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 759,
+"ja": "pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 760,
+"ja": "pHコントローラー＋定量ポンプ",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 761,
+"ja": "pHを自動で保つ",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 762,
+"ja": "pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 763,
+"ja": "ハンナ pHチェッカー HI98103",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 764,
+"ja": "デジタルpH計",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 765,
+"ja": "pHをいつでも0.1刻みで表示。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 766,
+"ja": "エーハイム オートフィーダー",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 767,
+"ja": "自動給餌器（ドラム約100mL）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 768,
+"ja": "毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 769,
+"ja": "Fish Mate P7000（池用自動給餌器）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 770,
+"ja": "大型の自動給餌器（約3kg）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 771,
+"ja": "池や大きな水槽向け。1回30gまで、約3kg入る。価格は輸入品の参考。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 772,
+"ja": "自動給水（フロートバルブ＋水道直結ホース）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 773,
+"ja": "足し水を自動で",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 774,
+"ja": "水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 775,
+"ja": "水槽用 遮光シート（黒）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 776,
+"ja": "水槽に光を当てない",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 777,
+"ja": "側面に貼って窓の光をさえぎる。アオコ（緑の水）を防ぐ基本の対策。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 778,
+"ja": "UV殺菌灯（水槽用・9W）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 779,
+"ja": "アオコと白濁を減らす",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 780,
+"ja": "ポンプの水を紫外線ランプに通して、漂う植物プランクトンや細菌を減らす。電気9W。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 781,
+"ja": "ウィローモス（流木に活着）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 782,
+"ja": "隠れ家になる水草",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 783,
+"ja": "稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 784,
+"ja": "防虫ネット（目合い0.6mm）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 785,
+"ja": "虫よけ",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 786,
+"ja": "アブラムシが付く確率を大きく下げる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 787,
+"ja": "電動受粉器（振動式）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 788,
+"ja": "トマトの受粉",
+"files": [
+"sim.js",
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 789,
+"ja": "室内には虫がいないので、トマトは振動で受粉させる。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 790,
+"ja": "エーハイム コンパクトオン 600",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 791,
+"ja": "水中ポンプ（7W）買い直し",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 792,
+"ja": "壊れたときの買い直し用。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 793,
+"ja": "キョーリン 咲ひかり 金魚用 200g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 794,
+"ja": "餌 200g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 795,
+"ja": "業務用 金魚の餌 2kg",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 796,
+"ja": "餌 2kg",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 797,
+"ja": "1gあたり半額以下。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 798,
+"ja": "テトラ テスト 6in1（25枚）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 799,
+"ja": "試験紙",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 800,
+"ja": "pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 801,
+"ja": "テトラ テスト アンモニア試薬",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 802,
+"ja": "アンモニア試薬（約20回）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 803,
+"ja": "セラ 鉄テスト（Fe）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 804,
+"ja": "鉄の試薬（約20回）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 805,
+"ja": "作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 806,
+"ja": "炭酸カリウム 500g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 807,
+"ja": "pH・KHを上げる",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 808,
+"ja": "1回1gで KH+1。カリウムも入るのでトマトに効く。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 809,
+"ja": "鉄キレート Fe-DTPA 11% 100g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 810,
+"ja": "鉄分",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 811,
+"ja": "葉が黄色くなったら。1回0.4g。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 812,
+"ja": "鉄・ミネラル強化 配合飼料 500g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 813,
+"ja": "鉄入りの餌 500g",
+"files": [
+"sim.js",
+"marsbrief.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 814,
+"ja": "魚が食べるたびに鉄が水に入る。ふつうの餌と混ざって使われる。1gあたり4.4円。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 815,
+"ja": "鉄の葉面散布液（スプレー・約20回）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 816,
+"ja": "葉に直接かける",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 817,
+"ja": "黄色くなった葉の応急処置。3日ほど効き、水の鉄は増えない。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 818,
+"ja": "鉄釘（ひと握り・約50g）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 819,
+"ja": "水槽に沈める",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 820,
+"ja": "昔ながらの方法。酸性寄りの水でじわじわ溶ける。pH7以上ではほとんど効かず、水が錆色になる。3握りまで。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 821,
+"ja": "テトラ コントラコロライン",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 822,
+"ja": "カルキ抜き（30回分）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 823,
+"ja": "硝化菌スターター（ボトル）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 824,
+"ja": "バクテリアの素",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 825,
+"ja": "立ち上げを早める。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 826,
+"ja": "アフィパール（コレマンアブラバチ）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 827,
+"ja": "アブラムシの天敵",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 828,
+"ja": "30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 829,
+"ja": "小赤（金魚）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 830,
+"ja": "1匹・約5g",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 831,
+"ja": "小赤（金魚）5匹",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 832,
+"ja": "5匹・約5g・オスメス混合",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 833,
+"ja": "ナイルティラピア稚魚 5匹（混合）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 834,
+"ja": "5匹・約3g・オスメス混合",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 835,
+"ja": "暖かいとどんどん増える。12℃を下回ると死ぬ。40Lでも稚魚のうちは飼える（ヒーター必須）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 836,
+"ja": "ナイルティラピア稚魚 5匹（オスのみ）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 837,
+"ja": "5匹・約3g・オスだけ",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 838,
+"ja": "増えない。オスのほうが大きく育つ。養殖ではこちらが普通。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 839,
+"ja": "栽培ベッド増設（ハイドロコーン10L＋トレー）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 840,
+"ja": "苗4株分＋バクテリアの住みか",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 841,
+"ja": "40L水槽には1つまで。60cm水槽なら2つまで。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 842,
+"ja": "GEX マリーナ 600（約57L）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 843,
+"ja": "60cm水槽に引越し",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 844,
+"ja": "水が多いほど水質も水温も安定する。ベッドを3つまで置ける。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 845,
+"ja": "90cm規格水槽セット（90×45×45cm・約157L・専用台付き）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 846,
+"ja": "90cm水槽に引越し",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 847,
+"ja": "水と砂利で200kg近くなるので専用台が要る。ベッドを4つまで置ける。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 848,
+"ja": "120cm規格水槽セット（120×45×45cm・約240L・専用台付き）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 849,
+"ja": "120cm水槽に引越し",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 850,
+"ja": "家庭用ではこのあたりが上限。満水で300kg近く、床の強さにも注意。ベッドを5つまで置ける。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 851,
+"ja": "屋外タンク（1トン級）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 852,
+"ja": "ここから先は屋外へ",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 853,
+"ja": "120cmより大きくするなら、庭やハウスの屋外タンクに。段階②で作る予定。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 854,
+"ja": "収穫アルバイト（近所の学生）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 855,
+"ja": "週に決めた回数、10時に収穫と植え付け",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 856,
+"ja": "時給¥{0}。雇うときに週何回来てもらうか決める（最大5回）。来た日は作業が無くても最低1時間ぶん払う。餌やりも頼むと朝夕1時間ずつ。空いた所にはレタスを植える（苗代は別）。休ませる日は設定で。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 857,
+"ja": "人型ロボット（オプティマス級）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 858,
+"ja": "作業をほぼ全部こなす",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 859,
+"ja": "発売前のため価格は想定。収穫・植え付け・餌やり・虫取り・足し水・試験紙・pHと鉄の調整・死骸の回収。日当なし、電気代は1日約11円。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 860,
+"ja": "農産物直売所に登録",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 861,
+"ja": "売値1.8倍（手数料15%）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 862,
+"ja": "地元レストランと契約",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 863,
+"ja": "売値3.2倍（品質80以上）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 864,
+"ja": "もう持っています。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 865,
+"ja": "それ以上のエアポンプを使っています。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 866,
+"ja": "ポンプは動いています。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 867,
+"ja": "まだ準備中です（段階②）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 868,
+"ja": "先にエアポンプが要ります。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 869,
+"ja": "エアストーンは3個までです（それ以上はポンプの空気が足りません）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 870,
+"ja": "これ以上ベッドを置けません。大きい水槽にすると増やせます。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 871,
+"ja": "もう引越し済みです。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 872,
+"ja": "評判が{0}以上必要です（今{1}）。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 873,
+"ja": "{0} を ¥{1} で買いました。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 874,
+"ja": "バクテリアが育った",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 875,
+"ja": "初収穫",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 876,
+"ja": "20回収穫",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 877,
+"ja": "トマトを実らせた",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 878,
+"ja": "稚魚が生まれた",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 879,
+"ja": "ティラピアを出荷した",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 880,
+"ja": "冬を越した（1月を生き残った魚がいる）",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 881,
+"ja": "レストランと契約",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 882,
+"ja": "売上 ¥30,000",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 883,
+"ja": "段階②「ハウス」の資金 ¥50,000",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 884,
+"ja": "達成：{0}",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 885,
+"ja": "水のしくみ",
+"files": [
+"tips.js"
+],
+"n": 23,
+"tpl": false
+},
+{
+"id": 886,
+"ja": "窒素の循環（アクアポニックスの心臓）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 887,
+"ja": "魚が餌を食べる → フンやエラからアンモニアが出る → バクテリアが亜硝酸に変える → 別のバクテリアが硝酸に変える → 作物が硝酸を肥料として吸う → きれいになった水が魚に戻る。この輪がつながって回ることが、アクアポニックスのすべてです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 888,
+"ja": "輪のどこかが詰まると、手前の物質が溜まります。亜硝酸が溜まるなら「亜硝酸を硝酸に変える菌」が足りない、硝酸が溜まるなら「作物が少ない」、というように数字から詰まりの場所が読めます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 889,
+"ja": "立ち上げ（水槽の慣らし期間）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 890,
+"ja": "新しい水槽にはバクテリアがほとんどいません。最初はアンモニアが増え、次に亜硝酸が増え、やがて両方とも0になって硝酸だけが増える状態になれば「立ち上がった」と言えます。実物では3〜6週間ほど。この間に魚が死ぬことを「新水槽症候群」と呼びます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 891,
+"ja": "餌は少なめに。硝化菌スターターで早められます。目標「バクテリアが育った」が達成されたら一人前。水温が低いとバクテリアの増え方が遅く、立ち上げも長引きます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 892,
+"ja": "硝化菌（2種類のバクテリア）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 893,
+"ja": "アンモニアを亜硝酸に変える菌（アンモニア酸化細菌。代表はニトロソモナス）と、亜硝酸を硝酸に変える菌（亜硝酸酸化細菌。代表はニトロスピラやニトロバクター）の2種類がいます。どちらも石やハイドロコーンの表面にぬるぬるの膜（バイオフィルム）を作って住みます。水中を漂っているのはごく一部です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 894,
+"ja": "住める表面積の分しか増えません。ベッドを増やすと住みかが増えます。25〜30℃・pH7.5前後・酸素たっぷりで一番よく働き、pH6を切るとほとんど止まります。アンモニアが濃すぎると、亜硝酸を食べる菌のほうが邪魔されて、亜硝酸がなかなか減らなくなります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 895,
+"ja": "ルーペの見方（菌が働く様子）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 896,
+"ja": "右上のルーペは、ハイドロコーンの表面を顕微鏡でのぞいたイメージです（実際には目に見えません）。青い粒＝アンモニア、ピンクの粒＝亜硝酸、緑のきらめき＝硝酸。茶色の短い棒がニトロソモナス（アンモニアを食べて亜硝酸を出す）、紫のくねくねした棒がニトロスピラ（亜硝酸を食べて硝酸を出す）。菌が粒に寄っていって、食べた瞬間に光ります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 897,
+"ja": "粒の数は水中の実際の濃さ、菌の数は実際の量、動きの速さは働き具合（水温・pH・酸素で変わる）に合わせています。pHが下がったり水が冷えたりすると、菌の動きが鈍くなるのが見えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 898,
+"ja": "アンモニア（NH3／NH4+）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 899,
+"ja": "魚のフンやエラ、食べ残し・死骸が腐ると出ます。水の中では「アンモニウムイオン（NH4+、ほぼ無害）」と「アンモニア（NH3、猛毒）」の2つの形で存在し、その割合はpHと水温で決まります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 900,
+"ja": "試験紙（6in1）では測れず、アンモニア試薬が必要です（実物も同じ）。表示は2つの合計。0.5mg/Lまでは安全、1を超えたら危険。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 901,
+"ja": "遊離アンモニア（毒になる分）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 902,
+"ja": "同じアンモニア濃度でも、pHが1上がると毒になる分はおよそ10倍に増えます。水温が上がっても増えます。たとえば25℃でpH7なら約0.6%、pH8なら約5%が毒性のあるNH3です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 903,
+"ja": "ゲームの中でも実際の式で計算しています。炭酸カリウムでpHを上げすぎると、アンモニアが同じでも魚が急に苦しみ始めるのはこのため。逆に言えば、pHがやや低めの水槽はアンモニアに少し強い。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 904,
+"ja": "亜硝酸（NO2）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 905,
+"ja": "魚の血液に入り込み、酸素を運べなくします（血が茶色くなる）。立ち上げの途中で一時的に増えるのが普通です。実物では、水に少し塩分（塩化物）があると毒性が下がることが知られています。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 906,
+"ja": "0.5mg/Lまでは安全、1を超えると魚がじわじわ弱ります。出ている間は餌を控え、ひどければ水換え。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 907,
+"ja": "硝酸（NO3）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 908,
+"ja": "窒素循環の最後にできる物質。魚にはかなり無害で、作物にとっては最大の肥料です。作物が少ないと溜まる一方なので、水換えで抜くか、作物を増やします。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 909,
+"ja": "レタスは10〜20mg/L以上あれば元気に育ちます。少なすぎるなら魚を増やすか餌を増やす、多すぎる（250超）なら作物を増やすか水換え。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 910,
+"ja": "pH（ペーハー／ピーエイチ）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 911,
+"ja": "水の酸性・アルカリ性の度合い。7が中性で、小さいほど酸性。アクアポニックスでは魚（7以上が好き）・作物（6前後が好き）・バクテリア（7.5前後が好き）の好みがバラバラなので、6.8〜7.0あたりで妥協するのが定番です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 912,
+"ja": "試験紙は0.4刻み、ハンナのpH計なら0.1刻みでいつでも見えます。バクテリアが働くほどpHは下がっていくので、炭酸カリウムで戻します。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 913,
+"ja": "KH（緩衝力・炭酸塩硬度）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 914,
+"ja": "水のpHが変わりにくい力。酸を受け止めるクッションのようなもので、クッションが残っているうちはpHはほとんど動かず、使い切るとpHがストンと落ちます。単位は°dH（ドイツ硬度）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 915,
+"ja": "3〜6あれば安心、1を切ると危険。炭酸カリウム1gで+1。水道水にも少し含まれます（このゲームでは2.5）。pHより先にKHを見ておけば、急落を前もって防げます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 916,
+"ja": "GH（総硬度）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 917,
+"ja": "水に溶けたカルシウムとマグネシウムの量。日本の水道水は軟水が多くGHが低め。作物のカルシウム不足（トマトの尻腐れなど）に関わります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 918,
+"ja": "今の版ではまだ計算していません（段階②で追加予定）。試験紙6in1には実物ではGHの欄もあります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 919,
+"ja": "溶存酸素（DO）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 920,
+"ja": "水に溶けている酸素の量。水温が高いほど溶ける量が減ります（25℃で約8mg/L、10℃で約11mg/L）。魚・バクテリア・腐っていく食べ残しが酸素を取り合います。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 921,
+"ja": "数字は見えません。金魚が水面で口をパクパクする「鼻上げ」が酸欠のサイン。エアポンプで大きく改善します。夏・停電・食べ残しの山が三大原因。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 922,
+"ja": "白濁（バクテリアブルーム）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 923,
+"ja": "立ち上げ直後の水槽や、餌をやりすぎたときに、水が白っぽく濁ること。食べ残しやフンなどの有機物をエサに、水中を漂う細菌が一気に増えたものです。ろ材にすみつく菌（硝化菌など）が育つと、エサの取り合いで漂う細菌が減り、数日〜1週間ほどで自然に澄みます。濁っている間は細菌が酸素を使うので、エアレーションがあると安心です。水換えで一時的にきれいになりますが、大量の水換えを繰り返すと、かえって落ち着くのが遅れることがあります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 924,
+"ja": "有機物が多く、ろ材の菌が育っていないほど白く濁ります。餌を減らすと澄んでいきます。水換えで3割ほど薄まります。総合診断の「透明度」で分かります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 925,
+"ja": "アオコ（グリーンウォーター）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 926,
+"ja": "水が緑色に濁ること。植物プランクトンが、光と硝酸・リン酸を使って増えたものです。昼は光合成で酸素を出しますが、夜は酸素を使うので、明け方に魚が酸欠になることがあります。作物と硝酸を取り合うのも困りもの。アクアポニックスでは、水槽やパイプに光を当てない（ふたをする、遮光する）のが基本の対策です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 927,
+"ja": "窓の光が水槽に当たり、硝酸が多いほど緑になります。総合診断の「透明度」で分かります。対策は、遮光シート（光をほぼさえぎる）、UV殺菌灯（緑をどんどん減らす・白濁にも効く）、水換え、作物を増やして硝酸を減らすこと。ティラピアは植物プランクトンをこし取って食べるので、いると緑が減りやすくなります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 928,
+"ja": "カルキ（塩素）とカルキ抜き",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 929,
+"ja": "水道水には消毒のための塩素が入っています。魚のエラとバクテリアを傷めるので、水槽に入れる前に中和剤（カルキ抜き）で消します。汲み置きして1日日光に当てても抜けます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 930,
+"ja": "カルキ抜きが切れたまま足し水・水換えをすると、魚とバクテリアにダメージ。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 931,
+"ja": "蒸発と足し水",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 932,
+"ja": "水は蒸発しますが、溶けている物質は残ります。足し水をしないと、アンモニアも硝酸も少しずつ濃くなります。水位が下がりすぎるとポンプが空気を吸い、空運転で壊れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 933,
+"ja": "水温が高いほど、冷却ファンを回すほど、よく蒸発します。満水の7割を切るとポンプが止まり、10時間で故障。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 934,
+"ja": "自動給水（フロートバルブ）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 935,
+"ja": "トイレのタンクと同じ仕組みで、水面に浮かべた浮き球が下がると弁が開き、上がると閉じます。蒸発した分だけ水道水が少しずつ入るので、足し水の手間がなくなり、ポンプの空運転も防げます。1日に入るのは全体の数%なので、カルキの影響は小さいとされますが、大きく水位が下がったときに一気に入ると心配です。水槽用には、タンクの水を電動で足す「オートトップオフ」装置もあります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 936,
+"ja": "水位が満水の97%を切ると自動で満水まで足します。電気は使いません。水道代は1Lあたり約0.25円。水道水のKH・カリウムも少し入ります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 937,
+"ja": "一部の水を捨てて新しい水を入れること。溜まった物質をまとめて薄められる一番確実な手段。ただしアクアポニックスでは硝酸は「肥料」でもあるので、換えすぎると作物の栄養も捨てることになります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 938,
+"ja": "1回で1/4を換えます。アンモニア・亜硝酸・硝酸・鉄・カリウムがまとめて3/4に。食べ残しも半分取れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 939,
+"ja": "カキ殻とpHの自動化",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 940,
+"ja": "アクアポニックスでは、硝化菌が酸を出し続けるので、アルカリ剤を定期的に足すのが普通です。手間を減らす定番がカキ殻やサンゴ砂（炭酸カルシウム）。ネットに入れて沈めておくと、水が酸性に傾くほど溶けてpHを支えてくれます。ただしpH7以上にはなかなか上げられず、効きもゆっくり。カルシウムが補えるのも利点です。大きな施設では、pHセンサーと定量ポンプをつないで、自動でアルカリ液を入れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 941,
+"ja": "カキ殻1kgは、pHが7.05を切ると溶け始め、低いほど早く溶けます。魚が少なければほぼ入れっぱなしでpH7前後に落ち着きます。魚が多いと追いつかないので、炭酸カリウムかpHコントローラーと組み合わせます。pHコントローラーは設定値（初期7.0）を切ると炭酸カリウムを0.2gずつ入れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 942,
+"ja": "鉄と鉄キレート",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 943,
+"ja": "魚の餌には作物に必要な鉄がほとんど入っていないため、アクアポニックスでは鉄不足が定番のトラブル。新しい葉から黄色くなります。そのまま入れても水中で錆びて沈むので、キレート（はさみ込んで溶けたままにする加工）した鉄を使います。pHが7.5を超えると効きにくい種類が多く、アクアポニックスではFe-DTPAがよく使われます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 944,
+"ja": "鉄キレート0.4gで約+1mg/L（40L水槽）。少しずつ沈んで効かなくなり、pHが高いほど早く減ります。鉄テストを買うと数値で見られます。0.5〜2mg/Lが目安。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 945,
+"ja": "鉄の補給のしかた（4通り）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 946,
+"ja": "鉄は水に溶けた瞬間から錆びて沈み、作物が吸えない形になります。だから「溶けたまま保つ」工夫が要ります。①鉄キレート：鉄を包んで溶けたままにする粉。速く確実で主流。②鉄入りの餌：魚のフン経由でじわじわ。手間いらずだが足りないことも。③葉面散布：薄い鉄の液を葉に直接スプレー。2〜3日で黄色が戻る応急処置で、水は汚さない。④鉄釘：錆びて溶け出すのを待つ昔ながらの方法。安いが遅く、pH7以上ではほぼ効かず、水が錆色になる。pHを6.8前後に保つことも、鉄を効かせる大事な「補給」です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 947,
+"ja": "鉄入りの餌はふつうの餌と混ざり、食べた分に応じて鉄が水に入ります。葉面散布は全株に3日効き、鉄テストの値は変わりません。鉄釘はpH6.5未満でよく溶け、7.5以上ではほとんど溶けません。溶けた鉄の3割ほどが作物に使える形になり、残りは錆になって水を赤くします（水換えで薄まる）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 948,
+"ja": "カリウムと炭酸カリウム",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 949,
+"ja": "作物の三大栄養（窒素・リン酸・カリ）のひとつで、特にトマトの実を太らせます。魚の餌だけでは足りなくなりがち。炭酸カリウムはpHを上げつつカリウムも補えるので、アクアポニックスでは一石二鳥の定番です。水酸化カリウムや、カルシウムを補える炭酸カルシウム（貝殻）を使う人もいます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 950,
+"ja": "炭酸カリウム1gでKH+1、カリウムも入ります。トマトの実の付き方に効きます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 951,
+"ja": "寒さに強く（数℃でも冬越しできる）、アンモニアや汚れにも比較的強いので、最初の魚に向きます。日本では食用ではないので、育った金魚はペットとして引き取ってもらう形になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 952,
+"ja": "快適なのは18〜26℃。8℃を下回るとほぼ食べず、31℃を超えると弱ります。40g以上になったら売れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 953,
+"ja": "ティラピア（段階②〜）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 954,
+"ja": "世界のアクアポニックスで一番よく使われる食用魚。成長が早く、水質の悪化にも強い。ただし熱帯の魚で、水温が12℃前後を下回ると死にます。日本の屋外では冬を越せません。地域によっては飼育に届け出や規制がある魚です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 955,
+"ja": "60cm水槽（57L）から飼えます。本来は1トン水槽向けの魚なので、大きくなると水槽が手狭になります。16℃を下回ると食べず、12℃を切ると死にます。250g以上で食用として売れます（1kgあたり約1,300円）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 956,
+"ja": "ティラピアの繁殖（口の中で子育て）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 957,
+"ja": "メスが卵を口の中に入れて守り、稚魚になってからも危ないときは口に逃げ込ませます（マウスブルーダー）。そのため生き残る数が多く、24℃以上なら数週間ごとに増えます。放っておくと小さい魚ばかりで水槽があふれ、どれも大きく育ちません。養殖では、オスだけにした稚魚を育てるのが普通です（オスのほうが大きく、早く育つ理由もあります）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 958,
+"ja": "「オスメス混合」は安いが勝手に増える。「オスのみ」は高いが増えない。卵を口にくわえたメスは、あごがふくらみ、約2週間ほとんど食べません。大きなオスは少し赤みを帯びます（婚姻色）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 959,
+"ja": "金魚の繁殖",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 960,
+"ja": "春、水温が15〜20℃くらいに上がると、オスがメスを追いかけ回して産卵します。卵は水草や根に付く粘着卵で、4〜5日で孵ります。生まれて1年ほどたち、ある程度大きくなった魚同士でないと産みません。親は自分の卵も稚魚も食べてしまうので、増やしたいなら卵を別の容器に移します。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 961,
+"ja": "3〜6月・15〜23℃で、25g以上のオスとメスがいると産むことがあります。「卵を隔離する」と孵る数が大きく増えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 962,
+"ja": "混泳（ちがう魚を一緒に飼う）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 963,
+"ja": "ティラピアは雑食で、大人の金魚を狩ることはまずありません。でも口に入る稚魚や卵は食べますし、繁殖期のオスは縄張りを作って近づく魚を追い払い、ヒレをかじります。追い回された魚はストレスで弱り、病気にかかりやすくなります。好きな水温も金魚とティラピアでは違うので、本当はあまり一緒に飼わない組み合わせです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 964,
+"ja": "100g以上のティラピアのオスがいると、金魚の体調が少しずつ下がり、尾びれが欠けていきます。過密なほどひどくなります。30g以上の魚がいると、2g未満の稚魚が毎日食べられます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 965,
+"ja": "火星",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 966,
+"ja": "火星の砂（ダスト）とレゴリス",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 967,
+"ja": "レゴリスは、岩が砕けてできた火星の地表の土のこと（地球の土と違って生き物由来の有機物を含まない）。その中でもごく細かい粒がダストで、風に乗って舞い、太陽光パネル・窓・カメラのレンズに積もります。火星探査車のスピリットとオポチュニティは、積もった砂で発電が落ちる一方、ときどき通る旋風（ダストデビル）が砂を吹き払う「クリーニング・イベント」で寿命が延びました。砂嵐の季節は数週間、空が暗くなります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 968,
+"ja": "ゲームでは砂が積もるほど発電が落ち（最大4割）、窓とカメラが見えにくくなります。船外活動（1ソル1回、砂嵐中は不可）で払えます。まれに旋風が勝手に掃除してくれます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 969,
+"ja": "ミミズコンポスト",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 970,
+"ja": "シマミミズに野菜くずや収穫の外葉を食べさせ、フン（キャスティング）を堆肥にする箱です。魚の餌だけでは足りないカリウム・鉄・カルシウム・微量要素がバランスよく入っていて、水に溶けにくいのでベッドにまいてもアンモニアを出しません。アクアポニックスで「餌以外の養分の入り口」として定番。ミミズは15〜25℃でよく働き、寒いと食べなくなります。箱の下にたまる液（液肥）も薄めて使えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 971,
+"ja": "ゲームでは収穫の外葉・抜いた株・台所の野菜くず（1日1回150g）が餌になり、室温に応じて1日約1割が堆肥になります。50gまくとカリウム320mg・鉄14mg・KH少々がすぐ出て、残りが数週間かけてゆっくり出ます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 972,
+"ja": "フン取り（底床掃除）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 973,
+"ja": "魚は食べた餌の2〜3割をフンとして出します。普通の水槽ではこれが砂利に溜まるので、プロホース（サイフォン式の掃除ホース）で水ごと吸い出すのが定番の手入れです。アクアポニックスではポンプが細かいフンを栽培ベッドへ運び、そこで微生物が分解して肥料になるので掃除の頻度は減りますが、粗いフンは底に残ります。溜めすぎると腐ってアンモニアと酸欠のもと。ハウス規模になると沈殿槽やドラムフィルターで機械的に取り除きます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 974,
+"ja": "ゲームでは食べた餌の25%がフンとして底に溜まり、ポンプが1日に約1割をベッドへ運びます。プロホースで吸うとフンの7割と水の1割が出て、水道水で足し水されます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 975,
+"ja": "家庭用は趣味。お金はどこから？",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 976,
+"ja": "40L水槽とレタス数株の家庭用アクアポニックスは、現実でも「野菜を売って儲ける装置」ではありません。電気代だけでレタスの売上を上回ります。それでも世界中で楽しまれているのは、魚と野菜が一つの輪で回るのを毎日眺める面白さと、育てた野菜を食べる満足のためです。お金は本業から趣味に回す、が実態です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 977,
+"ja": "このゲームでも家庭用の段階は趣味として扱い、毎月1日に小遣い¥30,000が入ります。売上は「評判」と腕試し。段階②（ハウス）からは本当の経営になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 978,
+"ja": "屋内でも虫は付く？",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 979,
+"ja": "屋内の水耕では、畑ほど虫は付きません。アブラムシが入る経路はほぼ「買ってきた苗に付いていた」「春・秋に開けた窓や服について入った」の2つで、一度入ると天敵がいないぶん増えやすいのが屋内の特徴です。屋内で本当に多いのはむしろキノコバエ（湿った培地に湧く小バエ）や、暖房で乾いた部屋のハダニ。ハウスに出ると一気に虫の種類も量も増えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 980,
+"ja": "ゲームでは屋内の自然発生はごく低く（春・秋に少し上がる）、苗を植えるときに7%で最初から付いています。植え付け直後に葉をタップして取ると広がりません。ハウス段階（段階②）で虫の種類が増えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 981,
+"ja": "黄色くなった葉は緑に戻る？",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 982,
+"ja": "鉄は植物の中でほとんど動かない養分なので、いったん強く黄化した古い葉は、あとから根に鉄を与えても元どおりの緑にはなりにくいです。根からの鉄はまず新しい葉に回り、新しい葉が緑で出てくることで株全体が回復して見えます。一方、葉に直接かける葉面散布なら、黄色い葉そのものに鉄が入るので数日で緑が戻ります。これが「応急処置は葉面散布、根本対策は水の鉄」と言われる理由です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 983,
+"ja": "ゲームでも、水に鉄キレートを入れただけだと黄色さはピークの4〜5割が残り、新しい葉が増えるにつれて薄れます。葉面散布は数日でほぼ戻ります。黄化している間に下がった「品質」は戻りません（摘み取り型は摘むたびに少し回復）。売るときは品質に加えて、残っている黄色い葉の分だけ安くなります（最大35%引き）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 984,
+"ja": "暗い時間も要る（光周期）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 985,
+"ja": "レタスなどの葉物は24時間照らしても育ちますが、トマト・ナス・ピーマンなど実の成る作物は連続光に弱く、葉が黄ばんで（連続光障害）生育が落ちます。1日に4〜8時間は暗い時間を作るのが基本です。植物工場でも葉物は16〜20時間、果菜は12〜16時間点灯が普通で、電気代の面でも24時間点灯は損です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 986,
+"ja": "ゲームではコンセントタイマーを買うと点灯時間を決められます。無い間は入／切だけで、入は24時間点灯（100Wなので1日2.4kWh）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 987,
+"ja": "葉に風を当てる（サーキュレーター）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 988,
+"ja": "植物工場やハウスでは、作物に弱い風を当て続けるのが基本です。風がないと葉の表面に湿った空気の層（境界層）がよどみ、CO2が届きにくく蒸散も止まります。風で空気が入れ替わると光合成が進み、水と一緒にカルシウムが葉先まで運ばれてチップバーンが減り、茎も太く丈夫になります。葉が乾くのでカビ病も出にくく、アブラムシも定着しにくい。強すぎる風は逆効果で、葉がゆれる程度（0.3〜1m/秒）が目安です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 989,
+"ja": "ゲームでは生育+10%・チップバーン半減・アブラムシが付きにくい・蒸発が少し増える。電気は約18W。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 990,
+"ja": "隠れ家（水草・流木）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 991,
+"ja": "稚魚やいじめられる魚が身を隠せる場所があると、食べられたり追い回されたりする回数がぐっと減ります。ウィローモスは流木や石に絡みつくコケの仲間で、丈夫で育てやすく、稚魚の隠れ家の定番です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 992,
+"ja": "ウィローモスを買うと、稚魚が食べられる確率が約1/3に、金魚がいじめられるダメージが6割になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 993,
+"ja": "飼育密度（どれだけ飼えるか）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 994,
+"ja": "水の量に対して魚が多すぎると、アンモニアも酸素の消費も増えて、少しの事故で全滅します。家庭の水槽では「水1Lに魚1g」くらいまでが安心、しっかりろ過とエアレーションをした養殖でも「水1Lに魚30〜50g」程度が上限とされます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 995,
+"ja": "水1Lあたり8gを超えると「過密です」と出ます。増えすぎた稚魚は「小さい魚を間引く」で引き取ってもらえます（金魚1匹5円、ティラピア1匹20円）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 996,
+"ja": "錦鯉（段階②〜）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 997,
+"ja": "寒さに強く長生き。食用より観賞用としての価値が高く、模様次第で値段が大きく変わります。体が大きくなるので広い水槽が必要です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 998,
+"ja": "準備中。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 999,
+"ja": "チョウザメ（段階②〜）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1000,
+"ja": "冷たい水を好み、暑さに弱い（25℃を超えると弱りやすい）。身もキャビアも高級品ですが、キャビアが取れるまで何年もかかります。日本の夏をどう越すかが勝負になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1001,
+"ja": "準備中。チラー（水槽用クーラー）が必要になる予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1002,
+"ja": "餌の量（給餌率）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1003,
+"ja": "魚の体重の1〜3%が1日の目安。水温が低いと消化できないので量を減らします。食べ残しは腐ってアンモニアと酸欠のもとになります。「数分で食べきれる量を、少しずつ」が基本です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1004,
+"ja": "ひとつまみ＝0.2g。最初の金魚4匹（合計約23g）なら1日に2〜3つまみが目安。水中の食べ残しは「餌の在庫」の欄に出ます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1005,
+"ja": "飼料要求率（FCR）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1006,
+"ja": "魚が1kg太るのに何kgの餌が要るか、という数字。ティラピアで1.2〜1.8、金魚はもう少し悪い。牛（6〜10）や豚（3前後）よりずっと効率がよいのが魚の強みです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1007,
+"ja": "ティラピアは小さいうちほど効率がよく、体重100gで約1.4、500gで約2.1、1kgで約3.0と、大きくなるほど餌の割に太らなくなります（出荷サイズで育てるのをやめる理由のひとつ）。金魚は1.8で計算しています。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1008,
+"ja": "魚と作物のつり合い",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1009,
+"ja": "作物の量に対して魚が少ないと肥料不足、多いと水が汚れてバクテリアが追いつきません。実物では「栽培面積1平方メートルあたり、葉物なら1日に餌40〜50g、実物（トマトなど）なら50〜80g」がよく言われる目安です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1010,
+"ja": "作物が育ちきるまでに吸う窒素は実物の含有量に合わせています（レタス1株で約600mg、トマトの実1個で約90mg）。魚の餌1gから出る窒素は約30〜50mg。たとえば金魚4匹（約25g）なら、レタスをきちんと育てられるのは2株ほど。魚371gでもレタス5株前後が目安です。足りないと育ちが遅く、多すぎると硝酸が溜まります。餌のストライクゾーンの「作物」の帯が目安になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1011,
+"ja": "鼻上げ",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1012,
+"ja": "魚が水面で口をパクパクさせること。水中の酸素が足りないサイン。早朝（夜の間に酸素が減る）や夏の高水温、停電のときに起きやすい。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1013,
+"ja": "金魚が水面に集まって見えたら要注意。エアポンプを入れる、食べ残しを減らす、水換え。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1014,
+"ja": "白点病",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1015,
+"ja": "白点虫という寄生虫が体に付き、白い粒のように見える病気。水温の急な変化で魚が弱ると出やすい。普通の水槽なら塩浴や薬で治しますが、アクアポニックスでは作物やバクテリアまで傷めるので使えません。水温を28〜30℃に上げて白点虫の一生を早め、体から離れさせて治すのが定番です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1016,
+"ja": "ヒーターを28℃に設定すると治療が進みます。治療中は弱った魚から死にやすい。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1017,
+"ja": "死骸",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1018,
+"ja": "死んだ魚は水の中ですぐ腐り始め、大量のアンモニアと酸欠を引き起こします。1匹の死が連鎖して全滅、というのはよくある事故です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1019,
+"ja": "「死骸を回収」ですぐ取り出しましょう。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1020,
+"ja": "シーザーサラダに使う縦長のレタス。結球しないので水耕・アクアポニックス向き。涼しい気候が好きで、15〜22℃がちょうどよい。25℃を超えると葉先が茶色くなったり（チップバーン）、花茎が伸びて苦くなったり（とう立ち）します。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1021,
+"ja": "植えてからLEDありで約40日。生育60%から収穫できますが、100%まで待つほど高く売れます。125%を超えるととう立ちして品質が下がります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1022,
+"ja": "大玉よりも割れにくく、水耕でも作りやすい。光と栄養（特にカリウム）をたくさん欲しがります。実が赤くなるまで、花が咲いてから45〜60日ほど。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1023,
+"ja": "茎が育ちきると花が咲いて実が付きます。熟した実は8日ほどで落ちるので早めに収穫。1株を半年ほど収穫し続けられます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1024,
+"ja": "イタリア料理でおなじみのハーブ。暑さが好きで、10℃以下になると葉が黒く傷みます。てっぺんを摘むと脇から枝が増えて、こんもり茂ります。アクアポニックスではとても育てやすい作物の代表で、暖かい水が好きなティラピアと相性がいいです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1025,
+"ja": "摘むと生育45%まで戻り、また伸びてきます。半年ほどで株が老いて終わります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1026,
+"ja": "スイスチャード（不断草）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1027,
+"ja": "ホウレンソウの仲間で、赤・黄・オレンジ・ピンクの茎がきれいな葉物。暑さにも寒さにも強く、「不断草（ふだんそう）」の名前どおり、外葉をかき取りながら長い間収穫できます。pH7以上でも育ちやすく、アクアポニックス向きです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1028,
+"ja": "外葉をかくと生育50%まで戻り、また伸びてきます。pHの好みが高め（6.2〜7.2）なので、魚とバクテリアに合わせやすい作物です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1029,
+"ja": "クレソン（オランダガラシ）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1030,
+"ja": "清流の水辺に生える植物で、流れる水とpH7以上が好き。少ない光でも育ちますが、暑さに弱く、夏は傷みやすいです。ピリッとした辛みがあり、肉料理の付け合わせに使われます。冷たい水が好きなチョウザメやマスと水温が合います。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1031,
+"ja": "摘むと生育40%まで戻ります。光は少なくても育ちますが、27℃を超えると傷みます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1032,
+"ja": "トマトは自分の花粉で実が付きますが、花が揺れないと花粉が落ちません。畑では風や虫（マルハナバチ）が揺らしてくれますが、室内やハウスでは人が揺らすか、振動受粉器（電動歯ブラシのようなもの）を当てます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1033,
+"ja": "「トマトを受粉させる」で2日間有効。電動受粉器を買えばずっと有効。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1034,
+"ja": "とう立ち・チップバーン",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1035,
+"ja": "とう立ち：暑さや育ちすぎで花茎が伸び、葉が苦く硬くなること。チップバーン：成長が速すぎてカルシウムが葉先まで届かず、葉先が茶色く枯れること。どちらもレタスの夏の大敵です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1036,
+"ja": "水温が25℃を超えると品質が下がっていきます。夏は冷却ファンを。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1037,
+"ja": "ハイドロコーン（培地）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1038,
+"ja": "粘土を高温で焼いて膨らませた小さな玉。中が多孔質で軽く、水はけと空気の通りがよい。根を支えるだけでなく、表面にバクテリアが住むので、そのままろ過材（バイオフィルター）にもなります。土と違って腐らず、洗えば何度でも使えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1039,
+"ja": "ベッド10Lあたりで、バクテリアが住める量の上限が決まります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1040,
+"ja": "光と温度",
+"files": [
+"tips.js"
+],
+"n": 6,
+"tpl": false
+},
+{
+"id": 1041,
+"ja": "PPFD（光の強さ）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1042,
+"ja": "植物が光合成に使える光の粒が、1秒間に1平方メートルあたりいくつ届くか（μmol/m²/s）。真夏の直射日光で約2000。窓越しだとガラスと角度で大きく減り、数百程度になります。人の目で明るいと感じても、植物には足りないことが多いです。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1043,
+"ja": "「光（ベッド）」の欄がこれ。LEDを点けると約320上乗せされます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1044,
+"ja": "DLI（1日の光の合計）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1045,
+"ja": "PPFDを1日分足し合わせたもの（mol/m²/日）。レタスは12〜17、トマトは20〜30ほど欲しがります。冬は日が短く弱いので、窓辺だけではDLIが足りなくなります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1046,
+"ja": "窓だけだと冬のレタスは非常にゆっくり。LED（14時間点灯）でほぼ足ります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1047,
+"ja": "植物育成LED",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1048,
+"ja": "植物は赤と青の光をよく使い、緑はあまり使いません（だから葉は緑に見える）。赤と青だけのLEDは紫色に光ります。最近は人が作業しやすいように白っぽい「フルスペクトル」が主流です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1049,
+"ja": "Mars Hydro TS 600は100W。タイマーで6〜20時の14時間点灯なら電気代は月¥1,300ほど。タイマー無しの24時間点灯だと月¥2,200。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1050,
+"ja": "魚・作物・バクテリアのすべてに効く一番大事な数字。水は温まりにくく冷めにくいので、水量が多いほど温度が安定します。40Lの水槽は、部屋の温度にすぐ引っ張られます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1051,
+"ja": "金魚は18〜26℃、レタスは15〜22℃、トマトは20〜28℃が快適。冬はヒーター、夏は冷却ファンで調整。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1052,
+"ja": "ヒーターとサーモスタット",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1053,
+"ja": "サーモスタットは「設定温度を下回ったら電気を入れ、上回ったら切る」装置。ヒーター一体型と別売りがあります。冬に外気が冷えるほど、電気代がかさみます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1054,
+"ja": "GEXのヒートナビは18〜30℃で設定可能。80Wの電気を使います。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1055,
+"ja": "冷却ファンとチラー",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1056,
+"ja": "冷却ファンは水面に風を当てて、気化熱で2〜4℃ほど下げます。安いですが蒸発が増えます。それ以上冷やしたいときは、冷蔵庫の仕組みで冷やす「チラー」（水槽用クーラー）を使いますが、高価で電気も食います。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1057,
+"ja": "冷却ファンは設定温度を超えると回ります。チラーは段階②以降の予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1058,
+"ja": "虫と病気",
+"files": [
+"tips.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 1059,
+"ja": "葉や茎の汁を吸う小さな虫。メスだけで子を産んで爆発的に増えます。春と秋に多い。ウイルス病を運ぶこともあります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1060,
+"ja": "見つけたら早めに手で取りましょう（6時間おきにできます）。放っておくと隣の株にも移ります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1061,
+"ja": "なぜ農薬が使えないのか",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1062,
+"ja": "作物にかけた農薬は水に落ち、魚とバクテリアに直接届きます。多くの殺虫剤は魚に強い毒性があります。アクアポニックスの野菜が「無農薬」なのは、こだわりというより、そうするしかないからでもあります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1063,
+"ja": "対策は手で取る・防虫ネット・天敵の3つ。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1064,
+"ja": "天敵（生物農薬）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1065,
+"ja": "害虫を食べたり寄生したりする虫を放して退治する方法。アフィパールは「コレマンアブラバチ」という小さなハチで、アブラムシの体に卵を産み付けて退治します。人は刺しません。ハウス栽培で広く使われています。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1066,
+"ja": "アフィパールは30日間、アブラムシを減らし続けます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1067,
+"ja": "防虫ネット",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1068,
+"ja": "目の細かいネットで、虫が入ってくるのを物理的に防ぎます。アブラムシには0.6mm以下の目合いが目安。ただし受粉に来る虫も入れなくなります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1069,
+"ja": "アブラムシが付く確率が大きく下がります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1070,
+"ja": "機材と設計",
+"files": [
+"tips.js"
+],
+"n": 9,
+"tpl": false
+},
+{
+"id": 1071,
+"ja": "ポンプ",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1072,
+"ja": "水槽の水をベッドに汲み上げる、システムの心臓。止まると作物は水切れし、バクテリアは酸欠になります。実物では、壊れたときのために予備を置いておくのが常識です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1073,
+"ja": "エーハイム コンパクトオン600は7W。水位が下がると空運転で壊れます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1074,
+"ja": "エアレーション（ぶくぶく）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1075,
+"ja": "エアポンプで空気を送り、エアストーンから細かい泡を出して、水に酸素を溶かします。泡そのものより、水面が揺れて空気と触れる面が増えることが効いています。二酸化炭素も抜けるので、pHが少し上がります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1076,
+"ja": "水心SSPP-3Sは3.5W。入れると酸素が大きく増え、pHが0.15ほど上がります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1077,
+"ja": "大きい水槽（家庭用の上限）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1078,
+"ja": "水が多いほど、水温も水質もゆっくりしか変わらないので、失敗しにくくなります。家庭用の規格水槽は45・60・90・120cmが定番で、90cmで約157L、120cmで約240L。水は1Lで1kgなので、120cm水槽は砂利や台を含めると300kg近くになり、床の強さ（特に2階）にも気をつける必要があります。それより大きくしたいなら、庭やハウスに屋外用のタンクを置くのが現実的です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1079,
+"ja": "水槽が大きいほど魚が小さく見えるのは、縮尺を水槽の幅に合わせているからです。大きい水槽ほど栽培ベッドを多く置けます（60cmで3つ、90cmで4つ、120cmで5つ）。ベッドが増えると、菌の住みかも作物も増えて、魚をたくさん飼えます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1080,
+"ja": "メディアベッド方式（今の方式）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1081,
+"ja": "ハイドロコーンや砂利を詰めた箱に作物を植え、水を流す方式。培地がろ過材も兼ねるので構造が簡単で、家庭用の小さなシステムに向きます。大きくすると重くなり、詰まりやすくなるのが弱点。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1082,
+"ja": "段階①はこの方式です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1083,
+"ja": "NFT方式（穴あきパイプ）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1084,
+"ja": "穴をあけた塩ビパイプに苗を挿したポットを並べ、パイプの底に薄く水を流す方式。軽くて場所を取らず、葉物に向きます。ろ過は別に浄化槽を作る必要があり、停電で水が止まると根がすぐ乾きます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1085,
+"ja": "段階②ハウスの予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1086,
+"ja": "DWC方式（浮き板）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1087,
+"ja": "細長いプールに水をためて、穴をあけた発泡スチロールの板を浮かべ、苗を挿す方式。水量が多いので温度も水質も安定し、大規模な野菜工場で主流です。根が常に水に浸かるので、エアレーションで酸素を送ります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1088,
+"ja": "段階③工場の予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1089,
+"ja": "タワー方式（縦型）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1090,
+"ja": "縦に積んだ筒や板に苗を植え、上から水を落とす方式。同じ床面積に何倍も植えられるので、土地代の高い都市部向き。ただし高い所の収穫や植え替えに手間がかかり、上下で光の当たり方に差が出ます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1091,
+"ja": "段階③の予定。土地代と人件費の取り合いになります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1092,
+"ja": "浄化槽とバイオチップ",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1093,
+"ja": "規模が大きくなると、培地だけではバクテリアの住みかが足りなくなります。そこで別の槽に「バイオチップ」（表面積を大きくしたプラスチック片）を入れ、エアレーションで揺らしながら水を通すと、狭い場所で大量のバクテリアを飼えます（MBBRと呼ばれる方式）。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1094,
+"ja": "段階②ハウスの設計の要になる予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1095,
+"ja": "固形物の取り除き（沈殿槽）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1096,
+"ja": "魚のフンや食べ残しの固まりは、溶けたアンモニアとは別に取り除く必要があります。大きなシステムでは、水の流れを遅くしてゴミを沈める沈殿槽や、渦で集めるスワールフィルターを置きます。取り出した汚泥はよい肥料になります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1097,
+"ja": "段階②以降の予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1098,
+"ja": "お金と販売",
+"files": [
+"tips.js"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 1099,
+"ja": "家庭用の電気代は1kWhあたり30円前後。100WのLEDを1日14時間点けると1.4kWh、月に約1,300円。ヒーターは冬に外が寒いほど長く動きます。大きな施設では電気代と燃料代が経営を左右します。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1100,
+"ja": "31円/kWhで計算し、毎時間お金から引かれます。月初めに前月の合計が記録に出ます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1101,
+"ja": "売り先と評判",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1102,
+"ja": "同じレタスでも、どこに売るかで値段は何倍も変わります。直売所は手数料がかかるけれど高く売れ、飲食店は品質と安定供給を求める代わりに高値で買ってくれます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1103,
+"ja": "ご近所（1倍）→直売所（1.8倍・手数料15%）→レストラン（3.2倍・品質80以上）。品質の高い物を売るほど評判が上がり、売値も上がります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1104,
+"ja": "人型ロボットと農業",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1105,
+"ja": "収穫は、熟し具合を見分けて、傷つけずにつまむ、という人の目と手の仕事で、機械化が一番遅れている作業です。いちごやトマトの収穫ロボットは実用化が始まっていますが、高価で、決まった形の畑でしか動けないものが多いです。人の形をした汎用ロボット（テスラのオプティマスなど）は、人向けに作られた施設をそのまま使えるのが強みで、いま各社が開発を競っています。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1106,
+"ja": "人型ロボットは発売前なので、価格は想定です。8時と17時に餌、9時に死骸の回収・虫取り・足し水・試験紙・pHと鉄の調整、10時に収穫と植え付けをします。自動給餌器があるときは餌やりはそちらに任せます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1107,
+"ja": "人件費（段階③〜）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1108,
+"ja": "大きな施設では、植え付け・収穫・梱包にかかる人の時間がコストの大部分を占めます。タワー型は場所が安くても収穫に手間がかかる、といったように、設計が人件費に直結します。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1109,
+"ja": "今は「収穫アルバイト」（時給¥1,350・来た日は作業が無くても最低1時間）と「人型ロボット」を雇えます。段階③では、規模や栽培方式によって作業時間が変わるようにする予定。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1110,
+"ja": "この先",
+"files": [
+"tips.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 1111,
+"ja": "アメリカミズアブ（餌を自分で作る）",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1112,
+"ja": "幼虫が生ごみ・魚の死骸・野菜くずを食べて育つハエの仲間。成虫は口が退化していて人を刺さず、病気も運びにくい。幼虫はタンパク質と脂肪が多く、魚の餌になります。海の魚から作る魚粉に頼らない餌として、世界中で研究が進んでいます。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1113,
+"ja": "段階③の予定。残飯を餌に変えて、餌代を減らせるようにします。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1114,
+"ja": "魚粉と持続可能性",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1115,
+"ja": "多くの養殖魚の餌は、海で獲ったイワシなどを粉にした魚粉で作られています。魚を育てるために海の魚を減らす、という矛盾を解くのが、虫や植物由来の餌です。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1116,
+"ja": "エンディングの条件のひとつ「海の魚由来の餌ゼロ」につながります。",
+"files": [
+"tips.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1117,
+"ja": "…おはようございます",
+"files": [
+"helper2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1118,
+"ja": "お疲れさまでした",
+"files": [
+"helper2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1119,
+"ja": "赤630/青455/緑530nm＋白。~100W",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1120,
+"ja": "Veggie/PONDS 循環ポンプ（12V DC）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1121,
+"ja": "1.5L/分",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1122,
+"ja": "3.5L/分",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1123,
+"ja": "40L/分",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1124,
+"ja": "0.3〜1.5m/sの気流。18W",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1125,
+"ja": "回収水から補給",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1126,
+"ja": "ミミズ堆肥",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1127,
+"ja": "補給",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1128,
+"ja": "船外活動用の酸素 2回分",
+"files": [
+"marsecon.js",
+"marsbrief.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 1129,
+"ja": "清掃や点検の船外活動1回に1回分。ハビタットの生命維持から分けてもらう形で、使うぶん居住区の余裕が減る。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1130,
+"ja": "宇宙服のCO2吸収カートリッジ 2回分",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1131,
+"ja": "船外活動1回に1本。無いと外に出られない。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1132,
+"ja": "SOL 1。農業区画の立ち上げ。40Lの保温タンクにティラピアの稚魚5匹、APH型ラックにレタス苗2株。補給便は26か月後。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1133,
+"ja": "水は1滴も捨てられません。蒸発分は回収水から自動で補給されます。立ち上げ中は餌を控えめに。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1134,
+"ja": "ペイロードが足りません（必要 {0}kg・残り {1}kg）。次の便まで待つか、ほかを減らします。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1135,
+"ja": "{0}を収穫して食卓へ（約{1}g）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1136,
+"ja": "ティラピアを1匹さばいて食卓へ（可食部 約{0}g）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1137,
+"ja": "ティラピア{0}匹を食卓へ（可食部 約{1}g）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1138,
+"ja": "電力の割り当て（{0}kWh/ソル）を超えました。農業区画はこのソルの残りをブラウンアウト。LEDとヒーターの時間を見直してください。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1139,
+"ja": "夜のうちに旋風（ダストデビル）が通り、太陽光パネルと窓の砂が吹き払われました。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1140,
+"ja": "補給便が到着。農業区画のペイロード +{0}kg。マニフェストから出庫できます。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1141,
+"ja": "ペイロード：次の補給便までに使える積み荷の質量",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1142,
+"ja": "電力 {0} / {1} kWh",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1143,
+"ja": "晴",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1144,
+"ja": "薄い塵",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1145,
+"ja": "塵",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1146,
+"ja": "砂嵐",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1147,
+"ja": "SOL {0}  {1}時  {2}",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1148,
+"ja": "食卓へ（可食部 g）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1149,
+"ja": "小さすぎる",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1150,
+"ja": "<div class=\"fin\"><div class=\"finsum\">\n    {0}",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1151,
+"ja": ", (S.massLeft || 0) < 10 ? 'var(--bad)' : 'var(--ink)')}\n    {0}",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1152,
+"ja": ")}\n    {0}",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1153,
+"ja": ", (S.kwhToday || 0) > (S.kwhCap || 9) * 0.9 ? 'var(--bad)' : 'var(--good)')}\n    {0}",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1154,
+"ja": ")}\n  </div>\n  <p class=\"fine\">乗員{0}人の目標は1ソルあたり葉物 {1}g・魚肉 {2}g。これまでの平均は葉物 {3}g／ソル・魚 {4}g／ソル。</p>\n  <p class=\"fine\">ペイロード（補給便の積み荷）は26か月に1回、{5}kg。使った分 {6}kg。電力は砂嵐で3割まで落ちます。</p></div>",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1155,
+"ja": "ペイロード 残り {0} kg",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1156,
+"ja": "まだ掃除するほど積もっていません。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1157,
+"ja": "砂嵐の間は船外に出られません。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1158,
+"ja": "船外活動は1ソルに1回までです。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1159,
+"ja": "船外活動用の酸素がありません。マニフェストで EVA Oxygen を出庫してください。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1160,
+"ja": "宇宙服のCO2カートリッジがありません。マニフェストで出庫してください。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1161,
+"ja": "船外活動（2時間）：外部カメラと太陽光パネルの砂を払いました。酸素 残り{0}回・カートリッジ 残り{1}本。",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1162,
+"ja": "砂の堆積 {0}%",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1163,
+"ja": "発電が {0}% 落ちています。清掃に出ると酸素1回分とCO2カートリッジ1本を使います（残り {1}回・{2}本）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1164,
+"ja": "船外で清掃",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1165,
+"ja": "船外活動の消耗品が無い",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1166,
+"ja": "酸素かCO2カートリッジが切れています。砂が積もっても払いに出られません",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1167,
+"ja": "マニフェスト",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1168,
+"ja": "外部カメラ CAM 3・砂の堆積 {0}%",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1169,
+"ja": "レンズとパネルの清掃（船外活動 2時間）",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1170,
+"ja": "酸素 残り{0}回・カートリッジ {1}本",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1171,
+"ja": "火星の砂について",
+"files": [
+"marsecon.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1172,
+"ja": "40Lの保温タンク",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1173,
+"ja": "SOL 1。農業区画の立ち上げ。300Lの循環タンク（RAS）にティラピアの稚魚5匹、NFTラック4台にレタス苗2株。次の補給便は26か月後。設備はこれで全部で、増やせません。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1174,
+"ja": "SOL 1。農業区画の立ち上げ。300Lの循環タンク（RAS）にティラピアの稚魚5匹、NFTラック4台にレタス苗。次の補給便は26か月後。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1175,
+"ja": "設備はこれで全部です。増やせません。水は1滴も捨てられず、蒸発分は回収水から自動で補給されます。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1176,
+"ja": "トマトは上段（LEDバーの無い段）にだけ植えられます。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1177,
+"ja": "餌を補充してください。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1178,
+"ja": "餌を入れる",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1179,
+"ja": "魚が大きくなり1回 約{0}g 必要です。手で足すか、回数を増やしてください。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1180,
+"ja": "手で餌をやる",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1181,
+"ja": "魚が死んでいます",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1182,
+"ja": "死んだ魚は腐ってアンモニアを出します。すぐ取り出してください。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1183,
+"ja": "死んだ魚を取り出す",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1184,
+"ja": "固形分離器：汚泥がたまっている",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1185,
+"ja": "魚のフンと食べ残しが底にたまっています。抜かないと腐ってアンモニアと酸欠のもとになります。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1186,
+"ja": "汚泥を抜く",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1187,
+"ja": "ポンプ P1：故障",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1188,
+"ja": "水が回っていません。ラックに水が行かず作物がしおれ、MBBRの菌も弱ります。予備のP2に切り替えてください。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1189,
+"ja": "予備ポンプに交換（マニフェスト）",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1190,
+"ja": "節電モード：電力が足りません",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1191,
+"ja": "この段に収穫できる株はありません。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1192,
+"ja": "この段に空きがありません。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1193,
+"ja": "この段には何も植わっていません。",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1194,
+"ja": "ラック {0}・{1}",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1195,
+"ja": "収穫できる株をまとめて収穫",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1196,
+"ja": "{0}株",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1197,
+"ja": "まだ無い",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1198,
+"ja": "空きに{0}を植える",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1199,
+"ja": "{0}株・苗は在庫から",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1200,
+"ja": "空きが無い",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1201,
+"ja": "この段を全部抜く",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1202,
+"ja": "{0}株・取り消せない",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1203,
+"ja": "何も無い",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1204,
+"ja": "{0}（{1}/4）",
+"files": [
+"mars2.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1205,
+"ja": "ジャガイモ",
+"files": [
+"marsfood.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 1206,
+"ja": "カロリーの主力。90ソルで株あたり約1.5kg（高光量の水耕の実績値）。涼しい方が芋が太り、28℃を超えると止まる。カリウムを大量に使う。下段・中段の深い樋に植えられる。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1207,
+"ja": "ジャガイモは下段・中段（深い樋）にだけ植えられます。上段は浅いチャンネルです。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1208,
+"ja": "{0}を収穫して食卓へ（約{1}g・{2}kcal）",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1209,
+"ja": "乗員の体重が平均{0}kg落ち、作業ができなくなりました。農場は止まります。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1210,
+"ja": "配給を絞り続けた結果、乗員の体重が平均{0}kg落ちています。農場からの供給が足りません。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1211,
+"ja": "備蓄を次の便まで持たせるため、配給が{0}%に絞られました。差を農場で埋めてください。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1212,
+"ja": "補給便が到着。26か月を回しきりました。乗員の体重変化 平均{0}kg。農場が食卓を支えた割合 {1}%。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1213,
+"ja": "備蓄 {0}ソル分",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1214,
+"ja": "備蓄食は満量の配給で{0}ソル分。次の便まで{1}ソル。足りない分は配給を絞り、農場で埋めます。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1215,
+"ja": "<div class=\"fin\"><div class=\"finsum\">\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1216,
+"ja": ", days < solsLeft * 0.9 ? 'var(--bad)' : 'var(--ink)')}\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1217,
+"ja": ")}\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1218,
+"ja": ", F.ration < 0.85 ? 'var(--bad)' : F.ration < 0.95 ? 'var(--warn)' : 'var(--good)')}\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1219,
+"ja": ", F.farmPct > 0.08 ? 'var(--good)' : 'var(--ink)')}\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1220,
+"ja": ", loss > FOOD.loseWarn ? 'var(--bad)' : loss > 2 ? 'var(--warn)' : 'var(--good)')}\n      {0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1221,
+"ja": ")}\n    </div>\n    <p class=\"fine\">乗員{0}人で1ソル {1}kcal。備蓄は{2}か月分しか無く、便は26か月後。配給は次の便まで持つように自動で絞られ、足りない分だけ体重が落ちます。農場の物は1ソルの6割まで食べます。葉物は数日で傷みますが、芋と魚（冷凍）は貯蔵できます。きょうの農場 {3}kcal。</p>\n    <p class=\"fine\">カロリーの主力はジャガイモ（下段）。葉物はビタミンと士気、魚はタンパク質。累計 葉物 {4}kg・魚 {5}kg。</p>\n    <p class=\"fine\">ペイロード 残り {6}kg・きょうの電力 {7} / {8}kWh。</p></div>",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1222,
+"ja": "乗員が倒れた",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1223,
+"ja": "体重が落ちすぎて作業ができません。この任務はここまでです。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1224,
+"ja": "乗員の体重 −{0}kg",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1225,
+"ja": "配給が足りていません。農場からの供給を増やすしかありません。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1226,
+"ja": "配給 {0}%",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1227,
+"ja": "備蓄を次の便まで持たせるため配給が絞られています。農場の寄与は7ソル平均 {0}%。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1228,
+"ja": "ジャガイモが植わっていない",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1229,
+"ja": "カロリーの主力はジャガイモです。各ラックの下段・中段（深い樋）に植えられます。90ソルかかるので早めに。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1230,
+"ja": "帰還機が失われた。備蓄食は24か月半、次の補給便は26か月後。差の1か月半を、この区画で埋める。",
+"files": [
+"marsfood.js"
+],
+"n": 2,
+"tpl": false
+},
+{
+"id": 1231,
+"ja": "ECLSSの回収窒素は1ソルに1回までです（乗員4人分の尿から取れる量）。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1232,
+"ja": "節電中はECLSSの処理が止まっています。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1233,
+"ja": "ECLSSの回収窒素液を入れました（硝酸態窒素 3g・カリウム 0.8g）。乗員の尿が作物の肥料になります。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1234,
+"ja": "ろ過列・硝酸 {0}mg/L・汚泥 {1}%",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1235,
+"ja": "ECLSSの回収窒素を入れる",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1236,
+"ja": "きょうは入れた（1ソル1回）",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1237,
+"ja": "硝酸態窒素 3g・カリウム 0.8g",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1238,
+"ja": "分離器の汚泥を抜く",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1239,
+"ja": "溜まっている",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1240,
+"ja": "まだ少ない",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1241,
+"ja": "MBBRに硝化菌を足す",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1242,
+"ja": "スターター 残り{0}",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1243,
+"ja": "菌の立ち上がりについて",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1244,
+"ja": "硝酸が少ない（{0}mg/L）",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1245,
+"ja": "作物の肥料が足りません。ろ過列をタップして「ECLSSの回収窒素」を入れてください（1ソル1回）。魚が増えれば自然に増えます。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1246,
+"ja": "硝酸が高い（{0}mg/L）",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1247,
+"ja": "魚が出す窒素を作物が使い切れていません。ECLSSが少しずつ抜いていますが電力を食います。空きに苗を植えるか、大きい魚を食卓へ回して負荷を減らしてください。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1248,
+"ja": "緩衝剤（炭酸カリウム）残り {0}kg",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1249,
+"ja": "硝化菌が働くとKHが減ってpHが落ちます。緩衝剤が切れるとpHが6を切り、菌が止まってアンモニアが溜まります。マニフェストで補充を。",
+"files": [
+"marsfood.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1250,
+"ja": "手で餌を{0}gやった（1回の目安を大きく超える）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1251,
+"ja": "ラック{0}{1}段を収穫（{2}株）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1252,
+"ja": "ラック{0}{1}段に{2}を植えた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1253,
+"ja": "ラック{0}{1}段を全部抜いた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1254,
+"ja": "ECLSSの回収窒素を入れた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1255,
+"ja": "船外活動で砂を払った",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1256,
+"ja": "ティラピア{0}gを食卓へ",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1257,
+"ja": "水中の酸素が4mg/Lを切った（魚が苦しみ始める）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1258,
+"ja": "酸素が2mg/Lを切った（鼻上げ・死に始める）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1259,
+"ja": "亜硝酸が1mg/Lを超えた（菌が追いついていない）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1260,
+"ja": "亜硝酸が5mg/Lを超えた（血が酸素を運べなくなる）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1261,
+"ja": "アンモニアが1mg/Lを超えた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1262,
+"ja": "pHが6.5を切った（菌の働きが鈍る）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1263,
+"ja": "pHが6を切った（硝化がほぼ止まる）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1264,
+"ja": "KH（緩衝力）が1を切った",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1265,
+"ja": "硝酸が300mg/Lを超えた（作物が使い切れていない）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1266,
+"ja": "水温が22℃を切った（ティラピアの食いが落ちる）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1267,
+"ja": "水温が16℃を切った（ティラピアは食べなくなる）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1268,
+"ja": "水温が32℃を超えた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1269,
+"ja": "餌の在庫が切れかけた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1270,
+"ja": "自動給餌器が空になった",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1271,
+"ja": "緩衝剤（炭酸カリウム）が残り0.5kgを切った",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1272,
+"ja": "緩衝剤が尽きた（pHを支えられない）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1273,
+"ja": "発電が6割を切った（砂嵐か砂の堆積）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1274,
+"ja": "節電モードに入った（LED・ヒーター停止）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1275,
+"ja": "ポンプP1が故障した",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1276,
+"ja": "砂嵐が来た",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1277,
+"ja": "パネルとカメラの砂が5割を超えた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1278,
+"ja": "配給が9割を切った",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1279,
+"ja": "魚がいなくなった（タンパク質の供給が止まる）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1280,
+"ja": "何も植わっていない",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1281,
+"ja": "ソル{0}: {1}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1282,
+"ja": ")}<b>{0}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1283,
+"ja": "<div class=\"in\">\n    <h1>{0}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1284,
+"ja": ")}<small>{0} · CLOSED LOOP: MARS</small></h1>\n    <div class=\"sum\"><div><div class=\"k\">{1}</div><div class=\"v\">{2}</div></div><div><div class=\"k\">{3}</div><div class=\"v\">{4}%</div></div><div><div class=\"k\">{5}</div><div class=\"v\">−{6} kg</div></div><div><div class=\"k\">{7}</div><div class=\"v\">{8} {9}kg · {10} {11}kg</div></div></div>\n    <h2>{12}</h2>\n    <ol>{13}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1285,
+"ja": "ソル{0}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1286,
+"ja": ").join('') || '<li>記録がありません</li>'}</ol>\n    {0}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1287,
+"ja": "別の手だったら（同じ条件で本当に計算した別の結末）",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1288,
+"ja": "<p class=\"fine\">{0}</p>",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1289,
+"ja": "}\n    <p class=\"fine\">{0}</p>\n    <div class=\"btns\"><button data-go=\"next\">{1}</button><button class=\"sec\" data-go=\"look\">{2}</button></div></div>",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1290,
+"ja": "任務 {0}。前の任務の記録は「記録 → 任務」に残っています。",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1291,
+"ja": "<div class=\"fin\"><p class=\"fine\">任務の記録。物資は持ち越せないが、知識は残る。</p>{0}",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1292,
+"ja": "完了",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1293,
+"ja": "ソル{0}で乗員が倒れた",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1294,
+"ja": ").join('') || '<p class=\"fine\">まだありません。</p>'}</div>",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1295,
+"ja": "<button data-a=\"recview\" data-id=\"missions\"><b>任務</b><span>これまでの任務 {0}回</span></button><button data-a=\"recview\" data-id=\"tips\">",
+"files": [
+"marschain.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1296,
+"ja": "便は26か月後。訓練どおりだ。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1297,
+"ja": "帰還機は無い。ここで回す。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1298,
+"ja": "水は1滴も捨てない。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1299,
+"ja": "数字を見ろ。感想はいらない。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1300,
+"ja": "数字は落ち着いてる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1301,
+"ja": "ラックの様子、悪くない。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1302,
+"ja": "今日の配給、少し薄い。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1303,
+"ja": "ティラピアが寄ってくる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1304,
+"ja": "pHは7.0で安定。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1305,
+"ja": "砂が積もってきたな。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1306,
+"ja": "魚のサイズ、揃ってきた。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1307,
+"ja": "少し痩せたか。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1308,
+"ja": "ジャガイモはまだか。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1309,
+"ja": "配給9割、慣れる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1310,
+"ja": "夜のLEDがまぶしい。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1311,
+"ja": "計算上は持つ。計算上は。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1312,
+"ja": "体重の落ち方が早い。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1313,
+"ja": "農場が止まると終わる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1314,
+"ja": "誰も口にしないが、分かってる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1315,
+"ja": "手を止めるな。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1316,
+"ja": "備蓄の箱を数えた。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1317,
+"ja": "歩くのがつらい。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1318,
+"ja": "話す回数が減った。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1319,
+"ja": "まだ笑える。たぶん。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1320,
+"ja": "次の便まで、あと何ソル。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1321,
+"ja": "収穫だ。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1322,
+"ja": "今夜は芋がある。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1323,
+"ja": "魚をさばいた。久しぶりの脂だ。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1324,
+"ja": "警報だ。見ろ。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1325,
+"ja": "酸素の数字が変だ。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1326,
+"ja": "亜硝酸が上がってる。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1327,
+"ja": "節電。LEDを落とした。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1328,
+"ja": "砂嵐。カメラが映らない。",
+"files": [
+"marsboard.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1329,
+"ja": "魚の餌 2kg",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1330,
+"ja": "40匹なら約50ソル分。餌は積み荷で一番重い。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1331,
+"ja": "魚を通して鉄を回す。葉の黄化の予防に。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1332,
+"ja": "緩衝剤（炭酸カリウム）1kg",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1333,
+"ja": "pHコントローラーが使う。硝化で1ソル約10g減る。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1334,
+"ja": "鉄キレート 50g",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1335,
+"ja": "1回0.4g。葉が黄色くなる前に。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1336,
+"ja": "葉面散布の鉄 500mL",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1337,
+"ja": "硝化菌の培養液",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1338,
+"ja": "pHが落ちて菌が死んだ後の立て直しに。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1339,
+"ja": "予備ポンプ（P1交換用）",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1340,
+"ja": "P1が壊れたら交換。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1341,
+"ja": "予備ヒーター",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1342,
+"ja": "LEDドライバの予備",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1343,
+"ja": "紫外線殺菌灯",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1344,
+"ja": "緑水と浮遊菌を抑える。電力を少し使う。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1345,
+"ja": "ラックの循環ファン",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1346,
+"ja": "ティラピアの稚魚 5匹",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1347,
+"ja": "ティラピアの稚魚 5匹（雄のみ）",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1348,
+"ja": "設定水温を下回ると自動で温める。節電中は止まる。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1349,
+"ja": "LEDの点灯時間",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1350,
+"ja": "何時から何時まで点けるか。トマトは暗い時間が要る。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1351,
+"ja": "LEDバーのドライバが壊れたときの交換用。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1352,
+"ja": "pHを常に測り、設定値を切ると緩衝剤を少しずつ入れる。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1353,
+"ja": "3kgのホッパー。おまかせにすると魚の大きさと水温から量を決める。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1354,
+"ja": "蒸発した分をECLSSの回収水から自動で足す。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1355,
+"ja": "葉のまわりの空気を入れ替えて蒸散を助ける。電力を少し使う。",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1356,
+"ja": "宇宙服のCO2カートリッジ 2回分",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1357,
+"ja": "積み荷の残り {0} kg（出庫すると減る・補給は無い）",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1358,
+"ja": "<div class=\"in\"><h1><small>CLOSED LOOP: MARS</small>農業区画 AG MODULE 2</h1>\n  <p>帰還機は失われた。次の便は{0}か月後に着く。備蓄食は満量の配給で{1}ソル分。足りない。差を、この区画で埋める。</p>\n  <div class=\"mono\"><b>SOL {2}</b> · 乗員 4 · 1ソル 10,000 kcal<br>備蓄 <b>{3} ソル</b> ／ 次の便まで <b>{4} ソル</b><br>RAS TANK 01 300 L · ティラピア {5} 匹 · MBBR 立ち上げ済み<br>NFT RACK A–D · 3段 × 4株 × 4台 = 48株（下・中段は深い樋、ジャガイモ可）<br>積み荷 <b>{6} kg</b>（餌 {7} kg・緩衝剤 {8} kg・EVA酸素 {9} 回）<br>電力 {10} kWh/ソル（砂嵐で3割に落ちる）</div>\n  <p>水は1滴も捨てられない。窒素はECLSSの回収液（乗員の尿）から取れる。設備は増やせない。選べるのは、積み荷の使い方と、毎ソルの手だけ。</p>\n  <p>配給は次の便まで持つように自動で絞られる。足りない分は体重が落ちる。平均14kg落ちたら、この任務は終わる。</p>\n  <button data-go=\"start\">区画に入る</button> <button data-go=\"lang\" style=\"background:#2c3034\">English</button></div>",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1359,
+"ja": "<button data-a=\"recview\" data-id=\"brief\"><b>状況</b><span>この任務の前提をもう一度読む</span></button><button data-a=\"recview\" data-id=\"missions\">",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1360,
+"ja": "<div class=\"fin\"><p class=\"fine\">開いています…</p></div>",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1361,
+"ja": "<div class=\"in\"><h1><small>CLOSED LOOP: MARS</small>AG MODULE 2</h1>\n  <p>The ascent vehicle is gone. The next ship lands in {0} months. Stored rations last {1} sols at full issue. Not enough. This module closes the gap.</p>\n  <div class=\"mono\"><b>SOL {2}</b> · crew 4 · 10,000 kcal per sol<br>rations <b>{3} sol</b> / resupply in <b>{4} sol</b><br>RAS TANK 01 300 L · tilapia {5} · MBBR seeded<br>NFT RACK A–D · 3 tiers × 4 × 4 racks = 48 plants (lower and middle tiers are deep troughs: potatoes)<br>stores <b>{6} kg</b> (feed {7} kg · buffer {8} kg · EVA O2 {9})<br>power {10} kWh per sol (drops to 30% in a dust storm)</div>\n  <p>Not a drop of water is discarded. Nitrogen comes from ECLSS recovered urine. Hardware cannot be added. You choose how to spend the stores, and what you do each sol.</p>\n  <p>Rations are stretched automatically to reach the ship. Whatever is missing comes off the crew. At 14 kg average loss, the mission ends.</p>\n  <button data-go=\"start\">Enter the module</button> <button data-go=\"lang\" style=\"background:#2c3034\">日本語</button></div>",
+"files": [
+"marsbrief.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1362,
+"ja": "窓辺の水槽と栽培ベッド",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1363,
+"ja": "餌の袋。水槽までドラッグして餌をやる",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1364,
+"ja": "時間の進み方",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1365,
+"ja": "現実と同じ速さ（1秒＝1秒）",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1366,
+"ja": "1秒で1時間",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1367,
+"ja": "1秒で6時間",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1368,
+"ja": "帳簿を見る",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1369,
+"ja": "メニュー",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1370,
+"ja": "やること",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1371,
+"ja": "閉じる",
+"files": [
+"body.html"
+],
+"n": 4,
+"tpl": false
+},
+{
+"id": 1372,
+"ja": "水槽の様子",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1373,
+"ja": "お店",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1374,
+"ja": "戻る",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1375,
+"ja": "植える作物を選ぶ",
+"files": [
+"body.html"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1376,
+"ja": "月",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1377,
+"ja": "火",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1378,
+"ja": "水",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1379,
+"ja": "木",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1380,
+"ja": "金",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1381,
+"ja": "オン",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1382,
+"ja": "オフ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1383,
+"ja": "する",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1384,
+"ja": "しない",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1385,
+"ja": "<span class=\"q\" data-a=\"tip\" data-id=\"{0}\" role=\"button\" title=\"説明\">?</span>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1386,
+"ja": "（3日以上前の測定）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1387,
+"ja": "<small>{0}に測定</small>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1388,
+"ja": "診断をたたむ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1389,
+"ja": "総合診断を見る",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1390,
+"ja": "が水量に対して弱い",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1391,
+"ja": "やや弱め",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1392,
+"ja": "・出荷サイズ{0}匹（約¥{1}）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1393,
+"ja": "・稚魚{0}",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1394,
+"ja": "{0}匹{1}・合計{2}g・平均{3}g・元気{4}・一番大きい{5} {6}cm（{7}g）・1Lあたり{8}g{9}{10}",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1395,
+"ja": "・収穫できる{0}",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1396,
+"ja": "{0}/{1}株{2}・",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1397,
+"ja": "・前回 ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1398,
+"ja": "1年以上",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1399,
+"ja": "おまかせ中（止まっています）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1400,
+"ja": "おまかせにする",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1401,
+"ja": "<button class=\"btn\" data-a=\"feeder\" data-i=\"-1\" aria-label=\"1回の量を減らす\">−</button><span class=\"num\">1回 {0}g</span><button class=\"btn\" data-a=\"feeder\" data-i=\"1\" aria-label=\"1回の量を増やす\">＋</button>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1402,
+"ja": "<div class=\"phz\"><div class=\"phzh\">餌のストライクゾーン（1日あたり）</div><div class=\"fzctl\"><span class=\"fzl\">魚がいません。給餌器の餌はすべて腐ります。</span><button class=\"btn\" data-a=\"feederAuto\">{0}</button>{1}</div></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1403,
+"ja": "おまかせ中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1404,
+"ja": "<div class=\"fzctl\"><span class=\"fzl\"><i class=\"sw\"></i>給餌器の設定 1日 {0}g {1}　残り{2}g</span>\n      <button class=\"btn\" data-a=\"feederAuto\">{3}</button>\n      {4}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1405,
+"ja": "<p class=\"gm\"><b>ゲームでは</b>　{0}</p>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1406,
+"ja": "プロホースで吸い出しましょう（水を長押し）。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1407,
+"ja": "普通の水槽と同じで、プロホースで吸い出す手入れが要ります。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1408,
+"ja": "（100%まで待つと約¥{0}）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1409,
+"ja": "・<span style=\"color:var(--warn)\">",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1410,
+"ja": "<button class=\"btn\" data-a=\"cancel\">やめる</button>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1411,
+"ja": "<div class=\"slot\"><div class=\"nm\">{0}</div><div class=\"bar\"><i style=\"width:{1}%\"></i></div>\n      <div class=\"meta\">{2}{3}</div>\n      <div class=\"meta price\">{4}</div>\n      <div class=\"row\"><button class=\"btn\" data-a=\"harvest\" data-i=\"{5}\" {6}>収穫</button>\n      <button class=\"btn\" data-a=\"uproot\" data-i=\"{7}\">{8}</button>{9}</div></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1412,
+"ja": "オス",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1413,
+"ja": "メス",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1414,
+"ja": "・子育て中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1415,
+"ja": "・弱っている",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1416,
+"ja": "<button class=\"btn primary\" data-a=\"sellbig\">出荷サイズ{0}匹をまとめて売る ¥{1}</button>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1417,
+"ja": "<span class=\"fine\">出荷サイズの魚はまだいません</span>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1418,
+"ja": "<p class=\"fine\">魚がいません。</p>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1419,
+"ja": "<div class=\"pk-head\"><b>魚を売る</b><span>出荷サイズ：金魚40g・ティラピア250g以上。小さい魚は安く、稚魚は稚魚の値段です</span><button class=\"btn\" data-a=\"pickclose\">閉じる</button></div>\n    <div class=\"frow head\"><span class=\"fn\">{0}匹</span><span class=\"fw\">合計 {1}g</span><span class=\"fp\"></span>{2}</div>\n    <div class=\"flist\">{3}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1420,
+"ja": "<button class=\"btn {0}\" data-a=\"helperdays\" data-i=\"{1}\" style=\"min-width:96px\">週{2}回<small>月 約¥{3}〜</small></button>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1421,
+"ja": "<div class=\"pk-head\"><b>アルバイトは週に何回？</b><span>時給¥{0}・1回あたり最低1時間。月曜から数えてその日数、10時に来ます</span></div>\n    <div class=\"row2\" style=\"padding:10px 12px 14px;gap:8px;flex-wrap:wrap\">{1}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1422,
+"ja": " 今のpH ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1423,
+"ja": "（たくさん要る）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1424,
+"ja": "（少なくてよい）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1425,
+"ja": "？（測ると相性が出ます）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1426,
+"ja": "無料",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1427,
+"ja": "契約",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1428,
+"ja": "買う",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1429,
+"ja": "（うち鉄入り {0}g）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1430,
+"ja": "　",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1431,
+"ja": "（評判{0}以上）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1432,
+"ja": "＋",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1433,
+"ja": "強い",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1434,
+"ja": "ふつう",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1435,
+"ja": "弱い",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1436,
+"ja": "ほとんど効かない",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1437,
+"ja": "弱める",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1438,
+"ja": "強める",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1439,
+"ja": "（加熱中）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1440,
+"ja": "（運転中）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1441,
+"ja": "（タイマー {0}時〜{1}時・1日{2}時間）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1442,
+"ja": "（タイマー無し：入は24時間つけっぱなし）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1443,
+"ja": "<br><small class=\"fine\">ショップのコンセントタイマーで時間を決められます</small>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1444,
+"ja": "タイマー運転中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1445,
+"ja": "入（常時）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1446,
+"ja": "切",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1447,
+"ja": "1時間早く",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1448,
+"ja": "1時間遅く",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1449,
+"ja": "隠している",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1450,
+"ja": "表示中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1451,
+"ja": "・{0}時間",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1452,
+"ja": "休み中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1453,
+"ja": "ロボットが代わりに作業中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1454,
+"ja": "毎日来ている",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1455,
+"ja": "呼び戻す",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1456,
+"ja": "休ませる",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1457,
+"ja": "<div class=\"set\"><label>収穫アルバイト（週{0}回・10時・時給¥{1}）これまで {2}{3}</label><span class=\"num\">{4}</span><button class=\"btn\" data-a=\"helper\">{5}</button></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1458,
+"ja": "　pHが高くてほとんど溶けていません",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1459,
+"ja": "　pH7以上なので効きは弱め",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1460,
+"ja": "頼んでいる",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1461,
+"ja": "頼んでいない",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1462,
+"ja": "停止中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1463,
+"ja": "稼働中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1464,
+"ja": "<div class=\"set\"><label>空いた所に植える作物</label>{0}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1465,
+"ja": "池用給餌器",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1466,
+"ja": "エーハイム",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1467,
+"ja": "おまかせ（魚に合わせる）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1468,
+"ja": "量を固定",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1469,
+"ja": "<span class=\"num\">1回 {0}g</span>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1470,
+"ja": "<div class=\"set\"><label>{0}（8時・17時・1回{1}gまで）残り {2}/{3}g<br><small class=\"fine\">今の魚と水温なら、1回 約{4}g がおすすめ</small></label>\n      <button class=\"btn\" data-a=\"feederAuto\">{5}</button>\n      {6}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1471,
+"ja": "（これまで {0}）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1472,
+"ja": "<div class=\"set\"><label>テスト用：お金を足す{0}</label><button class=\"btn\" data-a=\"cheat\">¥100,000 もらう</button></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1473,
+"ja": "所持金",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1474,
+"ja": "売上（直近{0}日）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1475,
+"ja": "小遣い（毎月1日）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1476,
+"ja": "<small> 次の1日から</small>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1477,
+"ja": "支出（直近{0}日）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1478,
+"ja": "ふだんの収支 1日あたり",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1479,
+"ja": "このままだと{0}",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1480,
+"ja": "<div class=\"fine\" style=\"margin:-2px 0 0\">機材・拡張・生き物・販路などの一度きりの買い物と、テスト用のお金を除いた「ふだんの収支」のペースだと、30日後の所持金は <b>{0}</b>。{1}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1481,
+"ja": "万",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1482,
+"ja": "<div class=\"finbox\"><h3>所持金の推移<span>1日ごと</span><span class=\"finrange\">{0}</span></h3>\n    <svg viewBox=\"0 0 {1} {2}\" width=\"100%\" role=\"img\" aria-label=\"所持金の推移\">{3}\n      {4}\n      <path d=\"{5}\" fill=\"var(--water)\" opacity=\".12\"/><path d=\"{6}\" fill=\"none\" stroke=\"var(--water)\" stroke-width=\"2\"/>\n      <circle cx=\"{7}\" cy=\"{8}\" r=\"3.5\" fill=\"var(--water)\"/>\n      <text x=\"{9}\" y=\"{10}\" font-size=\"10\" text-anchor=\"end\" fill=\"var(--ink)\">{11}</text>\n      <text x=\"{12}\" y=\"{13}\" font-size=\"9\" fill=\"var(--mute)\">{14}日前</text><text x=\"{15}\" y=\"{16}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--mute)\">今日</text>\n    </svg></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1483,
+"ja": "達成",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1484,
+"ja": "未達成",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1485,
+"ja": "・100%で約¥{0}",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1486,
+"ja": "・葉が黄色い",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1487,
+"ja": "空です。魚に餌が行きません",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1488,
+"ja": "残り{0}gです",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1489,
+"ja": "餌が{0}。",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1490,
+"ja": "死んでしまいました",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1491,
+"ja": "収穫どき",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1492,
+"ja": "要対処",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1493,
+"ja": "ポンプの故障",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1494,
+"ja": "停電",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1495,
+"ja": "水位が下がってポンプが空回り",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1496,
+"ja": "低すぎた",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1497,
+"ja": "高すぎた",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1498,
+"ja": "炭酸カリウムでKHを戻しましょう。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1499,
+"ja": "炭酸カリウムの入れすぎに注意。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1500,
+"ja": "（窓や服について入ったようです）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1501,
+"ja": "さとう",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1502,
+"ja": "見回りだけ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1503,
+"ja": "ペイロード 残り",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1504,
+"ja": "次の補給便まで",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1505,
+"ja": "{0} ソル",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1506,
+"ja": "きょうの電力",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1507,
+"ja": "食卓へ（累計）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1508,
+"ja": "葉物 {0}kg・魚 {1}kg",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1509,
+"ja": "<div class=\"fin\"><div class=\"finsum\">\n    {0}\n    {1}\n    {2}\n    {3}\n  </div>\n  <p class=\"fine\">乗員{4}人の目標は1ソルあたり葉物 {5}g・魚肉 {6}g。これまでの平均は葉物 {7}g／ソル・魚 {8}g／ソル。</p>\n  <p class=\"fine\">ペイロード（補給便の積み荷）は26か月に1回、{9}kg。使った分 {10}kg。電力は砂嵐で3割まで落ちます。</p></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1510,
+"ja": "下段",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1511,
+"ja": "中段",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1512,
+"ja": "上段",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1513,
+"ja": "備蓄食 残り",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1514,
+"ja": "{0} ソル分",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1515,
+"ja": "配給率（備蓄を持たせる自動調整）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1516,
+"ja": "農場の寄与（7ソル平均）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1517,
+"ja": "乗員の体重変化（平均）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1518,
+"ja": "食品庫",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1519,
+"ja": "生 {0}・貯蔵 {1} kcal",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1520,
+"ja": "<div class=\"fin\"><div class=\"finsum\">\n      {0}\n      {1}\n      {2}\n      {3}\n      {4}\n      {5}\n    </div>\n    <p class=\"fine\">乗員{6}人で1ソル {7}kcal。備蓄は{8}か月分しか無く、便は26か月後。配給は次の便まで持つように自動で絞られ、足りない分だけ体重が落ちます。農場の物は1ソルの6割まで食べます。葉物は数日で傷みますが、芋と魚（冷凍）は貯蔵できます。きょうの農場 {9}kcal。</p>\n    <p class=\"fine\">カロリーの主力はジャガイモ（下段）。葉物はビタミンと士気、魚はタンパク質。累計 葉物 {10}kg・魚 {11}kg。</p>\n    <p class=\"fine\">ペイロード 残り {12}kg・きょうの電力 {13} / {14}kWh。</p></div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1521,
+"ja": "下",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1522,
+"ja": "中",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1523,
+"ja": "上",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1524,
+"ja": "ソル{0}から「毎ソル、収穫と植え直し・窒素・大きい魚を食卓へ」だけを続けていたら → ",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1525,
+"ja": "それでも乗員は倒れた",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1526,
+"ja": "体重 −{0}kg で持ちこたえた",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1527,
+"ja": "（農場の寄与 {0}%・魚 {1}匹）",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1528,
+"ja": "補給便が到着。26か月を回しきった。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1529,
+"ja": "ソル{0}、乗員が倒れた。",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1530,
+"ja": "持ちこたえたソル",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1531,
+"ja": "農場が食卓を支えた割合",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1532,
+"ja": "乗員の体重変化",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1533,
+"ja": "食卓へ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1534,
+"ja": "野菜",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1535,
+"ja": "ここまでの道のり",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1536,
+"ja": "なぜそうなったか（系が自分で説明する）",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1537,
+"ja": "<li>記録がありません</li>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1538,
+"ja": "断面がまだ無く、計算できませんでした（30ソルごとに取ります）。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1539,
+"ja": "知識は次の任務に持ち越されます。マニフェストの組み方と、毎ソルの手だけが選べるものです。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1540,
+"ja": "物資は戻りません。次の任務が始まります。持ち越せるのは知識だけです。",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1541,
+"ja": "次の任務へ",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1542,
+"ja": "画面をもう一度見る",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1543,
+"ja": "<div class=\"alt\" style=\"background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px\"><b>任務{0}</b> {1}・農場 {2}%・体重 −{3}kg・野菜 {4}kg・魚 {5}kg{6}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 1544,
+"ja": "<p class=\"fine\">まだありません。</p>",
+"files": [],
+"n": 1,
+"tpl": false
+},
+{
+"id": 1545,
+"ja": "<div class=\"fin\"><p class=\"fine\">任務の記録。物資は持ち越せないが、知識は残る。</p>{0}</div>",
+"files": [],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9000,
+"ja": "1個 約60g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9001,
+"ja": "1回 約60g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9002,
+"ja": "1株 約250g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9003,
+"ja": "<div class=\"pcard\"><div class=\"ph\"><b>{0}</b><span>{1}</span></div>\n      <dl class=\"feat\"><dt>収穫まで</dt><dd>約{2}日〜（LEDあり・適温のとき）</dd><dt>売値</dt><dd>{3}</dd>\n      <dt>好きな水温</dt><dd>{4}〜{5}℃（{6}〜{7}℃）　今の水温 {8}</dd>\n      <dt>好きなpH</dt><dd>{9}〜{10}（{11}〜{12}）{13}{14}</dd>\n      <dt>光</dt><dd>1日 {15} mol ほど{16}</dd></dl>\n      <div class=\"w\">{17}</div>\n      <button class=\"btn primary\" data-a=\"plantSp\" data-id=\"{18}\" data-i=\"{19}\" >苗を植える（在庫）</button></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9004,
+"ja": "<div class=\"pk-head\"><b>魚を食卓へ</b><span>可食サイズはティラピア250g以上（可食部は体重の45%）。小さい魚はさばく意味が薄い</span><button class=\"btn\" data-a=\"pickclose\">閉じる</button></div>\n    <div class=\"frow head\"><span class=\"fn\">{0}匹</span><span class=\"fw\">合計 {1}g</span><span class=\"fp\"></span>{2}</div>\n    <div class=\"flist\">{3}</div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9005,
+"ja": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>備蓄と食卓</b><span>{0}kg・{1}kWh</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>出来事</b><span>{2}</span></button>\n    <button data-a=\"recview\" data-id=\"goal\"><b>目標とこの先</b><span>{3}/{4} 達成</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>豆知識</b><span>用語と仕組み {5}項目</span></button>\n    <button data-a=\"recview\" data-id=\"xfer\"><b>別の端末へ</b><span>引き継ぎコード</span></button>\n    <button data-a=\"recview\" data-id=\"set\"><b>設定</b><span>音 {6}・自動停止 {7}</span></button>\n  </div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9006,
+"ja": "<div class=\"set\"><label>テスト用：補給枠を足す</label><button class=\"btn\" data-a=\"cheat\">¥100,000 もらう</button></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9007,
+"ja": "<div class=\"slot\"><div class=\"nm\">空き</div><div class=\"meta\">ロックウールの苗を植穴に</div>\n      <div class=\"row\"><button class=\"btn primary\" data-a=\"picker\" data-i=\"{0}\">作物を選んで植える</button></div></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9008,
+"ja": "<div class=\"status\">{0}</div>\n  <h2>作物（NFTラック4台・{1}株）</h2><div class=\"slots\">{2}</div>\n  <h2 id=\"equipSec\">設備</h2>{3}{4}",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9009,
+"ja": "ECLSSの回収窒素を入れました",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9010,
+"ja": "{0}L・ECLSSの回収水から",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9011,
+"ja": "{0}：収穫 約{1}g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9012,
+"ja": "この魚を食卓へ（可食部{0}g）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9013,
+"ja": "まとめて収穫しました",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9014,
+"ja": "・100%で約{0}g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9015,
+"ja": "予備部品",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9016,
+"ja": "備蓄と食卓",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9017,
+"ja": "備蓄・配給・電力・積み荷",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9018,
+"ja": "出庫",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9019,
+"ja": "分離器の汚泥を抜く・フン{0}g＋食べ残し{1}g・水も1割出る",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9020,
+"ja": "収穫して食卓へ",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9021,
+"ja": "収穫どきです（約{0}g）。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9022,
+"ja": "摘んで食卓へ",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9023,
+"ja": "本当にさばく（可食部{0}g）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9024,
+"ja": "空きに植えました",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9025,
+"ja": "約{0}g{1}",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9026,
+"ja": "約{0}g（{1}個）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9027,
+"ja": "育つと約{0}g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9028,
+"ja": "船外活動で砂を払いました",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9029,
+"ja": "餌がありません。マニフェストから出庫してください。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9030,
+"ja": "餌を出庫する（マニフェスト）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9031,
+"ja": "魚をまとめて食卓へ",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9500,
+"ja": "砂嵐で発電が落ちました。{0}時間の節電に入ります（LED・ヒーター停止。ブロワーとポンプは重要負荷で動き続けます）。",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9600,
+"ja": "収穫 約{0}g（{1}個）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9601,
+"ja": "熟したら1個 約{0}g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9602,
+"ja": "収穫 約{0}g{1}",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9603,
+"ja": "（100%で約{0}g）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9604,
+"ja": "育つと 約{0}g",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9605,
+"ja": "循環ポンプ P1（12V DC）",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9606,
+"ja": "バルク給餌器",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9607,
+"ja": "給餌器",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9608,
+"ja": "<div class=\"set\"><label>これまで：収穫 {0}回・死なせた魚 {1}匹</label></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 9609,
+"ja": "ラックに水が行かず、作物がしおれます。予備ポンプに交換を",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9610,
+"ja": "マニフェストへ",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9611,
+"ja": "ラック・在庫",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+},
+{
+"id": 9700,
+"ja": "<div class=\"set\"><label>テスト用：補給枠を足す</label><button class=\"btn\" data-a=\"cheat\">+50 kg</button></div>",
+"files": [
+"build"
+],
+"n": 1,
+"tpl": false
+}
+]

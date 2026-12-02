@@ -1,0 +1,186 @@
+[
+{
+"id": 9000,
+"en": "about 60 g each"
+},
+{
+"id": 9001,
+"en": "about 60 g per cut"
+},
+{
+"id": 9002,
+"en": "about 250 g per head"
+},
+{
+"id": 9003,
+"en": "<div class=\"pcard\"><div class=\"ph\"><b>{0}</b><span>{1}</span></div>\n      <dl class=\"feat\"><dt>Time to harvest</dt><dd>≈ {2} days (with LED, at a good temperature)</dd><dt>Yield</dt><dd>{3}</dd>\n      <dt>Water temperature</dt><dd>{4}–{5} °C ({6}–{7} °C) · now {8}</dd>\n      <dt>pH</dt><dd>{9}–{10} ({11}–{12}){13}{14}</dd>\n      <dt>Light</dt><dd>≈ {15} mol per day{16}</dd></dl>\n      <div class=\"w\">{17}</div>\n      <button class=\"btn primary\" data-a=\"plantSp\" data-id=\"{18}\" data-i=\"{19}\" >Plant seedling (from stock)</button></div>"
+},
+{
+"id": 9004,
+"en": "<div class=\"pk-head\"><b>Fish to the galley</b><span>Edible size is 250 g and up (45% of body weight is edible). Small fish are hardly worth dressing.</span><button class=\"btn\" data-a=\"pickclose\">Close</button></div>\n    <div class=\"frow head\"><span class=\"fn\">{0} fish</span><span class=\"fw\">total {1} g</span><span class=\"fp\"></span>{2}</div>\n    <div class=\"flist\">{3}</div>"
+},
+{
+"id": 9005,
+"en": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>Rations & galley</b><span>{0} kg · {1} kWh</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>Events</b><span>{2}</span></button>\n    <button data-a=\"recview\" data-id=\"goal\"><b>Goals</b><span>{3}/{4} done</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>Notes</b><span>terms and mechanisms · {5}</span></button>\n    <button data-a=\"recview\" data-id=\"xfer\"><b>Transfer</b><span>handover code</span></button>\n    <button data-a=\"recview\" data-id=\"set\"><b>Settings</b><span>sound {6} · auto-pause {7}</span></button>\n  </div>"
+},
+{
+"id": 9006,
+"en": "<div class=\"set\"><label>Test only: add stores</label><button class=\"btn\" data-a=\"cheat\">+50 kg</button></div>"
+},
+{
+"id": 9007,
+"en": "<div class=\"slot\"><div class=\"nm\">Empty</div><div class=\"meta\">Rockwool seedling into the hole</div>\n      <div class=\"row\"><button class=\"btn primary\" data-a=\"picker\" data-i=\"{0}\">Choose a crop and plant</button></div></div>"
+},
+{
+"id": 9008,
+"en": "<div class=\"status\">{0}</div>\n  <h2>Crops (4 NFT racks · {1} plants)</h2><div class=\"slots\">{2}</div>\n  <h2 id=\"equipSec\">Equipment</h2>{3}{4}"
+},
+{
+"id": 9009,
+"en": "Dosed ECLSS recovered nitrogen"
+},
+{
+"id": 9010,
+"en": "{0} L · from ECLSS recovered water"
+},
+{
+"id": 9011,
+"en": "{0}: harvest ≈ {1} g"
+},
+{
+"id": 9012,
+"en": "Send this fish to the galley ({0} g edible)"
+},
+{
+"id": 9013,
+"en": "Harvested the tier"
+},
+{
+"id": 9014,
+"en": " · ≈ {0} g at 100%"
+},
+{
+"id": 9015,
+"en": "Spares"
+},
+{
+"id": 9016,
+"en": "Rations & galley"
+},
+{
+"id": 9017,
+"en": "rations · issue · power · stores"
+},
+{
+"id": 9018,
+"en": "Issue"
+},
+{
+"id": 9019,
+"en": "Drain separator sludge · waste {0} g + uneaten feed {1} g · takes 10% of the water"
+},
+{
+"id": 9020,
+"en": "Harvest to the galley"
+},
+{
+"id": 9021,
+"en": "Ready to harvest (≈ {0} g)."
+},
+{
+"id": 9022,
+"en": "Cut for the galley"
+},
+{
+"id": 9023,
+"en": "Confirm: dress this fish ({0} g edible)"
+},
+{
+"id": 9024,
+"en": "Planted the empty holes"
+},
+{
+"id": 9025,
+"en": "≈ {0} g{1}"
+},
+{
+"id": 9026,
+"en": "≈ {0} g ({1} fruit)"
+},
+{
+"id": 9027,
+"en": "≈ {0} g when grown"
+},
+{
+"id": 9028,
+"en": "EVA done: dust cleared"
+},
+{
+"id": 9029,
+"en": "No feed left. Issue some from the manifest."
+},
+{
+"id": 9030,
+"en": "Issue feed (manifest)"
+},
+{
+"id": 9031,
+"en": "Send several fish to the galley"
+},
+{
+"id": 9500,
+"en": "Dust storm: generation dropped. Load shedding for {0} h (LED and heater off; blower and pump stay on the critical bus)."
+},
+{
+"id": 9600,
+"en": "harvest ≈ {0} g ({1} fruit)"
+},
+{
+"id": 9601,
+"en": "≈ {0} g per ripe fruit"
+},
+{
+"id": 9602,
+"en": "harvest ≈ {0} g{1}"
+},
+{
+"id": 9603,
+"en": " (≈ {0} g at 100%)"
+},
+{
+"id": 9604,
+"en": "≈ {0} g when grown"
+},
+{
+"id": 9605,
+"en": "Circulation pump P1 (12 V DC)"
+},
+{
+"id": 9606,
+"en": "Bulk feeder"
+},
+{
+"id": 9607,
+"en": "Feeder"
+},
+{
+"id": 9608,
+"en": "<div class=\"set\"><label>So far: {0} harvests · {1} fish lost</label></div>"
+},
+{
+"id": 9609,
+"en": "No water reaches the racks and crops wilt. Swap in the spare pump."
+},
+{
+"id": 9610,
+"en": "To manifest"
+},
+{
+"id": 9611,
+"en": "Racks · stock"
+},
+{
+"id": 9700,
+"en": "<div class=\"set\"><label>Test only: add stores</label><button class=\"btn\" data-a=\"cheat\">+50 kg</button></div>"
+}
+]
