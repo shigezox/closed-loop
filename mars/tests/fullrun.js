@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});
 p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('file://'+require('path').resolve(__dirname,'..','mars.html')+'');await p.waitForTimeout(700);
-const policies=['careful','careful+bio','potato-only'];
+const policies=['careful+bio','careful','potato-only','greens-only'];
 for(const pol of policies){
  const r=await p.evaluate((pol)=>{
   S=newGame();S.briefed=true;setSpeed(0);const t0=performance.now();const end=S.nextShip;const rows=[];let lastHarvestSol=0;

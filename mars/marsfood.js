@@ -111,7 +111,7 @@ pumpRunning = function (S) { return S.eq.pump && S.pumpOk && S.vol > S.cap * 0.7
 { const _tick = tick; tick = function (S) { _tick(S);
   if (S.eq.phctl && !S.outage && pH(S) < (S.phSet || 7.0) && S.inv.k2co3 >= 1.3) { S.inv.k2co3 -= 1.3; S.kh += 52; S.k += 735; S.phDosed = (S.phDosed || 0) + 1.3; }
   const no3 = C.no3(S) * N_TO_NO3; S.no3Scrub = false;
-  if (no3 > 150 && !S.outage) { const ex = (no3 - 150) / N_TO_NO3 * S.vol; S.no3 -= ex * 0.004; S.kwhToday = (S.kwhToday || 0) + 0.03; S.no3Scrub = true; S.stats.no3Scrub = (S.stats.no3Scrub || 0) + ex * 0.004; } // 1時間に超過分の0.4%（1ソルで約1割）
+  if (no3 > 150 && !S.outage) { const ex = (no3 - 150) / N_TO_NO3 * S.vol; S.no3 -= ex * 0.01; S.kwhToday = (S.kwhToday || 0) + 0.03; S.no3Scrub = true; S.stats.no3Scrub = (S.stats.no3Scrub || 0) + ex * 0.004; } // 1時間に超過分の0.4%（1ソルで約1割）
 }; }
 { const _todo = todoItems; todoItems = function () { const out = _todo(); const no3 = C.no3(S) * N_TO_NO3; if (no3 > 300) out.unshift({ cls: no3 > 600 ? 'urgent' : 'warn', t: `硝酸が高い（${no3.toFixed(0)}mg/L）`, why: '魚が出す窒素を作物が使い切れていません。ECLSSが少しずつ抜いていますが電力を食います。空きに苗を植えるか、大きい魚を食卓へ回して負荷を減らしてください。' }); if ((S.inv.k2co3 || 0) < 1000) out.push({ cls: (S.inv.k2co3 || 0) < 200 ? 'urgent' : 'warn', t: `緩衝剤（炭酸カリウム）残り ${((S.inv.k2co3 || 0) / 1000).toFixed(1)}kg`, why: '硝化菌が働くとKHが減ってpHが落ちます。緩衝剤が切れるとpHが6を切り、菌が止まってアンモニアが溜まります。マニフェストで補充を。' }); return out; }; }
 // センサー類は常時計測（試験紙は要らない）：画面の「測る」系は常に最新値を持つ

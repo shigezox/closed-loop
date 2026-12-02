@@ -20,7 +20,7 @@ function plantP(sp) { return ((PLANT[sp] && PLANT[sp].nNeed) || 500) / 6; } // 1
   // 乗員の排泄物（毎ソル、収集器へ）。30ソルぶんを超えると古い物は乾燥して保管庫へ（栄養は失われる）
   if (Math.floor(hourOf(S)) === 7) { B.fecKg = Math.min(BIO.fecesKg * 4 * 30, B.fecKg + BIO.fecesKg * 4); B.fecP = Math.min(BIO.fecesP * 4 * 30, B.fecP + BIO.fecesP * 4); }
   // リアクター：1ソルに中身の1/18が溶けて液肥になる。高温（55℃）を保つのに電力を使い、節電中は止まる
-  if (B.on && Math.floor(hourOf(S)) === 12 && B.kg > 0.01) { if (S.outage) { B.stalled = true; } else { B.stalled = false; const k = 1 / BIO.solsToDigest, dP = B.P * k, dKg = B.kg * k; B.P -= dP; B.kg -= dKg; B.readyP += dP * BIO.yieldP; B.readyK += dP * 1.4; B.readyN += dP * 2.5; S.kwhToday = (S.kwhToday || 0) + BIO.kwhPerSol; } }
+  if (B.on && Math.floor(hourOf(S)) === 12 && B.kg > 0.01) { if (S.outage) { B.stalled = true; } else { B.stalled = false; const k = 1 / BIO.solsToDigest, dP = B.P * k, dKg = B.kg * k; B.P -= dP; B.kg -= dKg; B.readyP += dP * BIO.yieldP; B.readyK += dP * 1.4; B.readyN += dP * 1.2; S.kwhToday = (S.kwhToday || 0) + BIO.kwhPerSol; } }
   // 「WASTE COLLECTOR · IN USE」：朝に短く点く
   { const h = hourOf(S); S.wcUse = h >= 6 && h < 9 && ((solOf(S) * 7 + Math.floor(h)) % 5 === 0); }
 }; }
@@ -38,7 +38,11 @@ function bioLoad(S, what) { const B = bioOf(S), room = BIO.cap - B.kg; if (room 
   const k = Math.min(1, room / kg); B.kg += kg * k; B.P += (B[src[1]] || 0) * k; B[src[0]] -= kg * k; B[src[1]] = (B[src[1]] || 0) * (1 - k);
   rec(S, 'act', { sludge: L('汚泥をリアクターへ', 'Sludge into the reactor'), residue: L('残渣をリアクターへ', 'Residue into the reactor'), feces: L('排泄物をリアクターへ', 'Crew waste into the reactor') }[what], 'act'); return null; }
 function bioToggle(S) { const B = bioOf(S); B.on = !B.on; rec(S, 'act', B.on ? L('リアクターを起動（55℃・0.6kWh/ソル）', 'Reactor on (55 °C · 0.6 kWh per sol)') : L('リアクターを止めた', 'Reactor off'), 'act'); return null; }
-function bioReturn(S) { const B = bioOf(S); if (B.readyP < 1) return L('液肥はまだできていません。', 'No digestate yet.'); S.P += B.readyP; S.k += B.readyK; S.no3 += B.readyN; const g = B.readyP / 1000; B.readyP = B.readyK = B.readyN = 0; rec(S, 'act', L(`液肥を戻した（リン ${g.toFixed(2)}g）`, `Returned digestate (${g.toFixed(2)} g P)`), 'act'); return null; }
+function bioReturn(S) { const B = bioOf(S); if (B.readyP < 1) return L('液肥はまだできていません。', 'No digestate yet.');
+  // リンとカリウムは全部戻す。窒素は硝酸が250mg/Lを超えない分だけ戻し、残りはECLSSの処理系へ（魚を硝酸から守る）
+  const no3now = C.no3(S) * N_TO_NO3, room = Math.max(0, (250 - no3now) / N_TO_NO3 * S.vol), n = Math.min(B.readyN, room), part = n < B.readyN;
+  S.P += B.readyP; S.k += B.readyK; S.no3 += n; const g = B.readyP / 1000; B.readyP = B.readyK = B.readyN = 0;
+  rec(S, 'act', L(`液肥を戻した（リン ${g.toFixed(2)}g${part ? '・窒素の一部はECLSSへ' : ''}）`, `Returned digestate (${g.toFixed(2)} g P${part ? '; part of the nitrogen sent to ECLSS' : ''})`), 'act'); return null; }
 // ===== 絵：ラックDの右、床置きの保温タンク。のぞき窓に茶色いスラリー、ガス管がECLSSへ =====
 const BIOR = { x: 1132, y: 330, w: 58, h: 136 };
 function drawBioreactor(time) {

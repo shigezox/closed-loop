@@ -1,6 +1,8 @@
 // ===== 乗員の台詞（第2版）：状況に一番合う一言を選ぶ。台詞は mars/crew/lines_*.json（ビルドで CREW_LINES に入る）=====
 // 仕様は docs/CREW_LINES_SPEC.md。条件が多く当てはまる台詞ほど優先し、無ければ一般的な台詞に落ちる。言ったことは覚えて、話をつなげる
-var CREW2 = { rate: { calm: 0.3, tired: 0.24, worried: 0.15, grim: 0.07 }, talk: { cdr: 0.8, fe: 1.15, mo: 1 }, gapH: 5,
+var CREW2 = { rate: { calm: 0.2, tired: 0.17, worried: 0.12, grim: 0.06 },
+  // 出来事ごとの「話す確率」と「同じ話題で次に話すまでのソル数」。日常の出来事ほど低く・長く
+  pace: { greens: [0.08, 20], tomato: [0.12, 25], potato: [0.5, 25], fish: [0.35, 15], night: [0.35, 25], eva: [0.35, 15], bioReady: [0.5, 40], bioOn: [1, 60], earthAdvice: [0.5, 12], earthStale: [0.7, 15], storm: [1, 8], outage: [1, 8], fishDeath: [1, 5], nitrite: [1, 10], pLow: [1, 20], crowd: [1, 20], conjMid: [1, 2], recovery: [1, 40] }, talk: { cdr: 0.8, fe: 1.15, mo: 1 }, gapH: 5,
   urgent: new Set(['firstHarvest', 'firstPotato', 'conjStart', 'conjEnd', 'elenaBirthday', 'shipLanded', 'scurvy', 'massDeath', 'left7', 'pumpFail']),
   alertKeys: new Set(['fishDeath', 'massDeath', 'pumpFail', 'storm', 'outage', 'nitrite', 'scurvy', 'crowd']), reliefKeys: new Set(['firstHarvest', 'firstPotato', 'potato', 'greens', 'tomato', 'fish', 'conjEnd', 'shipLanded', 'bioReady', 'recovery']) };
 function crew2(S) { if (!S.crew2) S.crew2 = { said: {}, recent: [], prev: {}, lastT: -99, lastEvT: -99, lastAmbSol: 0 }; return S.crew2; }
@@ -22,11 +24,12 @@ function crewMatch(line, key, who, facts, C) {
 }
 function crewPick(S, key, who) { const C = crew2(S), facts = crewFacts(S); let best = null, bs = -1;
   for (const line of CREW_LINES) { const sc = crewMatch(line, key, who, facts, C); if (sc > bs) { bs = sc; best = line; } } return best; }
-function crewUtter(S, line, key) { const C = crew2(S); C.said[line.id] = solOf(S); C.recent.push(line.id); if (C.recent.length > 30) C.recent.shift(); C.lastT = S.t;
+function crewUtter(S, line, key) { const C = crew2(S); C.said[line.id] = solOf(S); C.recent.push(line.id); if (C.recent.length > 90) C.recent.shift(); // 直近90本は繰り返さない C.lastT = S.t;
   const mood = CREW2.alertKeys.has(key) ? 'alert' : CREW2.reliefKeys.has(key) ? 'relief' : crewLevel(CREW3.findIndex(c => c.id === line.who));
   crewSay(S, line.who, line.ja, line.en, mood); if (window.CREW_LOG) CREW_LOG.push({ sol: solOf(S), h: Math.floor(hourOf(S)), who: line.who, key, id: line.id, ja: line.ja, en: line.en, mood }); }
 function crewFire(S, key) { if (!CREW_LINES.length) return; if (!S || !S.mars || S.gameOver || CREW_QUIET) return; const C = crew2(S);
-  if (!CREW2.urgent.has(key) && S.t - C.lastEvT < CREW2.gapH) return; const line = crewPick(S, key); if (!line) return; C.lastEvT = S.t; crewUtter(S, line, key); }
+  const pc = CREW2.pace[key]; if (pc) { C.keyT = C.keyT || {}; if (C.keyT[key] != null && solOf(S) - C.keyT[key] < pc[1]) return; if (Math.random() > pc[0]) return; }
+  if (!CREW2.urgent.has(key) && S.t - C.lastEvT < CREW2.gapH) return; const line = crewPick(S, key); if (!line) return; C.lastEvT = S.t; if (pc) C.keyT[key] = solOf(S); crewUtter(S, line, key); }
 // ===== 出来事の検出：前の状態と比べて、またいだ瞬間に1回 =====
 function crewEdge(C, k, now) { const was = C.prev[k]; C.prev[k] = now; return now && !was; }
 { const _tick = tick; tick = function (S) { const conj0 = typeof inConjunction === 'function' && inConjunction(S); _tick(S); if (!CREW_LINES.length || !S.mars || S.gameOver || CREW_QUIET) return;
@@ -59,7 +62,7 @@ function crewEdge(C, k, now) { const was = C.prev[k]; C.prev[k] = now; return no
   if (h >= 8 && h <= 21 && C.lastAmbSol !== sol && S.t - C.lastT > 18) { const mood = crewMoodNow(S), lv = mood === 'grim' ? 'grim' : mood === 'worried' ? 'worried' : mood === 'tired' ? 'tired' : 'calm';
     if (Math.random() < CREW2.rate[lv] / 14) { C.lastAmbSol = sol; const ws = CREW3.map(c => CREW2.talk[c.id]), tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot, i = 0; while (r > ws[i]) { r -= ws[i]; i++; }
       const line = crewPick(S, 'ambient', CREW3[i].id) || crewPick(S, 'ambient'); if (line) crewUtter(S, line, 'ambient'); } }
-  if (h === 22 && Math.abs(hourOf(S) - 22) < 1 && Math.random() < 0.08) crewFire(S, 'night');
+  if (h === 22 && Math.abs(hourOf(S) - 22) < 1) crewFire(S, 'night');
 }; }
 function C_no2(S) { return C.no2(S); }
 // 収穫・魚・設備・通信から
@@ -77,3 +80,9 @@ function C_no2(S) { return C.no2(S); }
   for (const m of Cm.q) { if (m.at > S.t || m.crewSeen) continue; m.crewSeen = true; if (!m.a) continue; const stale = !todoItems().some(it => it.t === m.t); if (Math.random() < (stale ? 0.6 : 0.25)) crewFire(S, stale ? 'earthStale' : 'earthAdvice'); break; } }; }
 // 新しい任務では記憶を消す
 { const _new = newGame; newGame = function () { const S = _new(); S.crew2 = null; return S; }; }
+// 任務完了の画面に、3人それぞれの最後の一言（shipLanded）を載せる
+{ const _sg = showGameOver; showGameOver = function () { _sg(); try { if (!S.gameOver || S.gameOver.kind !== 'success' || !CREW_LINES.length) return; const el = document.getElementById('gameover'), btns = el && el.querySelector('.btns'); if (!btns || el.querySelector('.lastwords')) return;
+  if (!S.gameOver.last) { const C = crew2(S), keep = C.recent.slice(); S.gameOver.last = CREW3.map(c => { const facts = crewFacts(S); let best = null, bs = -1; for (const line of CREW_LINES) { if (line.who !== c.id || line.on !== 'shipLanded') continue; const sc = crewMatch(line, 'shipLanded', c.id, facts, { said: C.said, recent: [] }); if (sc > bs) { bs = sc; best = line; } } return best ? { who: c.id, ja: best.ja, en: best.en } : null; }).filter(Boolean); C.recent = keep; save(); }
+  const name = { cdr: 'CDR Ruiz', fe: 'FE Lind', mo: 'MO Sato' }, box = document.createElement('div'); box.className = 'lastwords';
+  box.innerHTML = `<h2>${L('最後の通信', 'Last words')}</h2>` + S.gameOver.last.map(l => `<div class="alt"><b style="color:#7fd7ff">${name[l.who]}</b>　${L(l.ja, l.en)}</div>`).join('');
+  btns.parentNode.insertBefore(box, btns); } catch (e) { console.warn(e); } }; }
