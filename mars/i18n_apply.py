@@ -89,8 +89,8 @@ def apply(src, D, stats):
         if k=='c': continue
         lit=src[s:e]
         pre=src[max(0,s-40):s]
-        in_L = bool(re.search(r'\bL\(\s*$',pre)) or (prev_l_first and bool(re.search(r',\s*$',pre)))
-        prev_l_first = bool(re.search(r'\bL\(\s*$',pre))
+        in_L = bool(re.search(r'\b(?:L|TXT)\(\s*$',pre)) or (prev_l_first and bool(re.search(r',\s*$',pre)))
+        prev_l_first = bool(re.search(r'\b(?:L|TXT)\(\s*$',pre))
         if k=='t':
             pat,ex=split_template(lit[1:-1])
             ex2=[apply(x,D,stats) for x in ex]  # 式の中の日本語も変換
