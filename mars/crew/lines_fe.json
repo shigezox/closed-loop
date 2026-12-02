@@ -1,0 +1,125 @@
+[
+{ "id": "fe_bet_open", "who": "fe", "ja": "芋の初収穫、ソル83に賭けた。外したら私のデザートは君のものだ、農家。", "en": "I've got sol 83 for the first potato. If I'm wrong, my dessert is yours, farmer.", "on": "ambient", "mood": ["calm"], "need": { "sol": [10, 60] }, "once": true, "w": 3 },
+{ "id": "fe_blower_happy", "who": "fe", "ja": "ブロワーの音が一定。これを幸せと呼ぶ人もいる。私だ。", "en": "The blower's holding a steady note. Some people call that happiness. Me, for one.", "on": "ambient", "mood": ["calm"] },
+{ "id": "fe_count_wire", "who": "fe", "ja": "今日で配線を触ったのは1,204回目。数えるのをやめたら、心配してくれ。", "en": "That's wire touch number 1,204. If I ever stop counting, start worrying about me.", "on": "ambient", "mood": ["calm"], "need": { "sol": [150, 400] }, "once": true, "w": 2 },
+{ "id": "fe_bolts_96", "who": "fe", "ja": "ラックAのボルト、96本。昨日も96本。いい区画だ。", "en": "Rack A has ninety-six bolts. Yesterday it also had ninety-six. Good module.", "on": "ambient", "mood": ["calm"] },
+{ "id": "fe_panels_clean", "who": "fe", "ja": "パネルの塵、ほぼゼロ。今日の9kWhは丸ごと使える。", "en": "Panels are nearly clean. We get the full nine kilowatt-hours today.", "on": "ambient", "mood": ["calm"], "need": { "dust": [null, 0.15], "storm": false } },
+{ "id": "fe_kraftwerk_calc", "who": "fe", "ja": "クラフトワークの『ポケット電卓』を流した。計算が速くなる気がする。", "en": "Put on Kraftwerk, 'Pocket Calculator'. I swear I add faster.", "on": "ambient", "mood": ["calm"], "w": 0.5 },
+{ "id": "fe_bet_fish", "who": "fe", "ja": "賭け帳の次の頁。ソル300に魚は何匹いるか。締切は今夜。", "en": "New page in the book. How many fish are alive on sol 300? Bets close tonight.", "on": "ambient", "mood": ["calm"], "need": { "sol": [120, 260] }, "once": true, "after": "fe_bet_open", "w": 3 },
+{ "id": "fe_sols_left_morning", "who": "fe", "ja": "便までのソル、毎朝数える。今朝は昨日より少なかった。いい知らせだ。", "en": "I count the sols to the ship every morning. Fewer than yesterday. Good news, that.", "on": "ambient", "mood": ["calm"], "need": { "left": [300, 760] } },
+{ "id": "fe_gravity_wrench", "who": "fe", "ja": "重力は地球の0.38倍。工具を落としても、ゆっくり後悔できる。", "en": "Point three eight g. Drop a wrench and you get extra time to regret it.", "on": "ambient", "mood": ["calm"] },
+{ "id": "fe_sol_39min", "who": "fe", "ja": "1ソルは24時間39分。余った39分は、数えるのに使ってる。", "en": "A sol is twenty-four hours thirty-nine. I use the spare thirty-nine to count things.", "on": "ambient", "mood": ["calm"] },
+{ "id": "fe_green_corridor", "who": "fe", "ja": "通路からラックの緑が見える。農家、あれはどの計器より効く。", "en": "You can see the green from the corridor. Works better than any gauge, farmer.", "on": "ambient", "mood": ["calm"], "need": { "harvests": [1, null] } },
+{ "id": "fe_bet_ship", "who": "fe", "ja": "最後の賭け。補給便が降りる時刻。私は現地の14時。", "en": "Last bet in the book: the ship's touchdown hour. I've got fourteen hundred local.", "on": "ambient", "mood": ["calm"], "need": { "sol": [420, 650] }, "once": true, "after": "fe_bet_fish", "w": 3 },
+{ "id": "fe_ruiz_jokes", "who": "fe", "ja": "ルイスがまた冗談を言った。今月31回目。笑い、0回。", "en": "Ruiz told another joke. Thirty-one this month. Laughs: zero.", "on": "ambient", "mood": ["calm"] },
+{ "id": "fe_mc_checklist", "who": "fe", "ja": "管制から新しい点検表。前のと同じ。日付だけ新しい。", "en": "New checklist from Mission Control. Same as the old one. Lovely fresh date, though.", "on": "ambient", "mood": ["calm"] },
+
+{ "id": "fe_tools_heavy", "who": "fe", "ja": "工具が重い。重力は変わってない。変わったのは私だ。", "en": "The tools are heavier. Gravity hasn't changed. I have.", "on": "ambient", "mood": ["tired"] },
+{ "id": "fe_bolts_twice", "who": "fe", "ja": "ボルトを2回数え直した。答えは同じ。時間だけ倍かかった。", "en": "Counted the bolts twice. Same answer. Took twice as long.", "on": "ambient", "mood": ["tired"] },
+{ "id": "fe_mc_morale", "who": "fe", "ja": "管制いわく『士気を保て』。在庫表に足しておく。", "en": "Earth says 'maintain morale.' I'll add it to the inventory list.", "on": "ambient", "mood": ["tired"] },
+{ "id": "fe_midsummer", "who": "fe", "ja": "夏至祭の苺の話は、今日はしない。……したな。", "en": "I'm not going to talk about midsummer strawberries today. ...I just did.", "on": "ambient", "mood": ["tired"], "need": { "loss": [3, null] } },
+{ "id": "fe_abba_stuck", "who": "fe", "ja": "頭の中でABBAが止まらない。疲れてる証拠だ。", "en": "ABBA's been stuck in my head all day. That's how you know I'm tired.", "on": "ambient", "mood": ["tired"], "w": 0.5 },
+{ "id": "fe_dessert_back", "who": "fe", "ja": "賭けで勝ったデザート、全部返した。今は皆に要る。", "en": "Gave back all the desserts I'd won. Everyone needs them now.", "on": "ambient", "mood": ["tired"], "need": { "loss": [4, null] }, "once": true, "after": "fe_bet_open" },
+{ "id": "fe_valve_sheep", "who": "fe", "ja": "夜は弁のカチッという音を数えて寝る。羊より正確だ。", "en": "I fall asleep counting valve clicks. More accurate than sheep.", "on": "ambient", "mood": ["tired"] },
+{ "id": "fe_earth_rain", "who": "fe", "ja": "地球の天気が届いた。向こうは雨。羨ましくはない。少ししか。", "en": "Earth sent their weather. Rain over there. I'm not jealous. Much.", "on": "ambient", "mood": ["tired"] },
+{ "id": "fe_power_table_led", "who": "fe", "ja": "電力表を組み直した。0.2kWh浮いた。君のLEDに回す、農家。", "en": "Reworked the power table. Found 0.2 kWh. It's going to your LEDs, farmer.", "on": "ambient", "mood": ["tired", "worried"] },
+
+{ "id": "fe_crates_count", "who": "fe", "ja": "備蓄の箱を数えた。数は言わない。", "en": "Counted the ration crates. I'm not saying the number.", "on": "ambient", "mood": ["worried"] },
+{ "id": "fe_mc_monitor", "who": "fe", "ja": "20分かけて届いた返事が『様子を見ろ』。見てる。ずっと。", "en": "Twenty minutes for Earth to say 'monitor the situation.' We are. Constantly.", "on": "ambient", "mood": ["worried"] },
+{ "id": "fe_seals_left", "who": "fe", "ja": "予備のシール、残り3つ。ポンプには内緒だ。", "en": "Three spare seals left. Let's not tell the pump.", "on": "ambient", "mood": ["worried"] },
+{ "id": "fe_book_quiet", "who": "fe", "ja": "賭け帳、今週は何も書いてない。", "en": "Nothing in the betting book this week.", "on": "ambient", "mood": ["worried"], "once": true, "after": "fe_bet_open" },
+{ "id": "fe_no_talk", "who": "fe", "ja": "今日は誰とも話したくない。悪い意味じゃない。", "en": "Don't feel like talking today. Nothing personal.", "on": "ambient", "mood": ["worried"] },
+{ "id": "fe_dust_high", "who": "fe", "ja": "パネルの塵が4割を超えた。外に出たい。酸素と相談だ。", "en": "Dust on the panels is past forty percent. I want to go out. Depends on the suit O2.", "on": "ambient", "mood": ["worried", "tired"], "need": { "dust": [0.4, null] }, "w": 2 },
+{ "id": "fe_lights_stay", "who": "fe", "ja": "農家、ラックの灯りは私が守る。ほかを削る。", "en": "Farmer, the rack lights stay on. I'll cut everything else.", "on": "ambient", "mood": ["worried"] },
+
+{ "id": "fe_book_close", "who": "fe", "ja": "賭け帳、閉じた。", "en": "Closed the book.", "on": "ambient", "mood": ["grim"], "once": true, "after": "fe_bet_open", "w": 3 },
+{ "id": "fe_count_stop", "who": "fe", "ja": "もう数えてない。", "en": "I've stopped counting.", "on": "ambient", "mood": ["grim"], "once": true, "after": "fe_count_wire", "w": 3 },
+{ "id": "fe_grim_cold", "who": "fe", "ja": "寒い。", "en": "Cold.", "on": "ambient", "mood": ["grim"] },
+{ "id": "fe_grim_blower", "who": "fe", "ja": "ブロワー、まだ回ってる。", "en": "Blower's still turning.", "on": "ambient", "mood": ["grim"] },
+{ "id": "fe_grim_hands", "who": "fe", "ja": "手が震える。", "en": "Hands are shaking.", "on": "ambient", "mood": ["grim"] },
+
+{ "id": "fe_first_harvest", "who": "fe", "ja": "最初の収穫。……数えるのを忘れた。何株だった？", "en": "First harvest. I forgot to count. How many was it?", "on": "firstHarvest", "once": true },
+
+{ "id": "fe_potato_bet_win", "who": "fe", "ja": "芋だ。賭けは私の勝ち。でも今夜のデザートは君のだ、農家。", "en": "Potatoes. I win the bet. You still get my dessert tonight, farmer.", "on": "firstPotato", "need": { "sol": [76, 90] }, "once": true, "after": "fe_bet_open" },
+{ "id": "fe_potato_bet_lose_early", "who": "fe", "ja": "芋、私の予想より早い。デザートは君のだ、農家。喜んで負ける。", "en": "Potatoes, ahead of my bet. My dessert is yours, farmer. Happiest loss of my life.", "on": "firstPotato", "need": { "sol": [null, 75] }, "once": true, "after": "fe_bet_open" },
+{ "id": "fe_potato_bet_lose_late", "who": "fe", "ja": "ソル83じゃなかった。デザートは君のだ。……来てくれてよかった。", "en": "Not sol 83, then. Dessert's yours. I'm just glad they came.", "on": "firstPotato", "need": { "sol": [91, null] }, "once": true, "after": "fe_bet_open" },
+{ "id": "fe_potato_first_plain", "who": "fe", "ja": "初物の芋。電力表の横に書いた。『使った電気の甲斐あり』。", "en": "First potatoes. I wrote it next to the power table: 'worth every watt.'", "on": "firstPotato", "once": true, "w": 0.5 },
+
+{ "id": "fe_potato_weigh", "who": "fe", "ja": "芋を量った。数字がいいと、私の機嫌もいい。", "en": "Weighed the potatoes. Good numbers, good mood.", "on": "potato", "mood": ["calm"] },
+{ "id": "fe_potato_wiring", "who": "fe", "ja": "芋のある夜は、配線まで少し素直に見える。", "en": "On potato nights, even the wiring looks friendlier.", "on": "potato", "mood": ["calm", "tired"] },
+{ "id": "fe_potato_short", "who": "fe", "ja": "芋。助かる。", "en": "Potatoes. Thank you.", "on": "potato", "mood": ["worried", "grim"] },
+
+{ "id": "fe_greens_green", "who": "fe", "ja": "葉物の緑。盤のどの緑ランプより目に効く。", "en": "That green beats every status light on the board.", "on": "greens", "mood": ["calm", "tired"] },
+{ "id": "fe_greens_crunch", "who": "fe", "ja": "レタス一枚。噛んだ回数、17回。数えた。", "en": "One lettuce leaf. Seventeen crunches. Yes, I counted.", "on": "greens", "mood": ["calm"] },
+{ "id": "fe_greens_short", "who": "fe", "ja": "緑だ。ありがとう。", "en": "Greens. Thanks.", "on": "greens", "mood": ["worried", "grim"] },
+
+{ "id": "fe_tomato_red", "who": "fe", "ja": "トマトの赤。区画で唯一、警告じゃない赤だ。", "en": "Tomato red. The only red in here that isn't a warning light.", "on": "tomato" },
+
+{ "id": "fe_fish_odds", "who": "fe", "ja": "魚が食卓へ。賭け帳の数字を書き直す。喜んで。", "en": "Fish for dinner. I'll have to redo the odds in the book. Gladly.", "on": "fish", "mood": ["calm"], "need": { "sol": [null, 299] }, "after": "fe_bet_fish" },
+{ "id": "fe_fish_cheer", "who": "fe", "ja": "魚の脂。体のどこかで歓声が上がった。", "en": "Fish fat. Some part of my body just cheered.", "on": "fish", "mood": ["calm", "tired"] },
+{ "id": "fe_fish_short", "who": "fe", "ja": "魚。温かい。", "en": "Fish. Warm.", "on": "fish", "mood": ["worried", "grim"] },
+
+{ "id": "fe_fishdeath_subtract", "who": "fe", "ja": "1匹死んだ。帳面から1を引く。慣れたくない引き算だ。", "en": "Lost one. I take it off the count. Not a sum I want to get used to.", "on": "fishDeath", "mood": ["calm", "tired"] },
+{ "id": "fe_fishdeath_hardware", "who": "fe", "ja": "原因の切り分け、手伝う。機械側から潰していく。", "en": "I'll help narrow it down. Ruling out the hardware first.", "on": "fishDeath" },
+{ "id": "fe_massdeath", "who": "fe", "ja": "数が合わない。……数えたくない。", "en": "The count's off. I don't want to count.", "on": "massDeath" },
+
+{ "id": "fe_pump_five", "who": "fe", "ja": "ポンプ停止。工具は持った。5分くれ。", "en": "Pump's down. Tools in hand. Give me five minutes.", "on": "pumpFail" },
+{ "id": "fe_pump_impeller", "who": "fe", "ja": "インペラにごみ。直した。地球の点検表には無い項目だ。", "en": "Debris in the impeller. Cleared. Not on Earth's checklist, naturally.", "on": "pumpFail", "mood": ["calm", "tired"] },
+
+{ "id": "fe_storm_shed", "who": "fe", "ja": "砂嵐。パネルは3割。LEDから落とす。ブロワーは守る。", "en": "Dust storm. Panels at thirty percent. LEDs go first. The blower stays.", "on": "storm" },
+{ "id": "fe_storm_colors", "who": "fe", "ja": "空は茶色、電力表は赤、私の顔は灰色。", "en": "Sky's brown, the power table's red, and I've gone grey.", "on": "storm", "mood": ["calm", "tired"] },
+{ "id": "fe_storm_again", "who": "fe", "ja": "嵐。また。", "en": "Storm. Again.", "on": "storm", "mood": ["worried", "grim"] },
+
+{ "id": "fe_outage_pick", "who": "fe", "ja": "節電に入った。何を切るかは私が決める。文句は私に。", "en": "Load shedding. I decide what goes dark. Complaints to me.", "on": "outage" },
+{ "id": "fe_outage_dark", "who": "fe", "ja": "照明を落とした。暗いと、ポンプの音が大きく聞こえる。", "en": "Lights down. In the dark the pump sounds louder.", "on": "outage", "mood": ["tired", "worried"] },
+{ "id": "fe_outage_cap", "who": "fe", "ja": "9kWhの枠を超えた。誰のせいでもない。火星が暗いだけだ。", "en": "We went over the nine kilowatt-hours. Nobody's fault. Mars is just dim.", "on": "outage", "mood": ["calm", "tired"], "need": { "storm": false } },
+
+{ "id": "fe_nitrite_air", "who": "fe", "ja": "亜硝酸か。ブロワーを全開にした。菌にも空気が要る。", "en": "Nitrite. Blower's at full. The bacteria need air too.", "on": "nitrite" },
+{ "id": "fe_vitlow_gums", "who": "fe", "ja": "佐藤に歯ぐきを見せた。点検される側は落ち着かない。", "en": "Sato checked my gums. Now I know how the pump feels.", "on": "vitLow" },
+{ "id": "fe_scurvy_scar", "who": "fe", "ja": "古い傷が開いた。教科書どおりだ。教科書が嫌いになった。", "en": "An old scar opened up. Textbook. I've started hating textbooks.", "on": "scurvy" },
+{ "id": "fe_ration90", "who": "fe", "ja": "配給9割。電力表と同じだ。痛みの少ない所から削る。", "en": "Rations at ninety percent. Same as the power table: cut where it hurts least.", "on": "ration90" },
+{ "id": "fe_ration80", "who": "fe", "ja": "8割。計算は合ってる。それが嫌だ。", "en": "Eighty percent. The maths checks out. That's the worst part.", "on": "ration80" },
+{ "id": "fe_weight5_drill", "who": "fe", "ja": "ベルトにドリルで穴を開けた。任務で最悪のドリルの使い方だ。", "en": "Drilled a new hole in my belt. Worst use of a drill all mission.", "on": "weightLoss5", "once": true },
+{ "id": "fe_weight9_belt", "who": "fe", "ja": "ベルトの穴、また開けた。もう冗談にしない。", "en": "Another belt hole. I'm not joking about it anymore.", "on": "weightLoss9", "once": true },
+{ "id": "fe_recovery_recount", "who": "fe", "ja": "また数え始めた。ボルト96本。……賭け帳は、まだ開けない。", "en": "Started counting again. Ninety-six bolts. The book stays shut for now.", "on": "recovery", "once": true, "after": "fe_count_stop", "w": 3 },
+{ "id": "fe_recovery_hold", "who": "fe", "ja": "体重が止まった。いい数字だ。笑うのは、もう少し後で。", "en": "Weight's holding. Good number. I'll smile about it later.", "on": "recovery" },
+
+{ "id": "fe_advice_meetings", "who": "fe", "ja": "地球から助言。光で12分、会議で3時間。", "en": "Advice from Earth. Twelve minutes of light-time, three hours of meetings.", "on": "earthAdvice", "mood": ["calm", "tired"] },
+{ "id": "fe_advice_sensible", "who": "fe", "ja": "管制の助言、今回はまとも。記念に日付を書いておく。", "en": "Mission Control sent something sensible. I'm writing down the date.", "on": "earthAdvice", "mood": ["calm"] },
+{ "id": "fe_advice_age", "who": "fe", "ja": "助言が届いた。読む前に、何時間前の話か数える。", "en": "Advice incoming. First I work out how many hours old it is.", "on": "earthAdvice" },
+
+{ "id": "fe_stale_pump", "who": "fe", "ja": "地球が『ポンプを点検せよ』だって。3時間前に直した。光は相変わらず遅い。", "en": "Earth says 'inspect the pump.' Fixed it three hours ago. Light's as slow as ever.", "on": "earthStale", "mood": ["calm", "tired"], "w": 2 },
+{ "id": "fe_stale_yesterday", "who": "fe", "ja": "地球の助言、到着。宛先は昨日の私たち。", "en": "Earth's advice has arrived. It's addressed to yesterday's crew.", "on": "earthStale" },
+{ "id": "fe_stale_done", "who": "fe", "ja": "もう済んだことを、やれと言われた。返信は『済』の一文字。", "en": "Earth told us to do what we'd already done. My reply: 'Done.' I'm being civil.", "on": "earthStale", "mood": ["tired", "worried"] },
+{ "id": "fe_stale_room", "who": "fe", "ja": "向こうは会議室、こっちは現場。遅れて当然。今日はそう言っておく。", "en": "They've got a conference room, we've got the module. Delays happen. I'm feeling generous today.", "on": "earthStale", "mood": ["calm"] },
+
+{ "id": "fe_conj_start", "who": "fe", "ja": "太陽合。今日から14ソル、点検表も届かない。数えておく。", "en": "Conjunction. Fourteen sols with no checklists from Earth. I'll count them down.", "on": "conjStart", "once": true },
+{ "id": "fe_conj_mc", "who": "fe", "ja": "途絶中。地球の誰も、うちの配線を知らない。今は私が管制だ。", "en": "Blackout. Nobody on Earth knows our wiring. For now, I'm Mission Control.", "on": "conjMid", "mood": ["calm", "tired"] },
+{ "id": "fe_conj_corona", "who": "fe", "ja": "地球は太陽の向こう側。電波はコロナに呑まれる。", "en": "Earth's behind the Sun. The corona swallows every signal.", "on": "conjMid" },
+{ "id": "fe_conj_quiet", "who": "fe", "ja": "地球の声がないと、ブロワーの音がよく聞こえる。", "en": "No chatter from Earth. You can actually hear the blower.", "on": "conjMid" },
+{ "id": "fe_conj_end", "who": "fe", "ja": "信号復帰。溜まった点検表が47件。……数えた。", "en": "Signal's back. Forty-seven checklists in the queue. Yes, I counted.", "on": "conjEnd" },
+
+{ "id": "fe_t2_joints", "who": "fe", "ja": "タンク02の弁を開けた。継ぎ目は24か所、全部締め直した。", "en": "Tank 02 is open. Twenty-four joints. I re-torqued every one.", "on": "t2open", "once": true },
+{ "id": "fe_t2_spare", "who": "fe", "ja": "02に水が入った。予備は予備のうちが一番だったのに。", "en": "Water in 02. Spares are nicest while they're still spares.", "on": "t2open", "mood": ["worried", "tired"] },
+
+{ "id": "fe_bio_on", "who": "fe", "ja": "リアクター起動。55℃、1ソル0.6kWh。電力表に一行増えた。", "en": "Reactor's on. Fifty-five degrees, 0.6 kWh a sol. New line in my power table.", "on": "bioOn" },
+{ "id": "fe_bio_cute", "who": "fe", "ja": "汚泥を18ソルで液肥に。原子炉よりずっと可愛い炉だ。", "en": "Sludge to fertilizer in eighteen sols. Cutest reactor I've ever run.", "on": "bioOn", "mood": ["calm"], "once": true },
+{ "id": "fe_bio_ready", "who": "fe", "ja": "液肥が出た。18ソル、数えて待った。", "en": "Fertilizer's ready. Eighteen sols. I counted every one.", "on": "bioReady" },
+
+{ "id": "fe_eva_kaneda", "who": "fe", "ja": "船外へ。金田のバイクは無い。歩く。", "en": "Heading out. No Kaneda bike. I'm walking.", "on": "eva", "mood": ["calm"], "once": true },
+{ "id": "fe_eva_broom", "who": "fe", "ja": "パネルの砂を払った。地球の箒が恋しくなるとは。", "en": "Swept the panels. Never thought I'd miss a broom.", "on": "eva" },
+{ "id": "fe_eva_breaths", "who": "fe", "ja": "スーツの中で呼吸を数えた。412回で戻れた。", "en": "Counted my breaths in the suit. Back inside at four hundred twelve.", "on": "eva", "mood": ["calm", "tired", "worried"] },
+
+{ "id": "fe_sol200", "who": "fe", "ja": "ソル200。地球に『順調』と送った。嘘は一語も無い。たぶん。", "en": "Sol 200. Told Earth 'nominal.' Not a word of a lie. Probably.", "on": "sol200" },
+{ "id": "fe_sol300_fish_settle", "who": "fe", "ja": "ソル300。魚を数えた。結果は帳面に。デザートの行方は秘密だ。", "en": "Sol 300. Counted the fish. Result's in the book. Where the dessert went stays secret.", "on": "sol300", "once": true, "after": "fe_bet_fish" },
+{ "id": "fe_sol400", "who": "fe", "ja": "ソル400。残り380。数がやっとこっちに傾いた。", "en": "Sol 400. Three hundred eighty to go. The count's finally tipping our way.", "on": "sol400" },
+{ "id": "fe_sol600", "who": "fe", "ja": "ソル600。残り180。数えられる数になってきた。", "en": "Sol 600. A hundred eighty left. That's a number I can work with.", "on": "sol600" },
+{ "id": "fe_left30", "who": "fe", "ja": "残り30ソル。カレンダーに線を引く手が速くなった。", "en": "Thirty sols. I'm crossing off days faster than I should.", "on": "left30" },
+{ "id": "fe_left7", "who": "fe", "ja": "7ソル。これだけは数え間違えない。", "en": "Seven sols. This is one count I won't get wrong.", "on": "left7" },
+
+{ "id": "fe_ship_bet_win", "who": "fe", "ja": "降りた。14時前後。……賭けは私の勝ち。デザートは全員で分ける。", "en": "It's down. Right around fourteen hundred. I win. Dessert's for everyone.", "on": "shipLanded", "need": { "hour": [13, 15] }, "once": true, "after": "fe_bet_ship" },
+{ "id": "fe_ship_stop_counting", "who": "fe", "ja": "便が降りた。もう、数えなくていい。", "en": "The ship's down. I can stop counting now.", "on": "shipLanded", "once": true },
+
+{ "id": "fe_elena_quiet", "who": "fe", "ja": "ルイスが黙ってる。今日は言い合いをしない。私からの贈り物だ。", "en": "Ruiz is quiet today. No arguing from me. Call it a present.", "on": "elenaBirthday", "once": true },
+{ "id": "fe_night_blower", "who": "fe", "ja": "夜のブロワー。クラフトワークより一定だ。", "en": "The blower at night. Steadier than Kraftwerk.", "on": "night", "mood": ["calm", "tired"], "w": 0.5 }
+]

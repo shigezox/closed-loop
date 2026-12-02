@@ -2,7 +2,9 @@ r=lambda f:open(f,encoding='utf-8').read()
 import glob as _glob, json as _json
 def crew_lines_js():
     out=[]
-    for f in sorted(_glob.glob('crew/lines_*.json')):
+    files=sorted(_glob.glob('crew/lines_*.json'))
+    if len(files)<3: print('crew lines: waiting for all 3 files',files); return 'var CREW_LINES = [];'
+    for f in files:
         try: out+=_json.load(open(f,encoding='utf-8'))
         except Exception as e: print('CREW JSON ERROR',f,e)
     print('crew lines',len(out))
