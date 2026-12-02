@@ -312,5 +312,10 @@ fit();
 { const _sm = sceneMenu; sceneMenu = function (title, items, q) { const r = _sm(title, items, q); const m = $('smenu'), h = m && m.querySelector('.smh');
   if (h && !h.querySelector('.smx')) { const x = document.createElement('button'); x.className = 'smx'; x.type = 'button'; x.setAttribute('aria-label', L('閉じる', 'Close')); x.textContent = '×';
     x.style.cssText = 'float:right;margin:-4px -4px 0 8px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.75';
-    x.onclick = e => { e.stopPropagation(); closeMenu(); }; h.prepend(x); } return r; }; }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('smenu'); if (m && !m.hidden) closeMenu(); } });
+    x.onclick = e => { e.stopPropagation(); hardCloseMenu(); }; h.prepend(x); } return r; }; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('smenu'); if (m && !m.hidden) hardCloseMenu(); } });
+// × と Esc で閉じたら、次に自分で画面を押すまでは開き直さない（長押しの残りや描き直しで開き直すのを防ぐ）。表示も確実に消す
+{ const _cm = closeMenu; closeMenu = function () { _cm(); try { clearTimeout(LP.timer); } catch (e) {} const m = $('smenu'); if (m) m.style.display = 'none'; };
+  window.hardCloseMenu = function () { closeMenu(); MENU.hard = performance.now(); };
+  document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.smx'))) MENU.hard = 0; }, { capture: true });
+  const _sm2 = sceneMenu; sceneMenu = function (title, items, q) { const m = $('smenu'); if (MENU.hard && performance.now() - MENU.hard < 3000) return; const r = _sm2(title, items, q); if (m && !m.hidden) m.style.display = ''; return r; }; }
