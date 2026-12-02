@@ -6578,17 +6578,19 @@ if (typeof THRESH !== 'undefined') THRESH.push(['CROWD1', S => densityOf(S, 1) >
 { const _tick = tick; tick = function (S) { const n0 = S.fish.length, mothers = S.fish.filter(f => f.sex === 'f' && f.brood === 1 && tankOf(f) === 2).length; _tick(S); if (mothers && S.fish.length > n0) for (let i = n0; i < S.fish.length; i++) S.fish[i].tank = 2; }; }
 // ===== 絵：02の外装の上に、開いていれば水と魚 =====
 { const _draw = drawTank; drawTank = function (time) {
-  const all = S.fish; S.fish = all.filter(f => tankOf(f) === 1);
-  try { _draw(time); } finally { S.fish = all; }
+  // 片方のタンクを描くと、もう片方の魚の泳ぎ（fishAnim）を「いない魚」として消してしまう。描いた後で戻す（消えると毎フレーム位置が飛んで暴れて見えた）
+  const keepAnim = () => { const c = Object.assign({}, fishAnim); return () => { for (const id in c) if (!(id in fishAnim) && S.fish.some(f => f.id === id && !f.dead)) fishAnim[id] = c[id]; }; };
+  const all = S.fish; let back = keepAnim(); S.fish = all.filter(f => tankOf(f) === 1);
+  try { _draw(time); } finally { S.fish = all; back(); }
   const T = t2(S); if (T.state === 'dry') return;
   const V2 = M2.view[1], R2 = { x: 196, y: 338, w: 144, h: 116 }, saveR = Object.assign({}, TANK_RECT);
   const sv = [pellets, puffs, poops, splashes]; pellets = []; puffs = []; poops = []; splashes = [];
   const lvl = T.state === 'filling' ? T.fill / T2.L : 1;
   ctx.save(); ctx.beginPath(); ctx.arc(V2.cx, V2.cy, V2.r, 0, 7); ctx.clip();
   if (lvl < 1) { ctx.fillStyle = '#101416'; ctx.fillRect(V2.cx - V2.r, V2.cy - V2.r, V2.r * 2, V2.r * 2); ctx.beginPath(); ctx.rect(V2.cx - V2.r, V2.cy + V2.r - 2 * V2.r * lvl, V2.r * 2, 2 * V2.r * lvl); ctx.clip(); }
-  Object.assign(TANK_RECT, R2); S.fish = all.filter(f => tankOf(f) === 2);
+  back = keepAnim(); Object.assign(TANK_RECT, R2); S.fish = all.filter(f => tankOf(f) === 2);
   try { ctx.fillStyle = '#0b1b1f'; ctx.fillRect(R2.x, R2.y, R2.w, R2.h); tankBack(R2.x, R2.y, R2.w, R2.h, R2.y + 12, time); const origFeeder = S.eq.feeder, origPond = S.eq.pondfeeder; S.eq.feeder = false; S.eq.pondfeeder = false; try { ORIG_DRAWTANK(time); } finally { S.eq.feeder = origFeeder; S.eq.pondfeeder = origPond; } }
-  finally { S.fish = all; Object.assign(TANK_RECT, saveR); pellets = sv[0]; puffs = sv[1]; poops = sv[2]; splashes = sv[3]; ctx.restore(); }
+  finally { S.fish = all; back(); Object.assign(TANK_RECT, saveR); pellets = sv[0]; puffs = sv[1]; poops = sv[2]; splashes = sv[3]; ctx.restore(); }
   viewportGlass(V2);
   // 02の銘板を上書き
   const B = M2.tank[1]; ctx.fillStyle = '#e6e8e8'; ctx.fillRect(B.x + 14, B.y + B.h - 12, 140, 10); ctx.fillStyle = '#2c3034'; ctx.font = '700 6px ui-monospace, monospace';
