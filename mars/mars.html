@@ -6418,7 +6418,7 @@ goals = function () {
 // 豆知識：お金・売り買いの話を外す（火星では売らない・買わない）。お金の話だけの項目は丸ごと外し、混じっている文は文ごと消す
 { for (let i = TIPS.length - 1; i >= 0; i--) if (['elec', 'hobbymoney', 'channel', 'robot', 'labor', 'goldfish', 'cover'].includes(TIPS[i].id)) TIPS.splice(i, 1);
   const JA = /円|¥|売|買|電気代|水道代|直売|ご近所|引き取|小遣い|評判/, EN = /\byen\b|¥|\bsell|\bsold\b|\bbuy|\bbought\b|\bprice|electricity bill|water bill|power bill|neighbo|allowance|reputation|\bshop\b/i;
-  const scrub = s => { if (typeof s !== 'string') return s; if (/[぀-ヿ一-鿿]/.test(s)) return s.split(/(?<=。)/).filter(x => !JA.test(x)).join(''); return s.split(/(?<=[.!?])\s+/).filter(x => !EN.test(x)).join(' '); };
+  const scrub = s => { if (typeof s !== 'string') return s; if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(s)) return (s.match(/[^。]*。|[^。]+$/g) || []).filter(x => !JA.test(x)).join(''); return (s.match(/[^.!?]*[.!?]+(\s+|$)|[^.!?]+$/g) || []).filter(x => !EN.test(x)).join('').trim(); }; // 古いSafariは後読みの正規表現を読めないので使わない
   for (const t of TIPS) for (const k of Object.keys(t)) if (k !== 'id' && k !== 'cat') t[k] = scrub(t[k]); }
 
 // 魚の説明カードの見出し「売れる」→「食べ頃」、豆知識の分類「お金…」→「資源と食料」
