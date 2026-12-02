@@ -1,5 +1,9 @@
 # 火星ビルドだけの文言差し替え（土台の「売る・買う・円・ショップ」を火星の言葉に）。build_mars.py から読み込む
 UI = [
+ (""" + (shopTab === '生き物' ? `<div class="item"><div class="tx"><b>錦鯉／チョウザメ</b><div class="w">家庭の水槽には大きすぎます。段階②「ハウス」の1トン水槽から。</div></div></div>` : '');""", ";"),
+ ("""  rows.push(confirmKey === 'reset'
+    ? `<div class="set confirm"><label>本当に最初からやり直しますか？今のデータは消えます。</label><button class="btn" data-a="reset">やり直す</button><button class="btn" data-a="cancel">やめる</button></div>`
+    : `<div class="set"><label>最初からやり直す</label><button class="btn" data-a="reset">やり直す…</button></div>`);""", ""),
  ("S.shell > 0 ? 'お店へ' :", "S.shell > 0 ? 'マニフェストへ' :"),
  ("{ go: 'ヒーターを買う' }", "{ go: '予備ヒーターを出庫' }"),
  ("{ go: '餌を買う' }", "{ go: '餌を出庫する' }"),

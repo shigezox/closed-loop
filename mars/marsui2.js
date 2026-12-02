@@ -1,0 +1,37 @@
+// ===== 細かい手直し（2026-12-02 作者の声から）=====
+// 1) 最初からやり直す：設定の奥ではなく、左のメニューの下（PC）と「記録」の一番上に。押すと確認の窓
+function missionResetAsk() { let el = document.getElementById('resetask'); if (!el) { el = document.createElement('div'); el.id = 'resetask';
+    el.style.cssText = 'position:fixed;inset:0;z-index:45;background:rgba(6,8,10,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+    document.body.appendChild(el); }
+  el.innerHTML = `<div style="max-width:380px;width:100%;background:#15181b;border:1px solid #2c3034;border-left:2px solid #ef6b5a;border-radius:8px;padding:16px;color:#e6e8ea;font-size:14px;line-height:1.7">
+    <b style="font-size:15px">${L('任務を最初からやり直す', 'Restart the mission')}</b><p style="margin:8px 0 14px;color:#b9bec3">${L('今の任務はここで終わり、SOL 1 から始め直します。物資は戻らない。任務の記録は残ります。', 'This mission ends here and a new one starts at SOL 1. Supplies do not come back. Mission records are kept.')}</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button data-r="no" style="background:#2c3034;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer">${L('やめる', 'Cancel')}</button><button data-r="yes" style="background:#c23b2b;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer">${L('やり直す', 'Restart')}</button></div></div>`;
+  el.style.display = 'flex';
+  el.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== el) return; el.style.display = 'none'; if (!b || b.dataset.r !== 'yes') return;
+    S = newGame(); addLog(S, L('最初からやり直しました。', 'Restarted from the beginning.'), 'info'); save(); try { closeSheets(); } catch (e) {} renderAll(true); setSpeed(RT); if (typeof showBriefing === 'function') showBriefing(false); }; }
+(function () { const st = document.createElement('style');
+  st.textContent = `#dock .rst{display:none}@media (min-width:900px){#dock .rst{display:flex;position:absolute;left:6px;right:6px;bottom:12px;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid #4a2a26;border-radius:8px;color:#ef8a7c;padding:8px 2px;font-size:11px;cursor:pointer}#dock .rst:hover{background:rgba(239,107,90,.1)}body.v2 #dock .rst{display:none}}
+.recreset{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid #4a2a26;border-radius:8px;background:rgba(239,107,90,.06);color:#ef8a7c;font-weight:700;font-size:14px;cursor:pointer}.recreset span{font-weight:500;font-size:12px;color:#b9bec3}`;
+  document.head.appendChild(st);
+  const d = document.getElementById('dock'); if (d) { const b = document.createElement('button'); b.className = 'rst'; b.type = 'button'; b.innerHTML = `<span style="font-size:18px;line-height:1">↺</span><span>${L('やり直す', 'Restart')}</span>`; b.onclick = e => { e.stopPropagation(); missionResetAsk(); }; d.appendChild(b); }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.recreset')) { e.stopPropagation(); missionResetAsk(); } }, true); })();
+{ const _rec = recPane; recPane = function () { const h = _rec(); if (typeof recView !== 'undefined' && recView) return h; return `<button class="recreset" type="button">${L('任務を最初からやり直す', 'Restart the mission')}<span>${L('確認があります', 'asks first')}</span></button>` + h; }; }
+
+// 2) SOL の意味：左上を「SOL 23 / 780」に。押すと説明
+function solTotal(S) { return solOf({ t: S.nextShip }) - 1; }
+{ const _r = renderAll; renderAll = function (force) { _r(force); try { const c = $('clock'); if (!c || !S || !S.mars) return; const wx = { sunny: L('晴', 'clear'), cloudy: L('薄い塵', 'light dust'), rain: L('塵', 'dust'), typhoon: L('砂嵐', 'dust storm') }[S.weather] || '';
+  const t = `SOL ${solOf(S)} / ${solTotal(S)}  ${Math.floor(hourOf(S))}${L('時', 'h')}  ${wx}`; if (c.textContent !== t) c.textContent = t; c.style.cursor = 'pointer'; c.style.marginRight = '10px';
+  c.title = L('ソル＝火星の1日（24時間39分）。補給便は SOL ' + solTotal(S) + ' に着く。', 'A sol is one Mars day (24 h 39 min). The resupply ship lands on SOL ' + solTotal(S) + '.'); } catch (e) {} }; }
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#clock'); if (!c || !S || !S.mars) return; const left = Math.max(0, solTotal(S) - solOf(S));
+  const r = c.getBoundingClientRect(); sceneMenu(L('ソル（SOL）', 'Sol'), [{ a: 'noop', cls: 'why', label: L(`ソルは火星の1日。地球の1日より39分長い。いまは任務の ${solOf(S)} 日目。補給便は SOL ${solTotal(S)} に着く。あと ${left} ソル。それまで4人を生かす。`, `A sol is one Mars day, 39 minutes longer than Earth's. This is day ${solOf(S)} of the mission. The resupply ship lands on SOL ${solTotal(S)}: ${left} sols to go. Keep four people alive until then.`) }], { x: 0, y: 0 });
+  const m = $('smenu'); if (m) { m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 8) + 'px'; } });
+
+// 3) 始まりは実時間で（最初の状況説明を閉じた時と、新しい任務）
+{ const _sb = showBriefing; showBriefing = function (force) { const r = _sb(force); const el = document.getElementById('briefing'); if (el && !el.dataset.rt) { el.dataset.rt = '1'; el.addEventListener('click', e => { const b = e.target.closest('[data-go="start"]'); if (b) setSpeed(RT); }); } return r; }; }
+
+// 4) 地球の支援チームの顔：CAPCOM オカフォー（地球の専門家。ヘッドセット、よく眠れていて顔色が良い）
+var CAPCOM = { id: 'earth', role: 'CAPCOM', name: 'Okafor', skin: '#8d5a3b', hair: '#17110e', hs: 'short' };
+function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, look, blink, sleep: false, talk, loss: 0, sev: 0, absent: false });
+  g.fillStyle = '#3a3f44'; g.fillRect(2, 0, 8, 1); g.fillRect(1, 1, 1, 4); g.fillRect(10, 1, 1, 4); // ヘッドバンド
+  g.fillStyle = '#5b6166'; g.fillRect(0, 5, 2, 3); g.fillRect(10, 5, 2, 3); // イヤーカップ
+  g.fillStyle = '#7fd7ff'; g.fillRect(0, 6, 1, 1); g.fillStyle = '#5b6166'; g.fillRect(1, 8, 1, 2); g.fillRect(2, 10, 2, 1); g.fillStyle = '#2c3034'; g.fillRect(4, 10, 1, 1); } // マイク
