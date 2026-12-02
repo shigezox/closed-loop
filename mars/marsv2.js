@@ -190,3 +190,6 @@ setInterval(() => { if (!V2.on || !S) return; v2RenderTiles(); v2RenderFeed(); i
 // 縦横の切り替えに追従
 addEventListener('resize', () => { const w = v2Wanted(); if (w !== V2.on) v2Enable(w); else if (V2.on) fit(); });
 if (v2Wanted()) setTimeout(() => v2Enable(true), 0);
+
+// 言語の切り替え：記録 → 設定 の一番上。プレイの途中でも切り替えられる（進行は保存してから読み直す）
+{ const _rp = recPane; recPane = function () { const h = _rp(); if (typeof recView !== 'undefined' && recView === 'set') return `<div class="set"><label>${L('言語', 'Language')}</label><button class="btn" onclick="setLang('ja')" ${LANG === 'ja' ? 'disabled' : ''}>日本語</button><button class="btn" onclick="setLang('en')" ${LANG === 'en' ? 'disabled' : ''}>English</button></div>` + h; if (typeof recView !== 'undefined' && !recView) return h.replace(/(data-id="set"><b>[^<]*<\/b><span>)/, `$1${LANG === 'en' ? 'English' : '日本語'} · `); return h; }; }

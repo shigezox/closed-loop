@@ -1,0 +1,10 @@
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'..','mars.html')+'?lang=en');await p.waitForTimeout(1200);
+await p.evaluate(()=>{const e=document.getElementById('briefing');if(e)e.style.display='none';S.briefed=true;setSpeed(0);for(let h=0;h<30;h++)tick(S);save();});
+const sol0=await p.evaluate(()=>solOf(S));
+await p.click('#v2bar [data-v2=rec]');await p.waitForTimeout(300);await p.click('[data-a=recview][data-id=set]');await p.waitForTimeout(300);
+const row=await p.evaluate(()=>document.querySelector('#sheet-rec .set').innerText);
+await Promise.all([p.waitForNavigation(),p.click('button:has-text("日本語")')]);await p.waitForTimeout(1500);
+const after=await p.evaluate(()=>({lang:LANG,url:location.search,sol:solOf(S),top:document.getElementById('clock').textContent}));
+console.log(JSON.stringify({errs,sol0,row,after}));await b.close()})();
