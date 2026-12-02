@@ -14274,5 +14274,17 @@
 ],
 "n": 1,
 "tpl": false
+},
+{
+"id": 9729,
+"ja": "<div class=\"fzctl\"><span class=\"fzl\"><i class=\"sw\"></i>給餌器の設定 1日 {0}g {1}　残り{2}g</span>\n      {3}</div>"
+},
+{
+"id": 9730,
+"ja": "<div class=\"set\"><label>{0}（8時・17時・1回{1}gまで）残り {2}/{3}g<br><small class=\"fine\">今の魚と水温なら、1回 約{4}g がおすすめ</small></label>\n      {5}</div>"
+},
+{
+"id": 9731,
+"ja": "<div class=\"phz\"><div class=\"phzh\">餌のストライクゾーン（1日あたり）</div><div class=\"fzctl\"><span class=\"fzl\">魚がいません。給餌器の餌はすべて腐ります。</span>{0}</div></div>"
 }
 ]

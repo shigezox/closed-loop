@@ -30,7 +30,7 @@ if (typeof S === 'object' && S) { marsFixState(S); }
 { const _new = newGame; newGame = function () { const S = _new(); marsFixState(S); S.log = []; addLog(S, 'SOL 1。農業区画の立ち上げ。300Lの循環タンク（RAS）にティラピアの稚魚5匹、NFTラック4台にレタス苗。次の補給便は26か月後。', 'info'); addLog(S, '設備はこれで全部です。増やせません。水は1滴も捨てられず、蒸発分は回収水から自動で補給されます。', 'warn'); return S; }; }
 { const _load = typeof load === 'function' ? load : null; if (_load) load = function () { const r = _load.apply(this, arguments); marsFixState(S); return r; }; }
 // 買えない物（設備は増やせない）
-for (const id of ['bed', 'tank60', 'tank90', 'tank120', 'lp40', 'cover', 'wormbin', 'house', 'winter', 'shade', 'predator', 'pollinator', 'net', 'born', 'shell']) { const i = SHOP.findIndex(s => s.id === id); if (i >= 0) SHOP.splice(i, 1); }
+for (const id of ['tilapia5', 'tilapiaM', 'bed', 'tank60', 'tank90', 'tank120', 'lp40', 'cover', 'wormbin', 'house', 'winter', 'shade', 'predator', 'pollinator', 'net', 'born', 'shell']) { const i = SHOP.findIndex(s => s.id === id); if (i >= 0) SHOP.splice(i, 1); }
 // トマトは上段だけ（LEDバーの下には収まらない）
 { const _plant = plant; plant = function (S, i, sp) { const B = BEDS[Math.floor(i / 4)]; if (PLANT[sp].type === 'fruit' && B && B.tier !== 2) return 'トマトは上段（LEDバーの無い段）にだけ植えられます。'; return _plant(S, i, sp); }; }
 // --- 壁：新レイアウト ---

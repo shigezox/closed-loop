@@ -97,7 +97,7 @@ AIR_MODELS.blower = Object.assign({}, AIR_MODELS.sspp7 || {}, { lpm: 60, w: 40, 
 function marsStockFix(S) { const R = foodState(S); if (R.v6) return; R.v6 = true;
   if (S.fish.length <= 6) { S.fish = []; for (let i = 0; i < 40; i++) S.fish.push(mkFish(12 + Math.random() * 6, 'tilapia')); }
   S.aob = Math.max(S.aob || 0, 3000); S.nob = Math.max(S.nob || 0, 2800); S.eq.pondfeeder = true; S.inv.starter = Math.max(S.inv.starter || 0, 4);
-  S.eq.feeder = true; S.feederStock = Math.max(S.feederStock || 0, 1500); S.feederAuto = true; S.inv.feed = Math.max(S.inv.feed || 0, 10000);
+  S.eq.feeder = true; S.feederStock = Math.max(S.feederStock || 0, 1500); S.feederAuto = false; S.feederG = Math.max(0.5, Math.round(smartMeal(S) * 2) / 2); S.inv.feed = Math.max(S.inv.feed || 0, 10000);
   S.eq.air = true; S.airModel = 'blower'; S.airStones = 3; S.kh = Math.max(S.kh || 0, 4 * S.cap); S.inv.k2co3 = Math.max(S.inv.k2co3 || 0, 10000); S.eq.phctl = true; S.phSet = 7.0; S.eq.phmeter = true; // RASのブロワー・散気3本・KH4（pH7前後）・炭酸カリウム2kg S.feederAuto = true; S.inv.feed = Math.max(S.inv.feed || 0, 10000);
   S.no3 = Math.max(S.no3 || 0, 1500); S.k = Math.max(S.k || 0, 600);
 }

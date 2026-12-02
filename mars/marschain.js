@@ -37,7 +37,7 @@ const THRESH = [
 function autopilot(Sx, untilT) {
   const S0 = S; S = Sx; speed = 0;
   try { let guard = 0; while (Sx.t < untilT && guard++ < 24 * 800) { tick(Sx); if (Math.floor(hourOf(Sx)) === 9) {
-    if (C.no3(Sx) * N_TO_NO3 < 40) doseEclssN(Sx);
+    if (C.no3(Sx) * N_TO_NO3 < 40) doseEclssN(Sx); Sx.feederAuto = false; Sx.feederG = Math.max(0.05, smartMeal(Sx)); // 餌の量は毎朝、魚に合わせて決め直す
     if (hasFeeder(Sx) && (Sx.feederStock || 0) < 100 && (Sx.inv.feed || 0) > 100) { const k = Math.min(Sx.inv.feed, feederCap(Sx) - (Sx.feederStock || 0)); Sx.feederStock += k; Sx.inv.feed -= k; }
     if (Sx.corpses > 0) removeCorpses(Sx);
     for (let b = 0; b < BEDS.length; b++) { if (tierReady(b).length) tierHarvest(Sx, b); tierPlant(Sx, b, BEDS[b].tier < 2 ? 'potato' : 'lettuce'); }

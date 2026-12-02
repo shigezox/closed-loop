@@ -35,3 +35,5 @@ function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, lo
   g.fillStyle = '#3a3f44'; g.fillRect(2, 0, 8, 1); g.fillRect(1, 1, 1, 4); g.fillRect(10, 1, 1, 4); // ヘッドバンド
   g.fillStyle = '#5b6166'; g.fillRect(0, 5, 2, 3); g.fillRect(10, 5, 2, 3); // イヤーカップ
   g.fillStyle = '#7fd7ff'; g.fillRect(0, 6, 1, 1); g.fillStyle = '#5b6166'; g.fillRect(1, 8, 1, 2); g.fillRect(2, 10, 2, 1); g.fillStyle = '#2c3034'; g.fillRect(4, 10, 1, 1); } // マイク
+// 5) 給餌の「おまかせ」は無し。量は自分で決める（古いセーブのおまかせも外す）
+{ const _t = tick; tick = function (S) { if (S && S.mars && S.feederAuto) { S.feederAuto = false; S.feederG = Math.max(0.05, smartMeal(S)); } return _t(S); }; }

@@ -6,7 +6,7 @@ const r=await p.evaluate((pol)=>{S=newGame();S.briefed=true;setSpeed(0);window.C
  const plantFor=(b)=>pol==='potato-only'?(BEDS[b].tier<2?'potato':null):pol==='greens-only'?['lettuce','basil','chard','lettuce'][b%4]:BEDS[b].tier<2?'potato':['lettuce','basil','chard','tomato'][b%4];
  const _log=addLog; addLog=function(S,msg,kind){const r=_log(S,msg,kind);if(kind==='bad'||kind==='warn')events.push({sol:solOf(S),h:Math.floor(hourOf(S)),msg:String(msg).slice(0,60)});return r;};
  while(S.t<end&&!S.gameOver){tick(S);const h=Math.floor(hourOf(S));
-  if(h===9){day++; if(C.no3(S)*N_TO_NO3<40)doseEclssN(S); if(hasFeeder(S)&&(S.feederStock||0)<200&&(S.inv.feed||0)>0){const k=Math.min(S.inv.feed,feederCap(S)-(S.feederStock||0));S.feederStock+=k;S.inv.feed-=k;}
+  if(h===9){day++; if(C.no3(S)*N_TO_NO3<40)doseEclssN(S); S.feederG=Math.max(0.05,smartMeal(S)); if(hasFeeder(S)&&(S.feederStock||0)<200&&(S.inv.feed||0)>0){const k=Math.min(S.inv.feed,feederCap(S)-(S.feederStock||0));S.feederStock+=k;S.inv.feed-=k;}
    if(S.corpses>0)removeCorpses(S); if((S.waste||0)>0.5||((S.bio&&S.bio.sludgeKg)||0)>0.4)vacuumGravel(S);
    if(pol.includes('bio')){bioLoad(S,'sludge');bioLoad(S,'residue');if(day%3===0)bioLoad(S,'feces');if(!S.bio.on)bioToggle(S);if(S.bio.readyP>=300)bioReturn(S);}
    if((S.dustFilm||0)>0.4)cleanDust(S); if((S.inv.feed||0)<2000&&(S.massLeft||0)>=2)buy(S,'feed2'); if((S.inv.k2co3||0)<1500&&(S.massLeft||0)>=1)buy(S,'k2co3'); if((S.inv.evaO2||0)<1&&(S.massLeft||0)>=2.4)buy(S,'o2'); if((S.inv.suitFilter||0)<1&&(S.massLeft||0)>=0.6)buy(S,'suitfilter');

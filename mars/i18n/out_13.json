@@ -1,0 +1,14 @@
+[
+{
+"id": 9729,
+"en": "<div class=\"fzctl\"><span class=\"fzl\"><i class=\"sw\"></i>Feeder setting {0} g/day {1}　{2} g left</span>\n      {3}</div>"
+},
+{
+"id": 9730,
+"en": "<div class=\"set\"><label>{0} (08:00 and 17:00, up to {1} g each) {2}/{3} g left<br><small class=\"fine\">For these fish at this temperature, about {4} g per meal</small></label>\n      {5}</div>"
+},
+{
+"id": 9731,
+"en": "<div class=\"phz\"><div class=\"phzh\">Feed strike zone (per day)</div><div class=\"fzctl\"><span class=\"fzl\">No fish. All feed in the feeder will spoil.</span>{0}</div></div>"
+}
+]

@@ -15,7 +15,7 @@ for(const pol of policies){
     const h=Math.floor(hourOf(S));
     if(h===9){ day++;
       if(day%every===0){
-        if(C.no3(S)*N_TO_NO3<40) doseEclssN(S);
+        if(C.no3(S)*N_TO_NO3<40) doseEclssN(S); S.feederG=Math.max(0.05,smartMeal(S));
         if(hasFeeder(S)&&(S.feederStock||0)<200&&(S.inv.feed||0)>0){const k=Math.min(S.inv.feed,feederCap(S)-(S.feederStock||0));S.feederStock+=k;S.inv.feed-=k;}
         if(S.corpses>0) removeCorpses(S);
         if((S.waste||0)>0.5||((S.bio&&S.bio.sludgeKg)||0)>0.4) vacuumGravel(S); if(pol==='careful+bio'){ bioLoad(S,'sludge'); bioLoad(S,'residue'); if(day%3===0) bioLoad(S,'feces'); if(!S.bio.on) bioToggle(S); if(S.bio.readyP>=300) bioReturn(S); }

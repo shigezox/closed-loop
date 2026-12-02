@@ -1,6 +1,11 @@
 # 火星ビルドだけの文言差し替え（土台の「売る・買う・円・ショップ」を火星の言葉に）。build_mars.py から読み込む
 UI = [
- (""" + (shopTab === '生き物' ? `<div class="item"><div class="tx"><b>錦鯉／チョウザメ</b><div class="w">家庭の水槽には大きすぎます。段階②「ハウス」の1トン水槽から。</div></div></div>` : '');""", ";"),
+ ('<button class="btn" data-a="feederAuto">${S.feederAuto ? \'おまかせ中（止まっています）\' : \'おまかせにする\'}</button>', ''),
+ ("""      <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ中' : 'おまかせにする'}</button>
+""", ""),
+ ("""      <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ（魚に合わせる）' : '量を固定'}</button>
+""", ""),
+ (""" + (shopTab === '生き物' ? `<div class="item"><div class="tx"><b>錦鯉／チョウザメ</b><div class="w">家庭の水槽には大きすぎます。段階②「ハウス」の1トン水槽から。</div></div></div>` : '');""", """ + (shopTab === '生き物' ? `<div class="item"><div class="tx"><b>${TXT('生き物は積んでいない', 'No livestock in the stores')}</b><div class="w">${TXT('魚はタンクにいる40匹だけ。地球のように取り寄せては増やせない。増やすなら、タンクの中で殖やす（オスメス混合・水温が合えば産む。稚魚はタンク02に分けられる）。', 'The fish are the 40 in the tank. Nothing can be ordered in. To get more, breed them (mixed sex, they spawn when the water is right; fry can be moved to tank 02).')}</div></div></div>` : '');"""),
  ("""  rows.push(confirmKey === 'reset'
     ? `<div class="set confirm"><label>本当に最初からやり直しますか？今のデータは消えます。</label><button class="btn" data-a="reset">やり直す</button><button class="btn" data-a="cancel">やめる</button></div>`
     : `<div class="set"><label>最初からやり直す</label><button class="btn" data-a="reset">やり直す…</button></div>`);""", ""),
