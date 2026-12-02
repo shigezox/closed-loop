@@ -264,13 +264,16 @@ function tierMenu(b, q) {
 fit = function () {
   const vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(vw * vh > 2.5e6 ? 1.5 : 2, window.devicePixelRatio || 1);
   const land = vw / vh > 1.15;
-  const sc = land ? vh / H : vw / W;
-  VIEW.mx = land ? Math.max(0, Math.ceil((vw / sc - W) / 2)) : 0;
-  VIEW.my = land ? 0 : Math.ceil((vh / sc - H) * 0.42); VIEW.myB = land ? 0 : Math.ceil(vh / sc - H) - VIEW.my;
+  // 横画面：部屋をまるごと1画面に収める（左のメニューの右側、上の帯の下）。余った高さは天井と床を描き足す
+  const dk = $('dock'), dw = land && dk ? dk.offsetWidth : 0, hd0 = $('top'), hh = land && hd0 ? hd0.offsetHeight : 0;
+  const sc = land ? Math.min((vh - hh * 0.6) / H, (vw - dw) / W) : vw / W;
+  VIEW.mx = land ? Math.max(0, Math.ceil(((vw - dw) / sc - W) / 2)) : 0;
+  const slack = land ? Math.max(0, Math.ceil(vh / sc - H)) : Math.ceil(vh / sc - H);
+  VIEW.my = land ? Math.min(slack, Math.max(Math.ceil(hh / sc), Math.round(slack * 0.5))) : Math.ceil(slack * 0.42); VIEW.myB = slack - VIEW.my;
   const cw = (W + VIEW.mx * 2) * sc, ch = (H + VIEW.my + VIEW.myB) * sc;
   const minL = Math.min(0, vw - cw), minT = Math.min(0, vh - ch);
-  let left = cw <= vw + 1 ? (vw - cw) / 2 : (VIEW.userLeft != null ? VIEW.userLeft : vw / 2 - 480 * sc); left = Math.min(0, Math.max(minL, left));
-  let top = Math.min(0, Math.max(minT, vh / 2 - 300 * sc));
+  let left = land ? dw : (VIEW.userLeft != null ? VIEW.userLeft : vw / 2 - 480 * sc); if (!land) left = Math.min(0, Math.max(minL, left));
+  let top = land ? 0 : Math.min(0, Math.max(minT, vh / 2 - 300 * sc));
   VIEW.scale = sc; VIEW.left = left; VIEW.top = top;
   const st = $('stage'); st.style.left = left + 'px'; st.style.top = top + 'px'; st.style.width = cw + 'px'; st.style.height = ch + 'px';
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px';
