@@ -13,7 +13,6 @@
   { "id": "cdr_amb_elena_fractions", "who": "cdr", "ja": "エレナから動画。宿題が分数だそうだ。火星より手強い。", "en": "Video from Elena. She's on fractions now. Tougher than Mars, she says.", "on": "ambient", "mood": ["calm"], "need": { "sol": [3, 60] }, "once": true, "w": 3 },
   { "id": "cdr_amb_elena_sol_length", "who": "cdr", "ja": "エレナに、火星の一日は何時間かと聞かれた。24時間39分。少し長いぞ、と答えた。", "en": "Elena asked how long a day is here. Twenty-four hours, thirty-nine minutes. I said we get overtime.", "on": "ambient", "mood": ["calm"], "need": { "sol": [120, 280] }, "once": true, "after": "cdr_amb_elena_fractions", "w": 3 },
   { "id": "cdr_amb_elena_height", "who": "cdr", "ja": "エレナが柱に背の印をつけた。2cm伸びた。", "en": "Elena marked her height on the doorframe. Two centimeters. I watched it three times.", "on": "ambient", "mood": ["calm"], "need": { "sol": [430, 720] }, "once": true, "after": "cdr_elena_conj_end", "w": 3 },
-
   { "id": "cdr_amb_t_sleep", "who": "cdr", "ja": "4時間寝た。足りている。……佐藤には言うな。", "en": "Got four hours. That's plenty. ...Don't tell Sato.", "on": "ambient", "mood": ["tired"] },
   { "id": "cdr_amb_t_mole", "who": "cdr", "ja": "母のモレの匂いを思い出した。チョコと唐辛子。……作業に戻る。", "en": "Caught myself thinking of my mother's mole. Chocolate, chili. ...Back to work.", "on": "ambient", "mood": ["tired"], "need": { "loss": [3, null] } },
   { "id": "cdr_amb_t_tortilla", "who": "cdr", "ja": "祖母の台所でトルティーヤを焼く匂い。夢に出た。", "en": "Dreamed of tortillas on my grandmother's comal. I could smell them.", "on": "ambient", "mood": ["tired"], "need": { "ration": [null, 0.95] } },
@@ -23,7 +22,6 @@
   { "id": "cdr_amb_t_no_joke", "who": "cdr", "ja": "冗談を一つ考えた。言うほどでもなかった。", "en": "Thought of a joke. Wasn't worth saying.", "on": "ambient", "mood": ["tired"], "need": { "loss": [5, null] } },
   { "id": "cdr_amb_t_farmer_rest", "who": "cdr", "ja": "農家、今日は早く寝ろ。命令だ。", "en": "Farmer, turn in early tonight. That's an order.", "on": "ambient", "mood": ["tired"] },
   { "id": "cdr_amb_elena_early_video", "who": "cdr", "ja": "誕生日の動画を先に撮っておく。合に入る前に送る。", "en": "Recording Elena's birthday video early. It has to go out before the blackout.", "on": "ambient", "mood": ["tired", "calm", "worried"], "need": { "sol": [290, 350] }, "once": true, "after": "cdr_amb_elena_sol_length", "w": 4 },
-
   { "id": "cdr_amb_w_numbers", "who": "cdr", "ja": "数字は見た。説明はいらない。手を考えよう、全員で。", "en": "I've seen the numbers. No need to explain. We work it out, all of us.", "on": "ambient", "mood": ["worried"] },
   { "id": "cdr_amb_w_expectations", "who": "cdr", "ja": "管制は『想定内』と言う。誰の想定だ。", "en": "Control says this is 'within expectations.' Whose expectations?", "on": "ambient", "mood": ["worried"], "need": { "conj": false } },
   { "id": "cdr_amb_w_pozole", "who": "cdr", "ja": "ポソレの作り方を、最初から順に思い出している。止まらない。", "en": "I keep walking through how to make pozole. Start to finish. Can't stop.", "on": "ambient", "mood": ["worried"], "need": { "loss": [6, null] } },
@@ -31,13 +29,11 @@
   { "id": "cdr_amb_w_today", "who": "cdr", "ja": "便まで、まだ長い。今日の分だけ考える。", "en": "Long way to the ship still. Just today. Think about today.", "on": "ambient", "mood": ["worried"], "need": { "left": [100, null] } },
   { "id": "cdr_amb_w_lind_bets", "who": "cdr", "ja": "リンドが賭けの話をしなくなった。……見ておく。", "en": "Lind's stopped talking about her bets. ...I'm keeping an eye on it.", "on": "ambient", "mood": ["worried"] },
   { "id": "cdr_amb_w_mirror", "who": "cdr", "ja": "鏡を見た。父に似てきた。痩せていた頃の。", "en": "Looked in the mirror. I'm starting to look like my father. The lean years.", "on": "ambient", "mood": ["worried"], "need": { "loss": [5, null] } },
-
   { "id": "cdr_amb_g_copy", "who": "cdr", "ja": "了解。", "en": "Copy.", "on": "ambient", "mood": ["grim"], "w": 3 },
   { "id": "cdr_amb_g_next", "who": "cdr", "ja": "次。", "en": "Next.", "on": "ambient", "mood": ["grim"] },
   { "id": "cdr_amb_g_carry_on", "who": "cdr", "ja": "続ける。", "en": "Carry on.", "on": "ambient", "mood": ["grim"] },
   { "id": "cdr_amb_g_standing", "who": "cdr", "ja": "今日も、立っている。", "en": "Still standing.", "on": "ambient", "mood": ["grim"] },
   { "id": "cdr_amb_g_copy_late", "who": "cdr", "ja": "……了解。", "en": "...Copy that.", "on": "ambient", "mood": ["grim"], "need": { "loss": [9, null] }, "w": 2 },
-
   { "id": "cdr_first_harvest", "who": "cdr", "ja": "緑の匂いだ。何か月ぶりだ。……すごいな、農家。", "en": "That smell. Green. First time in months. ...That's awesome, farmer.", "on": "firstHarvest", "once": true },
   { "id": "cdr_first_potato", "who": "cdr", "ja": "芋だ。本物の芋だ。今日の記録は、それでいい。", "en": "A potato. A real potato. That's the whole log entry today.", "on": "firstPotato", "once": true },
   { "id": "cdr_potato_calories", "who": "cdr", "ja": "芋、上がった。カロリーは裏切らない。", "en": "Potatoes are in. Calories don't lie.", "on": "potato", "mood": ["calm", "tired", "worried"] },
@@ -101,5 +97,17 @@
   { "id": "cdr_shiplanded", "who": "cdr", "ja": "便、着陸確認。……全員、よくやった。農家、特にお前だ。", "en": "Ship's down, confirmed. ...Good work, everyone. Especially you, farmer.", "on": "shipLanded", "once": true },
   { "id": "cdr_elena_ship", "who": "cdr", "ja": "エレナに送る。『帰る』。それだけでいい。", "en": "Message to Elena: 'Coming home.' That's all it needs to say.", "on": "shipLanded", "once": true, "after": "cdr_elena_conj_end", "w": 2 },
   { "id": "cdr_night_luismiguel", "who": "cdr", "ja": "眠れない。ルイス・ミゲルを小さく流す。一曲だけだ。", "en": "Can't sleep. Luis Miguel, turned way down. Just one song.", "on": "night", "mood": ["calm", "tired"] },
-  { "id": "cdr_night_pumps", "who": "cdr", "ja": "夜の区画は、ポンプの音だけだ。悪くない。", "en": "At night it's just the pumps. Not bad.", "on": "night" }
+  { "id": "cdr_night_pumps", "who": "cdr", "ja": "夜の区画は、ポンプの音だけだ。悪くない。", "en": "At night it's just the pumps. Not bad.", "on": "night" },
+  { "id": "cdr_give_beans", "who": "cdr", "ja": "豆はもういい。腹は減ってない。リンドに回せ。", "en": "Enough beans. I'm not hungry. Give them to Lind.", "on": "ambient", "mood": ["calm", "tired"], "need": { "loss": [2, null] }, "once": true, "w": 1 },
+  { "id": "cdr_give_last", "who": "cdr", "ja": "指揮官は最後に食べる。空軍の古い決まりだ。", "en": "The commander eats last. Old Air Force rule.", "on": "ambient", "need": { "loss": [3, null] }, "once": true, "w": 1 },
+  { "id": "cdr_give_half", "who": "cdr", "ja": "今日の配給、半分で足りた。歳だな。", "en": "Half a ration was plenty today. Getting old.", "on": "ambient", "need": { "loss": [4, null] }, "once": true, "after": "cdr_give_last", "w": 1 },
+  { "id": "cdr_wingman", "who": "cdr", "ja": "試験飛行で僚機を失った。手順を破った男だった。", "en": "Lost a wingman on a test flight. He broke procedure.", "on": "night", "need": { "sol": [100, null] }, "once": true, "w": 1 },
+  { "id": "cdr_wingman2", "who": "cdr", "ja": "俺は手順で生き残った。だから手順を信じる。……ほぼ全部。", "en": "Procedure kept me alive. So I trust procedure. ...Mostly.", "on": "night", "once": true, "after": "cdr_wingman", "w": 3 },
+  { "id": "cdr_secret_reply", "who": "cdr", "ja": "了解。……この件は終わりだ。", "en": "Copy. ...This conversation is over.", "on": "cdrSecretReply", "once": true, "w": 1, "next": { "on": "cdrSecretFe", "h": 3 } },
+  { "id": "cdr_secret_after", "who": "cdr", "ja": "手順にないことをしているのは、分かってる。", "en": "I know it's not in the procedures.", "on": "ambient", "once": true, "after": "cdr_secret_reply", "w": 3 },
+  { "id": "cdr_lind_odds", "who": "cdr", "ja": "リンドの賭け、毎回分の悪い方だ。……わざとだな。", "en": "Lind always takes the long odds. ...On purpose.", "on": "ambient", "once": true, "after": "fe_bet_fish", "w": 1 },
+  { "id": "cdr_ship_secret", "who": "cdr", "ja": "配給の帳尻は、地球で合わせる。エレナには言うなよ。", "en": "I'll square the rations on Earth. Don't tell Elena.", "on": "shipLanded", "once": true, "after": "cdr_secret_reply", "w": 5 },
+  { "id": "cdr_ship_name", "who": "cdr", "ja": "農家、と呼ぶのは今日で終わりだ。……名前で呼ばせてくれ。", "en": "Today I stop calling you farmer. ...Let me use your name.", "on": "shipLanded", "need": { "sol": [600, null] }, "once": true, "w": 4 },
+  { "id": "cdr_farmer_late", "who": "cdr", "ja": "農家、と呼び始めたのは冗談だった。今は違う。", "en": "'Farmer' started as a joke. It isn't one now.", "on": "ambient", "need": { "sol": [600, null] }, "once": true, "w": 1 },
+  { "id": "cdr_farmer_night", "who": "cdr", "ja": "夜中に区画の灯りがついてた。農家、寝ろ。命令だ。", "en": "The module lights were on at 3 a.m. Sleep, farmer. That's an order.", "on": "farmerNight", "once": false, "w": 1 }
 ]

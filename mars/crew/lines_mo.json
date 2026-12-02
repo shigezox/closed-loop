@@ -11,7 +11,6 @@
   { "id": "mo_c_bandage", "who": "mo", "ja": "医務室で一番減らないのは絆創膏。いい職場。", "en": "Bandages are the slowest-moving thing in my medbay. Good workplace.", "on": "ambient", "mood": ["calm"] },
   { "id": "mo_c_water", "who": "mo", "ja": "農家、水分取ってる？ 植物にばかり水をあげないで。", "en": "Farmer, are you drinking water? Not just giving it all to the plants.", "on": "ambient", "mood": ["calm"] },
   { "id": "mo_c_smell", "who": "mo", "ja": "区画の匂いが変わった。土じゃない、根と水の匂い。悪くない。", "en": "The module smells different now. Not soil — roots and water. I like it.", "on": "ambient", "mood": ["calm"], "need": { "harvests": [1, null] } },
-
   { "id": "mo_t_scale", "who": "mo", "ja": "体重計は嘘をつかない。たまには、ついてほしい。", "en": "The scale never lies. Sometimes I wish it would.", "on": "ambient", "mood": ["tired"], "need": { "loss": [2, null] } },
   { "id": "mo_t_beans", "who": "mo", "ja": "豆の配給、三日目。腸内細菌は喜んでいる。私以外は。", "en": "Day three of beans. My gut bacteria are thrilled. The rest of me, less so.", "on": "ambient", "mood": ["tired"] },
   { "id": "mo_t_cold", "who": "mo", "ja": "指先が冷たい人、手を挙げて。……全員か。熱量が足りない。", "en": "Cold fingertips, hands up. ...Everyone. We're running short on calories.", "on": "ambient", "mood": ["tired"], "need": { "loss": [4, null] } },
@@ -19,26 +18,22 @@
   { "id": "mo_t_earth", "who": "mo", "ja": "地球に体重の表を送った。返事は『推移を注視』。私もだ。", "en": "Sent Earth the weight chart. Reply: 'monitor the trend.' Yes. That's my job.", "on": "ambient", "mood": ["tired"], "need": { "loss": [2, null] } },
   { "id": "mo_t_quiet", "who": "mo", "ja": "食事の時、誰も喋らなくなった。噛む回数は増えた。", "en": "Nobody talks at meals anymore. Everyone chews longer.", "on": "ambient", "mood": ["tired"], "need": { "loss": [3, null] } },
   { "id": "mo_t_rest", "who": "mo", "ja": "農家、今日はもう休んで。葉は夜も育つ。", "en": "Farmer, stop for today. The leaves keep growing in the dark.", "on": "ambient", "mood": ["tired"] },
-
   { "id": "mo_w_sink", "who": "mo", "ja": "歯みがきの後、洗面台を見せて。……そう、それが知りたかった。", "en": "Show me the sink after you brush. ...Yes. That's what I needed to see.", "on": "ambient", "mood": ["worried"], "need": { "vit": [null, 40] } },
   { "id": "mo_w_wound", "who": "mo", "ja": "リンドの指の切り傷、十日経っても塞がらない。", "en": "Lind's finger cut. Ten days and it still hasn't closed.", "on": "ambient", "mood": ["worried"], "need": { "vit": [null, 30] } },
   { "id": "mo_w_joint", "who": "mo", "ja": "膝が痛いのは、年のせいじゃない。たぶん。", "en": "The knee pain isn't age. Probably.", "on": "ambient", "mood": ["worried"], "need": { "scurvy": [0.2, null] } },
   { "id": "mo_w_morale", "who": "mo", "ja": "地球は『士気の維持に努めよ』。具体的にどうぞ。", "en": "Earth says 'maintain crew morale.' Specifics welcome.", "on": "ambient", "mood": ["worried"] },
   { "id": "mo_w_chart", "who": "mo", "ja": "体重の表、目盛りを変えてみた。傾きは変わらない。", "en": "I rescaled the weight chart. The slope didn't care.", "on": "ambient", "mood": ["worried"], "need": { "loss": [6, null] } },
-
   { "id": "mo_g_pulse", "who": "mo", "ja": "脈、とるね。", "en": "Pulse. Let me.", "on": "ambient", "mood": ["grim"] },
   { "id": "mo_g_water", "who": "mo", "ja": "水だけは、飲んで。", "en": "Drink water. At least that.", "on": "ambient", "mood": ["grim"] },
   { "id": "mo_g_gums", "who": "mo", "ja": "歯ぐき、見せて。", "en": "Gums. Show me.", "on": "ambient", "mood": ["grim"], "need": { "scurvy": [0.3, null] } },
-
-  { "id": "mo_journal_1", "who": "mo", "ja": "日誌：『全員良好。農家の爪に根の切れ端。』", "en": "Journal: 'All crew well. Root fragments under the farmer's nails.'", "on": "ambient", "mood": ["calm"], "need": { "sol": [3, 40] }, "once": true, "after": null, "w": 2 },
+  { "id": "mo_journal_1", "who": "mo", "ja": "日誌：『全員良好。農家の爪に根の切れ端。』", "en": "Journal: 'All crew well. Root fragments under the farmer's nails.'", "on": "ambient", "mood": ["calm"], "need": { "sol": [3, 40] }, "once": true, "w": 2 },
   { "id": "mo_journal_2", "who": "mo", "ja": "日誌：『体重横ばい。夕食に芋。誰も文句なし。』", "en": "Journal: 'Weights flat. Potatoes for dinner. No complaints.'", "on": "ambient", "mood": ["calm"], "need": { "sol": [60, 250], "loss": [null, 3] }, "once": true, "after": "mo_journal_1", "w": 2 },
   { "id": "mo_journal_3", "who": "mo", "ja": "日誌：『−5kg。歯ぐき確認。以上。』", "en": "Journal: 'Minus five kilos. Gums checked. End.'", "on": "ambient", "mood": ["tired"], "need": { "loss": [4, 8] }, "once": true, "after": "mo_journal_2", "w": 2 },
   { "id": "mo_journal_4", "who": "mo", "ja": "日誌：『眠れない。』", "en": "Journal: 'Can't sleep.'", "on": "ambient", "mood": ["worried"], "need": { "loss": [7, null] }, "once": true, "after": "mo_journal_3", "w": 2 },
   { "id": "mo_journal_5", "who": "mo", "ja": "日誌、今夜は日付だけ。", "en": "Journal tonight: just the date.", "on": "ambient", "mood": ["grim"], "need": { "loss": [9, null] }, "once": true, "after": "mo_journal_4", "w": 2 },
-  { "id": "mo_recipe_1", "who": "mo", "ja": "鮭の味噌漬けのページ、暗記してしまった。……誰か止めて。", "en": "I've memorized the miso-marinated salmon page. ...Somebody stop me.", "on": "ambient", "mood": ["tired"], "need": { "loss": [3, 7] }, "once": true, "after": null, "w": 2 },
+  { "id": "mo_recipe_1", "who": "mo", "ja": "鮭の味噌漬けのページ、暗記してしまった。……誰か止めて。", "en": "I've memorized the miso-marinated salmon page. ...Somebody stop me.", "on": "ambient", "mood": ["tired"], "need": { "loss": [3, 7] }, "once": true, "w": 2 },
   { "id": "mo_recipe_2", "who": "mo", "ja": "シロさんの豚汁、手順を頭で三回なぞった。ごぼうの匂いまで。", "en": "Walked through Shiro-san's pork miso soup three times in my head. Down to the smell of burdock.", "on": "ambient", "mood": ["worried"], "need": { "loss": [5, null] }, "once": true, "after": "mo_recipe_1", "w": 2 },
   { "id": "mo_recipe_3", "who": "mo", "ja": "……肉じゃが。", "en": "...Nikujaga.", "on": "ambient", "mood": ["grim"], "need": { "loss": [8, null] }, "once": true, "after": "mo_recipe_2", "w": 2 },
-
   { "id": "mo_firstharvest", "who": "mo", "ja": "緑のものを、生で噛んだ。……体が覚えてた。すごい。", "en": "Something green, raw. ...My body remembered. That's amazing.", "on": "firstHarvest", "once": true },
   { "id": "mo_firstpotato", "who": "mo", "ja": "日誌、今日は一行。『芋』。", "en": "Journal, one line today: 'Potato.'", "on": "firstPotato", "once": true },
   { "id": "mo_potato_vitc", "who": "mo", "ja": "芋もビタミンCを少し持ってる。茹ですぎないで。水に溶けるから。", "en": "Potatoes carry a little vitamin C. Don't overboil them — it leaches into the water.", "on": "potato", "mood": ["calm", "tired"] },
@@ -56,7 +51,6 @@
   { "id": "mo_massdeath", "who": "mo", "ja": "何匹も一度に。……記録は私がつける。農家は水を。", "en": "Several at once. ...I'll do the log. You see to the water, farmer.", "on": "massDeath" },
   { "id": "mo_outage", "who": "mo", "ja": "節電中。医務室の冷蔵庫だけは切らないで。薬が入ってる。", "en": "Power saving. Just don't cut the medbay fridge. The medicines are in there.", "on": "outage" },
   { "id": "mo_storm", "who": "mo", "ja": "砂嵐。外は音もしない。火星の空気は薄いから。", "en": "Dust storm. You can't even hear it. The air's too thin to carry the sound.", "on": "storm" },
-
   { "id": "mo_vitlow_store", "who": "mo", "ja": "ビタミンCの貯えが減ってきた。体が持つのは1〜3か月分。", "en": "Our vitamin C reserves are dropping. The body only holds one to three months' worth.", "on": "vitLow" },
   { "id": "mo_vitlow_decay", "who": "mo", "ja": "保存食のビタミンは時間で壊れる。頼れるのは新鮮な葉だけ。", "en": "The vitamins in stored food break down with time. Fresh leaves are all we can count on.", "on": "vitLow" },
   { "id": "mo_vitlow_warn", "who": "mo", "ja": "このままだと、来月は歯ぐきから血が出る。今なら止められる。", "en": "At this rate, gums start bleeding next month. Right now we can still stop it.", "on": "vitLow" },
@@ -73,7 +67,6 @@
   { "id": "mo_wl9_short", "who": "mo", "ja": "−9kg。", "en": "Minus nine.", "on": "weightLoss9", "mood": ["grim"] },
   { "id": "mo_recovery_recipes", "who": "mo", "ja": "体重、止まった。レシピは、まだ頭から出ていかない。", "en": "Weight's holding. The recipes haven't left my head yet.", "on": "recovery" },
   { "id": "mo_recovery_laugh", "who": "mo", "ja": "落ち方が止まった。笑うのは、もう少し先でいい。", "en": "The loss has stopped. Laughing can wait a while.", "on": "recovery" },
-
   { "id": "mo_advice_balance", "who": "mo", "ja": "地球から栄養指導。『バランスよく食べましょう』。どうも。", "en": "Nutrition guidance from Earth: 'Eat a balanced diet.' Thanks.", "on": "earthAdvice" },
   { "id": "mo_advice_sound", "who": "mo", "ja": "地球の助言、医学的には正しい。材料が全部、地球にある。", "en": "Earth's advice is medically sound. Every ingredient in it is on Earth.", "on": "earthAdvice" },
   { "id": "mo_advice_delay", "who": "mo", "ja": "助言を読んだ。光で20分、会議で3日遅れ。", "en": "Read the advice. Twenty minutes late by light, three days by meetings.", "on": "earthAdvice" },
@@ -98,5 +91,16 @@
   { "id": "mo_sol700", "who": "mo", "ja": "ソル700。補給便の積荷目録、医薬品の欄から読んだ。", "en": "Sol 700. Read the resupply manifest. Started with the medical section.", "on": "sol700", "once": true },
   { "id": "mo_left30", "who": "mo", "ja": "あと30ソル。最後の一か月で崩れる例は多い。気を抜かずに。", "en": "Thirty sols left. Plenty of crews come apart in the last month. Stay steady.", "on": "left30", "once": true },
   { "id": "mo_left7", "who": "mo", "ja": "あと7ソル。全員の骨、206本あるか数えておく。", "en": "Seven sols. I'm counting everyone's bones. All 206, please.", "on": "left7", "once": true },
-  { "id": "mo_shiplanded", "who": "mo", "ja": "便が来た。……今夜の日誌は、長く書く。", "en": "The ship's down. ...Tonight the journal gets a long entry.", "on": "shipLanded", "once": true }
+  { "id": "mo_shiplanded", "who": "mo", "ja": "便が来た。……今夜の日誌は、長く書く。", "en": "The ship's down. ...Tonight the journal gets a long entry.", "on": "shipLanded", "once": true },
+  { "id": "mo_cdr_secret", "who": "mo", "ja": "ルイス、あなただけ2kg多く落ちてる。配給、どこへ回してるの。", "en": "Ruiz, you're down 2 kg more than the rest of us. Where's your ration going?", "on": "cdrSecret", "once": true, "w": 1, "next": { "on": "cdrSecretReply", "h": 1 } },
+  { "id": "mo_envelope_1", "who": "mo", "ja": "出発前、医務官あての封筒を預かった。開けるのは、ずっと先。", "en": "Before launch I was handed a sealed envelope. Medical officer only. Not for now.", "on": "ambient", "need": { "sol": [20, 90] }, "once": true, "w": 1 },
+  { "id": "mo_envelope_2", "who": "mo", "ja": "封筒のことを考えた。考えただけ。", "en": "I thought about the envelope. Only thought.", "on": "ration80", "once": true, "after": "mo_envelope_1", "w": 3 },
+  { "id": "mo_triage", "who": "mo", "ja": "救急では、誰を先に診るか決めてきた。ここではまだ、決めずに済んでる。", "en": "In the ER I decided who got seen first. Here I haven't had to. Yet.", "on": "night", "need": { "sol": [150, null] }, "once": true, "w": 1 },
+  { "id": "mo_envelope_reveal", "who": "mo", "ja": "封筒は開けていない。開けるつもりもない。", "en": "The envelope is still sealed. It stays sealed.", "on": "weightLoss9", "once": true, "after": "mo_envelope_1", "w": 5 },
+  { "id": "mo_data1", "who": "mo", "ja": "歯ぐきを毎朝撮っている。次の乗員には、いい資料になる。", "en": "I photograph my gums every morning. Good data for the next crew.", "on": "ambient", "need": { "loss": [4, null] }, "once": true, "w": 1 },
+  { "id": "mo_data2", "who": "mo", "ja": "飢えの記録として、この任務は貴重。……と書いて、少し嫌になった。", "en": "'As a starvation record, this mission is valuable.' I wrote that. I didn't like it.", "on": "ambient", "need": { "loss": [7, null] }, "once": true, "after": "mo_data1", "w": 2 },
+  { "id": "mo_farmer_weight", "who": "mo", "ja": "農家の体重も落ちてる。自分の分も、ちゃんと食べて。医者の命令。", "en": "Your weight's dropping too, farmer. Eat your share. Doctor's orders.", "on": "ambient", "need": { "loss": [5, null] }, "once": true, "w": 1 },
+  { "id": "mo_farmer_night", "who": "mo", "ja": "夜中の区画に灯り。農家、睡眠も治療のうち。", "en": "Lights on at night again. Sleep is treatment too, farmer.", "on": "farmerNight", "once": false, "w": 1 },
+  { "id": "mo_farmer_late", "who": "mo", "ja": "日誌の『農家』を数えてみた。リンドの真似。208回。", "en": "I counted 'farmer' in my log. Lind's habit. 208 times.", "on": "ambient", "need": { "sol": [650, null] }, "once": true, "w": 1 },
+  { "id": "mo_ship_envelope", "who": "mo", "ja": "封筒、封をしたまま地球へ返す。一番いい報告。", "en": "The envelope goes back to Earth unopened. Best report I can file.", "on": "shipLanded", "once": true, "after": "mo_envelope_1", "w": 6 }
 ]

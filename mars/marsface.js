@@ -58,5 +58,5 @@ var FACEANIM = { iv: 0 };
     if (now > FACEX.lookT[i]) { FACEX.look[i] = [-1, 0, 0, 1][Math.floor(Math.random() * 4)]; FACEX.lookT[i] = now + 700 + Math.random() * 1300; }
     let blink = false; if (now > FACEX.blinkT[i]) { if (now - FACEX.blinkT[i] < 140) blink = true; else FACEX.blinkT[i] = now + 2200 + Math.random() * 3000; }
     const typing = el.querySelector('.tx').textContent.length < m.text.length, mood = mood0 === 'alert' || mood0 === 'relief' ? mood0 : crewLevel(i);
-    faceDraw(c2, c, { mood, look: FACEX.look[i], blink, sleep: false, talk: typing && Math.floor(now / 140) % 2 === 0, loss: crewLoss(S), sev: (S.vit && S.vit.sev) || 0, absent: false });
+    faceDraw(c2, c, { mood, look: FACEX.look[i], blink, sleep: false, talk: typing && Math.floor(now / 140) % 2 === 0, loss: crewLoss(S) * (i === 0 && crewLoss(S) > 2 ? 1.25 : 1), sev: (S.vit && S.vit.sev) || 0, absent: false });
   }, 100); return r; }; }

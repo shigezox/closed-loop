@@ -14,6 +14,7 @@
 - `once`：任務中1回だけ（物語の一場面に使う）
 - `after`：この id の台詞が先に出ていることが条件（話をつなげる）
 - `w`：重み（省略 1）。同じくらい合う候補の中での出やすさ
+- `next`：`{ "on": "出来事", "h": 時間 }`。この台詞の後、h時間おいてその出来事の台詞を言わせる（別の人が答える会話に使う）
 
 選び方：出来事か ambient に合う候補のうち、**条件が多く当てはまる（具体的な）台詞が優先**される。無ければ一般的な台詞に落ちる。直近に言った台詞は避ける。
 
@@ -24,10 +25,12 @@
 - 地球：`earthAdvice`（地球から助言が届いた）`earthStale`（届いた助言がもう手遅れ・的外れだった）`conjStart`（太陽合、通信途絶の始まり）`conjMid`（途絶中、毎ソル候補）`conjEnd`
 - 設備：`t2open`（タンク02を開けた）`bioOn`（リアクター起動）`bioReady`（液肥ができた）`eva`（船外活動に出た）
 - 節目：`sol50` `sol100` `sol200` `sol300` `sol400` `sol500` `sol600` `sol700` `left30`（便まで30ソル）`left7`（7ソル）`shipLanded`（補給便到着＝任務成功）
+- 明かし：`cdrSecret`（体重−5kg・ソル150以降、佐藤がルイスの配給に気づく）→ `cdrSecretReply` → `cdrSecretFe`（next でつなぐ）
+- 農家を見ている：`farmerNight`（プレイヤーが夜中に3回作業した）
 - 個人：`elenaBirthday`（ソル380、ルイスの娘の誕生日。太陽合の最中）`night`（夜、たまに）
 
 ## 事実（need に書けるもの）
-`sol` `left`（便までのソル）`loss`（平均体重の減り kg）`vit`（ビタミンの貯え ソル）`scurvy`（0〜1）`ration`（0〜1）`farm`（農場の寄与 0〜1）`potatoes`（芋の収穫回数）`harvests`（全収穫回数）`fishEaten`（食卓へ回した魚の数）`fishAlive` `fishDeaths` `pLow`(真偽) `t2Open`(真偽) `bioOn`(真偽) `storm`(真偽) `outage`(真偽) `dust`（0〜1）`conj`(真偽) `hour`（0〜23）
+`sol` `left`（便までのソル）`loss`（平均体重の減り kg）`vit`（ビタミンの貯え ソル）`scurvy`（0〜1）`ration`（0〜1）`farm`（農場の寄与 0〜1）`potatoes`（芋の収穫回数）`harvests`（全収穫回数）`fishEaten`（食卓へ回した魚の数）`fishAlive` `fishDeaths` `pLow`(真偽) `t2Open`(真偽) `bioOn`(真偽) `storm`(真偽) `outage`(真偽) `dust`（0〜1）`conj`(真偽) `hour`（0〜23） `conjDeaths`（直近の通信途絶の間に死んだ魚の数） `nightWork`（夜中の作業回数）
 
 ## 書くときの決まり
 - 日本語は1文〜2文、40字以内が目安。英語は自然な口語。直訳しない
