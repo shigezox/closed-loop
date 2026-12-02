@@ -48,7 +48,7 @@ function crewOf(S) { if (!S.crewMsg) S.crewMsg = { last: -99, seen: {}, n: 0 }; 
 var CREW_Q = [];
 function crewSay(S, who, ja, en, mood) { CREW_Q.push({ who, text: L(ja, en), mood: mood || crewMoodNow(S), sol: solOf(S), h: Math.floor(hourOf(S)) }); crewOf(S).last = S.t; }
 function crewMoodNow(S) { try { return crewMood(); } catch (e) { return 'calm'; } }
-function crewEvent(S, key) { const C3 = crewOf(S); if (C3.seen[key] && S.t - C3.seen[key] < 24 * 30) return; C3.seen[key] = S.t; const e = CREW_EVENT[key]; if (e) crewSay(S, e[0], e[1], e[2], key === 'scurvy' || key === 'fishDeath' || key === 'pumpFail' ? 'alert' : key === 'potato' || key === 'fish' || key === 'firstHarvest' || key === 'conjEnd' ? 'relief' : null); }
+function crewEvent(S, key) { if (typeof CREW2 !== 'undefined' && typeof CREW_LINES !== 'undefined' && CREW_LINES.length) return; const C3 = crewOf(S); if (C3.seen[key] && S.t - C3.seen[key] < 24 * 30) return; C3.seen[key] = S.t; const e = CREW_EVENT[key]; if (e) crewSay(S, e[0], e[1], e[2], key === 'scurvy' || key === 'fishDeath' || key === 'pumpFail' ? 'alert' : key === 'potato' || key === 'fish' || key === 'firstHarvest' || key === 'conjEnd' ? 'relief' : null); }
 // 出来事から
 { const _log = addLog; addLog = function (S, msg, kind) { const r = _log(S, msg, kind); if (!S || !S.mars || S.gameOver) return r; const m = String(msg);
   if (/砂嵐で発電|Dust storm: generation/.test(m)) crewEvent(S, 'storm'); else if (/電力の割り当て|power allocation/i.test(m)) crewEvent(S, 'outage');
@@ -61,6 +61,7 @@ function crewEvent(S, key) { const C3 = crewOf(S); if (C3.seen[key] && S.t - C3.
 { const _tick = tick; tick = function (S) { const wasConj = typeof inConjunction === 'function' && inConjunction(S); _tick(S); if (!S.mars || S.gameOver) return; const C3 = crewOf(S), h = Math.floor(hourOf(S));
   if (typeof inConjunction === 'function') { const c = inConjunction(S); if (c && !wasConj) crewEvent(S, 'conjStart'); if (!c && wasConj) crewEvent(S, 'conjEnd'); }
   if (solOf(S) === 100 && h === 9) crewEvent(S, 'sol100');
+  if (typeof CREW2 !== 'undefined' && typeof CREW_LINES !== 'undefined' && CREW_LINES.length) return;
   if (solOf(S) <= 1 && !C3.opened && h >= 9) { C3.opened = true; const who = ['cdr', 'fe', 'mo'][Math.floor(Math.random() * 3)]; const o = CREW_SAY.open[who][0]; crewSay(S, who, o[0], o[1], 'calm'); }
   if (h >= 8 && h <= 22 && S.t - C3.last > 36 && Math.random() < 0.025) { const mood = crewMoodNow(S), pool = CREW_SAY[mood === 'relief' || mood === 'alert' || mood === 'open' ? 'calm' : mood] || CREW_SAY.calm; const who = ['cdr', 'fe', 'mo'][Math.floor(Math.random() * 3)]; const lines = pool[who]; if (!C3.used) C3.used = []; const fresh = lines.filter(l => !C3.used.includes(l[0])); const pick = fresh.length ? fresh : lines; const o = pick[Math.floor(Math.random() * pick.length)]; C3.used.push(o[0]); if (C3.used.length > 12) C3.used.shift(); crewSay(S, who, o[0], o[1], mood); }
 }; }
