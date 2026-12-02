@@ -6451,9 +6451,6 @@ function planTick(S) { if (!S || !S.mars || S.gameOver || !S.briefed) return; co
   for (const p of PLAN) { if (Cm.plan[p.id] || S.t - t0 < p.h) continue; Cm.plan[p.id] = 1; if (p.skip && p.skip(S)) continue;
     const at = S.t + 2 * lightMin(S) / 60 + 0.3; Cm.q.push({ id: ++Cm.seq, t: L(p.t[0], p.t[1]), why: L(p.why[0], p.why[1]), cls: 'info', sent: S.t, at, read: false, sol: solOf(S), plan: p.id }); } }
 { const _tick = tick; tick = function (S) { _tick(S); planTick(S); }; }
-// 最初の作業計画が届いたら、1回だけ通信の欄を開く（縦画面は自分の欄に出るので開かない）
-{ const _render = renderAll; renderAll = function (force) { _render(force); try { if (!S || !S.mars || !S.comms || S.comms.planOpened) return; const m = S.comms.q.find(x => x.plan === 'plant' && x.at <= S.t); if (!m) return; S.comms.planOpened = true;
-  if (!(typeof V2 !== 'undefined' && V2.on) && typeof openSheet === 'function' && curSheet !== 'todo') openSheet('todo'); } catch (e) {} }; }
 
 // ===== 地球の名残の掃除（データ側）：機材の銘柄、目標、魚の説明 =====
 AIR_MODELS.sspp3.name = L('小型エアポンプ 1.5 L/分', 'Small air pump 1.5 L/min'); AIR_MODELS.sspp7.name = L('小型エアポンプ 3.5 L/分', 'Small air pump 3.5 L/min'); AIR_MODELS.lp40.name = L('ブロワー 40 L/分', 'Blower 40 L/min'); AIR_MODELS.blower.name = L('RASブロワー 60 L/分', 'RAS blower 60 L/min');
@@ -7230,5 +7227,26 @@ for (const fn of ['tierPlant', 'tierHarvest', 'tierClear', 'feed']) if (typeof w
     L('リンドの賭け帳、1ページ目。ソル1『全員生還』。賭けたもの、デザート全部。', "Lind's betting book, page one. Sol 1: 'Everyone lives.' Stake: all her desserts."),
     L('佐藤あての封筒。封は切られていなかった。', "The envelope addressed to Sato. Still sealed.")].map(t => `<div class="alt">${t}</div>`).join('');
   btns.parentNode.insertBefore(box, btns); } catch (e) { console.warn(e); } }; }
+
+// ===== 地球からの通信も、乗員のメッセージと同じ枠でポップアップする。顔の代わりにアンテナ。押すと通信の欄が開く =====
+const EARTH_ICON = ['....##......', '...#..#.....', '..#....#....', '.#......#...', '#........#..', '.#......#...', '..#....#.#..', '...#..#...#.', '....##.....#', '.....#......', '.....#......', '....###.....', '...#####....', '............'];
+function earthIcon(g, urgent) { g.clearRect(0, 0, 12, 14); g.fillStyle = '#0d1012'; g.fillRect(0, 0, 12, 14); const col = urgent ? '#ef6b5a' : '#7fd7ff';
+  EARTH_ICON.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { g.fillStyle = col; g.fillRect(x, y, 1, 1); } })); }
+{ const _show = crewShow; crewShow = function (m) { CREW_UI.cur = m; if (m.who !== 'earth') return _show(m);
+  const el = crewEnsureUI(); CREW_UI.busy = true; if (typeof FACEANIM !== 'undefined') clearInterval(FACEANIM.iv);
+  earthIcon(el.querySelector('canvas').getContext('2d'), m.mood === 'alert'); el.classList.toggle('alert', m.mood === 'alert');
+  el.querySelector('.hd').innerHTML = `${L('受信', 'INCOMING')} · <b>EARTH · MISSION SUPPORT</b> · SOL ${m.sol} ${m.hm}`;
+  const tx = el.querySelector('.tx'); tx.textContent = ''; el.classList.add('on'); try { SFX.pip && SFX.pip(); } catch (e) {}
+  let i = 0; clearInterval(CREW_UI.iv); CREW_UI.iv = setInterval(() => { tx.textContent = m.text.slice(0, ++i); if (i >= m.text.length) clearInterval(CREW_UI.iv); }, 22);
+  clearTimeout(CREW_UI.t); CREW_UI.t = setTimeout(crewHide, 4500 + m.text.length * 70); }; }
+// 押したら：地球の通信なら通信の欄を開く（縦画面は画面の通信欄に並んでいるので閉じるだけ）
+{ const el = crewEnsureUI(); el.onclick = () => { const m = CREW_UI.cur; crewHide(); if (m && m.who === 'earth' && !(typeof V2 !== 'undefined' && V2.on) && typeof openSheet === 'function') openSheet('todo'); }; }
+// 届いた通信を列に入れる。読み込み直後に昔の通信がまとめて出ないよう、最初は今より前の分を済みにする
+function earthPopTick(S) { if (!S || !S.mars || S.gameOver || CREW_QUIET || !S.briefed) return; const Cm = commsOf(S);
+  if (!Cm.popInit) { Cm.popInit = true; for (const m of Cm.q) if (m.at <= S.t - 1) m.popped = true; }
+  for (const m of Cm.q) { if (m.popped || m.at > S.t) continue; m.popped = true; const first = String(m.why || '').split(/。|\. /)[0];
+    const text = m.t + (first && first.length < 70 ? '　' + first + (/[。.!?]$/.test(first) ? '' : (LANG === 'en' ? '' : '。')) : '');
+    CREW_Q.push({ who: 'earth', text, mood: m.cls === 'urgent' ? 'alert' : 'calm', sol: solOf(S), h: Math.floor(hourOf(S)), hm: fmtT(m.at) }); } }
+{ const _tick = tick; tick = function (S) { _tick(S); earthPopTick(S); }; }
 
 </script>

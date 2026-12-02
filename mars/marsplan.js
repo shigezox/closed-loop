@@ -19,6 +19,3 @@ function planTick(S) { if (!S || !S.mars || S.gameOver || !S.briefed) return; co
   for (const p of PLAN) { if (Cm.plan[p.id] || S.t - t0 < p.h) continue; Cm.plan[p.id] = 1; if (p.skip && p.skip(S)) continue;
     const at = S.t + 2 * lightMin(S) / 60 + 0.3; Cm.q.push({ id: ++Cm.seq, t: L(p.t[0], p.t[1]), why: L(p.why[0], p.why[1]), cls: 'info', sent: S.t, at, read: false, sol: solOf(S), plan: p.id }); } }
 { const _tick = tick; tick = function (S) { _tick(S); planTick(S); }; }
-// 最初の作業計画が届いたら、1回だけ通信の欄を開く（縦画面は自分の欄に出るので開かない）
-{ const _render = renderAll; renderAll = function (force) { _render(force); try { if (!S || !S.mars || !S.comms || S.comms.planOpened) return; const m = S.comms.q.find(x => x.plan === 'plant' && x.at <= S.t); if (!m) return; S.comms.planOpened = true;
-  if (!(typeof V2 !== 'undefined' && V2.on) && typeof openSheet === 'function' && curSheet !== 'todo') openSheet('todo'); } catch (e) {} }; }
