@@ -30,3 +30,5 @@ goals = function () {
   const ms = MILESTONES.map(m => `<div class="${S.milestones[m.id] ? 'done' : ''}">${S.milestones[m.id] ? L('達成', 'Done') : L('未達成', '—')}　${m.name}</div>`).join('');
   return `<div class="ms">${ms}</div><p class="fine">${L('到達点は任務ごとに数え直す。前の任務の結末は「任務」に残る。', 'Milestones reset each mission. Past endings are kept under Missions.')}</p>`;
 };
+// 苗の選択パネル：「売値」→「収穫量」（火星では売らない）
+{ const _op = openPicker; openPicker = function (i) { const r = _op(i); const c = $('picker'); if (c) c.innerHTML = c.innerHTML.replace(/<dt>売値<\/dt>/g, '<dt>収穫量</dt>'); return r; }; }

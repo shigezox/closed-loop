@@ -42,6 +42,11 @@ body.v2 #smenu { left: 8px !important; right: 8px !important; top: auto !importa
 body.v2 #smenu .btn { min-height: 44px; font-size: 15px; }
 body.v2 .sheet { z-index: 10; }
 body.v2 #crewmsg { left: 8px !important; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; max-width: none; }
+body.v2 .picker { top: calc(var(--hdr, 48px) + 8px) !important; bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; left: 0 !important; right: 0 !important; max-height: none !important; width: auto !important; transform: none !important; border-radius: 12px 12px 0 0 !important; z-index: 12 !important; overscroll-behavior: contain; padding-top: 0 !important; }
+body.v2 .picker .pk-head { position: sticky; top: 0; z-index: 3; background: #0f1214 !important; color: #e6e8ea !important; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px !important; margin: 0 0 8px !important; border-bottom: 1px solid #22262a; }
+body.v2 .picker .pk-head b { color: #e6e8ea !important; font-size: 16px; }
+body.v2 .picker .pk-head span { color: #8a9096 !important; font-size: 12px; flex: 1 1 100%; order: 3; }
+body.v2 .picker .pk-head button { margin-left: auto; min-height: 40px; padding: 8px 14px; background: #2c3034 !important; color: #e6e8ea !important; border: 0 !important; border-radius: 8px; font-size: 14px; }
 #v2sheet { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); top: calc(var(--hdr, 48px) + 8px); z-index: 11; background: #0f1214; border-top: 1px solid #2c3034; border-radius: 12px 12px 0 0; display: none; flex-direction: column; color: #e6e8ea; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
 #v2sheet.open { display: flex; }
 #v2sheet .sh { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #22262a; font-weight: 700; font-size: 16px; }
@@ -140,7 +145,7 @@ function v2Rows(list) { return list.map((r, i) => `<button class="row" data-v2ro
 function v2Menu(title, list) { closeSheets(); closeMenu(); v2Sheet(title, v2Rows(list)); V2.sheetKind = 'menu'; const sb = document.querySelector('#v2sheet .sb'); sb.onclick = e => { const b = e.target.closest('[data-v2row]'); if (!b) return; const r = list[+b.dataset.v2row]; v2SheetClose(); r.fn(); }; }
 const V2Q = { x: 600, y: 300 };
 function v2Action(k) {
-  closeMenu();
+  closeMenu(); { const pk = $('picker'); if (pk) pk.hidden = true; }
   if (k === 'shop') { v2SheetClose(); return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
   if (k === 'rec') { v2SheetClose(); return curSheet === 'rec' ? closeSheets() : (recView = '', openSheet('rec')); }
   closeSheets();

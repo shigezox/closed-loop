@@ -6413,6 +6413,8 @@ goals = function () {
   const ms = MILESTONES.map(m => TXT(`<div class="${S.milestones[m.id] ? 'done' : ''}">${S.milestones[m.id] ? L('達成', 'Done') : L('未達成', '—')}　${m.name}</div>`, `<div class="${S.milestones[m.id] ? 'done' : ''}">${S.milestones[m.id] ? L('達成', 'Done') : L('未達成', '—')} ${m.name}</div>`)).join('');
   return `<div class="ms">${ms}</div><p class="fine">${L('到達点は任務ごとに数え直す。前の任務の結末は「任務」に残る。', 'Milestones reset each mission. Past endings are kept under Missions.')}</p>`;
 };
+// 苗の選択パネル：「売値」→「収穫量」（火星では売らない）
+{ const _op = openPicker; openPicker = function (i) { const r = _op(i); const c = $('picker'); if (c) c.innerHTML = c.innerHTML.replace(/<dt>売値<\/dt>/g, '<dt>収穫量</dt>'); return r; }; }
 
 // ===== ビタミン：保存食のビタミン（C・B1など）は時間とともに壊れる。生鮮の作物がそれを埋める。カロリーとは別の軸 =====
 // 単位は「1人1ソルぶんの必要量」。体の貯え（ソル数）は最初60、最大90。0になると壊血病が進み、1で任務終了
@@ -6624,7 +6626,7 @@ function crewFace(c2, c, mood, loss, sev) {
 }
 var CREW_UI = { el: null, busy: false };
 function crewEnsureUI() { if (CREW_UI.el) return CREW_UI.el; const st = document.createElement('style'); st.textContent = `#crewmsg{position:fixed;left:calc(var(--dockw,80px) + 16px);bottom:18px;z-index:30;display:flex;gap:10px;align-items:flex-start;max-width:min(440px,calc(100vw - 120px));padding:10px 12px;background:rgba(12,14,16,.86);border:1px solid #2c3034;border-left:2px solid #7fd7ff;border-radius:6px;color:#e6e8ea;backdrop-filter:blur(8px);font-family:inherit;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:auto;cursor:pointer}
-#crewmsg.on{opacity:1;transform:none}#crewmsg canvas{width:48px;height:56px;image-rendering:pixelated;flex:none;border:1px solid #2c3034;background:#0d1012}
+#crewmsg.on{opacity:1;transform:none}#crewmsg:not(.on){pointer-events:none;visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}#crewmsg canvas{width:48px;height:56px;image-rendering:pixelated;flex:none;border:1px solid #2c3034;background:#0d1012}
 #crewmsg .hd{font:700 10px ui-monospace,Menlo,monospace;color:#8a9096;letter-spacing:.06em;margin-bottom:4px}#crewmsg .hd b{color:#7fd7ff;font-weight:700}#crewmsg .tx{font-size:14px;line-height:1.5;min-height:21px}
 #crewmsg.alert{border-left-color:#ff6b5a}#crewmsg.alert .hd b{color:#ff6b5a}
 @media (max-width:900px) and (orientation:landscape){#crewmsg{left:12px;bottom:12px}}`; document.head.appendChild(st);
@@ -6818,6 +6820,11 @@ body.v2 #smenu { left: 8px !important; right: 8px !important; top: auto !importa
 body.v2 #smenu .btn { min-height: 44px; font-size: 15px; }
 body.v2 .sheet { z-index: 10; }
 body.v2 #crewmsg { left: 8px !important; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; max-width: none; }
+body.v2 .picker { top: calc(var(--hdr, 48px) + 8px) !important; bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; left: 0 !important; right: 0 !important; max-height: none !important; width: auto !important; transform: none !important; border-radius: 12px 12px 0 0 !important; z-index: 12 !important; overscroll-behavior: contain; padding-top: 0 !important; }
+body.v2 .picker .pk-head { position: sticky; top: 0; z-index: 3; background: #0f1214 !important; color: #e6e8ea !important; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px !important; margin: 0 0 8px !important; border-bottom: 1px solid #22262a; }
+body.v2 .picker .pk-head b { color: #e6e8ea !important; font-size: 16px; }
+body.v2 .picker .pk-head span { color: #8a9096 !important; font-size: 12px; flex: 1 1 100%; order: 3; }
+body.v2 .picker .pk-head button { margin-left: auto; min-height: 40px; padding: 8px 14px; background: #2c3034 !important; color: #e6e8ea !important; border: 0 !important; border-radius: 8px; font-size: 14px; }
 #v2sheet { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); top: calc(var(--hdr, 48px) + 8px); z-index: 11; background: #0f1214; border-top: 1px solid #2c3034; border-radius: 12px 12px 0 0; display: none; flex-direction: column; color: #e6e8ea; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
 #v2sheet.open { display: flex; }
 #v2sheet .sh { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #22262a; font-weight: 700; font-size: 16px; }
@@ -6916,7 +6923,7 @@ function v2Rows(list) { return list.map((r, i) => `<button class="row" data-v2ro
 function v2Menu(title, list) { closeSheets(); closeMenu(); v2Sheet(title, v2Rows(list)); V2.sheetKind = 'menu'; const sb = document.querySelector('#v2sheet .sb'); sb.onclick = e => { const b = e.target.closest('[data-v2row]'); if (!b) return; const r = list[+b.dataset.v2row]; v2SheetClose(); r.fn(); }; }
 const V2Q = { x: 600, y: 300 };
 function v2Action(k) {
-  closeMenu();
+  closeMenu(); { const pk = $('picker'); if (pk) pk.hidden = true; }
   if (k === 'shop') { v2SheetClose(); return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
   if (k === 'rec') { v2SheetClose(); return curSheet === 'rec' ? closeSheets() : (recView = '', openSheet('rec')); }
   closeSheets();

@@ -83,7 +83,7 @@ function crewFace(c2, c, mood, loss, sev) {
 }
 var CREW_UI = { el: null, busy: false };
 function crewEnsureUI() { if (CREW_UI.el) return CREW_UI.el; const st = document.createElement('style'); st.textContent = `#crewmsg{position:fixed;left:calc(var(--dockw,80px) + 16px);bottom:18px;z-index:30;display:flex;gap:10px;align-items:flex-start;max-width:min(440px,calc(100vw - 120px));padding:10px 12px;background:rgba(12,14,16,.86);border:1px solid #2c3034;border-left:2px solid #7fd7ff;border-radius:6px;color:#e6e8ea;backdrop-filter:blur(8px);font-family:inherit;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:auto;cursor:pointer}
-#crewmsg.on{opacity:1;transform:none}#crewmsg canvas{width:48px;height:56px;image-rendering:pixelated;flex:none;border:1px solid #2c3034;background:#0d1012}
+#crewmsg.on{opacity:1;transform:none}#crewmsg:not(.on){pointer-events:none;visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}#crewmsg canvas{width:48px;height:56px;image-rendering:pixelated;flex:none;border:1px solid #2c3034;background:#0d1012}
 #crewmsg .hd{font:700 10px ui-monospace,Menlo,monospace;color:#8a9096;letter-spacing:.06em;margin-bottom:4px}#crewmsg .hd b{color:#7fd7ff;font-weight:700}#crewmsg .tx{font-size:14px;line-height:1.5;min-height:21px}
 #crewmsg.alert{border-left-color:#ff6b5a}#crewmsg.alert .hd b{color:#ff6b5a}
 @media (max-width:900px) and (orientation:landscape){#crewmsg{left:12px;bottom:12px}}`; document.head.appendChild(st);
