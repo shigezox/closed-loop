@@ -78,7 +78,7 @@ function bioMenu(q) { const B = bioOf(S); const left = B.kg > 0.01 ? Math.ceil(M
 // ===== 計器：水質ボードの Fe をリンと鉄に。ECLSSボードの下に WASTE COLLECTOR =====
 { const _w = drawWaterBoard; drawWaterBoard = function (time, hr) { _w(time, hr); const B = BOARD.water, tw = (B.w - 16) / 3, x = B.x + 4 + (tw + 4), y = B.y + 17 + 2 * 36, p = Pc(S), fe = C.fe(S);
   ctx.fillStyle = '#121416'; ctx.fillRect(x, y, tw, 32); const col = p < 1.5 ? BCOL.bad : p < 3 ? BCOL.warn : BCOL.good; if (col === BCOL.bad) { ctx.fillStyle = BCOL.bad; ctx.fillRect(x, y, 2, 32); }
-  ctx.fillStyle = BCOL.mute; ctx.font = '700 5px ui-monospace, Menlo, monospace'; ctx.fillText('PO4-P', x + 4, y + 8); ctx.fillStyle = col; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(p.toFixed(1), x + 4, y + 19);
+  ctx.fillStyle = BCOL.mute; ctx.font = '700 5px ui-monospace, Menlo, monospace'; ctx.fillText(L('リン  PO4-P', 'PO4-P'), x + 4, y + 8); ctx.fillStyle = col; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(p.toFixed(1), x + 4, y + 19);
   ctx.fillStyle = '#5f656a'; ctx.font = '600 4.5px ui-monospace, Menlo, monospace'; ctx.fillText(`mg/L · Fe ${fe.toFixed(2)}`, x + 4, y + 29); }; }
 { const _e = drawEclssBoard; drawEclssBoard = function () { _e(); if (!S.wcUse) return; const B = BOARD.eclss; ctx.fillStyle = '#121416'; ctx.fillRect(B.x + 4, B.y + B.h + 8, 96, 10); ctx.fillStyle = '#ffb04a'; ctx.font = '700 6px ui-monospace, Menlo, monospace'; ctx.fillText('WASTE COLLECTOR · IN USE', B.x + 7, B.y + B.h + 15); }; }
 // 帳簿・通信

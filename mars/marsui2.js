@@ -37,3 +37,10 @@ function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, lo
   g.fillStyle = '#7fd7ff'; g.fillRect(0, 6, 1, 1); g.fillStyle = '#5b6166'; g.fillRect(1, 8, 1, 2); g.fillRect(2, 10, 2, 1); g.fillStyle = '#2c3034'; g.fillRect(4, 10, 1, 1); } // マイク
 // 5) 給餌の「おまかせ」は無し。量は自分で決める（古いセーブのおまかせも外す）
 { const _t = tick; tick = function (S) { if (S && S.mars && S.feederAuto) { S.feederAuto = false; S.feederG = Math.max(0.05, smartMeal(S)); } return _t(S); }; }
+// 6) 壁の計器：日本語では項目名に日本語を添える（水温 TEMP）。下の小さい注記も日本語に
+var BOARD_JA = { 'TEMP': '水温', 'DO': '溶存酸素', 'NH3/NH4': 'アンモニア', 'NO2': '亜硝酸', 'NO3': '硝酸', 'KH': '硬度', 'Fe': '鉄', 'BIOFILTER': 'ろ過菌', 'PO4-P': 'リン',
+  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '備蓄', 'RATION': '配給', 'FARM 7d': '農場 7日' };
+var BOARD_SUB_JA = [[/^tilapia (\d+)-(\d+)$/, '適温 $1〜$2'], [/^set /, '設定 '], [/^sat /, '飽和 '], [/^LOW · crops$/, '少ない・作物が困る'], [/^HIGH · fish$/, '多い・魚が困る'], [/^panels · camera$/, 'パネル・カメラ'],
+  [/^sorties \/ CO2 cart$/, '酸素 / CO2カートリッジ'], [/^auto-stretched$/, '自動で絞る'], [/^of 10,000 kcal$/, '1日10,000kcalのうち'], [/^resupply T-(\d+)$/, '補給便まで $1'], [/^kWh · solar (\d+) %$/, 'kWh・太陽光 $1%'], [/^reserve (\d+) L$/, '予備 $1 L'], [/^O2 /, '酸素 '], [/^RH (\d+) %$/, '湿度 $1%']];
+var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
+{ const _tile = tile; tile = function (x, y, w, h, k, v, col, sub) { if (LANG !== 'en') { if (BOARD_JA[k]) k = BOARD_JA[k] + '  ' + k; if (BOARD_V_JA[v]) v = BOARD_V_JA[v]; if (sub) for (const [re, to] of BOARD_SUB_JA) sub = String(sub).replace(re, to); } return _tile(x, y, w, h, k, v, col, sub); }; }

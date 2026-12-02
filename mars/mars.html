@@ -6617,7 +6617,7 @@ function t2Menu(q) { const T = t2(S), n2 = fishIn(S, 2).length, n1 = fishIn(S, 1
   if (d1 > T2.densLimit * 0.85) out.unshift({ cls: d1 > T2.densLimit ? 'urgent' : 'warn', t: L(`タンク01の密度 ${d1.toFixed(0)}kg/m³`, `Tank 01 density ${d1.toFixed(0)} kg/m³`), why: T.state === 'dry' ? L('35を超えると魚が弱る。大きい魚を食卓へ回すか、タンク02を回収水で開けて半分移す。', 'Above 35 the fish weaken. Send big fish to the galley, or open tank 02 with recovered water and move half.') : L('35を超えると魚が弱る。タンク02へ半分移すか、大きい魚を食卓へ。', 'Above 35 the fish weaken. Move half to tank 02 or send big fish to the galley.'), a: T.state === 'open' ? 't2half' : undefined, go: T.state === 'open' ? L('半分を02へ', 'Half to 02') : undefined });
   return out; }; }
 { const _b = drawWaterBoard; drawWaterBoard = function (time, hr) { _b(time, hr); const B = BOARD.water; ctx.fillStyle = '#121416'; ctx.fillRect(B.x + 2, B.y + 1, 120, 11); ctx.fillStyle = BCOL.mute; ctx.font = '800 6px ui-monospace, Menlo, monospace'; ctx.fillText(`LOOP A · ${t2(S).state === 'dry' ? 'TANK 01' : 'TANK 01+02'}`, B.x + 6, B.y + 9); }; }
-{ const _e = drawEclssBoard; drawEclssBoard = function () { _e(); const B = BOARD.eclss, x = B.x + 4 + 2 * (((B.w - 16) / 3) + 4), y = B.y + 17 + 36; ctx.fillStyle = '#121416'; ctx.fillRect(x, y + 22, (B.w - 16) / 3 - 2, 9); ctx.fillStyle = S.h2oReserve < 200 ? BCOL.warn : '#5f656a'; ctx.font = '600 4.5px ui-monospace, Menlo, monospace'; ctx.fillText(`reserve ${Math.round(S.h2oReserve)} L`, x + 4, y + 29); }; }
+{ const _e = drawEclssBoard; drawEclssBoard = function () { _e(); const B = BOARD.eclss, x = B.x + 4 + 2 * (((B.w - 16) / 3) + 4), y = B.y + 17 + 36; ctx.fillStyle = '#121416'; ctx.fillRect(x, y + 22, (B.w - 16) / 3 - 2, 9); ctx.fillStyle = S.h2oReserve < 200 ? BCOL.warn : '#5f656a'; ctx.font = '600 4.5px ui-monospace, Menlo, monospace'; ctx.fillText(`${L("予備", "reserve")} ${Math.round(S.h2oReserve)} L`, x + 4, y + 29); }; }
 if (typeof S === 'object' && S) t2(S);
 { const _new = newGame; newGame = function () { const S = _new(); t2(S); return S; }; }
 
@@ -6809,7 +6809,7 @@ function bioMenu(q) { const B = bioOf(S); const left = B.kg > 0.01 ? Math.ceil(M
 // ===== 計器：水質ボードの Fe をリンと鉄に。ECLSSボードの下に WASTE COLLECTOR =====
 { const _w = drawWaterBoard; drawWaterBoard = function (time, hr) { _w(time, hr); const B = BOARD.water, tw = (B.w - 16) / 3, x = B.x + 4 + (tw + 4), y = B.y + 17 + 2 * 36, p = Pc(S), fe = C.fe(S);
   ctx.fillStyle = '#121416'; ctx.fillRect(x, y, tw, 32); const col = p < 1.5 ? BCOL.bad : p < 3 ? BCOL.warn : BCOL.good; if (col === BCOL.bad) { ctx.fillStyle = BCOL.bad; ctx.fillRect(x, y, 2, 32); }
-  ctx.fillStyle = BCOL.mute; ctx.font = '700 5px ui-monospace, Menlo, monospace'; ctx.fillText('PO4-P', x + 4, y + 8); ctx.fillStyle = col; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(p.toFixed(1), x + 4, y + 19);
+  ctx.fillStyle = BCOL.mute; ctx.font = '700 5px ui-monospace, Menlo, monospace'; ctx.fillText(L('リン  PO4-P', 'PO4-P'), x + 4, y + 8); ctx.fillStyle = col; ctx.font = '700 10px ui-monospace, Menlo, monospace'; ctx.fillText(p.toFixed(1), x + 4, y + 19);
   ctx.fillStyle = '#5f656a'; ctx.font = '600 4.5px ui-monospace, Menlo, monospace'; ctx.fillText(`mg/L · Fe ${fe.toFixed(2)}`, x + 4, y + 29); }; }
 { const _e = drawEclssBoard; drawEclssBoard = function () { _e(); if (!S.wcUse) return; const B = BOARD.eclss; ctx.fillStyle = '#121416'; ctx.fillRect(B.x + 4, B.y + B.h + 8, 96, 10); ctx.fillStyle = '#ffb04a'; ctx.font = '700 6px ui-monospace, Menlo, monospace'; ctx.fillText('WASTE COLLECTOR · IN USE', B.x + 7, B.y + B.h + 15); }; }
 // 帳簿・通信
@@ -7266,6 +7266,13 @@ function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, lo
   g.fillStyle = '#7fd7ff'; g.fillRect(0, 6, 1, 1); g.fillStyle = '#5b6166'; g.fillRect(1, 8, 1, 2); g.fillRect(2, 10, 2, 1); g.fillStyle = '#2c3034'; g.fillRect(4, 10, 1, 1); } // マイク
 // 5) 給餌の「おまかせ」は無し。量は自分で決める（古いセーブのおまかせも外す）
 { const _t = tick; tick = function (S) { if (S && S.mars && S.feederAuto) { S.feederAuto = false; S.feederG = Math.max(0.05, smartMeal(S)); } return _t(S); }; }
+// 6) 壁の計器：日本語では項目名に日本語を添える（水温 TEMP）。下の小さい注記も日本語に
+var BOARD_JA = { 'TEMP': '水温', 'DO': '溶存酸素', 'NH3/NH4': 'アンモニア', 'NO2': '亜硝酸', 'NO3': '硝酸', 'KH': '硬度', 'Fe': '鉄', 'BIOFILTER': 'ろ過菌', 'PO4-P': 'リン',
+  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '備蓄', 'RATION': '配給', 'FARM 7d': '農場 7日' };
+var BOARD_SUB_JA = [[/^tilapia (\d+)-(\d+)$/, '適温 $1〜$2'], [/^set /, '設定 '], [/^sat /, '飽和 '], [/^LOW · crops$/, '少ない・作物が困る'], [/^HIGH · fish$/, '多い・魚が困る'], [/^panels · camera$/, 'パネル・カメラ'],
+  [/^sorties \/ CO2 cart$/, '酸素 / CO2カートリッジ'], [/^auto-stretched$/, '自動で絞る'], [/^of 10,000 kcal$/, '1日10,000kcalのうち'], [/^resupply T-(\d+)$/, '補給便まで $1'], [/^kWh · solar (\d+) %$/, 'kWh・太陽光 $1%'], [/^reserve (\d+) L$/, '予備 $1 L'], [/^O2 /, '酸素 '], [/^RH (\d+) %$/, '湿度 $1%']];
+var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
+{ const _tile = tile; tile = function (x, y, w, h, k, v, col, sub) { if (LANG !== 'en') { if (BOARD_JA[k]) k = BOARD_JA[k] + '  ' + k; if (BOARD_V_JA[v]) v = BOARD_V_JA[v]; if (sub) for (const [re, to] of BOARD_SUB_JA) sub = String(sub).replace(re, to); } return _tile(x, y, w, h, k, v, col, sub); }; }
 
 // ===== 地球からの通信も、乗員のメッセージと同じ枠でポップアップする。顔は地球の支援チームの CAPCOM（marsui2.js）。押すと通信の欄が開く =====
 const EARTH_ICON = ['....##......', '...#..#.....', '..#....#....', '.#......#...', '#........#..', '.#......#...', '..#....#.#..', '...#..#...#.', '....##.....#', '.....#......', '.....#......', '....###.....', '...#####....', '............'];
