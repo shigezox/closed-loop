@@ -7277,6 +7277,8 @@ var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
 { const _tile = tile; tile = function (x, y, w, h, k, v, col, sub) { if (LANG !== 'en') { if (BOARD_JA[k]) k = BOARD_JA[k] + '  ' + k; if (BOARD_V_JA[v]) v = BOARD_V_JA[v]; if (sub) for (const [re, to] of BOARD_SUB_JA) sub = String(sub).replace(re, to); } return _tile(x, y, w, h, k, v, col, sub); }; }
 // 7) 最初から植わっているレタス2株は無し。ラックは空で始まり、最初の問い（何を植えるか）で決める
 { const _n = newGame; newGame = function () { const S = _n(); if (S && S.plants) S.plants = S.plants.map(() => null); if (S.log) for (const l of S.log) if (l.msg && /^SOL 1[。.] ?(農業区画|Farm module)/.test(l.msg)) l.msg = L('SOL 1。農業区画の立ち上げ。300Lの循環タンク（RAS）にティラピアの稚魚40匹。NFTラック4台はまだ空。次の補給便は SOL 780。', 'SOL 1. Farm module startup. 40 tilapia fry in the 300 L recirculating tank (RAS). The four NFT racks are still empty. Next resupply lands on SOL 780.'); return S; }; }
+// 8) 給餌器に補充すると、在庫が減ったのを「手で撒いた」と見なして、餌が水に落ちる絵が出ていた。補充の分は撒いた扱いにしない
+{ const _rf = refillFeeder; refillFeeder = function (S, quiet) { const r = _rf(S, quiet); try { lastFeedInv = S.inv.feed; } catch (e) {} return r; }; }
 
 // ===== 地球からの通信も、乗員のメッセージと同じ枠でポップアップする。顔は地球の支援チームの CAPCOM（marsui2.js）。押すと通信の欄が開く =====
 const EARTH_ICON = ['....##......', '...#..#.....', '..#....#....', '.#......#...', '#........#..', '.#......#...', '..#....#.#..', '...#..#...#.', '....##.....#', '.....#......', '.....#......', '....###.....', '...#####....', '............'];
