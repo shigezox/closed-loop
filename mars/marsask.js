@@ -37,22 +37,23 @@ const ASKS = [
     o: [{ t: ['12時間（1.2kWh）', '12 hours (1.2 kWh)'], c: ['作物は遅い。砂嵐に強い', 'Slower crops. Storm-proof'], run: S => { S.ledFrom = 6; S.ledTo = 18; } },
       { t: ['16時間（1.6kWh）', '16 hours (1.6 kWh)'], c: ['ほどほど', 'Middle of the road'], run: S => { S.ledFrom = 6; S.ledTo = 22; } },
       { t: ['18時間（1.8kWh）', '18 hours (1.8 kWh)'], c: ['作物は速い。砂嵐の日に電力の余裕がなくなる', 'Fast crops. No margin on storm days'], run: S => { S.ledFrom = 5; S.ledTo = 23; } }] },
-  { id: 'no2', who: 'earth', when: (S, A) => A.done.feed && askSol(S) >= 3 && C.no2(S) > 0.5,
+  { id: 'no2', who: 'earth', cool: 72, when: (S, A) => A.done.feed && askSol(S) >= 3 && C.no2(S) > (S.ask && S.ask.done.no20 ? 0.8 : 0.5),
     q: ['亜硝酸が上がっている。どうする？ 魚のえらに効く毒だ。', 'Nitrite is climbing. It goes for the gills. What do you do?'],
     o: [{ t: ['餌を1日抜く', 'Skip feeding for a sol'], c: ['魚の育ちが1日止まる', 'Fish stop growing for a sol'], run: S => askLater(S, 'feederG', 0, 24) },
       { t: ['餌を半分に', 'Halve the feed'], c: ['育ちが遅くなる', 'Slower growth'], run: S => { S.feederG = Math.max(0.05, Math.round(S.feederG * 0.5 * 20) / 20); } },
       { t: ['硝化菌スターターを入れる', 'Add nitrifier starter'], c: ['在庫が1本減る', 'Uses one dose'], run: S => doseStarter(S) },
       { t: ['様子を見る', 'Wait and watch'], c: ['上がり続けると魚が弱る', 'If it keeps rising, the fish weaken'], run: S => null }] },
-  { id: 'sludge', who: 'earth', when: S => askSol(S) >= 4 && (S.bedSolids || 0) > 2,
+  { id: 'sludge', who: 'earth', cool: 96, when: S => askSol(S) >= 4 && (S.bedSolids || 0) > (S.ask && S.ask.done.sludge0 ? 2.8 : 2),
     q: ['分離器の底にフンが溜まっている。どうする？', 'Solids are piling up in the separator. What do you do?'],
     o: [{ t: ['今すぐ吸い出す', 'Drain it now'], c: ['水が1割減り、回収水から補う', 'Lose 10% of the water, topped up from recovery'], run: S => vacuumGravel(S) },
       { t: ['明日にする', 'Tomorrow'], c: ['腐るとアンモニアが上がる', 'If it rots, ammonia climbs'], later: 24, run: S => null },
-      { t: ['吸い出してリアクターへ', 'Drain it into the bioreactor'], c: ['電力0.6kWh/ソル。18ソル後に液肥（リン）になる', '0.6 kWh a sol. Phosphorus fertilizer in 18 sols'], run: S => { const r = vacuumGravel(S); if (r) return r; bioLoad(S, 'sludge'); if (!bioOf(S).on) bioToggle(S); return null; } }] },
-  { id: 'dust', who: 'fe', when: S => (S.dustFilm || 0) > 0.35 && S.weather !== 'typhoon',
+      { t: ['吸い出してリアクターへ', 'Drain it into the bioreactor'], c: ['電力0.6kWh/ソル。18ソル後に液肥（リン）になる', '0.6 kWh a sol. Phosphorus fertilizer in 18 sols'], run: S => askSludgeBio(S) },
+      { t: ['これからは、溜まったら毎回リアクターへ', 'From now on, always drain it to the reactor'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => askSludgeBio(S) }] },
+  { id: 'dust', who: 'fe', cool: 72, when: S => (S.dustFilm || 0) > 0.35 && S.weather !== 'typhoon' && (S.inv.evaO2 || 0) > 0 && (S.inv.suitFilter || 0) > 0,
     q: ['パネルに砂が積もった。発電が落ちてる。どうする？', 'Dust on the panels. Power is dropping. What do you do?'],
     o: [{ t: ['船外に出て清掃', 'Go outside and clean'], c: [`酸素1回分とCO2カートリッジ1本（どちらも残りわずか）`, 'One EVA oxygen and one CO2 cartridge (few left)'], run: S => cleanDust(S) },
       { t: ['待つ', 'Wait'], c: ['発電が落ち続け、節電に入りやすい', 'Power keeps dropping; load shedding gets likely'], later: 72, run: S => null }] },
-  { id: 'no3', who: 'earth', when: S => askSol(S) >= 4 && no3Of(S) < 40,
+  { id: 'no3', who: 'earth', cool: 48, when: S => askSol(S) >= 4 && no3Of(S) < 40,
     q: ['硝酸が足りない。作物の育ちが鈍る。', 'Nitrate is low. The crops are slowing.'],
     o: [{ t: ['回収窒素を足す', 'Dose recovered nitrogen'], c: ['電力0.3kWh', '0.3 kWh'], run: S => doseEclssN(S) },
       { t: ['魚の餌を増やす', 'Feed the fish more'], c: ['魚は育つが水が汚れやすい', 'Fish grow, water fouls faster'], run: S => { S.feederG = Math.min(feederMax(S), Math.round(S.feederG * 1.25 * 20) / 20 || 0.1); } },
@@ -63,7 +64,7 @@ const ASKS = [
     o: [{ t: ['嵐の間、照明を12時間に縮める', 'Cut the lights to 12 h during the storm'], c: ['作物が遅れる', 'Crops fall behind'], run: S => { askOf(S).storm.prep = 'led'; } },
       { t: ['嵐の間、ヒーターを3℃下げる', 'Turn the heater down 3 °C during the storm'], c: ['魚が食べなくなる', 'Fish go off their feed'], run: S => { askOf(S).storm.prep = 'heat'; } },
       { t: ['このまま', 'Leave it'], c: ['節電に入るとその日の照明とヒーターが止まる', 'If power runs out, lights and heater stop for the day'], run: S => null }] },
-  { id: 'stormpow', who: 'fe', when: S => S.weather === 'typhoon' && hourOf(S) >= 7,
+  { id: 'stormpow', who: 'fe', cool: 48, when: S => S.weather === 'typhoon' && hourOf(S) >= 7,
     q: ['電力が足りない。嵐の間、何を止める？', 'Not enough power. What do we shut off for the storm?'],
     o: [{ t: ['照明', 'Lights'], c: ['作物が止まる', 'Crops stall'], run: S => askLater(S, 'ledOn', false, 36) },
       { t: ['ヒーター', 'Heater'], c: ['水温が下がり、魚が食べなくなる', 'Water cools; fish stop eating'], run: S => askLater(S, 'heaterSet', 18, 36) },
@@ -72,28 +73,99 @@ const ASKS = [
     q: ['魚が大きくなった。餌の量を見直すか？', 'The fish have grown. Revisit the feed?'],
     o: [{ t: ['魚に合わせて増やす', 'Raise it to match'], c: ['水が汚れやすい', 'Water fouls faster'], run: S => { S.feederG = Math.min(feederMax(S), Math.max(0.05, Math.round(smartMeal(S) * 20) / 20)); } },
       { t: ['このまま', 'Keep it'], c: ['餌が足りず育ちが止まる', 'Too little feed; growth stalls'], run: S => null }] },
-  { id: 'kh', who: 'fe', when: S => askSol(S) >= 6 && C.kh(S) < 1.2,
+  { id: 'kh', who: 'fe', cool: 72, when: S => askSol(S) >= 6 && C.kh(S) < 1.2,
     q: ['水の硬度（KH）が下がってる。pHが揺れる。', 'Carbonate hardness (KH) is low. pH will swing.'],
     o: [{ t: ['炭酸カリウムを10g足す', 'Add 10 g potassium carbonate'], c: ['在庫が減る', 'Uses stock'], run: S => { for (let i = 0; i < 10; i++) { const r = dosePotash(S); if (r) return i ? null : r; } return null; } },
       { t: ['待つ', 'Wait'], c: ['pHが下がると菌が弱る', 'If pH falls, the bacteria weaken'], run: S => null }] },
-  { id: 'eat', who: 'mo', when: S => bigFish(S).length > 0,
+  { id: 'eat', who: 'mo', cool: 96, when: S => bigFish(S).length > 0,
     q: ['魚が食べられる大きさになった。1匹食べる？', 'A fish is big enough to eat. Take one?'],
     o: [{ t: ['食べる', 'Eat it'], c: ['タンパク質。みんなの顔が少し明るくなる', 'Protein. Faces brighten a little'], run: S => { const f = bigFish(S).sort((a, b) => b.w - a.w)[0]; return f ? sellFishById(S, f.id) : null; } },
       { t: ['まだ育てる', 'Let it grow'], c: ['大きいほど得だが、タンクが混む', 'Bigger is better, but the tank fills up'], later: 240, run: S => null },
       { t: ['殖やすために残す', 'Keep it to breed'], c: ['稚魚が増え、タンク02が要る', 'More fry; tank 02 will be needed'], run: S => null }] },
-  { id: 'dens', who: 'earth', when: S => typeof densityOf === 'function' && t2(S).state === 'dry' && densityOf(S, 1) > T2.densLimit * 0.85,
+  { id: 'dens', who: 'earth', cool: 72, when: S => typeof densityOf === 'function' && t2(S).state === 'dry' && densityOf(S, 1) > T2.densLimit * 0.85,
     q: ['タンクが混んできた。1m³あたり30kgを超えそうだ。タンク02を開けるか？', 'Tank 01 is getting crowded — near 30 kg per m³. Open tank 02?'],
     o: [{ t: ['開ける', 'Open it'], c: ['回収水300Lと電力+1.2kWh/ソル。一時的に水温とpHが下がる', '300 L of recovered water and +1.2 kWh a sol. Temp and pH dip for a while'], run: S => t2Open(S) },
       { t: ['まだ', 'Not yet'], c: ['混みすぎると魚が弱る', 'Overcrowding weakens the fish'], later: 72, run: S => null }] },
+  // ===== 毎日の作業も問いで（画面をさわらなくても回る）。task＝何度でも来る。答えた後 cool 時間は同じ問いを出さない =====
+  { id: 'harvest', who: 'mo', task: true, cool: 6, when: S => askReadyTiers(S).length > 0,
+    q: S => { const r = askReadyTiers(S); return [`収穫どき：${r.map(b => askTierName(b, 'ja') + ' ' + askTierSp(S, b, 'ja')).join('、')}。`, `Ready to harvest: ${r.map(b => askTierName(b, 'en') + ' ' + askTierSp(S, b, 'en')).join(', ')}.`]; },
+    o: [{ t: ['採って、同じ物を植え直す', 'Harvest and replant the same'], c: ['空きを作らない。苗は在庫から', 'No gaps. Seedlings from stock'], run: S => askHarvest(S, true) },
+      { t: ['これからは、採れたら毎回そうする', 'From now on, always do that'], c: ['もう聞かない（乗員が採って植え直す）', 'No more asking; the crew harvests and replants'], rule: 0, run: S => askHarvest(S, true) },
+      { t: ['採るだけ（空けておく）', 'Harvest only (leave it empty)'], c: ['植える物は後で決める', 'Decide what goes in later'], run: S => askHarvest(S, false) },
+      { t: ['あとで', 'Later'], c: ['葉物は置くと質が落ちる', 'Greens lose quality if left'], later: 12, run: S => null }] },
+  { id: 'empty', who: 'cdr', task: true, cool: 12, when: S => askEmptyTiers(S).length > 0,
+    q: S => { const e = askEmptyTiers(S); return [`空いている段がある：${e.map(b => askTierName(b, 'ja')).join('、')}。何を植える？`, `Empty tiers: ${e.map(b => askTierName(b, 'en')).join(', ')}. What goes in?`]; },
+    o: [{ t: ['下段・中段は芋、上段は葉物', 'Potatoes low and middle, greens on top'], c: ['芋はカロリー。採れるまで90ソル', 'Potatoes are calories. 90 sols to harvest'], run: S => askFillEmpty(S, 'potato') },
+      { t: ['全部、葉物', 'Greens everywhere'], c: ['30ソルでビタミン。カロリーは少ない', 'Vitamins in 30 sols. Few calories'], run: S => askFillEmpty(S, 'leaf') },
+      { t: ['上段はトマト、ほかは芋', 'Tomatoes on top, potatoes elsewhere'], c: ['トマトは長く実をつける。受粉の手間がある', 'Tomatoes fruit for a long time. Pollination takes work'], run: S => askFillEmpty(S, 'tomato') },
+      { t: ['空けておく', 'Leave them empty'], c: ['電力と肥料は浮くが、食べ物は増えない', 'Saves power and nutrients; no food'], later: 72, run: S => null }] },
+  { id: 'refill', who: 'fe', task: true, cool: 6, when: S => hasFeeder(S) && S.fish.some(f => !f.dead) && S.feederG > 0 && (S.feederStock || 0) / (S.feederG * 2) < 1.5 && S.inv.feed > 1,
+    q: S => [`給餌器の餌が残り${((S.feederStock || 0) / Math.max(0.01, S.feederG * 2)).toFixed(1)}ソル分。`, `The feeder has ${((S.feederStock || 0) / Math.max(0.01, S.feederG * 2)).toFixed(1)} sols of feed left.`],
+    o: [{ t: ['補充する', 'Refill it'], c: ['倉庫の餌の在庫が減る', 'Uses feed from the store'], run: S => refillFeeder(S) },
+      { t: ['これからは、減ったら毎回補充する', 'From now on, always top it up'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => refillFeeder(S) },
+      { t: ['あとで', 'Later'], c: ['空になると魚が食べられない', 'If it runs dry, the fish go hungry'], later: 8, run: S => null }] },
+  { id: 'corpse', who: 'mo', task: true, cool: 2, when: S => S.fish.some(f => f.dead),
+    q: () => ['魚が死んでいる。', 'A fish has died.'],
+    o: [{ t: ['すぐ回収する', 'Pull it out now'], c: ['放っておくとアンモニアが急に上がる', 'Left in, ammonia spikes'], run: S => removeCorpses(S) },
+      { t: ['これからは、見つけたらすぐ回収する', 'From now on, always pull them out'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => removeCorpses(S) },
+      { t: ['あとで', 'Later'], c: ['腐る', 'It rots'], later: 4, run: S => null }] },
+  { id: 'pump', who: 'fe', task: true, cool: 2, when: S => !S.pumpOk,
+    q: () => ['ポンプP1が止まった。ラックに水が行かない。', 'Pump P1 has failed. No water to the racks.'],
+    o: [{ t: ['予備のP2に交換する', 'Swap in spare P2'], c: ['予備はこれ1台', 'This is the only spare'], run: S => buy(S, 'pump') || null },
+      { t: ['あとで', 'Later'], c: ['作物がしおれ、菌が弱る', 'Crops wilt, bacteria weaken'], later: 3, run: S => null }] },
+  { id: 'bioret', who: 'earth', task: true, cool: 168, when: S => typeof bioOf === 'function' && bioOf(S).readyP >= 800,
+    q: S => [`リアクターに液肥ができた（リン ${(bioOf(S).readyP / 1000).toFixed(2)}g）。`, `Digestate is ready in the reactor (${(bioOf(S).readyP / 1000).toFixed(2)} g P).`],
+    o: [{ t: ['ループに戻す', 'Return it to the loop'], c: ['作物がリンを吸える', 'The crops get phosphorus'], run: S => bioReturn(S) },
+      { t: ['これからは、できたら毎回戻す', 'From now on, always return it'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => bioReturn(S) },
+      { t: ['あとで', 'Later'], c: ['リンが足りないと作物が鈍る', 'Low phosphorus slows the crops'], later: 48, run: S => null }] },
+  { id: 'bioload', who: 'earth', task: true, cool: 240, when: S => typeof bioOf === 'function' && askSol(S) >= 20 && (bioOf(S).resKg || 0) + (bioOf(S).fecKg || 0) > 6 && BIO.cap - bioOf(S).kg > 1,
+    q: S => [`収穫の残渣 ${(bioOf(S).resKg || 0).toFixed(1)}kg と乗員の排泄物 ${(bioOf(S).fecKg || 0).toFixed(1)}kg が溜まっている。リアクターに入れるか？`, `${(bioOf(S).resKg || 0).toFixed(1)} kg of crop residue and ${(bioOf(S).fecKg || 0).toFixed(1)} kg of crew waste are waiting. Into the reactor?`],
+    o: [{ t: ['入れて動かす', 'Load and run it'], c: ['電力0.6kWh/ソル。18ソルでリンとカリウムの液肥', '0.6 kWh a sol. P and K fertilizer in 18 sols'], run: S => askBioLoad(S) },
+      { t: ['これからは、溜まったら毎回入れる', 'From now on, always load it'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => askBioLoad(S) },
+      { t: ['まだ', 'Not yet'], c: ['リンがループに戻らない', 'No phosphorus comes back'], later: 120, run: S => null }] },
+  { id: 't2move', who: 'earth', task: true, cool: 72, when: S => typeof t2 === 'function' && t2(S).state === 'open' && densityOf(S, 1) > T2.densLimit * 0.7 && densityOf(S, 2) < T2.densLimit * 0.5,
+    q: S => [`タンク02に水が入った。01は ${densityOf(S, 1).toFixed(0)}kg/m³、02は ${densityOf(S, 2).toFixed(0)}kg/m³。魚を移すか？`, `Tank 02 is full of water. 01 is at ${densityOf(S, 1).toFixed(0)} kg/m³, 02 at ${densityOf(S, 2).toFixed(0)}. Move fish?`],
+    o: [{ t: ['大きい方から半分を02へ', 'Move the bigger half to 02'], c: ['01の混みが解ける', 'Relieves 01'], run: S => t2Half(S) },
+      { t: ['稚魚だけ02へ', 'Move only the fry to 02'], c: ['大きい魚に食べられなくなる', 'Fry stop getting eaten'], run: S => t2Fry(S) },
+      { t: ['まだ', 'Not yet'], c: ['01は混んだまま', '01 stays crowded'], later: 48, run: S => null }] },
+  { id: 'pests', who: 'mo', task: true, cool: 12, when: S => S.plants.some(p => p && p.pest > 0.12),
+    q: () => ['葉にアブラムシが付いている。', 'Aphids on the leaves.'],
+    o: [{ t: ['手で取る', 'Pick them off by hand'], c: ['しばらく手がふさがる', 'Takes a while'], run: S => pickPests(S) },
+      { t: ['これからは、見つけたら毎回取る', 'From now on, always pick them'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => pickPests(S) },
+      { t: ['あとで', 'Later'], c: ['増えると株が弱る', 'They multiply and weaken the plants'], later: 12, run: S => null }] },
+  { id: 'pollen', who: 'mo', task: true, cool: 40, when: S => !S.eq.pollinator && !(S.pollen > 0) && S.plants.some(p => p && p.sp === 'tomato' && p.g > 0.5),
+    q: () => ['トマトが花をつけている。揺らして受粉させる？（2ソル効く）', 'The tomatoes are in flower. Shake them to pollinate? (lasts 2 sols)'],
+    o: [{ t: ['揺らす', 'Shake them'], c: ['実がよく付く', 'Better fruit set'], run: S => pollinate(S) },
+      { t: ['これからは、花が咲いたら毎回揺らす', 'From now on, always shake them'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => pollinate(S) },
+      { t: ['今日はいい', 'Not today'], c: ['実が付きにくい', 'Poor fruit set'], later: 24, run: S => null }] },
+  { id: 'feedstock', who: 'fe', task: true, cool: 48, when: S => S.inv.feed < 300 && typeof SHOP !== 'undefined' && SHOP.some(x => x.id === 'feed2'),
+    q: S => [`倉庫から出した魚の餌が残り ${S.inv.feed.toFixed(0)}g。`, `${S.inv.feed.toFixed(0)} g of fish feed left on the shelf.`],
+    o: [{ t: ['積み荷から餌の袋を出す', 'Unpack a bag of feed'], c: ['積み荷の残りが減る（補給は無い）', 'Uses cargo (no resupply)'], run: S => buy(S, 'feed2') || null },
+      { t: ['あとで', 'Later'], c: ['切れると魚が飢える', 'Run out and the fish starve'], later: 48, run: S => null }] },
 ];
+
+// ---- 毎日の作業の下ごしらえ ----
+function askTierName(b, lg) { const B = BEDS[b]; return lg === 'en' ? `rack ${'ABCD'[B.rack]} ${['lower', 'middle', 'upper'][B.tier]}` : `ラック${'ABCD'[B.rack]}${['下段', '中段', '上段'][B.tier]}`; }
+function askTierSp(S, b, lg) { const c = {}; for (const i of tierReady(b)) { const sp = S.plants[i].sp; c[sp] = (c[sp] || 0) + 1; } return Object.entries(c).map(([sp, n]) => lg === 'en' ? `${PLANT_EN && PLANT_EN[sp] || sp} ×${n}` : `${PLANT[sp].short}${n}株`).join(lg === 'en' ? ', ' : '・'); }
+function askReadyTiers(S) { const out = []; for (let b = 0; b < BEDS.length; b++) if (tierReady(b).length) out.push(b); return out; }
+function askEmptyTiers(S) { const out = []; for (let b = 0; b < BEDS.length; b++) if (S.plants.slice(b * 4, b * 4 + 4).every(x => !x)) out.push(b); return out; }
+function askHarvest(S, replant) { let err = null; for (const b of askReadyTiers(S)) { const sps = tierReady(b).map(i => S.plants[i].sp); const r = tierHarvest(S, b); if (r) { err = r; continue; } if (replant) for (const sp of sps) { if (PLANT[sp].type === 'fruit') continue; const e = tierPlant(S, b, sp); if (e) err = e; break; } } return err; }
+function askFillEmpty(S, mode) { let err = null; for (const b of askEmptyTiers(S)) { const t = BEDS[b].tier; const sp = mode === 'leaf' ? (t === 2 ? 'lettuce' : 'chard') : t === 2 ? (mode === 'tomato' ? 'tomato' : 'lettuce') : 'potato'; const r = tierPlant(S, b, sp); if (r) err = r; } return err; }
+function askBioLoad(S) { bioLoad(S, 'residue'); bioLoad(S, 'feces'); if (!bioOf(S).on) bioToggle(S); return null; }
+function askSludgeBio(S) { const r = vacuumGravel(S); if (r) return r; bioLoad(S, 'sludge'); if (!bioOf(S).on) bioToggle(S); return null; }
+const askQ = (q, S) => typeof q.q === 'function' ? q.q(S) : q.q;
 // ---- 毎時：次の問いを探す。答えるまで次は出さない ----
 function askTick(S) { if (!S || !S.mars || S.gameOver || !S.ask) return; const A = S.ask;
   for (let i = A.restore.length - 1; i >= 0; i--) { const r = A.restore[i]; if (S.t >= r.at) { S[r.k] = r.v; A.restore.splice(i, 1); } }
   const st = A.storm; if (st) { const d = Math.floor(S.t / 24);
     if (d >= st.from && d <= st.to && !st.on) { st.on = true; if (st.prep === 'led') { A.restore.push({ at: (st.to + 1) * 24 + 1, k: 'ledTo', v: S.ledTo }); S.ledTo = (S.ledFrom ?? 6) + 12; } if (st.prep === 'heat') { A.restore.push({ at: (st.to + 1) * 24 + 1, k: 'heaterSet', v: S.heaterSet }); S.heaterSet -= 3; } }
     if (d > st.to && st.on) { A.storm = null; } }
+  // 決まり（これからは毎回そうする）：聞かずに乗員がやる
+  A.rule = A.rule || {};
+  for (const id in A.rule) { const q = ASKS.find(x => x.id === id); if (!q || (A.later[id] && S.t < A.later[id])) continue; let ok = false; try { ok = q.when(S, A); } catch (e) {} if (!ok) continue;
+    const o = q.o[A.rule[id]]; let r = null; try { r = o.run(S); } catch (e) { r = 'x'; } A.later[id] = S.t + (r ? 24 : (q.cool || 6)); }
   if (A.cur || ASKUI.open) return;
-  for (const q of ASKS) { const dn = A.done[q.id]; if (dn && !(q.rep && S.t - dn >= q.rep * 24)) continue; if (A.later[q.id] && S.t < A.later[q.id]) continue; if (S.t - A.last < 2 && !['plant', 'temp', 'feed'].includes(q.id)) continue;
+  for (const q of ASKS) { if (A.rule && A.rule[q.id] != null) continue; const dn = A.done[q.id]; if (dn && !(q.rep && S.t - dn >= q.rep * 24)) continue; if (A.later[q.id] && S.t < A.later[q.id]) continue; if (S.t - A.last < 2 && !['plant', 'temp', 'feed'].includes(q.id)) continue;
     let ok = false; try { ok = q.when(S, A); } catch (e) {} if (!ok) continue;
     if (q.pre) q.pre(S); A.cur = { id: q.id, at: S.t, sol: solOf(S), h: Math.floor(hourOf(S)) }; askShow(); return; } }
 // 実時間では1時間に1回しか tick が来ないので、画面側でも半秒ごとに見る（答えた直後の次の問いをすぐ出す）
@@ -105,10 +177,11 @@ setInterval(() => { try { if (typeof S === 'object' && S) askTick(S); } catch (e
 function askAnswer(k) { const A = askOf(S), cur = A.cur; if (!cur) return; const q = ASKS.find(x => x.id === cur.id); const o = q && q.o[k]; if (!o) return;
   let r = null; try { r = o.run(S); } catch (e) { r = String(e.message || e); }
   if (r) { toast(r); return; } // できなかった：問いは開いたまま、別の手を選べる
-  A.cur = null; A.last = S.t; if (o.later) { A.later[q.id] = S.t + o.later; } else A.done[q.id] = S.t;
+  A.cur = null; A.last = S.t; if (o.later) { A.later[q.id] = S.t + o.later; } if (o.rule != null) { A.rule = A.rule || {}; A.rule[q.id] = q.o.indexOf(o); }
+  if (o.later) {} else if (q.cool) { A.later[q.id] = S.t + q.cool; A.done[q.id + '0'] = S.t; } else A.done[q.id] = S.t;
   if (q.id === 'feed' || q.id === 'plant') { const Cm = commsOf(S); Cm.plan = Cm.plan || {}; Cm.plan[q.id] = 1; }
-  const qs = L(q.q[0], q.q[1]).split(/[？?。]/)[0];
-  rec(S, 'act', L(`${qs} → ${o.t[0]}`, `${qs} → ${o.t[1]}`), 'act');
+  const qq = askQ(q, S), qs = L(qq[0], qq[1]).split(/[？?。：:]/)[0];
+  if (!q.task) rec(S, 'act', L(`${qs} → ${o.t[0]}`, `${qs} → ${o.t[1]}`), 'act');
   addLog(S, L(`判断：${qs} → ${o.t[0]}`, `Call: ${qs} → ${o.t[1]}`), 'info');
   askHide(); try { SFX.click(); } catch (e) {} renderAll(true); save(); }
 // ---- 画面 ----
@@ -134,7 +207,7 @@ function askShow() { const A = askOf(S), cur = A.cur; if (!cur) return; const q 
   const who = ASK_WHO[q.who](), g = el.querySelector('canvas').getContext('2d');
   if (q.who === 'earth') capcomDraw(g, false, 'calm', 0, false); else crewFace(g, who, 'calm', typeof crewLoss === 'function' ? crewLoss(S) : 0, S.vit ? S.vit.sev : 0);
   el.querySelector('.hd').innerHTML = `${L('判断を求む', 'YOUR CALL')} · <b>${q.who === 'earth' ? 'EARTH · CAPCOM Okafor' : who.role + ' ' + who.name}</b> · SOL ${cur.sol} ${String(cur.h).padStart(2, '0')}:00`;
-  el.querySelector('.tx').textContent = L(q.q[0], q.q[1]);
+  { const qq = askQ(q, S); el.querySelector('.tx').textContent = L(qq[0], qq[1]); }
   el.querySelector('.ops').innerHTML = q.o.map((o, k) => `<button class="op" data-k="${k}"><b><i>${'ABCD'[k]}</i>${L(o.t[0], o.t[1])}</b><span>${L(o.c[0], o.c[1])}</span></button>`).join('');
   el.classList.add('on'); try { SFX.pip && SFX.pip(); } catch (e) {} askNextRender(); }
 function askHide() { if (ASKUI.el) ASKUI.el.classList.remove('on'); ASKUI.open = null; if (typeof CREW_UI !== 'undefined') CREW_UI.busy = false; askNextRender(); }
@@ -156,3 +229,8 @@ if (typeof S === 'object' && S && S.briefed && !S.gameOver) { if (!S.ask) { cons
     return r; }; }
 // 「底にフンが溜まっている」は始めからずっと出続けて意味が無い（魚がいる限り底の汚れは一定）。分離器の汚泥は問いで聞くので、やることから外す
 { const _todo = todoItems; todoItems = function () { const out = _todo(); return S && S.ask ? out.filter(x => !/^底に(フン|食べ残し)が溜まっている/.test(x.t || '')) : out; }; }
+// 決まりの一覧：「記録」の上に出して、やめられるようにする
+const ASK_RULE_NAME = { harvest: ['採れたら植え直す', 'Harvest and replant'], refill: ['給餌器を補充する', 'Top up the feeder'], corpse: ['死んだ魚を回収する', 'Pull out dead fish'], bioret: ['液肥をループに戻す', 'Return digestate'], bioload: ['残渣と排泄物をリアクターへ', 'Load residue and waste'], pests: ['アブラムシを取る', 'Pick aphids'], pollen: ['トマトを揺らして受粉', 'Shake tomatoes'], sludge: ['汚泥を抜いてリアクターへ', 'Drain sludge to the reactor'] };
+{ const _rec = recPane; recPane = function () { const h = _rec(); if (typeof recView !== 'undefined' && recView) return h; const R = S.ask && S.ask.rule ? Object.keys(S.ask.rule) : []; if (!R.length) return h;
+  return `<div style="margin:0 0 12px;padding:10px 12px;border:1px solid #2f353a;border-radius:8px"><div style="font-weight:700;font-size:13px;margin-bottom:6px">${L('決まり（乗員が毎回やる）', 'Standing orders (the crew does these)')}</div>` + R.map(id => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:13px">${L(...(ASK_RULE_NAME[id] || [id, id]))}<button class="btn" data-askrule="${id}">${L('やめる', 'Stop')}</button></div>`).join('') + `</div>` + h; }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-askrule]'); if (!b || !S.ask || !S.ask.rule) return; delete S.ask.rule[b.dataset.askrule]; renderAll(true); save(); });
