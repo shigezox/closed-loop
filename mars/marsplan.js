@@ -16,6 +16,6 @@ const PLAN = [
     why: ['葉物が育ったら、段の札（T1〜T3）を押してまとめて収穫し、空いた所に植え直す。株は48。どこに何を植えるかが、この任務の判断になる。', 'When the greens are ready, tap the tier tag (T1–T3) to harvest the tier and replant. 48 plants. What goes where is the call that decides this mission.'] },
 ];
 function planTick(S) { if (!S || !S.mars || S.gameOver || !S.briefed) return; const Cm = commsOf(S); Cm.plan = Cm.plan || {}; const t0 = Cm.planT0 != null ? Cm.planT0 : (Cm.planT0 = S.t);
-  for (const p of PLAN) { if (Cm.plan[p.id] || S.t - t0 < p.h) continue; Cm.plan[p.id] = 1; if (p.skip && p.skip(S)) continue;
+  for (const p of PLAN) { if (Cm.plan[p.id] || S.t - t0 < p.h) continue; Cm.plan[p.id] = 1; if (p.skip && p.skip(S)) continue; if (S.ask && ['plant', 'feed', 'n', 'harvest'].includes(p.id)) continue;
     const at = S.t + 2 * lightMin(S) / 60 + 0.3; Cm.q.push({ id: ++Cm.seq, t: L(p.t[0], p.t[1]), why: L(p.why[0], p.why[1]), cls: 'info', sent: S.t, at, read: false, sol: solOf(S), plan: p.id }); } }
 { const _tick = tick; tick = function (S) { _tick(S); planTick(S); }; }

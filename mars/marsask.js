@@ -128,6 +128,20 @@ const ASKS = [
     o: [{ t: ['大きい方から半分を02へ', 'Move the bigger half to 02'], c: ['01の混みが解ける', 'Relieves 01'], run: S => t2Half(S) },
       { t: ['稚魚だけ02へ', 'Move only the fry to 02'], c: ['大きい魚に食べられなくなる', 'Fry stop getting eaten'], run: S => t2Fry(S) },
       { t: ['まだ', 'Not yet'], c: ['01は混んだまま', '01 stays crowded'], later: 48, run: S => null }] },
+  { id: 'bag', who: 'earth', task: true, cool: 96, when: S => typeof bioOf === 'function' && (bioOf(S).bagKg || 0) > 1.5 && BIO.cap - bioOf(S).kg > 0.5,
+    q: S => [`抜いた汚泥が袋に ${(bioOf(S).bagKg || 0).toFixed(1)}kg 溜まっている。リアクターに入れればリンが戻る。`, `${(bioOf(S).bagKg || 0).toFixed(1)} kg of drained sludge in the bag. The reactor would give the phosphorus back.`],
+    o: [{ t: ['リアクターに入れる', 'Load it into the reactor'], c: ['電力0.6kWh/ソル', '0.6 kWh a sol'], run: S => { const r = bioLoad(S, 'sludge'); if (r) return r; if (!bioOf(S).on) bioToggle(S); return null; } },
+      { t: ['これからは、溜まったら毎回入れる', 'From now on, always load it'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => { const r = bioLoad(S, 'sludge'); if (r) return r; if (!bioOf(S).on) bioToggle(S); return null; } },
+      { t: ['まだ', 'Not yet'], c: ['リンが戻らない', 'No phosphorus comes back'], later: 120, run: S => null }] },
+  { id: 'evastock', who: 'fe', task: true, cool: 24, when: S => ((S.inv.evaO2 || 0) < 1 && storeCount(S, 'o2') > 0) || ((S.inv.suitFilter || 0) < 1 && storeCount(S, 'suitfilter') > 0),
+    q: S => [`船外活動の酸素かCO2カートリッジが切れた。倉庫に酸素 ${storeCount(S, 'o2')}本・カートリッジ ${storeCount(S, 'suitfilter')}箱。`, `EVA oxygen or CO2 cartridges are out. Store: ${storeCount(S, 'o2')} oxygen, ${storeCount(S, 'suitfilter')} cartridge packs.`],
+    o: [{ t: ['倉庫から出す', 'Bring them from the store'], c: ['倉庫の数が減る', 'Uses store items'], run: S => { if ((S.inv.evaO2 || 0) < 1) { const r = buy(S, 'o2'); if (r) return r; } if ((S.inv.suitFilter || 0) < 1) { const r = buy(S, 'suitfilter'); if (r) return r; } return null; } },
+      { t: ['あとで', 'Later'], c: ['砂が積もっても外に出られない', 'No going outside to clear dust'], later: 72, run: S => null }] },
+  { id: 'k2stock', who: 'fe', task: true, cool: 48, when: S => (S.inv.k2co3 || 0) < 1000 && storeCount(S, 'k2co3') > 0,
+    q: S => [`緩衝剤（炭酸カリウム）が残り ${((S.inv.k2co3 || 0) / 1000).toFixed(1)}kg。倉庫に ${storeCount(S, 'k2co3')}袋。`, `Buffer (potassium carbonate) down to ${((S.inv.k2co3 || 0) / 1000).toFixed(1)} kg. ${storeCount(S, 'k2co3')} bags in store.`],
+    o: [{ t: ['倉庫から1袋出す', 'Bring a bag from the store'], c: ['倉庫の数が減る', 'Uses a store item'], run: S => buy(S, 'k2co3') || null },
+      { t: ['これからは、減ったら毎回出す', 'From now on, always restock'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => buy(S, 'k2co3') || null },
+      { t: ['あとで', 'Later'], c: ['切れるとpHが落ちて菌が止まる', 'Run out and pH drops; the bacteria stop'], later: 48, run: S => null }] },
   { id: 'pests', who: 'mo', task: true, cool: 12, when: S => S.plants.some(p => p && p.pest > 0.12),
     q: () => ['葉にアブラムシが付いている。', 'Aphids on the leaves.'],
     o: [{ t: ['手で取る', 'Pick them off by hand'], c: ['しばらく手がふさがる', 'Takes a while'], run: S => pickPests(S) },
@@ -138,9 +152,10 @@ const ASKS = [
     o: [{ t: ['揺らす', 'Shake them'], c: ['実がよく付く', 'Better fruit set'], run: S => pollinate(S) },
       { t: ['これからは、花が咲いたら毎回揺らす', 'From now on, always shake them'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => pollinate(S) },
       { t: ['今日はいい', 'Not today'], c: ['実が付きにくい', 'Poor fruit set'], later: 24, run: S => null }] },
-  { id: 'feedstock', who: 'fe', task: true, cool: 48, when: S => S.inv.feed < 300 && typeof SHOP !== 'undefined' && SHOP.some(x => x.id === 'feed2'),
+  { id: 'feedstock', who: 'fe', task: true, cool: 48, when: S => S.inv.feed < 300 && (typeof storeCount !== 'function' || storeCount(S, 'feed2') > 0),
     q: S => [`倉庫から出した魚の餌が残り ${S.inv.feed.toFixed(0)}g。`, `${S.inv.feed.toFixed(0)} g of fish feed left on the shelf.`],
-    o: [{ t: ['積み荷から餌の袋を出す', 'Unpack a bag of feed'], c: ['積み荷の残りが減る（補給は無い）', 'Uses cargo (no resupply)'], run: S => buy(S, 'feed2') || null },
+    o: [{ t: ['倉庫から餌の袋（2kg）を出す', 'Bring a 2 kg bag of feed from the store'], c: ['倉庫の袋が1つ減る（補給は無い）', 'One bag fewer in the store (no resupply)'], run: S => buy(S, 'feed2') || null },
+      { t: ['これからは、減ったら毎回出す', 'From now on, always restock'], c: ['もう聞かない', 'No more asking'], rule: 0, run: S => buy(S, 'feed2') || null },
       { t: ['あとで', 'Later'], c: ['切れると魚が飢える', 'Run out and the fish starve'], later: 48, run: S => null }] },
 ];
 
@@ -153,6 +168,21 @@ function askHarvest(S, replant) { let err = null; for (const b of askReadyTiers(
 function askFillEmpty(S, mode) { let err = null; for (const b of askEmptyTiers(S)) { const t = BEDS[b].tier; const sp = mode === 'leaf' ? (t === 2 ? 'lettuce' : 'chard') : t === 2 ? (mode === 'tomato' ? 'tomato' : 'lettuce') : 'potato'; const r = tierPlant(S, b, sp); if (r) err = r; } return err; }
 function askBioLoad(S) { bioLoad(S, 'residue'); bioLoad(S, 'feces'); if (!bioOf(S).on) bioToggle(S); return null; }
 function askSludgeBio(S) { const r = vacuumGravel(S); if (r) return r; bioLoad(S, 'sludge'); if (!bioOf(S).on) bioToggle(S); return null; }
+// ---- 地球の通信も問いに：届いた通信は、問いで聞いている作業なら黙って済ませ、それ以外は「やる／あとで」か「了解」で答える ----
+const ASK_COMM_COVERED = { corpse: 'corpse', refill: 'refill', harvest: 'harvest', picker: 'empty', cleandust: 'dust', focusplant: 'pests', change: 'no2', vac: 'sludge', bioret: 'bioret' };
+const ASK_COMM_COVERED_T = /ポンプ|Pump|液肥ができ|[Dd]igestate|汚泥の袋|[Ss]ludge bag|船外活動の消耗品|EVA consumables|緩衝剤|[Bb]uffer|餌の在庫|feed stock|亜硝酸|[Nn]itrite|底に|ジャガイモが植わっていない|作業計画 1|作業計画 2|Plan 1|Plan 2/;
+function askCommMsg(S, mid) { return commsOf(S).q.find(m => m.id === mid); }
+function askCommQ(S, cur) { const m = askCommMsg(S, cur.mid); if (!m) return null; const text = m.t + (m.why ? '　' + m.why : '');
+  const o = m.a ? [{ t: [m.a === 'goshop' ? '倉庫を見る' : (m.go || 'やる'), m.a === 'goshop' ? 'Open the store' : (m.go || 'Do it')], c: ['', ''], run: S => askDoAction(m) }, { t: ['あとで', 'Later'], c: ['通信の欄に残る', 'Stays in the comms list'], run: S => null }]
+    : [{ t: ['了解', 'Roger'], c: ['', ''], run: S => null }];
+  return { id: 'comm', who: 'earth', task: true, comm: true, q: [text, text], o }; }
+function askDoAction(m) { const b = document.createElement('button'); b.dataset.a = m.a; if (m.i != null) b.dataset.i = m.i; if (m.id2 != null) b.dataset.id = m.id2; b.style.display = 'none'; document.body.appendChild(b); try { b.click(); } finally { b.remove(); } return null; }
+function askFind(S, cur) { return cur.id === 'comm' ? askCommQ(S, cur) : ASKS.find(x => x.id === cur.id); }
+{ const _ep = earthPopTick; earthPopTick = function (S) { if (!S || !S.ask) return _ep(S); if (!S.mars || S.gameOver) return; const Cm = commsOf(S), A = S.ask; A.cq = A.cq || [];
+    if (!Cm.popInit) { Cm.popInit = true; for (const m of Cm.q) if (m.at <= S.t - 1) m.popped = true; }
+    for (const m of Cm.q) { if (m.popped || m.at > S.t) continue; m.popped = true;
+      if ((m.a && ASK_COMM_COVERED[m.a]) || ASK_COMM_COVERED_T.test(m.t || '')) { m.read = true; continue; }
+      A.cq.push(m.id); } }; }
 const askQ = (q, S) => typeof q.q === 'function' ? q.q(S) : q.q;
 // ---- 毎時：次の問いを探す。答えるまで次は出さない ----
 function askTick(S) { if (!S || !S.mars || S.gameOver || !S.ask) return; const A = S.ask;
@@ -165,6 +195,7 @@ function askTick(S) { if (!S || !S.mars || S.gameOver || !S.ask) return; const A
   for (const id in A.rule) { const q = ASKS.find(x => x.id === id); if (!q || (A.later[id] && S.t < A.later[id])) continue; let ok = false; try { ok = q.when(S, A); } catch (e) {} if (!ok) continue;
     const o = q.o[A.rule[id]]; let r = null; try { r = o.run(S); } catch (e) { r = 'x'; } A.later[id] = S.t + (r ? 24 : (q.cool || 6)); }
   if (A.cur || ASKUI.open) return;
+  while (A.cq && A.cq.length) { const mid = A.cq.shift(), m = askCommMsg(S, mid); if (!m || m.read) continue; A.cur = { id: 'comm', mid, at: S.t, sol: solOf(S), h: Math.floor(hourOf(S)) }; askShow(); return; }
   for (const q of ASKS) { if (A.rule && A.rule[q.id] != null) continue; const dn = A.done[q.id]; if (dn && !(q.rep && S.t - dn >= q.rep * 24)) continue; if (A.later[q.id] && S.t < A.later[q.id]) continue; if (S.t - A.last < 2 && !['plant', 'temp', 'feed'].includes(q.id)) continue;
     let ok = false; try { ok = q.when(S, A); } catch (e) {} if (!ok) continue;
     if (q.pre) q.pre(S); A.cur = { id: q.id, at: S.t, sol: solOf(S), h: Math.floor(hourOf(S)) }; askShow(); return; } }
@@ -174,9 +205,10 @@ setInterval(() => { try { if (typeof S === 'object' && S) askTick(S); } catch (e
 { const _nd = newDay; newDay = function (S) { _nd(S); const st = S.ask && S.ask.storm; if (!st) return; const d = Math.floor(S.t / 24); if (d >= st.from && d <= st.to) { S.weather = 'typhoon'; if (d === st.from) addLog(S, L('予報どおり砂嵐が来た。発電は3割まで落ちる。', 'The forecast storm has arrived. Power drops to 30%.'), 'warn'); } }; }
 { const _tick = tick; tick = function (S) { if (ASKUI.hold && S.ask) return; _tick(S); askTick(S); askFFWatch(S); }; }
 // ---- 答える ----
-function askAnswer(k) { const A = askOf(S), cur = A.cur; if (!cur) return; const q = ASKS.find(x => x.id === cur.id); const o = q && q.o[k]; if (!o) return;
+function askAnswer(k) { const A = askOf(S), cur = A.cur; if (!cur) return; const q = askFind(S, cur); const o = q && q.o[k]; if (!o) return;
   let r = null; try { r = o.run(S); } catch (e) { r = String(e.message || e); }
   if (r) { toast(r); return; } // できなかった：問いは開いたまま、別の手を選べる
+  if (q.comm) { const m = askCommMsg(S, cur.mid); if (m) m.read = true; A.cur = null; askHide(); try { SFX.click(); } catch (e) {} renderAll(true); save(); return; }
   A.cur = null; A.last = S.t; if (o.later) { A.later[q.id] = S.t + o.later; } if (o.rule != null) { A.rule = A.rule || {}; A.rule[q.id] = q.o.indexOf(o); }
   if (o.later) {} else if (q.cool) { A.later[q.id] = S.t + q.cool; A.done[q.id + '0'] = S.t; } else A.done[q.id] = S.t;
   if (q.id === 'feed' || q.id === 'plant') { const Cm = commsOf(S); Cm.plan = Cm.plan || {}; Cm.plan[q.id] = 1; }
@@ -200,21 +232,21 @@ function askEnsure() { if (ASKUI.el) return ASKUI.el; const st = document.create
   const nx = document.createElement('button'); nx.id = 'asknext'; document.body.appendChild(nx);
   nx.addEventListener('click', () => { if (ASKUI.ff) { ASKUI.ff = false; setSpeed(RT); } else { ASKUI.ff = true; ASKUI.cq = commsOf(S).q.length; setSpeed(ASK_FF); } askNextRender(); });
   ASKUI.el = el; ASKUI.nx = nx; return el; }
-function askShow() { const A = askOf(S), cur = A.cur; if (!cur) return; const q = ASKS.find(x => x.id === cur.id); if (!q) { A.cur = null; return; }
+function askShow() { const A = askOf(S), cur = A.cur; if (!cur) return; const q = askFind(S, cur); if (!q) { A.cur = null; return; }
   const el = askEnsure(); ASKUI.open = cur.id; ASKUI.hold = true; requestAnimationFrame(() => { ASKUI.hold = false; });
   ASKUI.ff = false; if (speed !== RT) setSpeed(RT);
   try { crewHide(); } catch (e) {} if (typeof CREW_UI !== 'undefined') CREW_UI.busy = true;
   const who = ASK_WHO[q.who](), g = el.querySelector('canvas').getContext('2d');
   if (q.who === 'earth') capcomDraw(g, false, 'calm', 0, false); else crewFace(g, who, 'calm', typeof crewLoss === 'function' ? crewLoss(S) : 0, S.vit ? S.vit.sev : 0);
-  el.querySelector('.hd').innerHTML = `${L('判断を求む', 'YOUR CALL')} · <b>${q.who === 'earth' ? 'EARTH · CAPCOM Okafor' : who.role + ' ' + who.name}</b> · SOL ${cur.sol} ${String(cur.h).padStart(2, '0')}:00`;
+  el.querySelector('.hd').innerHTML = `${q.comm ? L('受信', 'INCOMING') : L('判断を求む', 'YOUR CALL')} · <b>${q.who === 'earth' ? 'EARTH · CAPCOM Okafor' : who.role + ' ' + who.name}</b> · SOL ${cur.sol} ${String(cur.h).padStart(2, '0')}:00`;
   { const qq = askQ(q, S); el.querySelector('.tx').textContent = L(qq[0], qq[1]); }
-  el.querySelector('.ops').innerHTML = q.o.map((o, k) => `<button class="op" data-k="${k}"><b><i>${'ABCD'[k]}</i>${L(o.t[0], o.t[1])}</b><span>${L(o.c[0], o.c[1])}</span></button>`).join('');
+  el.querySelector('.ops').innerHTML = q.o.map((o, k) => `<button class="op" data-k="${k}"><b><i>${'ABCD'[k]}</i>${L(o.t[0], o.t[1])}</b>${o.c[0] ? `<span>${L(o.c[0], o.c[1])}</span>` : ''}</button>`).join('');
   el.classList.add('on'); try { SFX.pip && SFX.pip(); } catch (e) {} askNextRender(); }
 function askHide() { if (ASKUI.el) ASKUI.el.classList.remove('on'); ASKUI.open = null; if (typeof CREW_UI !== 'undefined') CREW_UI.busy = false; askNextRender(); }
 function askNextRender() { const nx = ASKUI.nx; if (!nx) return; const show = !!(S && S.ask && !S.gameOver && !ASKUI.open);
   nx.classList.toggle('on', show); nx.classList.toggle('ff', ASKUI.ff); nx.textContent = ASKUI.ff ? L('進めています… ■ 止める', 'Skipping… ■ stop') : L('次のメッセージまで進む ▶▶', 'Skip to the next message ▶▶'); }
 // 早送り中：地球の通信が届いたら止める
-function askFFWatch(S) { if (!ASKUI.ff || !S.ask) return; const n = commsOf(S).q.length; if (n > ASKUI.cq) { ASKUI.ff = false; setSpeed(RT); askNextRender(); } }
+function askFFWatch(S) { if (!ASKUI.ff || !S.ask || S.ask) return; const n = commsOf(S).q.length; if (n > ASKUI.cq) { ASKUI.ff = false; setSpeed(RT); askNextRender(); } }
 { const _ss = setSpeed; setSpeed = function (v) { _ss(v); if (v !== ASK_FF && ASKUI.ff) { ASKUI.ff = false; askNextRender(); } }; }
 // 「区画に入る」で問いを始める。古い保存は早い問いを済みにして続きから
 { const _sb = showBriefing; showBriefing = function (force) { const r = _sb(force); const el = document.getElementById('briefing'); if (el && !el.dataset.ask) { el.dataset.ask = '1';
@@ -230,7 +262,7 @@ if (typeof S === 'object' && S && S.briefed && !S.gameOver) { if (!S.ask) { cons
 // 「底にフンが溜まっている」は始めからずっと出続けて意味が無い（魚がいる限り底の汚れは一定）。分離器の汚泥は問いで聞くので、やることから外す
 { const _todo = todoItems; todoItems = function () { const out = _todo(); return S && S.ask ? out.filter(x => !/^底に(フン|食べ残し)が溜まっている/.test(x.t || '')) : out; }; }
 // 決まりの一覧：「記録」の上に出して、やめられるようにする
-const ASK_RULE_NAME = { harvest: ['採れたら植え直す', 'Harvest and replant'], refill: ['給餌器を補充する', 'Top up the feeder'], corpse: ['死んだ魚を回収する', 'Pull out dead fish'], bioret: ['液肥をループに戻す', 'Return digestate'], bioload: ['残渣と排泄物をリアクターへ', 'Load residue and waste'], pests: ['アブラムシを取る', 'Pick aphids'], pollen: ['トマトを揺らして受粉', 'Shake tomatoes'], sludge: ['汚泥を抜いてリアクターへ', 'Drain sludge to the reactor'] };
+const ASK_RULE_NAME = { harvest: ['採れたら植え直す', 'Harvest and replant'], refill: ['給餌器を補充する', 'Top up the feeder'], corpse: ['死んだ魚を回収する', 'Pull out dead fish'], bioret: ['液肥をループに戻す', 'Return digestate'], bioload: ['残渣と排泄物をリアクターへ', 'Load residue and waste'], pests: ['アブラムシを取る', 'Pick aphids'], pollen: ['トマトを揺らして受粉', 'Shake tomatoes'], bag: ['汚泥の袋をリアクターへ', 'Load the sludge bag'], k2stock: ['緩衝剤を倉庫から出す', 'Restock buffer'], feedstock: ['餌を倉庫から出す', 'Restock feed'], sludge: ['汚泥を抜いてリアクターへ', 'Drain sludge to the reactor'] };
 { const _rec = recPane; recPane = function () { const h = _rec(); if (typeof recView !== 'undefined' && recView) return h; const R = S.ask && S.ask.rule ? Object.keys(S.ask.rule) : []; if (!R.length) return h;
   return `<div style="margin:0 0 12px;padding:10px 12px;border:1px solid #2f353a;border-radius:8px"><div style="font-weight:700;font-size:13px;margin-bottom:6px">${L('決まり（乗員が毎回やる）', 'Standing orders (the crew does these)')}</div>` + R.map(id => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:13px">${L(...(ASK_RULE_NAME[id] || [id, id]))}<button class="btn" data-askrule="${id}">${L('やめる', 'Stop')}</button></div>`).join('') + `</div>` + h; }; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-askrule]'); if (!b || !S.ask || !S.ask.rule) return; delete S.ask.rule[b.dataset.askrule]; renderAll(true); save(); });
