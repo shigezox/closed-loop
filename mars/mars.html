@@ -7326,6 +7326,7 @@ function storeLeftText(S, id) { const n = storeCount(S, id), u = STORE_UNIT[id] 
     for (let i = SHOP.length - 1; i >= 0; i--) if (st[SHOP[i].id] == null) SHOP.splice(i, 1);
     for (const it of SHOP) { what.set(it, it.what); it.what = `${it.what || ''}　·　${storeLeftText(S, it.id)}`; }
     let h; try { h = _sh(); } finally { for (const it of SHOP) it.what = what.get(it); SHOP.length = 0; keep.forEach(x => SHOP.push(x)); }
+    h = h.replace(/<span class="pr">[0-9.]+ ?kg<\/span>/g, '').replace(/餌は積み荷で一番重い。/g, '').replace(/Feed is the heaviest item in the payload\./g, '');
     const el = $('shopSub'); if (el) el.textContent = L('隣の倉庫区画。数に限りがある。次の便（SOL 780）まで補充は無い', 'The storeroom next door. What is here is all there is until the ship at sol 780');
     return h; }; }
 // 帳簿のペイロードの行を倉庫に置き換える
