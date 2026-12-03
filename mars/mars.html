@@ -6982,7 +6982,7 @@ function v2Tiles() {
     { id: 'NH3', k: L('アンモニア', 'AMMONIA'), v: C.tan(S).toFixed(2), s: 'mg/L', c: lv(C.tan(S), [0, 0.5], [0, 1]) },
     { id: 'pH', k: 'pH', v: pH(S).toFixed(2), s: L('目標 7.0', 'target 7.0'), c: lv(pH(S), [6.6, 7.4], [6.2, 7.8]) },
     { id: 'P', k: L('リン', 'PHOSPH.'), v: p.toFixed(1), s: 'mg/L', c: p < 1.5 ? 'bad' : p < 3 ? 'warn' : 'good' },
-    { id: 'R', k: L('備蓄', 'RATIONS'), v: days + '', s: L(`便まで ${left}`, `ship in ${left}`), c: days < left * 0.9 ? 'bad' : 'good', t: 'eclss' },
+    { id: 'R', k: L('食料', 'FOOD'), v: days + '', s: L(`便まで ${left}`, `ship in ${left}`), c: days < left * 0.9 ? 'bad' : 'good', t: 'eclss' },
     { id: 'VIT', k: L('ビタミン', 'VITAMINS'), v: V.sev > 0 ? Math.round(V.sev * 100) + '%' : Math.round(V.store) + '', s: V.sev > 0 ? L('壊血病', 'scurvy') : L('ソル分', 'sols'), c: V.sev > 0 ? 'bad' : V.store < 20 ? 'warn' : 'good', t: 'eclss' },
     { id: 'PWR', k: L('電力', 'POWER'), v: u.toFixed(1), s: `/ ${cap.toFixed(0)} kWh`, c: u > cap * 0.9 ? 'bad' : u > cap * 0.7 ? 'warn' : 'good', t: 'eclss' },
     { id: 'W', k: L('体重', 'CREW'), v: (loss > 0.05 ? '−' : '') + loss.toFixed(1), s: 'kg', c: loss > 9 ? 'bad' : loss > 5 ? 'warn' : 'good', t: 'eclss' },
@@ -7272,7 +7272,7 @@ function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, lo
 { const _t = tick; tick = function (S) { if (S && S.mars && S.feederAuto) { S.feederAuto = false; S.feederG = Math.max(0.05, smartMeal(S)); } return _t(S); }; }
 // 6) 壁の計器：日本語では項目名に日本語を添える（水温 TEMP）。下の小さい注記も日本語に
 var BOARD_JA = { 'TEMP': '水温', 'DO': '溶存酸素', 'NH3/NH4': 'アンモニア', 'NO2': '亜硝酸', 'NO3': '硝酸', 'KH': '硬度', 'Fe': '鉄', 'BIOFILTER': 'ろ過菌', 'PO4-P': 'リン',
-  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '備蓄', 'RATION': '配給', 'FARM 7d': '農場 7日' };
+  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '食料', 'RATION': '配給', 'FARM 7d': '農場 7日' };
 var BOARD_SUB_JA = [[/^tilapia (\d+)-(\d+)$/, '適温 $1〜$2'], [/^set /, '設定 '], [/^sat /, '飽和 '], [/^LOW · crops$/, '少ない・作物が困る'], [/^HIGH · fish$/, '多い・魚が困る'], [/^panels · camera$/, 'パネル・カメラ'],
   [/^sorties \/ CO2 cart$/, '酸素 / CO2カートリッジ'], [/^auto-stretched$/, '自動で絞る'], [/^of 10,000 kcal$/, '1日10,000kcalのうち'], [/^resupply T-(\d+)$/, '補給便まで $1'], [/^kWh · solar (\d+) %$/, 'kWh・太陽光 $1%'], [/^reserve (\d+) L$/, '予備 $1 L'], [/^O2 /, '酸素 '], [/^RH (\d+) %$/, '湿度 $1%']];
 var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
@@ -7284,6 +7284,15 @@ var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
 
 // 初めての起動：ui.js が作った最初の状態は火星の手直し前なので、作り直す（ラックは空・最初の記録も火星の文）
 if (typeof S === 'object' && S && !S.briefed && !S.gameOver && S.t < 90 * 24 + 9) S = newGame();
+// メニューが画面からはみ出さないように：開いた後と中身が変わった後に、画面の内側へ寄せ直す（閉じた直後は幅0で測られて寄せが効かなかった）
+function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.display === 'none') return; const vw = innerWidth, vh = innerHeight;
+  m.style.maxHeight = (vh - 16) + 'px'; m.style.overflowY = 'auto'; m.style.maxWidth = (vw - 16) + 'px';
+  const r = m.getBoundingClientRect(); let x = r.left, y = r.top;
+  if (r.right > vw - 8) x = vw - 8 - r.width; if (x < 8) x = 8; if (r.bottom > vh - 8) y = vh - 8 - r.height; if (y < 8) y = 8;
+  if (x !== r.left) m.style.left = x + 'px'; if (y !== r.top) m.style.top = y + 'px'; }
+{ const _sm = sceneMenu; sceneMenu = function (title, items, q) { const r = _sm(title, items, q); smenuClamp(); requestAnimationFrame(smenuClamp); return r; }; }
+addEventListener('resize', smenuClamp);
+setInterval(smenuClamp, 250);
 
 // ===== 地球からの通信も、乗員のメッセージと同じ枠でポップアップする。顔は地球の支援チームの CAPCOM（marsui2.js）。押すと通信の欄が開く =====
 const EARTH_ICON = ['....##......', '...#..#.....', '..#....#....', '.#......#...', '#........#..', '.#......#...', '..#....#.#..', '...#..#...#.', '....##.....#', '.....#......', '.....#......', '....###.....', '...#####....', '............'];
@@ -7337,6 +7346,33 @@ function storeLeftText(S, id) { const n = storeCount(S, id), u = STORE_UNIT[id] 
 // 古い保存にも倉庫を
 if (typeof S === 'object' && S && S.mars) storeOf(S);
 { const _new = newGame; newGame = function () { const s = _new(); s.store = Object.assign({}, MARS_STORE); return s; }; }
+// ===== 食料をひとつの数字に：地球の保存食（備蓄）＋貯蔵の芋と魚 =====
+// 生の葉物・トマトは数えない（すぐ傷む）。食べる順は今まで通り：生 → 貯蔵（少しずつ）→ 足りない分を保存食から
+function foodDaysLeft(S) { const F = foodState(S); return Math.floor((F.stock + (F.store || 0)) / (MARS_ECON.crew * FOOD.kcalPerDay)); }
+foodSol = function (S) { // marsfood.js の foodSol と同じ計算。違いは配給率（F.ration）を保存食＋貯蔵の合計で出すことと、文言だけ
+  const F = foodState(S), crew = MARS_ECON.crew, need = crew * FOOD.kcalPerDay, sol = solOf(S); if (F.lastSol === sol) return; F.lastSol = sol;
+  const solsLeft = Math.max(1, Math.ceil((S.nextShip - S.t) / 24));
+  const fresh = Math.min(F.pantry, need * 0.6), keep = Math.min(F.store || 0, Math.max(0, Math.min(need * 0.35, need * 0.6 - fresh, Math.max(need * 0.06, (F.store || 0) / 20)))), farmEat = fresh + keep;
+  const plan = Math.min(need, (F.stock + (F.store || 0)) / solsLeft);   // 生を除いた1ソルの食べられる量（保存食＋貯蔵を便まで持たせる）
+  const ration = Math.min(F.stock, Math.max(0, Math.min(Math.min(need, F.stock / solsLeft), need - farmEat))); // 保存食は便まで均等に（前と同じ）。貯蔵はその上に食べる
+  const intake = farmEat + ration;
+  F.stock -= ration; F.pantry = Math.max(0, (F.pantry - fresh) * FOOD.spoil); F.store = Math.max(0, (F.store || 0) - keep) * 0.999; F.deficit += Math.max(0, need - intake);
+  F.ration = plan / need; F.hist.push(farmEat); if (F.hist.length > 7) F.hist.shift(); F.farmPct = F.hist.reduce((a, b) => a + b, 0) / F.hist.length / need;
+  F.eatFarm = (F.eatFarm || 0) + farmEat; F.eatRation = (F.eatRation || 0) + ration;
+  const loss = F.deficit / FOOD.fatKcalPerKg / crew;
+  if (loss > FOOD.loseLimit && !F.collapsed) { F.collapsed = true; addLog(S, L(`乗員の体重が平均${loss.toFixed(0)}kg落ち、作業ができなくなりました。農場は止まります。`, `The crew have lost ${loss.toFixed(0)} kg on average and can no longer work. The farm stops.`), 'bad'); }
+  else if (loss > FOOD.loseWarn && !F.warned) { F.warned = true; addLog(S, L(`配給を絞り続けた結果、乗員の体重が平均${loss.toFixed(1)}kg落ちています。農場からの供給が足りません。`, `Rations have been cut so long that the crew are down ${loss.toFixed(1)} kg on average. The farm isn't supplying enough.`), 'warn'); }
+  if (F.ration < 0.85 && !F.rationWarned) { F.rationWarned = true; addLog(S, L(`食料を次の便まで持たせるため、配給が${Math.round(F.ration * 100)}%に絞られました。差を農場で埋めてください。`, `To make the food last to the ship, rations are cut to ${Math.round(F.ration * 100)}%. Close the gap with the farm.`), 'warn'); }
+  if (S.t >= S.nextShip - 24 && !F.success) { F.success = true; addLog(S, L(`補給便が到着。26か月を回しきりました。乗員の体重変化 平均${(-loss).toFixed(1)}kg。農場が食卓を支えた割合 ${Math.round((F.eatFarm || 0) / Math.max(1, (F.eatFarm || 0) + (F.eatRation || 0)) * 100)}%。`, `The resupply ship is here. You kept it running for 26 months. Crew weight change ${(-loss).toFixed(1)} kg on average. The farm supplied ${Math.round((F.eatFarm || 0) / Math.max(1, (F.eatFarm || 0) + (F.eatRation || 0)) * 100)}% of the table.`), 'info'); }
+};
+{ const _r = renderAll; renderAll = function (force) { _r(force); if (!S || !S.mars) return; const F = foodState(S), need = MARS_ECON.crew * FOOD.kcalPerDay, days = foodDaysLeft(S), left = Math.max(0, Math.ceil((S.nextShip - S.t) / 24));
+    const a = Math.floor(F.stock / need), b = Math.floor((F.store || 0) / need), m = $('money');
+    if (m) { m.textContent = L(`食料 ${days}ソル分`, `FOOD ${days} sol`); m.title = L(`保存食 ${a}ソル分＋貯蔵（芋・魚）${b}ソル分。次の便まで${left}ソル。`, `Rations ${a} sol + stored potatoes and fish ${b} sol. Ship in ${left} sol.`); } }; }
+// 芋と魚は「倉庫へ」：記録の文と、食料が何ソル分増えたか
+{ const _h = harvest; harvest = function (S, i) { const sp = S.plants[i] && S.plants[i].sp, s0 = foodState(S).store || 0; const r = _h(S, i); if (r || sp !== 'potato' || !S.log[0]) return r;
+    const add = ((foodState(S).store || 0) - s0) / (MARS_ECON.crew * FOOD.kcalPerDay); S.log[0].msg = L(`ジャガイモを倉庫へ（食料 +${add.toFixed(1)}ソル分）`, `Potatoes into the store (food +${add.toFixed(1)} sol)`); return r; }; }
+{ const _fin = finPane; finPane = function () { const h = _fin(); if (!S.mars) return h; const F = foodState(S), need = MARS_ECON.crew * FOOD.kcalPerDay;
+    return h.replace('<p class="fine">', `<p class="fine">${L(`食料 ${foodDaysLeft(S)}ソル分 ＝ 地球の保存食 ${Math.floor(F.stock / need)}ソル分 ＋ 貯蔵の芋と魚 ${((F.store || 0) / need).toFixed(1)}ソル分（生の葉物は数えない）。`, `Food ${foodDaysLeft(S)} sol = Earth rations ${Math.floor(F.stock / need)} sol + stored potatoes and fish ${((F.store || 0) / need).toFixed(1)} sol (fresh greens not counted).`)}</p><p class="fine">`); }; }
 
 // ===== 選んで進む（docs/DECISIONS.md）=====
 // 問いが届く → 実時間に落ちる → 選ぶとその場で作業が済む。何も無い日は「次のメッセージまで進む」で飛ばす。

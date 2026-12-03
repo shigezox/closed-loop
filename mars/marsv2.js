@@ -115,7 +115,7 @@ function v2Tiles() {
     { id: 'NH3', k: L('アンモニア', 'AMMONIA'), v: C.tan(S).toFixed(2), s: 'mg/L', c: lv(C.tan(S), [0, 0.5], [0, 1]) },
     { id: 'pH', k: 'pH', v: pH(S).toFixed(2), s: L('目標 7.0', 'target 7.0'), c: lv(pH(S), [6.6, 7.4], [6.2, 7.8]) },
     { id: 'P', k: L('リン', 'PHOSPH.'), v: p.toFixed(1), s: 'mg/L', c: p < 1.5 ? 'bad' : p < 3 ? 'warn' : 'good' },
-    { id: 'R', k: L('備蓄', 'RATIONS'), v: days + '', s: L(`便まで ${left}`, `ship in ${left}`), c: days < left * 0.9 ? 'bad' : 'good', t: 'eclss' },
+    { id: 'R', k: L('食料', 'FOOD'), v: days + '', s: L(`便まで ${left}`, `ship in ${left}`), c: days < left * 0.9 ? 'bad' : 'good', t: 'eclss' },
     { id: 'VIT', k: L('ビタミン', 'VITAMINS'), v: V.sev > 0 ? Math.round(V.sev * 100) + '%' : Math.round(V.store) + '', s: V.sev > 0 ? L('壊血病', 'scurvy') : L('ソル分', 'sols'), c: V.sev > 0 ? 'bad' : V.store < 20 ? 'warn' : 'good', t: 'eclss' },
     { id: 'PWR', k: L('電力', 'POWER'), v: u.toFixed(1), s: `/ ${cap.toFixed(0)} kWh`, c: u > cap * 0.9 ? 'bad' : u > cap * 0.7 ? 'warn' : 'good', t: 'eclss' },
     { id: 'W', k: L('体重', 'CREW'), v: (loss > 0.05 ? '−' : '') + loss.toFixed(1), s: 'kg', c: loss > 9 ? 'bad' : loss > 5 ? 'warn' : 'good', t: 'eclss' },

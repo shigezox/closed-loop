@@ -39,7 +39,7 @@ function capcomDraw(g, talk, mood, look, blink) { faceDraw(g, CAPCOM, { mood, lo
 { const _t = tick; tick = function (S) { if (S && S.mars && S.feederAuto) { S.feederAuto = false; S.feederG = Math.max(0.05, smartMeal(S)); } return _t(S); }; }
 // 6) 壁の計器：日本語では項目名に日本語を添える（水温 TEMP）。下の小さい注記も日本語に
 var BOARD_JA = { 'TEMP': '水温', 'DO': '溶存酸素', 'NH3/NH4': 'アンモニア', 'NO2': '亜硝酸', 'NO3': '硝酸', 'KH': '硬度', 'Fe': '鉄', 'BIOFILTER': 'ろ過菌', 'PO4-P': 'リン',
-  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '備蓄', 'RATION': '配給', 'FARM 7d': '農場 7日' };
+  'CABIN': '気圧', 'CO2': '二酸化炭素', 'PWR TODAY': '今日の電力', 'DUST': '砂塵', 'EVA O2': '船外活動', 'H2O LOOP': '水の循環', 'RATIONS': '食料', 'RATION': '配給', 'FARM 7d': '農場 7日' };
 var BOARD_SUB_JA = [[/^tilapia (\d+)-(\d+)$/, '適温 $1〜$2'], [/^set /, '設定 '], [/^sat /, '飽和 '], [/^LOW · crops$/, '少ない・作物が困る'], [/^HIGH · fish$/, '多い・魚が困る'], [/^panels · camera$/, 'パネル・カメラ'],
   [/^sorties \/ CO2 cart$/, '酸素 / CO2カートリッジ'], [/^auto-stretched$/, '自動で絞る'], [/^of 10,000 kcal$/, '1日10,000kcalのうち'], [/^resupply T-(\d+)$/, '補給便まで $1'], [/^kWh · solar (\d+) %$/, 'kWh・太陽光 $1%'], [/^reserve (\d+) L$/, '予備 $1 L'], [/^O2 /, '酸素 '], [/^RH (\d+) %$/, '湿度 $1%']];
 var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
@@ -51,3 +51,12 @@ var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
 
 // 初めての起動：ui.js が作った最初の状態は火星の手直し前なので、作り直す（ラックは空・最初の記録も火星の文）
 if (typeof S === 'object' && S && !S.briefed && !S.gameOver && S.t < 90 * 24 + 9) S = newGame();
+// メニューが画面からはみ出さないように：開いた後と中身が変わった後に、画面の内側へ寄せ直す（閉じた直後は幅0で測られて寄せが効かなかった）
+function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.display === 'none') return; const vw = innerWidth, vh = innerHeight;
+  m.style.maxHeight = (vh - 16) + 'px'; m.style.overflowY = 'auto'; m.style.maxWidth = (vw - 16) + 'px';
+  const r = m.getBoundingClientRect(); let x = r.left, y = r.top;
+  if (r.right > vw - 8) x = vw - 8 - r.width; if (x < 8) x = 8; if (r.bottom > vh - 8) y = vh - 8 - r.height; if (y < 8) y = 8;
+  if (x !== r.left) m.style.left = x + 'px'; if (y !== r.top) m.style.top = y + 'px'; }
+{ const _sm = sceneMenu; sceneMenu = function (title, items, q) { const r = _sm(title, items, q); smenuClamp(); requestAnimationFrame(smenuClamp); return r; }; }
+addEventListener('resize', smenuClamp);
+setInterval(smenuClamp, 250);
