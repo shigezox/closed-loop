@@ -48,3 +48,6 @@ var BOARD_V_JA = { 'IDLE': '待機', 'GROWING': '育成中', 'STOP': '停止' };
 { const _n = newGame; newGame = function () { const S = _n(); if (S && S.plants) S.plants = S.plants.map(() => null); if (S.log) for (const l of S.log) if (l.msg && /^SOL 1[。.] ?(農業区画|Farm module)/.test(l.msg)) l.msg = L('SOL 1。農業区画の立ち上げ。300Lの循環タンク（RAS）にティラピアの稚魚40匹。NFTラック4台はまだ空。次の補給便は SOL 780。', 'SOL 1. Farm module startup. 40 tilapia fry in the 300 L recirculating tank (RAS). The four NFT racks are still empty. Next resupply lands on SOL 780.'); return S; }; }
 // 8) 給餌器に補充すると、在庫が減ったのを「手で撒いた」と見なして、餌が水に落ちる絵が出ていた。補充の分は撒いた扱いにしない
 { const _rf = refillFeeder; refillFeeder = function (S, quiet) { const r = _rf(S, quiet); try { lastFeedInv = S.inv.feed; } catch (e) {} return r; }; }
+
+// 初めての起動：ui.js が作った最初の状態は火星の手直し前なので、作り直す（ラックは空・最初の記録も火星の文）
+if (typeof S === 'object' && S && !S.briefed && !S.gameOver && S.t < 90 * 24 + 9) S = newGame();
