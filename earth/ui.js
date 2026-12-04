@@ -219,6 +219,7 @@ function bind() {
         } catch (err) { toast('コードを読めませんでした。最初から最後まで全部貼ってください。'); }
       },
     };
+    if (!A[a] && typeof EXTRA_A === 'object' && EXTRA_A[a]) { EXTRA_A[a](i, id); renderAll(true); save(); return; }
     const head = S.log[0], money = S.money;
     if (A[a]) A[a]();
     const changed = S.log[0] !== head || S.money !== money;
@@ -925,12 +926,14 @@ function shopItemHtml(it) {
     else if (it.tank && S.cap >= it.tank) right = `<span class="owned">引越し済み</span>`;
     else if (it.soon) right = `<span class="owned">準備中</span>`;
     else if (it.bed && S.bedExp >= maxBedExp(S)) right = `<span class="owned">置き場所なし</span>`;
+    else if (it.cover && coverN(S) >= 3) right = `<span class="owned">3本入っている</span>`;
+    else if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) right = `<span class="owned">${shellMax(S)}袋入っている</span>`;
     else if (it.channel && S.channels[it.channel]) right = S.channel === it.channel ? `<span class="owned">利用中</span>` : `<button class="btn" data-a="channel" data-id="${it.channel}">切り替え</button>`;
     else {
       const lack = S.money < it.price || (it.needRep && S.rep < it.needRep);
       right = `<span class="pr">${it.price ? yen(it.price) : '無料'}</span><button class="btn" data-a="buy" data-id="${it.id}" ${lack ? 'disabled' : ''}>${it.channel ? '契約' : '買う'}</button>`;
     }
-    const inv = it.inv ? `・在庫 ${(+S.inv[it.inv[0]]).toFixed(it.inv[0] === 'fe' ? 1 : 0)}${it.feedFe ? `（うち鉄入り ${Math.round(S.inv.feedFe || 0)}g）` : ''}` : it.nails ? `・沈めている ${S.nails || 0}握り` : '';
+    const inv = it.inv ? `・在庫 ${(+S.inv[it.inv[0]]).toFixed(it.inv[0] === 'fe' ? 1 : 0)}${it.feedFe ? `（うち鉄入り ${Math.round(S.inv.feedFe || 0)}g）` : ''}` : it.nails ? `・沈めている ${S.nails || 0}握り` : it.cover ? `・入っている ${coverN(S)}本` : it.plant ? `・入っている ${plantN(S)[it.plant]}` : it.shell ? `・入っている ${Math.ceil((S.shell || 0) / 1000)}袋` : '';
     const pred = it.predator && S.predator ? `・活動中 あと${Math.ceil(S.predator / 24)}日` : '';
     const fi = it.fish ? fishCard(it.sp || 'goldfish') : '';
     return `<div class="item">${icon(SHOP_ICON[it.id])}<div class="tx"><b>${it.name}</b><div class="w">${it.what}${inv}${pred}${it.note ? '　' + it.note : ''}${it.needRep ? `（評判${it.needRep}以上）` : ''}</div>${fi}</div>${right}</div>`;
@@ -1075,6 +1078,19 @@ function goals() {
 const cv = $('cv'), ctx = cv.getContext('2d');
 const fishAnim = {};
 function helperNext(S) { const d = Math.floor(S.t / 24) % 7, n = helperDays(S); if (d < n) return S.t % 24 < 10 ? '今日10時に来る' : '今日は来た'; return `次は${7 - d}日後`; }
+function shellNet(sx, sy, k, seed) { // 赤いラッセル網の袋。中に白いカキ殻、上で口を縛る
+  const cx = sx + 20, cy = sy + 7, rx = 21, ry = 11 * (0.55 + 0.45 * k), top = cy - ry;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(cx + 2, cy + ry - 1, rx, 3, 0, 0, 7); ctx.fill();
+  const bag = () => { ctx.beginPath(); ctx.moveTo(cx - 3, top - 4); ctx.bezierCurveTo(cx - rx - 2, top, cx - rx - 4, cy + ry, cx, cy + ry); ctx.bezierCurveTo(cx + rx + 4, cy + ry, cx + rx + 2, top, cx + 3, top - 4); ctx.closePath(); };
+  ctx.save(); bag(); ctx.clip();
+  for (let i = 0; i < 16 * k + 4; i++) { const r = (i * 0.618 + seed * 0.37) % 1, q = (i * 0.382 + seed * 0.21) % 1; ctx.fillStyle = i % 3 ? '#e8e4da' : i % 2 ? '#c9c2b4' : '#b8ad99'; ctx.beginPath(); ctx.ellipse(cx - rx + 4 + r * (rx * 2 - 8), top + 2 + q * (ry * 2 - 2), 4.5, 2.6, i * 1.3, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,110,95,.5)'; ctx.lineWidth = 0.5; ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(205,60,45,.85)'; ctx.lineWidth = 0.8; const st = 5.5; // ひし形の網目（左右の斜め糸を少したるませる）
+  for (let d = -40; d <= 40; d += st) { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d + (yy - cy) * 0.9 + Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+    ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d - (yy - cy) * 0.9 - Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(190,55,40,.95)'; ctx.lineWidth = 1.1; bag(); ctx.stroke();
+  ctx.fillStyle = '#c23a2c'; ctx.fillRect(cx - 3, top - 7, 6, 4); ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, top - 7); ctx.quadraticCurveTo(cx + 5, top - 12, cx + 8, top - 9); ctx.stroke(); // 縛った口
+}
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 const feederFx = { t0: -9, n: 0, left: 0 };
@@ -1430,7 +1446,7 @@ function drawTank(time) {
     ctx.fillStyle = '#4b585f'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-2, 0, 4, 11); } ctx.restore();
   }
   // ウィローモス付きの流木（3本）
-  if (S.eq.cover) drawDriftwood(x, y, w, h, time);
+  drawDeco(x, y, w, h, time); // 流木・カキ殻・水草（好きな場所に置ける）
   // 鉄釘と錆
   if (S.nails > 0) {
     for (let i = 0; i < S.nails * 5; i++) { ctx.strokeStyle = i % 2 ? '#6b6b70' : '#8a5a3a'; ctx.lineWidth = 1.6; ctx.beginPath(); const nx = x + 190 + (i * 11 % 40), ny = y + h - 13 + (i % 3); ctx.moveTo(nx, ny); ctx.lineTo(nx + 10, ny - 1.5); ctx.stroke(); }
@@ -1727,13 +1743,6 @@ function drawTank(time) {
     const ux = x + w - 110, uy = y + h - 40;
     ctx.fillStyle = '#d9dee0'; ctx.fillRect(ux, uy, 40, 12); ctx.fillStyle = S.outage ? '#555' : '#b98cff'; ctx.fillRect(ux + 5, uy + 3, 30, 6);
     if (!S.outage) { const ug = ctx.createRadialGradient(ux + 20, uy + 6, 2, ux + 20, uy + 6, 30); ug.addColorStop(0, 'rgba(170,120,255,.35)'); ug.addColorStop(1, 'rgba(170,120,255,0)'); ctx.fillStyle = ug; ctx.fillRect(ux - 12, uy - 24, 64, 60); }
-  }
-  // カキ殻のネット（左奥のすみ）
-  if (S.shell > 0) {
-    const sx = x + 34, sy = y + h - 30, k = Math.min(1, S.shell / 1000);
-    ctx.fillStyle = 'rgba(200,90,60,.35)'; ctx.beginPath(); ctx.ellipse(sx + 20, sy + 6, 24, 13 * (0.5 + 0.5 * k), 0, 0, 7); ctx.fill();
-    for (let i = 0; i < 14 * k + 3; i++) { ctx.fillStyle = i % 3 ? '#e8e4da' : '#c9c2b4'; ctx.beginPath(); ctx.ellipse(sx + 6 + (i * 7.3 % 30), sy + 2 + (i * 3.7 % 10), 5, 3, i, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = 'rgba(200,70,50,.7)'; ctx.lineWidth = 0.7; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(sx - 2 + i * 8, sy - 4); ctx.lineTo(sx + 6 + i * 8, sy + 18); ctx.stroke(); }
   }
   // pHコントローラーのセンサー
   if (S.eq.phctl) { ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 64, y - 30); ctx.lineTo(x + 64, y + 60); ctx.stroke(); ctx.fillStyle = '#2f3a40'; ctx.fillRect(x + 50, y - 44, 30, 16); ctx.fillStyle = '#bfe6c8'; ctx.font = '600 9px ui-monospace,monospace'; ctx.fillText(pH(S).toFixed(1), x + 55, y - 32); }

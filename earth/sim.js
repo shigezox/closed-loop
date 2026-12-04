@@ -96,6 +96,8 @@ const ALLOWANCE = 15000; // 毎月1日の小遣い（円）
 const WAGE = 1350;       // アルバイトの時給（円）。来てもらった時間ぶん払う（最低1時間）
 function helperDays(S) { return Math.max(1, Math.min(5, S.helperDays || 3)); }
 function helperWorksToday(S) { return S.eq.helper && !S.helperOff && (Math.floor(S.t / 24) % 7) < helperDays(S); } // 週の初めから n 日が出勤日
+function coverN(S) { return S.coverN != null ? S.coverN : (S.eq && S.eq.cover ? 3 : 0); } // 流木の本数（前の保存で持っていたら3本）
+function shellMax(S) { return Math.max(1, Math.round(S.cap / 40)); }
 function payWage(S, hours) { const y = Math.round(WAGE * hours); S.money -= y; ledger(S, 'wage', -y); S.stats.wages = (S.stats.wages || 0) + y; S.stats.wageHours = (S.stats.wageHours || 0) + hours; return y; }
 const LEDGER = {
   in: { veg: '野菜の売上', fish: '魚の売上', allow: '毎月の小遣い', other: 'その他の収入' },
@@ -398,13 +400,13 @@ function tick(S) {
       ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
-      bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (S.eq.cover ? 0.6 : 1) : 0,
+      bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
     let dmg = 0;
     f.cause = f.cause || {};
     for (const k in d) { dmg += d[k]; f.cause[k] = (f.cause[k] || 0) * 0.97 + d[k]; }
     if (f.sp === 'goldfish' && bullies > 0) {
-      f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (S.eq.cover ? 0.6 : 1));
+      f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
     f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 ? 0 : 0.12));          // 飢えている間は回復しない
     if (f.hp <= 0) {
@@ -565,7 +567,7 @@ function breeding(S) {
   // 口に入る大きさの稚魚は、大きい魚に食べられる（隠れ家があると減る）
   const preds = S.fish.filter(f => !f.dead && f.w >= 30).length;
   if (preds) {
-    const p = Math.min(0.5, 0.05 * preds) * (S.eq.cover ? 0.35 : 1);
+    const p = Math.min(0.5, 0.05 * preds) * (1 - 0.65 * coverEff(S) / 3);
     let n = 0;
     S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < p) { n++; return false; } return true; });
     if (n) { S.stats.eatenFry = (S.stats.eatenFry || 0) + n; addLog(S, `大きい魚に稚魚が${n}匹食べられました。`, 'warn'); }
@@ -971,7 +973,7 @@ const SHOP = [
   { id: 'siphon', cat: '機材', name: '水作 プロホース エクストラ M', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
   { id: 'timer', cat: '機材', name: 'パナソニック 24時間ダイヤルタイマー WH3301', what: 'コンセントタイマー', price: 1480, eq: 'timer', note: 'LEDの点灯を「何時から何時まで」にできる。無いと入／切だけで、入は24時間つけっぱなし（電気代が倍、実の成る作物は暗い時間が無いと弱る）。' },
   { id: 'led', cat: '機材', name: 'Mars Hydro TS 600', what: 'LED植物育成ライト（100W）', price: 12800, eq: 'led', note: 'タイマーが無ければ入／切のみ（入は24時間）。冬でもレタスが育つ。電気代は月¥1,300ほど。' },
-  { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。' },
+  { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。水40Lに1袋が目安（置ける数は水槽の大きさまで）。' },
   { id: 'phctl', cat: '機材', name: 'pHコントローラー＋定量ポンプ', what: 'pHを自動で保つ', price: 34800, eq: 'phctl', note: 'pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。' },
   { id: 'phmeter', cat: '機材', name: 'ハンナ pHチェッカー HI98103', what: 'デジタルpH計', price: 6900, eq: 'phmeter', note: 'pHをいつでも0.1刻みで表示。' },
   { id: 'feeder', cat: '機材', name: 'エーハイム オートフィーダー', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
@@ -979,7 +981,9 @@ const SHOP = [
   { id: 'ato', cat: '機材', name: '自動給水（フロートバルブ＋水道直結ホース）', what: '足し水を自動で', price: 2980, eq: 'ato', note: '水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。' },
   { id: 'shade', cat: '機材', name: '水槽用 遮光シート（黒）', what: '水槽に光を当てない', price: 600, eq: 'shade', note: '側面に貼って窓の光をさえぎる。アオコ（緑の水）を防ぐ基本の対策。' },
   { id: 'uv', cat: '機材', name: 'UV殺菌灯（水槽用・9W）', what: 'アオコと白濁を減らす', price: 8800, eq: 'uv', note: 'ポンプの水を紫外線ランプに通して、漂う植物プランクトンや細菌を減らす。電気9W。' },
-  { id: 'cover', cat: '機材', name: 'ウィローモス（流木に活着）', what: '隠れ家になる水草', price: 1200, eq: 'cover', note: '稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。' },
+  { id: 'vallis', cat: '機材', name: 'バリスネリア（1束）', what: '細長い葉の水草', price: 500, plant: 'vallis', note: '砂利に植える。飾りだが、魚の隠れ家にも少しなる。押したままずらすと好きな場所へ。' },
+  { id: 'anubias', cat: '機材', name: 'アヌビアス・ナナ（1株）', what: '丸い葉の水草', price: 700, plant: 'anubias', note: '流木や石の上に置ける丈夫な水草。飾りだが、魚の隠れ家にも少しなる。' },
+  { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
@@ -1020,6 +1024,9 @@ function buy(S, id) {
   if (it.nails && (S.nails || 0) >= 3) return 'これ以上入れても錆びるだけです。';
   if (it.stone && !S.eq.air) return '先にエアポンプが要ります。';
   if (it.stone && airStones(S) >= 3) return 'エアストーンは3個までです（それ以上はポンプの空気が足りません）。';
+  if (it.plant && plantN(S)[it.plant] >= 4) return 'これ以上は植える場所がありません（4つまで）。';
+  if (it.cover && coverN(S) >= 3) return '流木はもう3本入っています。これ以上は泳ぐ場所が減ります。';
+  if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) return `カキ殻はもう${shellMax(S)}袋入っています（この水槽の目安）。溶けて減ったら足しましょう。`;
   if (it.bed && S.bedExp >= maxBedExp(S)) return 'これ以上ベッドを置けません。大きい水槽にすると増やせます。';
   if (it.tank && S.cap >= it.tank) return 'もう引越し済みです。';
   if (it.channel && S.channels[it.channel]) { S.channel = it.channel; return null; }
@@ -1037,6 +1044,8 @@ function buy(S, id) {
   if (it.feedFe) S.inv.feedFe = (S.inv.feedFe || 0) + it.feedFe;
   if (it.nails) placeNails(S);
   if (it.shell) S.shell = (S.shell || 0) + it.shell;
+  if (it.cover) { S.coverN = coverN(S) + 1; S.eq.cover = true; }
+  if (it.plant) plantN(S)[it.plant]++;
   if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp === 'tilapia' ? mkFish(2.5 + rnd(S), 'tilapia', it.sex) : mkFish(4.5 + rnd(S) * 1.5));
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }

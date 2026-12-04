@@ -393,7 +393,8 @@ function drawBed(b, time) {
   const B = BEDS[b];
   const y = B.y, h = 48;
   if (b > 0) { // 棚のベッド：右端から戻り管で水槽へ。左端は給水の立ち上がり管（床を這うホースからポンプの水が来る）
-    ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(B.x + B.w, y + 20); ctx.lineTo(340, y + 20 > 440 ? 430 : y + 20); ctx.stroke();
+    ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(B.x + B.w, y + 20); ctx.lineTo(TANK_RECT.x + 6, y + 20 > 440 ? 430 : y + 20); ctx.stroke();
+    ctx.strokeStyle = '#1f2529'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(B.x - 10, 440); ctx.lineTo(TANK_RECT.x + 8, 440); ctx.stroke(); // 床を這う給水ホース（水槽の下からポンプへ）
     ctx.strokeStyle = '#1f2529'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(B.x - 10, 440); ctx.lineTo(B.x - 10, y - 10); ctx.lineTo(B.x + 10, y - 10); ctx.lineTo(B.x + 10, y - 2); ctx.stroke(); ctx.lineCap = 'butt';
     if (pumpRunning(S)) {
       ctx.fillStyle = 'rgba(170,225,245,.85)'; const L1 = 440 - (y - 10), L2 = 20;
@@ -990,9 +991,11 @@ function woodKnot(g, x, y, r) {
   g.strokeStyle = 'rgba(150,110,70,.5)'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(x, y, r * 1.5, r * 1.05, 0.3, 0, 7); g.stroke();
   g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x + r * 0.2, y + r * 0.1, r * 0.45, r * 0.3, 0.3, 0, 7); g.fill();
 }
-function drawDriftwood(x, y, w, h, time) {
+function drawDriftwood(x, y, w, h, time, n) {
   const kx = w / 440; // 120cm水槽を基準に、狭い水槽では流木も小さく（配置は同じ）
   ctx.save(); ctx.translate(x, y + h); ctx.scale(kx, kx); ctx.translate(-x, -(y + h));
+  const lim = (n || 3) >= 3 ? 440 : n === 2 ? 320 : 220; // 1本目＝寝た幹、2本目＝細い枝、3本目＝切り株
+  ctx.beginPath(); ctx.rect(x - 20, y + h - 260, lim + 20, 280); ctx.clip();
   drawDriftwoodAt(x, y + h - 190, 440, 190, time);
   ctx.restore();
 }

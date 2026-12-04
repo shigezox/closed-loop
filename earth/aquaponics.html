@@ -476,6 +476,8 @@ const ALLOWANCE = 15000; // 毎月1日の小遣い（円）
 const WAGE = 1350;       // アルバイトの時給（円）。来てもらった時間ぶん払う（最低1時間）
 function helperDays(S) { return Math.max(1, Math.min(5, S.helperDays || 3)); }
 function helperWorksToday(S) { return S.eq.helper && !S.helperOff && (Math.floor(S.t / 24) % 7) < helperDays(S); } // 週の初めから n 日が出勤日
+function coverN(S) { return S.coverN != null ? S.coverN : (S.eq && S.eq.cover ? 3 : 0); } // 流木の本数（前の保存で持っていたら3本）
+function shellMax(S) { return Math.max(1, Math.round(S.cap / 40)); }
 function payWage(S, hours) { const y = Math.round(WAGE * hours); S.money -= y; ledger(S, 'wage', -y); S.stats.wages = (S.stats.wages || 0) + y; S.stats.wageHours = (S.stats.wageHours || 0) + hours; return y; }
 const LEDGER = {
   in: { veg: '野菜の売上', fish: '魚の売上', allow: '毎月の小遣い', other: 'その他の収入' },
@@ -778,13 +780,13 @@ function tick(S) {
       ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
-      bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (S.eq.cover ? 0.6 : 1) : 0,
+      bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
     let dmg = 0;
     f.cause = f.cause || {};
     for (const k in d) { dmg += d[k]; f.cause[k] = (f.cause[k] || 0) * 0.97 + d[k]; }
     if (f.sp === 'goldfish' && bullies > 0) {
-      f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (S.eq.cover ? 0.6 : 1));
+      f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
     f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 ? 0 : 0.12));          // 飢えている間は回復しない
     if (f.hp <= 0) {
@@ -945,7 +947,7 @@ function breeding(S) {
   // 口に入る大きさの稚魚は、大きい魚に食べられる（隠れ家があると減る）
   const preds = S.fish.filter(f => !f.dead && f.w >= 30).length;
   if (preds) {
-    const p = Math.min(0.5, 0.05 * preds) * (S.eq.cover ? 0.35 : 1);
+    const p = Math.min(0.5, 0.05 * preds) * (1 - 0.65 * coverEff(S) / 3);
     let n = 0;
     S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < p) { n++; return false; } return true; });
     if (n) { S.stats.eatenFry = (S.stats.eatenFry || 0) + n; addLog(S, `大きい魚に稚魚が${n}匹食べられました。`, 'warn'); }
@@ -1351,7 +1353,7 @@ const SHOP = [
   { id: 'siphon', cat: '機材', name: '水作 プロホース エクストラ M', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
   { id: 'timer', cat: '機材', name: 'パナソニック 24時間ダイヤルタイマー WH3301', what: 'コンセントタイマー', price: 1480, eq: 'timer', note: 'LEDの点灯を「何時から何時まで」にできる。無いと入／切だけで、入は24時間つけっぱなし（電気代が倍、実の成る作物は暗い時間が無いと弱る）。' },
   { id: 'led', cat: '機材', name: 'Mars Hydro TS 600', what: 'LED植物育成ライト（100W）', price: 12800, eq: 'led', note: 'タイマーが無ければ入／切のみ（入は24時間）。冬でもレタスが育つ。電気代は月¥1,300ほど。' },
-  { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。' },
+  { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。水40Lに1袋が目安（置ける数は水槽の大きさまで）。' },
   { id: 'phctl', cat: '機材', name: 'pHコントローラー＋定量ポンプ', what: 'pHを自動で保つ', price: 34800, eq: 'phctl', note: 'pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。' },
   { id: 'phmeter', cat: '機材', name: 'ハンナ pHチェッカー HI98103', what: 'デジタルpH計', price: 6900, eq: 'phmeter', note: 'pHをいつでも0.1刻みで表示。' },
   { id: 'feeder', cat: '機材', name: 'エーハイム オートフィーダー', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
@@ -1359,7 +1361,9 @@ const SHOP = [
   { id: 'ato', cat: '機材', name: '自動給水（フロートバルブ＋水道直結ホース）', what: '足し水を自動で', price: 2980, eq: 'ato', note: '水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。' },
   { id: 'shade', cat: '機材', name: '水槽用 遮光シート（黒）', what: '水槽に光を当てない', price: 600, eq: 'shade', note: '側面に貼って窓の光をさえぎる。アオコ（緑の水）を防ぐ基本の対策。' },
   { id: 'uv', cat: '機材', name: 'UV殺菌灯（水槽用・9W）', what: 'アオコと白濁を減らす', price: 8800, eq: 'uv', note: 'ポンプの水を紫外線ランプに通して、漂う植物プランクトンや細菌を減らす。電気9W。' },
-  { id: 'cover', cat: '機材', name: 'ウィローモス（流木に活着）', what: '隠れ家になる水草', price: 1200, eq: 'cover', note: '稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。' },
+  { id: 'vallis', cat: '機材', name: 'バリスネリア（1束）', what: '細長い葉の水草', price: 500, plant: 'vallis', note: '砂利に植える。飾りだが、魚の隠れ家にも少しなる。押したままずらすと好きな場所へ。' },
+  { id: 'anubias', cat: '機材', name: 'アヌビアス・ナナ（1株）', what: '丸い葉の水草', price: 700, plant: 'anubias', note: '流木や石の上に置ける丈夫な水草。飾りだが、魚の隠れ家にも少しなる。' },
+  { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
@@ -1400,6 +1404,9 @@ function buy(S, id) {
   if (it.nails && (S.nails || 0) >= 3) return 'これ以上入れても錆びるだけです。';
   if (it.stone && !S.eq.air) return '先にエアポンプが要ります。';
   if (it.stone && airStones(S) >= 3) return 'エアストーンは3個までです（それ以上はポンプの空気が足りません）。';
+  if (it.plant && plantN(S)[it.plant] >= 4) return 'これ以上は植える場所がありません（4つまで）。';
+  if (it.cover && coverN(S) >= 3) return '流木はもう3本入っています。これ以上は泳ぐ場所が減ります。';
+  if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) return `カキ殻はもう${shellMax(S)}袋入っています（この水槽の目安）。溶けて減ったら足しましょう。`;
   if (it.bed && S.bedExp >= maxBedExp(S)) return 'これ以上ベッドを置けません。大きい水槽にすると増やせます。';
   if (it.tank && S.cap >= it.tank) return 'もう引越し済みです。';
   if (it.channel && S.channels[it.channel]) { S.channel = it.channel; return null; }
@@ -1417,6 +1424,8 @@ function buy(S, id) {
   if (it.feedFe) S.inv.feedFe = (S.inv.feedFe || 0) + it.feedFe;
   if (it.nails) placeNails(S);
   if (it.shell) S.shell = (S.shell || 0) + it.shell;
+  if (it.cover) { S.coverN = coverN(S) + 1; S.eq.cover = true; }
+  if (it.plant) plantN(S)[it.plant]++;
   if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp === 'tilapia' ? mkFish(2.5 + rnd(S), 'tilapia', it.sex) : mkFish(4.5 + rnd(S) * 1.5));
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
@@ -2083,6 +2092,7 @@ function bind() {
         } catch (err) { toast('コードを読めませんでした。最初から最後まで全部貼ってください。'); }
       },
     };
+    if (!A[a] && typeof EXTRA_A === 'object' && EXTRA_A[a]) { EXTRA_A[a](i, id); renderAll(true); save(); return; }
     const head = S.log[0], money = S.money;
     if (A[a]) A[a]();
     const changed = S.log[0] !== head || S.money !== money;
@@ -2789,12 +2799,14 @@ function shopItemHtml(it) {
     else if (it.tank && S.cap >= it.tank) right = `<span class="owned">引越し済み</span>`;
     else if (it.soon) right = `<span class="owned">準備中</span>`;
     else if (it.bed && S.bedExp >= maxBedExp(S)) right = `<span class="owned">置き場所なし</span>`;
+    else if (it.cover && coverN(S) >= 3) right = `<span class="owned">3本入っている</span>`;
+    else if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) right = `<span class="owned">${shellMax(S)}袋入っている</span>`;
     else if (it.channel && S.channels[it.channel]) right = S.channel === it.channel ? `<span class="owned">利用中</span>` : `<button class="btn" data-a="channel" data-id="${it.channel}">切り替え</button>`;
     else {
       const lack = S.money < it.price || (it.needRep && S.rep < it.needRep);
       right = `<span class="pr">${it.price ? yen(it.price) : '無料'}</span><button class="btn" data-a="buy" data-id="${it.id}" ${lack ? 'disabled' : ''}>${it.channel ? '契約' : '買う'}</button>`;
     }
-    const inv = it.inv ? `・在庫 ${(+S.inv[it.inv[0]]).toFixed(it.inv[0] === 'fe' ? 1 : 0)}${it.feedFe ? `（うち鉄入り ${Math.round(S.inv.feedFe || 0)}g）` : ''}` : it.nails ? `・沈めている ${S.nails || 0}握り` : '';
+    const inv = it.inv ? `・在庫 ${(+S.inv[it.inv[0]]).toFixed(it.inv[0] === 'fe' ? 1 : 0)}${it.feedFe ? `（うち鉄入り ${Math.round(S.inv.feedFe || 0)}g）` : ''}` : it.nails ? `・沈めている ${S.nails || 0}握り` : it.cover ? `・入っている ${coverN(S)}本` : it.plant ? `・入っている ${plantN(S)[it.plant]}` : it.shell ? `・入っている ${Math.ceil((S.shell || 0) / 1000)}袋` : '';
     const pred = it.predator && S.predator ? `・活動中 あと${Math.ceil(S.predator / 24)}日` : '';
     const fi = it.fish ? fishCard(it.sp || 'goldfish') : '';
     return `<div class="item">${icon(SHOP_ICON[it.id])}<div class="tx"><b>${it.name}</b><div class="w">${it.what}${inv}${pred}${it.note ? '　' + it.note : ''}${it.needRep ? `（評判${it.needRep}以上）` : ''}</div>${fi}</div>${right}</div>`;
@@ -2939,6 +2951,19 @@ function goals() {
 const cv = $('cv'), ctx = cv.getContext('2d');
 const fishAnim = {};
 function helperNext(S) { const d = Math.floor(S.t / 24) % 7, n = helperDays(S); if (d < n) return S.t % 24 < 10 ? '今日10時に来る' : '今日は来た'; return `次は${7 - d}日後`; }
+function shellNet(sx, sy, k, seed) { // 赤いラッセル網の袋。中に白いカキ殻、上で口を縛る
+  const cx = sx + 20, cy = sy + 7, rx = 21, ry = 11 * (0.55 + 0.45 * k), top = cy - ry;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(cx + 2, cy + ry - 1, rx, 3, 0, 0, 7); ctx.fill();
+  const bag = () => { ctx.beginPath(); ctx.moveTo(cx - 3, top - 4); ctx.bezierCurveTo(cx - rx - 2, top, cx - rx - 4, cy + ry, cx, cy + ry); ctx.bezierCurveTo(cx + rx + 4, cy + ry, cx + rx + 2, top, cx + 3, top - 4); ctx.closePath(); };
+  ctx.save(); bag(); ctx.clip();
+  for (let i = 0; i < 16 * k + 4; i++) { const r = (i * 0.618 + seed * 0.37) % 1, q = (i * 0.382 + seed * 0.21) % 1; ctx.fillStyle = i % 3 ? '#e8e4da' : i % 2 ? '#c9c2b4' : '#b8ad99'; ctx.beginPath(); ctx.ellipse(cx - rx + 4 + r * (rx * 2 - 8), top + 2 + q * (ry * 2 - 2), 4.5, 2.6, i * 1.3, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,110,95,.5)'; ctx.lineWidth = 0.5; ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(205,60,45,.85)'; ctx.lineWidth = 0.8; const st = 5.5; // ひし形の網目（左右の斜め糸を少したるませる）
+  for (let d = -40; d <= 40; d += st) { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d + (yy - cy) * 0.9 + Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+    ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d - (yy - cy) * 0.9 - Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(190,55,40,.95)'; ctx.lineWidth = 1.1; bag(); ctx.stroke();
+  ctx.fillStyle = '#c23a2c'; ctx.fillRect(cx - 3, top - 7, 6, 4); ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, top - 7); ctx.quadraticCurveTo(cx + 5, top - 12, cx + 8, top - 9); ctx.stroke(); // 縛った口
+}
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 const feederFx = { t0: -9, n: 0, left: 0 };
@@ -3294,7 +3319,7 @@ function drawTank(time) {
     ctx.fillStyle = '#4b585f'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-2, 0, 4, 11); } ctx.restore();
   }
   // ウィローモス付きの流木（3本）
-  if (S.eq.cover) drawDriftwood(x, y, w, h, time);
+  drawDeco(x, y, w, h, time); // 流木・カキ殻・水草（好きな場所に置ける）
   // 鉄釘と錆
   if (S.nails > 0) {
     for (let i = 0; i < S.nails * 5; i++) { ctx.strokeStyle = i % 2 ? '#6b6b70' : '#8a5a3a'; ctx.lineWidth = 1.6; ctx.beginPath(); const nx = x + 190 + (i * 11 % 40), ny = y + h - 13 + (i % 3); ctx.moveTo(nx, ny); ctx.lineTo(nx + 10, ny - 1.5); ctx.stroke(); }
@@ -3591,13 +3616,6 @@ function drawTank(time) {
     const ux = x + w - 110, uy = y + h - 40;
     ctx.fillStyle = '#d9dee0'; ctx.fillRect(ux, uy, 40, 12); ctx.fillStyle = S.outage ? '#555' : '#b98cff'; ctx.fillRect(ux + 5, uy + 3, 30, 6);
     if (!S.outage) { const ug = ctx.createRadialGradient(ux + 20, uy + 6, 2, ux + 20, uy + 6, 30); ug.addColorStop(0, 'rgba(170,120,255,.35)'); ug.addColorStop(1, 'rgba(170,120,255,0)'); ctx.fillStyle = ug; ctx.fillRect(ux - 12, uy - 24, 64, 60); }
-  }
-  // カキ殻のネット（左奥のすみ）
-  if (S.shell > 0) {
-    const sx = x + 34, sy = y + h - 30, k = Math.min(1, S.shell / 1000);
-    ctx.fillStyle = 'rgba(200,90,60,.35)'; ctx.beginPath(); ctx.ellipse(sx + 20, sy + 6, 24, 13 * (0.5 + 0.5 * k), 0, 0, 7); ctx.fill();
-    for (let i = 0; i < 14 * k + 3; i++) { ctx.fillStyle = i % 3 ? '#e8e4da' : '#c9c2b4'; ctx.beginPath(); ctx.ellipse(sx + 6 + (i * 7.3 % 30), sy + 2 + (i * 3.7 % 10), 5, 3, i, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = 'rgba(200,70,50,.7)'; ctx.lineWidth = 0.7; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(sx - 2 + i * 8, sy - 4); ctx.lineTo(sx + 6 + i * 8, sy + 18); ctx.stroke(); }
   }
   // pHコントローラーのセンサー
   if (S.eq.phctl) { ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 64, y - 30); ctx.lineTo(x + 64, y + 60); ctx.stroke(); ctx.fillStyle = '#2f3a40'; ctx.fillRect(x + 50, y - 44, 30, 16); ctx.fillStyle = '#bfe6c8'; ctx.font = '600 9px ui-monospace,monospace'; ctx.fillText(pH(S).toFixed(1), x + 55, y - 32); }
@@ -4195,7 +4213,8 @@ function drawBed(b, time) {
   const B = BEDS[b];
   const y = B.y, h = 48;
   if (b > 0) { // 棚のベッド：右端から戻り管で水槽へ。左端は給水の立ち上がり管（床を這うホースからポンプの水が来る）
-    ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(B.x + B.w, y + 20); ctx.lineTo(340, y + 20 > 440 ? 430 : y + 20); ctx.stroke();
+    ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(B.x + B.w, y + 20); ctx.lineTo(TANK_RECT.x + 6, y + 20 > 440 ? 430 : y + 20); ctx.stroke();
+    ctx.strokeStyle = '#1f2529'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(B.x - 10, 440); ctx.lineTo(TANK_RECT.x + 8, 440); ctx.stroke(); // 床を這う給水ホース（水槽の下からポンプへ）
     ctx.strokeStyle = '#1f2529'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(B.x - 10, 440); ctx.lineTo(B.x - 10, y - 10); ctx.lineTo(B.x + 10, y - 10); ctx.lineTo(B.x + 10, y - 2); ctx.stroke(); ctx.lineCap = 'butt';
     if (pumpRunning(S)) {
       ctx.fillStyle = 'rgba(170,225,245,.85)'; const L1 = 440 - (y - 10), L2 = 20;
@@ -4792,9 +4811,11 @@ function woodKnot(g, x, y, r) {
   g.strokeStyle = 'rgba(150,110,70,.5)'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(x, y, r * 1.5, r * 1.05, 0.3, 0, 7); g.stroke();
   g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x + r * 0.2, y + r * 0.1, r * 0.45, r * 0.3, 0.3, 0, 7); g.fill();
 }
-function drawDriftwood(x, y, w, h, time) {
+function drawDriftwood(x, y, w, h, time, n) {
   const kx = w / 440; // 120cm水槽を基準に、狭い水槽では流木も小さく（配置は同じ）
   ctx.save(); ctx.translate(x, y + h); ctx.scale(kx, kx); ctx.translate(-x, -(y + h));
+  const lim = (n || 3) >= 3 ? 440 : n === 2 ? 320 : 220; // 1本目＝寝た幹、2本目＝細い枝、3本目＝切り株
+  ctx.beginPath(); ctx.rect(x - 20, y + h - 260, lim + 20, 280); ctx.clip();
   drawDriftwoodAt(x, y + h - 190, 440, 190, time);
   ctx.restore();
 }
@@ -5239,6 +5260,137 @@ function drawHelperReflection(time, presence, hand) {
   draw(150 + sway * 0.5, 274, 150, 0.1);
   ctx.restore();
 }
+
+// ===== 水槽の飾り（流木・カキ殻・水草）：買うたびに形がランダムな1個が増え、ドラッグで好きな場所へ。積み木のように上に重ねられる =====
+// 位置は水槽の横幅に対する割合 u（中心）と、砂利の面からの高さ v（120cm水槽の座標で）。小さい水槽では全体が縮む
+const DECO_REF = 440;
+function decoRng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function plantN(S) { if (!S.plantN) S.plantN = { vallis: 0, anubias: 0 }; return S.plantN; }
+function coverEff(S) { const p = plantN(S); return Math.min(3, coverN(S) + 0.25 * (p.vallis + p.anubias)); } // 隠れ家の効き（流木1本＝1、水草1つ＝0.25、上限3）
+// 数を合わせる：流木＝coverN、カキ殻＝袋の数、水草＝買った数。足りなければランダムな形で足し、多ければ消す
+function decoSync(S) {
+  if (!S.deco) { S.deco = []; if (coverN(S) > 0 && S.plantN == null) S.plantN = { vallis: 2, anubias: 1 }; } // 前の保存：昔の見た目に近い水草を付けておく
+  const want = { wood: coverN(S), shell: Math.ceil((S.shell || 0) / 1000 - 1e-6), vallis: plantN(S).vallis, anubias: plantN(S).anubias };
+  let added = false;
+  for (const k in want) {
+    let have = S.deco.filter(d => d.k === k);
+    while (have.length > want[k]) { const d = have.shift(); S.deco.splice(S.deco.indexOf(d), 1); have = S.deco.filter(d => d.k === k); }
+    for (let n = have.length; n < want[k]; n++) {
+      const home = { wood: [0.22, 0.52, 0.8], shell: [0.1, 0.2, 0.3, 0.4], vallis: [0.08, 0.72, 0.9, 0.35], anubias: [0.3, 0.6, 0.45, 0.15] }[k];
+      S.deco.push({ k, u: home[n % home.length] + (Math.random() - 0.5) * 0.06, v: 60, s: (Math.random() * 1e9) | 0, f: Math.random() < 0.5 });
+      added = true;
+    }
+  }
+  if (added) decoSettle(S);
+}
+// 形（120cm基準の大きさ）。流木は種から枝ぶりを作る
+const DECO_GEOM = {};
+function decoGeom(d) {
+  const key = d.k + d.s; if (DECO_GEOM[key]) return DECO_GEOM[key];
+  const r = decoRng(d.s); let g;
+  if (d.k === 'wood') {
+    const type = r() < 0.45 ? 'log' : r() < 0.6 ? 'branch' : 'stump', br = [], knots = [], tufts = [];
+    if (type === 'log') { // 寝た幹：太い根元から細く反り、上へ枝
+      const L = 110 + r() * 70, n = 6, pts = []; let yy = -8 - r() * 4;
+      for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push([t * L, yy - t * t * (10 + r() * 22)]); yy += (r() - 0.5) * 4; }
+      br.push({ pts, w0: 13 + r() * 5, w1: 3 + r() * 3 });
+      const nb = 1 + Math.floor(r() * 3);
+      for (let b = 0; b < nb; b++) { const i = 1 + Math.floor(r() * (n - 2)), [bx, by] = pts[i], ang = -Math.PI / 2 + (r() - 0.5) * 1.4, len = 22 + r() * 40, q = [[bx, by]];
+        for (let k = 1; k <= 3; k++) q.push([bx + Math.cos(ang + (r() - 0.5) * 0.5) * len * k / 3, by + Math.sin(ang) * len * k / 3]); br.push({ pts: q, w0: 6 + r() * 3, w1: 1.5 + r() }); }
+      br.push({ pts: [pts[0], [pts[0][0] - 8, pts[0][1] + 5], [pts[0][0] - 13, 0]], w0: 6, w1: 3 });
+      for (let i = 0; i < 2; i++) { const p = pts[1 + Math.floor(r() * 4)]; knots.push([p[0] + 3, p[1] + 2, 2 + r() * 1.5]); }
+      for (let i = 0; i < n - 1; i++) if (r() < 0.7) tufts.push([pts[i][0] + 6, pts[i][1] - 6, 14 + r() * 22]);
+    } else if (type === 'branch') { // 細い枝流木：斜めに倒れ、先が跳ねる
+      const L = 80 + r() * 50, pts = []; for (let i = 0; i < 5; i++) { const t = i / 4; pts.push([t * L * 0.75, -3 - t * (30 + r() * 40) - Math.max(0, t - 0.6) * 30]); }
+      br.push({ pts, w0: 8 + r() * 3, w1: 2 }); for (let b = 0; b < 2; b++) { const p = pts[1 + Math.floor(r() * 3)], s = r() < 0.5 ? -1 : 1; br.push({ pts: [p, [p[0] + s * 10, p[1] - 6], [p[0] + s * 18, p[1] - 4 - r() * 10]], w0: 3, w1: 1.2 }); }
+      knots.push([pts[1][0] + 2, pts[1][1], 1.8]); pts.slice(0, 4).forEach(p => { if (r() < 0.6) tufts.push([p[0], p[1] - 5, 10 + r() * 12]); });
+    } else { // 立った切り株
+      const hgt = 30 + r() * 40, wd = 10 + r() * 6; br.push({ pts: [[0, 0], [-1 + r() * 2, -hgt * 0.5], [(r() - 0.5) * 6, -hgt]], w0: wd + 3, w1: wd });
+      if (r() < 0.6) br.push({ pts: [[0, -hgt * 0.6], [10 + r() * 6, -hgt * 0.8], [16 + r() * 8, -hgt - 8]], w0: 4, w1: 1.5 });
+      tufts.push([0, -hgt - 3, wd * 1.6]); g = { top: -hgt };
+    }
+    let x0 = 1e9, x1 = -1e9, y0 = 0; for (const b of br) for (const [px, py] of b.pts) { x0 = Math.min(x0, px - b.w0); x1 = Math.max(x1, px + b.w0); y0 = Math.min(y0, py - b.w0); }
+    const W = x1 - x0, H = -y0 + 3;
+    // 原点を箱の下中央へ寄せる
+    const ox = -(x0 + x1) / 2; br.forEach(b => b.pts = b.pts.map(([a, c]) => [a + ox, c])); knots.forEach(k => k[0] += ox); tufts.forEach(t => t[0] += ox);
+    g = { W, H, br, knots, tufts, anub: r() < 0.35 ? tufts[Math.floor(r() * tufts.length)] : null };
+  } else if (d.k === 'shell') g = { W: 46, H: 26 };
+  else if (d.k === 'vallis') g = { W: 26, H: 70 + r() * 40, n: 4 + Math.floor(r() * 5) };
+  else g = { W: 40, H: 34 };
+  return DECO_GEOM[key] = g;
+}
+function woodLayer(d) {
+  const key = 'dw' + d.s; if (LAYERS[key]) return LAYERS[key]; const G = decoGeom(d), pad = 4;
+  return LAYERS[key] = mkLayer(G.W + pad * 2, G.H + pad, g => { g.translate(G.W / 2 + pad, G.H);
+    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 1, G.W * 0.45, 3, 0, 0, 7); g.fill();
+    const dark = '#31200f', base = '#5c3f25', light = '#9b7a52';
+    G.br.forEach(b => woodBranch(g, b.pts, b.w0, b.w1, dark, base, light)); G.knots.forEach(k => woodKnot(g, k[0], k[1], k[2]));
+    g.fillStyle = 'rgba(60,90,50,.12)'; g.fillRect(-G.W / 2 - pad, -G.H, G.W + pad * 2, G.H); });
+}
+// 箱（シーン座標）
+function decoBox(d, T) { const T0 = T || TANK_RECT, k = T0.w / DECO_REF, G = decoGeom(d), floor = T0.y + T0.h - 14;
+  const cx = T0.x + d.u * T0.w, by = floor - d.v * k; return { x: cx - G.W * k / 2, y: by - G.H * k, w: G.W * k, h: G.H * k, cx, by, k }; }
+// 積み木：低いものから順に、下にある物の上面（なければ砂利）まで落とす。バリスネリアは根を砂利に差すので必ず底
+function decoSettle(S, keepTop) {
+  const order = S.deco.slice().sort((a, b) => (a === keepTop) - (b === keepTop) || a.v - b.v), done = [];
+  for (const d of order) {
+    const G = decoGeom(d); d.u = Math.max(G.W / 2 / DECO_REF, Math.min(1 - G.W / 2 / DECO_REF, d.u));
+    let v = 0;
+    if (d.k !== 'vallis') for (const o of done) { if (o.k === 'vallis') continue; const Go = decoGeom(o), ov = Math.min(d.u * DECO_REF + G.W * 0.35, o.u * DECO_REF + Go.W * 0.4) - Math.max(d.u * DECO_REF - G.W * 0.35, o.u * DECO_REF - Go.W * 0.4);
+      if (ov > 4) { const top = o.v + Go.H * (o.k === 'wood' ? 0.6 : 0.8); if (top <= d.v + 12 || d === keepTop) v = Math.max(v, top); } }
+    d.v = v; done.push(d);
+  }
+  S.deco.sort((a, b) => a.v - b.v);
+}
+function drawDeco(x, y, w, h, time) {
+  decoSync(S); const T = { x, y, w, h };
+  const shells = S.deco.filter(d => d.k === 'shell'), partK = Math.max(0.15, ((S.shell || 0) - (shells.length - 1) * 1000) / 1000);
+  for (const d of S.deco) {
+    const dragging = DECO.drag && DECO.drag.d === d && DECO.drag.moved;
+    const b = dragging ? Object.assign(decoBox(d, T), { cx: DECO.drag.x, by: DECO.drag.y }) : decoBox(d, T), k = b.k;
+    ctx.save(); ctx.translate(b.cx, b.by); ctx.scale(k * (d.f ? -1 : 1), k); if (dragging) ctx.globalAlpha = 0.8;
+    if (d.k === 'wood') { const G = decoGeom(d), L = woodLayer(d); ctx.drawImage(L, -G.W / 2 - 4, -G.H, G.W + 8, G.H + 4);
+      G.tufts.forEach(([tx, ty, tw], j) => mossTuft(tx, ty, tw, time, j + d.s % 7)); if (G.anub) anubias(G.anub[0], G.anub[1] + 2, time); }
+    else if (d.k === 'shell') { ctx.translate(-20, -18); shellNet(0, 0, d === shells[0] ? partK : 1, d.s % 5); }
+    else if (d.k === 'vallis') { const G = decoGeom(d); vallis(0, 0, G.n, G.H, time, d.s % 6); }
+    else anubias(0, -2, time);
+    ctx.restore();
+  }
+}
+function mossTuft(tx, ty, tw, time, j) {
+  const nS = Math.round(tw / 2.2);
+  for (let i = 0; i < nS; i++) {
+    const u = i / Math.max(1, nS - 1), bx = tx + (u - 0.5) * tw, ang = (u - 0.5) * 1.6 + Math.sin(time * 1.2 + i * 0.9 + j) * 0.08, len = 5 + ((i * 7) % 6) + Math.sin(u * Math.PI) * 3;
+    ctx.strokeStyle = i % 3 ? '#3b7a33' : '#56973f'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx, ty + 1);
+    const ex = bx + Math.sin(ang) * len, ey = ty + 1 - Math.cos(ang) * len; ctx.quadraticCurveTo(bx + Math.sin(ang) * len * 0.5 + 1.5, ty - len * 0.5, ex, ey); ctx.stroke();
+    ctx.fillStyle = i % 2 ? '#4a8a3a' : '#2f6428';
+    for (let q = 1; q <= 3; q++) { const t = q / 3.5, px = bx + (ex - bx) * t, py = ty + 1 + (ey - ty - 1) * t, side = q % 2 ? 1 : -1; ctx.beginPath(); ctx.ellipse(px + side * 1.3, py, 1.5, 0.7, ang + side * 0.6, 0, 7); ctx.fill(); }
+  }
+}
+// ---- さわる：飾りを押してずらすと持ち上がる。離すとその下の物（なければ砂利）の上に乗る。押すだけならメニュー ----
+const DECO = { drag: null, tap: null };
+function decoAt(q) { if (!S.deco) return null; for (let i = S.deco.length - 1; i >= 0; i--) { const d = S.deco[i], b = decoBox(d), m = 4; if (q.x > b.x - m && q.x < b.x + b.w + m && q.y > b.y - m && q.y < b.y + b.h + m) return d; } return null; }
+function decoBind() {
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || (typeof DRAG === 'object' && DRAG.on)) return; const q = sceneFromEvent(e);
+    if (fishAt(q.x, q.y) != null) return; const d = decoAt(q); if (!d) return;
+    e.stopImmediatePropagation(); const b = decoBox(d);
+    DECO.drag = { d, sx: e.clientX, sy: e.clientY, ox: q.x - b.cx, oy: q.y - b.by, x: b.cx, y: b.by, moved: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  }, true);
+  cv.addEventListener('pointermove', e => { const D = DECO.drag; if (!D) return; e.stopImmediatePropagation();
+    if (!D.moved && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6) return; D.moved = true;
+    const q = sceneFromEvent(e), T = TANK_RECT; D.x = Math.max(T.x + 8, Math.min(T.x + T.w - 8, q.x - D.ox)); D.y = Math.max(T.y + 30, Math.min(T.y + T.h - 14, q.y - D.oy)); }, true);
+  const up = e => { const D = DECO.drag; if (!D) return; DECO.drag = null; e.stopImmediatePropagation();
+    if (D.moved) { const T = TANK_RECT, k = T.w / DECO_REF; D.d.u = (D.x - T.x) / T.w; D.d.v = Math.max(0, (T.y + T.h - 14 - D.y) / k); S.deco.splice(S.deco.indexOf(D.d), 1); S.deco.push(D.d); decoSettle(S, D.d); decoSettle(S); save(); DECO.tap = null; DECO.eat = performance.now(); }
+    else DECO.tap = { d: D.d, q: sceneFromEvent(e) }; };
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', e => { DECO.drag = null; }, true);
+  cv.addEventListener('click', e => { if (DECO.eat && performance.now() - DECO.eat < 500) { DECO.eat = 0; e.stopImmediatePropagation(); return; } const t = DECO.tap; if (!t) return; DECO.tap = null; e.stopImmediatePropagation(); const i = S.deco.indexOf(t.d); if (i < 0) return;
+    const name = { wood: '流木', shell: 'カキ殻のネット', vallis: 'バリスネリア', anubias: 'アヌビアス・ナナ' }[t.d.k];
+    sceneMenu(name, [{ a: 'decoflip', i, label: '向きを反対にする' }, { a: 'decotop', i, label: 'いちばん手前に出す' }, { a: 'decohint', label: '動かす', sub: '押したまま好きな場所へずらす。物の上にも重ねられます' }], t.q); }, true);
+}
+var EXTRA_A = { decoflip: i => { const d = S.deco[i]; if (d) d.f = !d.f; }, decotop: i => { const d = S.deco[i]; if (d) { S.deco.splice(i, 1); S.deco.push(d); } }, decohint: () => {} };
+decoBind();
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
