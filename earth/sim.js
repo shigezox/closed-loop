@@ -176,10 +176,16 @@ function outdoorT(S) {
   const daily = C.daily * Math.sin(2 * Math.PI * (h - 9) / 24) * (S.weather === 'sunny' ? 1.1 : 0.6);
   return season + daily + (S.wNoise || 0);
 }
-function roomT(S) { // 窓辺の部屋（暖房なし）
+function roomRaw(S) { // 窓辺の部屋（エアコンなし）
   const o = outdoorT(S);
   return 0.55 * o + 8 + (sunPPFD(S) / 1700) * 2;
 }
+function acOn(S) { return !!(S.ac && S.ac.on && !S.outage); }
+function roomT(S) { // エアコンを入れると設定温度に近づく（窓辺なので少しずれる）
+  const raw = roomRaw(S); if (!acOn(S)) return raw;
+  return S.ac.set + (raw - S.ac.set) * 0.12;
+}
+function acWatts(S) { return acOn(S) ? Math.min(900, 50 + 18 * Math.abs(roomRaw(S) - S.ac.set)) : 0; } // 6畳用。外との差が大きいほど電気を食う
 function dayLength(S) { return 12 + 2.3 * Math.sin(2 * Math.PI * (dayOfYear(S) - 80) / 365); }
 function sunPPFD(S) { // 屋外の光（μmol/m²/s）
   const L = dayLength(S), rise = 12 - L / 2, h = hourOf(S) + 0.5;
@@ -260,6 +266,7 @@ function tick(S) {
   const fanOn = S.eq.fan && !S.outage && T > S.fanSet;
   if (fanOn) { dT -= 0.45; watts += 3; }
   if (S.eq.circ && !S.outage) watts += 18;
+  watts += acWatts(S);
   if (ledActive(S)) dT += 0.03;
   if (pump) dT += 0.01;
   S.T = T + dT;

@@ -961,6 +961,7 @@ function equip() {
   const pb = (a, i, t) => `<button class="btn" data-a="${a}" data-i="${i}" aria-label="${t}">${i > 0 ? '＋' : '−'}</button>`;
   R('水中ポンプ（エーハイム コンパクトオン 600）', S.pumpOk ? (pumpRunning(S) ? '運転中' : '停止') : '故障');
   if (S.eq.air) rows.push(`<div class="set"><label>エアポンプ ${airModel(S).name}（${airRunning(S) ? '運転中' : '停止'}）<br><small class="fine">エアストーン${airStones(S)}個・空気 約${airLpm(S).toFixed(1)}L/分・この水量だと酸素の効き ${airKla(S) >= 1 ? '強い' : airKla(S) >= 0.45 ? 'ふつう' : airKla(S) >= 0.2 ? '弱い' : 'ほとんど効かない'}</small></label>${pb('airpow', -1, '弱める')}<span class="num">${Math.round((S.airPower || 1) * 100)}%</span>${pb('airpow', 1, '強める')}</div>`);
+  { const ac = S.ac || { on: false, set: 24 }; rows.push(`<div class="set"><label>部屋のエアコン ${ac.on ? `（${roomRaw(S) > ac.set ? '冷房' : '暖房'}中・約${Math.round(acWatts(S))}W・1日 約¥${Math.round(acWatts(S) * 24 / 1000 * ELEC_YEN_PER_KWH).toLocaleString()}）` : '（切）'}<br><small class="fine">室温を設定温度に近づける。水温・作物・ミミズに効く。外との差が大きいほど電気代がかさむ</small></label>${ac.on ? `${pb('acset', -1, '下げる')}<span class="num">${ac.set}℃</span>${pb('acset', 1, '上げる')}` : ''}<button class="btn" data-a="actoggle">${ac.on ? '切る' : '入れる'}</button></div>`); }
   if (S.eq.heater) R(`ヒーター設定温度 ${S.heaterOn ? '（加熱中）' : ''}`, S.heaterSet + '℃', pb('heat', -1, '下げる'), pb('heat', 1, '上げる'));
   if (S.eq.circ) R('サーキュレーター（葉に風）', S.outage ? '停電中' : '弱運転・約18W', '', '');
   if (S.eq.fan) R(`冷却ファンが回り始める温度 ${S.fanOn ? '（運転中）' : ''}`, S.fanSet + '℃', pb('fan', -1, '下げる'), pb('fan', 1, '上げる'));

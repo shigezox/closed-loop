@@ -126,5 +126,24 @@ function decoBind() {
     const name = { wood: '流木', shell: 'カキ殻のネット', vallis: 'バリスネリア', anubias: 'アヌビアス・ナナ' }[t.d.k];
     sceneMenu(name, [{ a: 'decoflip', i, label: '向きを反対にする' }, { a: 'decotop', i, label: 'いちばん手前に出す' }, { a: 'decohint', label: '動かす', sub: '押したまま好きな場所へずらす。物の上にも重ねられます' }], t.q); }, true);
 }
-var EXTRA_A = { decoflip: i => { const d = S.deco[i]; if (d) d.f = !d.f; }, decotop: i => { const d = S.deco[i]; if (d) { S.deco.splice(i, 1); S.deco.push(d); } }, decohint: () => {} };
+function acOf(S) { if (!S.ac) S.ac = { on: false, set: 24 }; return S.ac; }
+var EXTRA_A = { actoggle: () => { const a = acOf(S); a.on = !a.on; addLog(S, a.on ? `エアコンを入れました（${a.set}℃）。` : 'エアコンを切りました。', 'info'); },
+  acset: i => { const a = acOf(S); a.set = Math.max(16, Math.min(30, a.set + i)); }, decoflip: i => { const d = S.deco[i]; if (d) d.f = !d.f; }, decotop: i => { const d = S.deco[i]; if (d) { S.deco.splice(i, 1); S.deco.push(d); } }, decohint: () => {} };
 decoBind();
+
+// 部屋のエアコン（壁の上）。押すとメニュー
+const AC_RECT = { x: 404, y: 24, w: 116, h: 28 };
+function drawAircon(time) {
+  const R = AC_RECT, on = acOn(S), y = sceneTopY - 208 + R.y;
+  ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(R.x + 3, y + 4, R.w, R.h);
+  const g = ctx.createLinearGradient(0, y, 0, y + R.h); g.addColorStop(0, '#fbfbf9'); g.addColorStop(1, '#e4e3df'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(R.x, y, R.w, R.h, 6) : ctx.rect(R.x, y, R.w, R.h); ctx.fill();
+  ctx.fillStyle = '#cfcdc8'; ctx.fillRect(R.x + 6, y + R.h - 8, R.w - 12, 3); // 吹き出し口
+  ctx.fillStyle = on ? (roomRaw(S) > S.ac.set ? '#4fa3e0' : '#f08a3c') : '#bbb'; ctx.beginPath(); ctx.arc(R.x + R.w - 10, y + 9, 2, 0, 7); ctx.fill();
+  if (on) { ctx.font = '600 8px ui-monospace,monospace'; ctx.fillStyle = '#7a8790'; ctx.fillText(S.ac.set + '℃', R.x + R.w - 38, y + 12);
+    const col = roomRaw(S) > S.ac.set ? '150,200,240' : '250,180,130';
+    for (let i = 0; i < 4; i++) { const ph = (time * 0.5 + i * 0.25) % 1; ctx.strokeStyle = `rgba(${col},${0.35 * (1 - ph)})`; ctx.lineWidth = 1.2; ctx.beginPath();
+      const x0 = R.x + 14 + i * 26, y0 = y + R.h + ph * 40; ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + 6, y0 + 6, x0 + 2 + Math.sin(time + i) * 3, y0 + 12); ctx.stroke(); } }
+}
+cv.addEventListener('click', e => { const q = sceneFromEvent(e), R = AC_RECT, y = sceneTopY - 208 + R.y; if (q.x < R.x || q.x > R.x + R.w || q.y < y || q.y > y + R.h + 4) return; e.stopImmediatePropagation();
+  const a = acOf(S); sceneMenu(`エアコン（${a.on ? a.set + '℃' : '切'}）`, [{ a: 'actoggle', label: a.on ? '切る' : '入れる', cls: a.on ? '' : 'primary' }, a.on ? { a: 'acset', i: 1, label: '設定を上げる', sub: `${a.set}℃ → ${Math.min(30, a.set + 1)}℃` } : null, a.on ? { a: 'acset', i: -1, label: '設定を下げる', sub: `${a.set}℃ → ${Math.max(16, a.set - 1)}℃` } : null, { a: 'goequip', label: '設定を見る' }], q); }, true);
