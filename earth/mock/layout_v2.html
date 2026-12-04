@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>水景モック v2（PC）</title>
+<style>
+:root{--ink:#dfe6e8;--mute:#8a979c;--line:rgba(255,255,255,.08);--glass:rgba(10,16,19,.72)}
+html,body{margin:0;height:100%;background:#0b1114;color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden}
+#stage{position:relative;width:1600px;height:900px;transform-origin:0 0}
+canvas{position:absolute;left:0;top:0}
+/* 上：時刻・速度・お金だけ */
+.top{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:18px;padding:0 20px 0 96px;font-size:13px;color:var(--mute);letter-spacing:.04em;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0))}
+.top .clock{font-variant-numeric:tabular-nums;color:var(--ink)}
+.top .spd{display:flex;gap:2px;margin-left:8px}
+.top .spd b{font-weight:500;padding:3px 10px;border-radius:4px;border:1px solid var(--line);font-size:12px}
+.top .spd b.on{background:rgba(255,255,255,.12);color:#fff}
+.top .money{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px}
+/* 左：道具棚 */
+.rail{position:absolute;left:0;top:0;bottom:0;width:76px;background:var(--glass);backdrop-filter:blur(10px);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:54px;gap:4px}
+.rail .t{width:60px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;color:var(--mute);font-size:10px;cursor:grab}
+.rail .t:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.rail .t svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.rail .sep{width:36px;height:1px;background:var(--line);margin:6px 0}
+/* 右：計器 */
+.panel{position:absolute;right:0;top:0;bottom:0;width:300px;background:var(--glass);backdrop-filter:blur(12px);border-left:1px solid var(--line);padding:56px 18px 18px;box-sizing:border-box;font-size:12px}
+.panel h3{margin:0 0 8px;font-size:10px;letter-spacing:.18em;color:var(--mute);font-weight:500}
+.g{display:grid;grid-template-columns:52px 1fr 54px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.g .k{color:var(--mute)}
+.g .v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.g .v small{display:block;font-size:9px;color:var(--mute)}
+.g svg{width:100%;height:26px;display:block}
+.g .band{fill:rgba(120,200,150,.14)}
+.g .ln{fill:none;stroke:#9fd3c7;stroke-width:1.2}
+.g .ln.warn{stroke:#e6b35a}
+.g .dot{fill:#fff}
+.g .stale .ln{stroke:#6a7a7f}
+.panel .note{margin-top:14px;color:var(--mute);font-size:11px;line-height:1.6}
+.panel .cycle{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:8px}
+.panel .cycle b{display:block;font-weight:500;font-size:11px;color:var(--mute);margin-bottom:6px;letter-spacing:.1em}
+.panel .cycle .bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.panel .cycle .bar i{display:block;height:100%;background:#9fd3c7;width:0}
+.panel .cycle span{font-size:11px;color:var(--ink)}
+/* 下：出来事の一行 */
+.log{position:absolute;left:96px;bottom:14px;color:var(--mute);font-size:12px;letter-spacing:.03em}
+.log b{font-weight:500;color:var(--ink)}
+</style></head><body>
+<div id="stage">
+<canvas id="cv" width="1600" height="900"></canvas>
+<div class="top"><span class="clock">1年目 5/12（火） 09:40</span><span>晴れ</span><span class="spd"><b>実時間</b><b class="on">×6</b><b>×24</b></span><span class="money">¥38,420</span></div>
+<div class="rail">
+  <div class="t" title="浮く餌"><svg viewBox="0 0 24 24"><path d="M3 12c3-4 15-4 18 0M5 12l1 3M12 12v4M19 12l-1 3"/><circle cx="8" cy="10" r=".8"/><circle cx="12" cy="9.3" r=".8"/><circle cx="16" cy="10" r=".8"/></svg>浮く餌</div>
+  <div class="t" title="沈む餌"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 4l1 12M12 4v12M18 4l-1 12"/><circle cx="7" cy="18" r=".9"/><circle cx="12" cy="18" r=".9"/><circle cx="17" cy="18" r=".9"/></svg>沈む餌</div>
+  <div class="sep"></div>
+  <div class="t" title="試験紙"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="20" rx="1"/><path d="M9 7h6M9 11h6M9 15h6"/></svg>試験紙</div>
+  <div class="t" title="液体試薬"><svg viewBox="0 0 24 24"><path d="M10 2h4M11 2v6l-5 10a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-5-10V2"/><path d="M7.5 16h9"/></svg>試薬</div>
+  <div class="t" title="pHペン"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="14" rx="1"/><path d="M12 16v6M10 6h4"/></svg>pHペン</div>
+  <div class="sep"></div>
+  <div class="t" title="炭酸カリウム"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 4H6zM6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><path d="M9 13h6"/></svg>K₂CO₃</div>
+  <div class="t" title="水酸化カルシウム"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 4H6zM6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><path d="M12 10v6M9 13h6"/></svg>Ca(OH)₂</div>
+  <div class="t" title="鉄キレート"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 4H6zM6 7v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7"/><path d="M9 12h6M9 12v5M9 14.5h4"/></svg>鉄</div>
+  <div class="sep"></div>
+  <div class="t" title="足し水"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>足し水</div>
+  <div class="t" title="沈殿槽の排出"><svg viewBox="0 0 24 24"><path d="M4 6h10a3 3 0 0 1 3 3v3M17 12l-3 0M17 12l3 0M17 12v6"/><circle cx="17" cy="20" r="1"/></svg>排出</div>
+  <div class="t" title="ルーペ"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>ルーペ</div>
+</div>
+<div class="panel">
+  <h3>水質 — 最後に測った値</h3>
+  <div id="gs"></div>
+  <div class="cycle"><b>ベルサイフォン</b><div class="bar"><i id="cyc"></i></div><span id="cyct">満ちている… 14分周期</span></div>
+  <p class="note">計器は本物と同じで「測った時だけ」更新。古い値は灰色になる。帯は目標の範囲。小さな線は7日の動き。</p>
+</div>
+<div class="log"><b>09:40</b> サーバーの溶存酸素が高い。バイオコードの菌がよく働いている。</div>
+</div>
+<script>
+// ===== 右の計器（モック値） =====
+const G = [
+  ['水温', 25.4, '℃', [22, 28], [0, 36], 0, [24.8,25,25.3,25.1,25.6,25.9,25.4]],
+  ['pH', 6.8, '', [6.4, 7.2], [5, 9], 2, [7.4,7.3,7.1,7.0,6.9,6.8,6.8]],
+  ['NH₃/NH₄', 0.25, 'mg/L', [0, 0.5], [0, 5], 1, [1,0.5,0.5,0.25,0.25,0.25,0.25]],
+  ['亜硝酸', 0.3, 'mg/L', [0, 0.5], [0, 5], 1, [0,0.5,1,3,1,0.5,0.3]],
+  ['硝酸', 40, 'mg/L', [20, 80], [0, 250], 0, [10,10,25,25,40,40,40]],
+  ['KH', 4, '°dH', [3, 6], [0, 15], 0, [6,6,5,4,4,3,4]],
+  ['溶存酸素', 7.2, 'mg/L', [6, 9], [0, 12], 1, [6.8,7,7.1,7.4,7.2,7.3,7.2]],
+  ['EC', 0.9, 'mS', [0.6, 1.4], [0, 3], 1, [0.5,0.6,0.7,0.8,0.8,0.9,0.9]],
+  ['鉄', 0.6, 'mg/L', [0.5, 2], [0, 3], 1, [0.2,0.2,0.3,1.2,1.0,0.8,0.6]],
+];
+document.getElementById('gs').innerHTML = G.map(([k, v, u, band, rng, dec, hist], i) => {
+  const W = 120, H = 26, y = x => H - 3 - (x - rng[0]) / (rng[1] - rng[0]) * (H - 6);
+  const pts = hist.map((h, j) => `${(j / 6) * W},${y(h)}`).join(' ');
+  const warn = v < band[0] || v > band[1], stale = i === 2 || i === 8;
+  return `<div class="g ${stale ? 'stale' : ''}"><span class="k">${k}</span><svg viewBox="0 0 ${W} ${H}"><rect class="band" x="0" y="${y(band[1])}" width="${W}" height="${y(band[0]) - y(band[1])}"/><polyline class="ln ${warn ? 'warn' : ''}" points="${pts}"/><circle class="dot" cx="${W}" cy="${y(v)}" r="1.8"/></svg><span class="v">${v.toFixed(dec)}<small>${u}${stale ? '・3日前' : ''}</small></span></div>`;
+}).join('');
+
+// ===== 絵 =====
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const dpr = Math.min(2, devicePixelRatio || 1); cv.width = 1600 * dpr; cv.height = 900 * dpr; cv.style.width = '1600px'; cv.style.height = '900px'; ctx.scale(dpr, dpr);
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); document.getElementById('stage').style.transform = `scale(${s})`; } fit(); addEventListener('resize', fit);
+const rnd = (() => { let a = 12345; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+// 配置（流れの順）：魚タンク → 底抜き → 沈殿槽 → 栽培槽（ベルサイフォン）→ サーバー（バイオコード・エアレーション）→ ポンプ → 魚タンク
+const FT = { x: 150, y: 140, w: 560, h: 450, wl: 172, sub: 548 };          // 魚タンク
+const ST = { x: 760, y: 150, w: 66, top: 150, bot: 610 };                  // 沈殿槽（円筒・下はコーン）
+const GB = { x: 900, y: 330, w: 400, h: 140, bell: 1232 };                  // 栽培槽
+const SP = { x: 930, y: 545, w: 340, h: 180, wl: 592 };                     // サーバー
+const PUMP = { x: 1215, y: 700 };
+// ベルサイフォンの周期：満ちる（ゆっくり）→ 引く（一気に）
+const SIP = { T: 14, drainT: 2.6 };
+function siphon(t) { const p = (t % SIP.T), fill = SIP.T - SIP.drainT; if (p < fill) return { lvl: 0.06 + 0.86 * (p / fill), draining: false, k: p / fill }; const q = (p - fill) / SIP.drainT; return { lvl: 0.92 - 0.86 * Math.pow(q, 0.7), draining: true, k: q }; }
+
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function pipe(pts, w, col) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1b2327'; ctx.lineWidth = w + 2; path(pts); ctx.stroke(); ctx.strokeStyle = col || '#4b5a62'; ctx.lineWidth = w; path(pts); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = Math.max(1, w * 0.25); path(pts.map(([x, y]) => [x - w * 0.22, y - w * 0.22])); ctx.stroke(); }
+function path(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); }
+function flow(pts, t, speed, n, col, r) { // 管の中を進む水の点
+  let L = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push([pts[i - 1], pts[i], d]); L += d; }
+  ctx.fillStyle = col || 'rgba(170,225,245,.8)';
+  for (let k = 0; k < n; k++) { let u = ((t * speed + k * L / n) % L); for (const [a, b, d] of seg) { if (u <= d) { const q = u / d; ctx.beginPath(); ctx.ellipse(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, r || 2.4, (r || 2.4) * 0.6, Math.atan2(b[1] - a[1], b[0] - a[0]), 0, 7); ctx.fill(); break; } u -= d; } }
+}
+
+// 層：一度だけ描くもの
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.scale(2, 2); fn(g); return c; }
+const hydroton = mk(GB.w, GB.h, g => { // ハイドロコーンの断面：手前の粒は大きくはっきり、奥は暗く小さく
+  g.fillStyle = '#4a2f1c'; g.fillRect(0, 0, GB.w, GB.h);
+  for (let layer = 0; layer < 3; layer++) { const sz = 5 + layer * 2.2, dim = 0.45 + layer * 0.27;
+    for (let i = 0; i < 520; i++) { const x = rnd() * GB.w, y = 10 + rnd() * (GB.h - 14), r = sz * (0.7 + rnd() * 0.6);
+      const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, `rgba(${215 * dim | 0},${140 * dim | 0},${95 * dim | 0},1)`); gr.addColorStop(1, `rgba(${120 * dim | 0},${62 * dim | 0},${34 * dim | 0},1)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }
+});
+const gravel = mk(FT.w, 60, g => { for (let i = 0; i < 2600; i++) { const x = rnd() * FT.w, y = rnd() * 60, r = 1.2 + rnd() * 2.6, v = 90 + rnd() * 90; g.fillStyle = `rgb(${v},${v - 6},${v - 14})`; g.beginPath(); g.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, 7); g.fill(); } });
+const wallTex = mk(1600, 900, g => { const gr = g.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, '#1a2328'); gr.addColorStop(1, '#0d1316'); g.fillStyle = gr; g.fillRect(0, 0, 1600, 900);
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * 0.03})`; g.fillRect(rnd() * 1600, rnd() * 900, 1.5, 1.5); } });
+
+// 魚（シルエットに近い落ち着いた描き方）
+const fish = Array.from({ length: 7 }, (_, i) => ({ x: FT.x + 80 + rnd() * 400, y: FT.wl + 60 + rnd() * 280, vx: (rnd() < 0.5 ? -1 : 1) * (12 + rnd() * 10), len: 48 + rnd() * 30, ph: rnd() * 6, z: rnd() }));
+function drawFish(f, t) {
+  const dir = f.vx < 0 ? -1 : 1, L = f.len, H = L * 0.36, wag = Math.sin(t * 6 + f.ph) * 0.18;
+  ctx.save(); ctx.translate(f.x, f.y); ctx.scale(dir, 1); ctx.globalAlpha = 0.55 + f.z * 0.45;
+  const body = ctx.createLinearGradient(0, -H, 0, H); body.addColorStop(0, '#9a9ea2'); body.addColorStop(0.45, '#5f666b'); body.addColorStop(1, '#2d3336');
+  ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(L * 0.5, 0); ctx.bezierCurveTo(L * 0.3, -H, -L * 0.2, -H * 0.9, -L * 0.42, -H * 0.2); ctx.lineTo(-L * 0.42, H * 0.2); ctx.bezierCurveTo(-L * 0.2, H * 0.9, L * 0.3, H, L * 0.5, 0); ctx.fill();
+  ctx.fillStyle = '#3a4245'; ctx.beginPath(); ctx.moveTo(-L * 0.4, 0); ctx.lineTo(-L * 0.62, -H * (0.75 + wag)); ctx.lineTo(-L * 0.56, 0); ctx.lineTo(-L * 0.62, H * (0.75 - wag)); ctx.closePath(); ctx.fill(); // 尾
+  ctx.beginPath(); ctx.moveTo(-L * 0.1, -H * 0.85); ctx.quadraticCurveTo(L * 0.1, -H * 1.5, L * 0.2, -H * 0.8); ctx.fill(); // 背びれ
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.ellipse(L * 0.05, -H * 0.3, L * 0.3, H * 0.25, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(L * 0.36, -H * 0.18, L * 0.035, 0, 7); ctx.fill();
+  ctx.restore();
+}
+const plants = [['レタス', 950], ['レタス', 1010], ['バジル', 1075], ['バジル', 1130], ['トマト', 1190]];
+function drawPlant(kind, x, t) {
+  const y = GB.y + 4, sway = Math.sin(t * 0.7 + x) * 0.02;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
+  if (kind === 'レタス') { for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * 0.32, r = 26 + (i % 3) * 7; ctx.fillStyle = i % 2 ? '#79b45a' : '#5f9b46'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.55, r * 0.3, a, 0, 7); ctx.fill(); } ctx.fillStyle = '#a8d57c'; ctx.beginPath(); ctx.arc(0, -10, 9, 0, 7); ctx.fill(); }
+  else if (kind === 'バジル') { ctx.strokeStyle = '#4e7d3a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -62); ctx.stroke(); for (let i = 0; i < 6; i++) { const yy = -14 - i * 9, s = i % 2 ? 1 : -1; ctx.fillStyle = i % 2 ? '#3f7a34' : '#4f8f3e'; ctx.beginPath(); ctx.ellipse(s * 11, yy, 13, 6.5, s * 0.5, 0, 7); ctx.fill(); } }
+  else { ctx.strokeStyle = '#5a7f3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(4, -60, 0, -120); ctx.stroke(); for (let i = 0; i < 7; i++) { const yy = -18 - i * 15, s = i % 2 ? 1 : -1; ctx.strokeStyle = '#4e7d3a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(s * 22, yy - 6); ctx.stroke(); for (let k = 0; k < 3; k++) { ctx.fillStyle = '#4a8a3a'; ctx.beginPath(); ctx.ellipse(s * (8 + k * 7), yy - 2 - k * 2, 6, 3.5, s * 0.3, 0, 7); ctx.fill(); } } [[-8, -70], [6, -92], [-4, -104]].forEach(([tx, ty], i) => { ctx.fillStyle = i ? '#e2552f' : '#d9a23b'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, 7); ctx.fill(); }); }
+  ctx.restore();
+}
+const bubbles = Array.from({ length: 140 }, () => ({ x: rnd(), ph: rnd(), s: 0.6 + rnd() * 1.4, r: 0.8 + rnd() * 1.6 }));
+const dust = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), s: rnd() }));
+
+function draw(t) {
+  const sp = siphon(t);
+  ctx.clearRect(0, 0, 1600, 900);
+  ctx.drawImage(wallTex, 0, 0, 1600, 900);
+  // 床と台
+  ctx.fillStyle = '#121a1d'; ctx.fillRect(0, 760, 1600, 140);
+  ctx.fillStyle = '#0a0f11'; ctx.fillRect(FT.x - 12, FT.y + FT.h, FT.w + 24, 10); ctx.fillRect(FT.x - 4, FT.y + FT.h + 10, 14, 150); ctx.fillRect(FT.x + FT.w - 10, FT.y + FT.h + 10, 14, 150);
+  ctx.fillRect(GB.x - 10, GB.y + GB.h, GB.w + 20, 8); ctx.fillRect(GB.x - 4, GB.y + GB.h, 12, 290); ctx.fillRect(GB.x + GB.w - 8, GB.y + GB.h, 12, 290);
+  // LED（魚タンクの上）と光の筋
+  ctx.fillStyle = '#20282c'; rr(FT.x + 40, FT.y - 30, FT.w - 80, 10, 3); ctx.fill(); ctx.fillStyle = '#cfe6ee'; ctx.fillRect(FT.x + 50, FT.y - 22, FT.w - 100, 2);
+  // ===== 魚タンク =====
+  // 奥のガラス越しの水
+  const wg = ctx.createLinearGradient(0, FT.wl, 0, FT.y + FT.h); wg.addColorStop(0, '#2d6d7f'); wg.addColorStop(0.55, '#1c4a5a'); wg.addColorStop(1, '#0f2a35');
+  ctx.fillStyle = wg; ctx.fillRect(FT.x, FT.wl, FT.w, FT.y + FT.h - FT.wl);
+  ctx.fillStyle = 'rgba(190,215,225,.06)'; ctx.fillRect(FT.x, FT.y, FT.w, FT.wl - FT.y); // 水の上の空気
+  // 光の筋
+  ctx.save(); ctx.beginPath(); ctx.rect(FT.x, FT.wl, FT.w, FT.h); ctx.clip();
+  for (let i = 0; i < 7; i++) { const x0 = FT.x + 80 + i * 68 + Math.sin(t * 0.3 + i) * 8, a = 0.05 + 0.04 * Math.sin(t * 0.7 + i * 1.3); const g = ctx.createLinearGradient(0, FT.wl, 0, FT.sub); g.addColorStop(0, `rgba(220,245,255,${a + 0.06})`); g.addColorStop(1, 'rgba(220,245,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - 6, FT.wl); ctx.lineTo(x0 + 6, FT.wl); ctx.lineTo(x0 + 34, FT.sub); ctx.lineTo(x0 - 20, FT.sub); ctx.fill(); }
+  // 奥の水草（背の高いバリスネリア）
+  for (let i = 0; i < 26; i++) { const bx = FT.x + 30 + i * 14 + (i % 3) * 3, h = 150 + (i * 37 % 110), wv = Math.sin(t * 0.8 + i * 0.7); const g = ctx.createLinearGradient(0, FT.sub, 0, FT.sub - h); g.addColorStop(0, '#1e4a2a'); g.addColorStop(1, '#5f9c4a'); ctx.strokeStyle = g; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(bx, FT.sub); for (let k = 1; k <= 6; k++) { const q = k / 6; ctx.lineTo(bx + Math.sin(q * 3 + wv) * q * q * 12 + wv * q * 5, FT.sub - h * q); } ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  // 底砂とコースティクス
+  ctx.drawImage(gravel, FT.x, FT.sub, FT.w, 60);
+  const topGr = ctx.createLinearGradient(0, FT.sub, 0, FT.sub + 50); topGr.addColorStop(0, 'rgba(0,0,0,0)'); topGr.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = topGr; ctx.fillRect(FT.x, FT.sub, FT.w, 50);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 40; i++) { const cx = FT.x + (i * 61.7 + Math.sin(t * 0.9 + i) * 14) % FT.w, cy = FT.sub + 4 + (i * 7.3 % 40), a = 0.05 + 0.05 * Math.sin(t * 2.1 + i * 2.3); ctx.strokeStyle = `rgba(200,240,255,${a})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(cx, cy, 16 + (i % 4) * 5, 5, Math.sin(i) * 0.4, 0, 7); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over';
+  // 中景：石と流木
+  ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.ellipse(FT.x + 150, FT.sub + 2, 44, 24, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.ellipse(FT.x + 140, FT.sub - 14, 20, 6, -0.4, 0, 7); ctx.fill();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#2a1a0f'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(FT.x + 220, FT.sub); ctx.quadraticCurveTo(FT.x + 300, FT.sub - 60, FT.x + 420, FT.sub - 150); ctx.stroke(); ctx.strokeStyle = '#5a3d25'; ctx.lineWidth = 12; ctx.stroke(); ctx.strokeStyle = 'rgba(255,220,180,.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(FT.x + 222, FT.sub - 5); ctx.quadraticCurveTo(FT.x + 300, FT.sub - 66, FT.x + 418, FT.sub - 155); ctx.stroke();
+  ctx.strokeStyle = '#5a3d25'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(FT.x + 330, FT.sub - 82); ctx.quadraticCurveTo(FT.x + 350, FT.sub - 130, FT.x + 330, FT.sub - 170); ctx.stroke();
+  for (let i = 0; i < 24; i++) { const q = i / 24, mx = FT.x + 220 + (FT.x + 420 - FT.x - 220) * q, my = FT.sub - 150 * q * q - 60 * q * (1 - q) * 2 - 8; ctx.fillStyle = i % 2 ? '#3f7a34' : '#58984a'; ctx.beginPath(); ctx.ellipse(mx, my, 6, 3.5, -0.8 + q, 0, 7); ctx.fill(); } // 流木上のモス
+  // 前景：アヌビアス
+  [[FT.x + 70, 0], [FT.x + 480, 1], [FT.x + 520, 2]].forEach(([ax, s]) => { for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.45 + Math.sin(t * 0.6 + i + s) * 0.03, L = 30 + (i % 3) * 9; ctx.fillStyle = i % 2 ? '#1f4f1e' : '#2f6e2a'; ctx.beginPath(); ctx.ellipse(ax + Math.cos(a) * L * 0.5, FT.sub - 4 + Math.sin(a) * L * 0.5, L * 0.5, 9, a, 0, 7); ctx.fill(); } });
+  // 魚
+  fish.sort((a, b) => a.z - b.z).forEach(f => { f.x += f.vx * (0.3 + f.z) / 60; f.y += Math.sin(t * 0.5 + f.ph) * 0.15; if (f.x < FT.x + 60) f.vx = Math.abs(f.vx); if (f.x > FT.x + FT.w - 60) f.vx = -Math.abs(f.vx); drawFish(f, t); });
+  // 漂う粒
+  dust.forEach(d => { const x = FT.x + ((d.x * FT.w + t * 2 * (0.5 + d.s)) % FT.w), y = FT.wl + 10 + ((d.y * (FT.sub - FT.wl - 20) + Math.sin(t * 0.4 + d.s * 9) * 6 + 1000) % (FT.sub - FT.wl - 20)); ctx.fillStyle = `rgba(230,240,245,${0.12 + 0.2 * d.s})`; ctx.fillRect(x, y, 1.3, 1.3); });
+  // 水面
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = FT.x; x <= FT.x + FT.w; x += 6) { const y = FT.wl + Math.sin(x * 0.05 + t * 2) * 1.2 + Math.sin(x * 0.013 - t * 1.1) * 1.6; x === FT.x ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  // ポンプからの戻り：右上から注ぐ
+  { const sx = FT.x + FT.w - 40; ctx.strokeStyle = 'rgba(200,235,250,.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, FT.y + 6); ctx.quadraticCurveTo(sx - 2, FT.wl - 10, sx - 6, FT.wl); ctx.stroke(); for (let i = 0; i < 4; i++) { const ph = (t * 1.6 + i * 0.25) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - ph)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(sx - 6, FT.wl, 4 + ph * 26, 1.5 + ph * 5, 0, 0, 7); ctx.stroke(); } }
+  ctx.restore();
+  // ガラスの縁と照り
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2; ctx.strokeRect(FT.x, FT.y, FT.w, FT.h);
+  const gl = ctx.createLinearGradient(FT.x, 0, FT.x + 120, 0); gl.addColorStop(0, 'rgba(255,255,255,.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(FT.x, FT.y, 120, FT.h);
+  // 底抜き（SLO: 底の沈殿物だけ吸う）→ 沈殿槽
+  const drainPts = [[FT.x + 300, FT.sub + 40], [FT.x + 300, FT.y + FT.h + 30], [ST.x + 10, FT.y + FT.h + 30], [ST.x + 10, ST.bot - 40]];
+  pipe(drainPts, 10, '#3d4a52'); flow(drainPts, t, 40, 6, 'rgba(120,100,80,.8)', 2);
+  ctx.fillStyle = '#2b3337'; ctx.fillRect(FT.x + 292, FT.sub - 6, 16, 50); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(FT.x + 294, FT.sub - 6, 3, 50); // タンク内の立ち上がり管
+  // ===== 沈殿槽 =====
+  { const x = ST.x, w = ST.w, top = ST.top, bot = ST.bot;
+    ctx.fillStyle = 'rgba(200,220,230,.07)'; ctx.fillRect(x, top, w, bot - top);
+    const g = ctx.createLinearGradient(0, FT.wl, 0, bot); g.addColorStop(0, '#2a6272'); g.addColorStop(1, '#13323c'); ctx.fillStyle = g; ctx.fillRect(x + 2, FT.wl, w - 4, bot - FT.wl);
+    ctx.beginPath(); ctx.moveTo(x, bot); ctx.lineTo(x + w / 2, bot + 36); ctx.lineTo(x + w, bot); ctx.closePath(); ctx.fill(); // コーン
+    for (let i = 0; i < 40; i++) { const q = (t * 0.03 + i * 0.173) % 1, px = x + 8 + (i * 13.7 % (w - 16)), py = FT.wl + 40 + q * (bot - FT.wl - 30); ctx.fillStyle = `rgba(120,95,70,${0.5 + 0.4 * q})`; ctx.fillRect(px, py, 1.6, 1.6); } // 沈んでいくフン
+    ctx.fillStyle = '#3a2d22'; ctx.beginPath(); ctx.moveTo(x + 4, bot - 8); ctx.lineTo(x + w / 2, bot + 30); ctx.lineTo(x + w - 4, bot - 8); ctx.closePath(); ctx.fill(); // 溜まった沈殿
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x, top, w, bot - top); ctx.beginPath(); ctx.moveTo(x, bot); ctx.lineTo(x + w / 2, bot + 36); ctx.lineTo(x + w, bot); ctx.stroke();
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(x + w / 2 - 3, bot + 36, 6, 18); ctx.fillRect(x + w / 2 - 10, bot + 46, 20, 4); // 排出バルブ（赤いハンドル）
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '10px sans-serif'; ctx.fillText('沈殿槽', x + 10, top - 8);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 2, FT.wl); ctx.lineTo(x + w - 2, FT.wl); ctx.stroke(); // 水面＝魚タンクと同じ高さ
+  }
+  // 沈殿槽の上澄み → 栽培槽へ（オーバーフロー）
+  const ovPts = [[ST.x + ST.w - 4, FT.wl + 16], [ST.x + ST.w + 30, FT.wl + 16], [GB.x + 30, FT.wl + 16], [GB.x + 30, GB.y - 10]];
+  pipe(ovPts, 8); flow(ovPts, t, 55, 8);
+  // ===== 栽培槽 =====
+  { const { x, y, w, h } = GB, bedBot = y + h, wl = bedBot - 10 - sp.lvl * (h - 30);
+    ctx.fillStyle = '#1a2024'; ctx.fillRect(x - 4, y - 6, w + 8, h + 10);
+    ctx.drawImage(hydroton, x, y, w, h);
+    // 水の層（粒のすき間の水）：満ちて引く
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(70,120,160,.85)'; ctx.fillRect(x + 2, wl, w - 4, bedBot - wl - 2); ctx.restore(); ctx.fillStyle = 'rgba(60,140,180,.18)'; ctx.fillRect(x + 2, wl, w - 4, bedBot - wl - 2);
+    ctx.fillStyle = 'rgba(200,240,255,.55)'; ctx.fillRect(x + 2, wl, w - 4, 1.5);
+    // 根：水の層まで伸びている
+    plants.forEach(([k, px], i) => { ctx.strokeStyle = 'rgba(235,228,210,.7)'; ctx.lineWidth = 1.1; for (let r = 0; r < 7; r++) { ctx.beginPath(); ctx.moveTo(px, y + 2); const rx = px + (r - 3) * 9, ry = y + 40 + (r * 17 % 70); ctx.bezierCurveTo(px + (r - 3) * 3, y + 30, rx, ry - 20, rx + Math.sin(t * 0.3 + r) * 1.5, ry); ctx.stroke(); } });
+    // 注ぎ口（左）
+    if (true) { ctx.strokeStyle = 'rgba(200,235,250,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 30, y - 8); ctx.lineTo(x + 30, y + 14); ctx.stroke(); }
+    // ベルサイフォン：メディアガード（スリット入りの筒）・ベル・スタンドパイプ
+    const bx = GB.bell, guardW = 44, bellW = 26;
+    ctx.fillStyle = 'rgba(20,26,30,.55)'; ctx.fillRect(bx - guardW / 2, y - 4, guardW, h + 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.moveTo(bx - guardW / 2 + 4 + k * 4.6, y + 10); ctx.lineTo(bx - guardW / 2 + 4 + k * 4.6, bedBot - 8); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(40,110,150,.6)'; ctx.fillRect(bx - guardW / 2 + 1, wl, guardW - 2, bedBot - wl - 2); // ガード内の水面（同じ高さ）
+    ctx.fillStyle = '#263036'; rr(bx - bellW / 2, y + 16, bellW, h - 24, [6, 6, 0, 0]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(bx - bellW / 2 + 3, y + 20, 3, h - 32); // ベル
+    ctx.fillStyle = '#5a6a73'; ctx.fillRect(bx - 5, y + 30, 10, h - 30); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(bx - 4, y + 30, 2, h - 30); // スタンドパイプ
+    // 引いているとき：ベルの中を水が勢いよく落ち、空気を巻き込む泡
+    if (sp.draining) { ctx.fillStyle = 'rgba(170,225,245,.55)'; ctx.fillRect(bx - 4, y + 32, 8, h - 34); for (let i = 0; i < 14; i++) { const q = (t * 3 + i * 0.37) % 1; ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - q)})`; ctx.beginPath(); ctx.arc(bx + Math.sin(i * 2.3) * 7, wl - q * 12, 1.2 + (i % 3), 0, 7); ctx.fill(); } }
+    else if (sp.k > 0.96) { for (let i = 0; i < 4; i++) { const q = (t * 2 + i * 0.3) % 1; ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - q)})`; ctx.beginPath(); ctx.arc(bx + Math.sin(i * 2) * 5, y + 30 - q * 8, 1.4, 0, 7); ctx.fill(); } } // 始まる直前のゴボッ
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 4, y - 6, w + 8, h + 10);
+    plants.forEach(([k, px]) => drawPlant(k, px, t));
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '10px sans-serif'; ctx.fillText('栽培槽（ハイドロコーン）', x, y - 14); ctx.fillText('ベルサイフォン', bx - 32, y - 14);
+  }
+  // ===== サーバー（サンプ）=====
+  { const { x, y, w, h, wl } = SP;
+    ctx.fillStyle = 'rgba(200,220,230,.05)'; ctx.fillRect(x, y, w, h);
+    const g = ctx.createLinearGradient(0, wl, 0, y + h); g.addColorStop(0, '#255b6b'); g.addColorStop(1, '#0f2b35'); ctx.fillStyle = g; ctx.fillRect(x + 2, wl, w - 4, y + h - wl - 2);
+    // バイオコード：バーからぶら下がる、もじゃもじゃのロープ
+    ctx.fillStyle = '#3b464c'; ctx.fillRect(x + 20, wl - 14, 190, 5);
+    for (let r = 0; r < 9; r++) { const rx = x + 32 + r * 22, len = 100 + (r * 29 % 25); ctx.strokeStyle = '#243a3c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(rx, wl - 10); ctx.quadraticCurveTo(rx + Math.sin(t * 1.1 + r) * 3, wl + len / 2, rx + Math.sin(t * 0.9 + r) * 4, wl + len); ctx.stroke();
+      for (let k = 0; k < 36; k++) { const q = k / 36, cx = rx + Math.sin(t * 1.1 + r) * 3 * q, cy = wl - 4 + len * q, a = (k * 2.4 + r) % 6.28, L = 5 + (k * 7 % 5) + Math.sin(t * 3 + k + r) * 0.8; ctx.strokeStyle = k % 3 ? 'rgba(90,140,130,.75)' : 'rgba(150,180,160,.7)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L * 0.5); ctx.stroke(); } }
+    // エアストーン2本と、ガンガンの泡
+    [x + 60, x + 150].forEach((ax, si) => { ctx.fillStyle = '#d7d2c8'; ctx.fillRect(ax - 22, y + h - 14, 44, 7); ctx.strokeStyle = 'rgba(200,210,215,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax + 22, y + h - 11); ctx.lineTo(x + w - 20, y + h - 11 - si * 3); ctx.stroke();
+      bubbles.forEach((b, i) => { if (i % 2 !== si) return; const span = y + h - 16 - wl, prog = ((t * (40 + b.s * 30) + b.ph * 400) % span) / span, by = y + h - 16 - prog * span, bx = ax + (b.x - 0.5) * (10 + prog * 50) + Math.sin(t * 5 + i) * 1.5; ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.45 * (1 - prog)})`; ctx.beginPath(); ctx.arc(bx, by, b.r * (0.7 + prog * 0.6), 0, 7); ctx.fill(); }); });
+    // 水面（泡で荒れている）
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let px = x + 2; px <= x + w - 2; px += 4) { const near = Math.min(Math.abs(px - (x + 60)), Math.abs(px - (x + 150))) < 40 ? 3 : 1; const yy = wl + Math.sin(px * 0.12 + t * 7) * near + Math.sin(px * 0.03 - t * 2) * 1.2; px === x + 2 ? ctx.moveTo(px, yy) : ctx.lineTo(px, yy); } ctx.stroke();
+    // ポンプ
+    ctx.fillStyle = '#1e262a'; rr(PUMP.x - 24, PUMP.y - 20, 48, 32, 4); ctx.fill(); ctx.fillStyle = '#32424a'; ctx.fillRect(PUMP.x - 18, PUMP.y - 14, 36, 8); ctx.fillStyle = '#9fd3c7'; ctx.beginPath(); ctx.arc(PUMP.x + 16, PUMP.y - 10, 2, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '10px sans-serif'; ctx.fillText('サーバー（バイオコード・エアレーション）', x, y - 8);
+  }
+  { const { x, y, w, h } = GB, bedBot = y + h, bx = GB.bell;
+    // 栽培槽の底から サーバーへ落ちる水（引いている間だけ太い）
+    const outPts = [[bx, bedBot + 4], [bx, SP.wl - 6]];
+    pipe([[bx, bedBot], [bx, bedBot + 28]], 10);
+    const strength = sp.draining ? 1 : 0.0;
+    if (strength > 0) { ctx.strokeStyle = 'rgba(200,235,250,.85)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(bx, bedBot + 28); ctx.lineTo(bx + Math.sin(t * 20) * 1, SP.wl); ctx.stroke(); flow(outPts, t, 240, 10, 'rgba(255,255,255,.8)', 2.2);
+      for (let i = 0; i < 5; i++) { const ph = (t * 2.4 + i * 0.2) % 1; ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - ph)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(bx, SP.wl, 5 + ph * 34, 2 + ph * 7, 0, 0, 7); ctx.stroke(); } }
+    else { for (let i = 0; i < 3; i++) { const q = (t * 1.3 + i * 0.33) % 1; ctx.fillStyle = `rgba(200,235,250,${0.8 - q * 0.6})`; ctx.beginPath(); ctx.ellipse(bx, bedBot + 30 + q * (SP.wl - bedBot - 30), 1.6, 3, 0, 0, 7); ctx.fill(); } } // 止まっている間はポタポタ
+  }
+  // ポンプ → 魚タンクへ（右端を上がって、上を戻る）
+  const retPts = [[PUMP.x, PUMP.y - 20], [PUMP.x, SP.y - 30], [SP.x + SP.w + 36, SP.y - 30], [SP.x + SP.w + 36, 96], [FT.x + FT.w - 40, 96], [FT.x + FT.w - 40, FT.y + 6]];
+  pipe(retPts, 9, '#3d4a52'); flow(retPts, t, 90, 26);
+  // 流れの矢印（薄く）
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '11px sans-serif';
+  ctx.fillText('① 底の沈殿物だけ抜く', FT.x + 200, FT.y + FT.h + 52); ctx.fillText('② 上澄みを栽培槽へ', ST.x + 40, FT.wl - 6); ctx.fillText('③ 満ちたら一気に引く', GB.x + 120, GB.y + GB.h + 24); ctx.fillText('④ 菌と酸素 → ⑤ 魚タンクへ', SP.x + 140, SP.y + SP.h + 22);
+  // 右の周期バー
+  const bar = document.getElementById('cyc'), txt = document.getElementById('cyct'); bar.style.width = (sp.lvl * 100) + '%'; bar.style.background = sp.draining ? '#e6b35a' : '#9fd3c7'; txt.textContent = sp.draining ? '引いている（ゴボゴボ）' : `満ちている… 水位 ${Math.round(sp.lvl * 100)}%`;
+  // 全体のビネット
+  const vg = ctx.createRadialGradient(800, 450, 300, 800, 450, 950); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, 1600, 900);
+}
+let t0 = performance.now(); (function loop(now) { draw((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+</script></body></html>
