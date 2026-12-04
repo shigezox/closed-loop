@@ -259,7 +259,7 @@ function todoItems() {
   if (!S.pumpOk) add('urgent', 'ポンプが壊れている', 'ベッドに水が行かず、作物がしおれます', 'goshop', { go: 'お店へ' });
   if (S.eggs && !S.eggs.sep) add('urgent', '卵を隔離する', `約${S.eggs.n}個。親が食べてしまう前に`, 'sepEggs', { go: '隔離' });
   const t = S.test;
-  if (t && S.t - t.t < 48 && t.no2 > 0.5) add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' });
+  if (t && S.t - t.t < 48 && t.no2 > 0.5) { if (t.wc) add('warn', `亜硝酸 ${t.no2}（水換え前の値）`, '水換えで下がったかは、測り直さないと分かりません', 'strip', { go: '測る' }); else add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' }); }
   if (alive.length && !hasFeeder(S)) { const want = alive.reduce((s, f) => s + rationOf(f) * fishAppetite(S.T, f.sp), 0); if ((S.fedToday || 0) < want * 0.5 && h >= 7 && h < 21 && S.inv.feed >= 0.2) add('', '餌をやる', `今日はまだ ${(S.fedToday || 0).toFixed(1)}g（1日の目安 ${want.toFixed(1)}g）`, 'feed1', { go: 'ひとつまみ' }); }
   if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${(S.feederStock || 0).toFixed(0)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
   const ready = S.plants.map((p, i) => p ? [p, i] : null).filter(Boolean).filter(([p]) => { const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 1); });
@@ -488,7 +488,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
     if (k === 'KH（緩衝力）' && bar && bar[4] != null) word = bar[4] < 3 ? 'pHが落ちやすい' : bar[4] <= 10 ? 'ちょうどよい' : '高め';
     if ((k === '亜硝酸' || k === 'アンモニア') && bar && bar[4] != null) word = bar[4] <= 0.5 ? (bar[4] === 0 ? '出ていない' : '少し') : bar[4] <= 1 ? '魚に負担' : '魚に危険';
     const vd = cls ? `<span class="vd ${cls}">${word}</span>` : '';
-    out.push(`<div class="sr ${cls || ''}${stale(tipT) ? ' stale' : ''}" title="${k}${stale(tipT) ? '（3日以上前の測定）' : ''}">${name}${barHtml(bar)}<span class="sv">${v}${vd}${tipT != null ? `<small>${ago(tipT)}に測定</small>` : ''}</span></div>`);
+    out.push(`<div class="sr ${cls || ''}${stale(tipT) ? ' stale' : ''}" title="${k}${stale(tipT) ? '（3日以上前の測定）' : ''}">${name}${barHtml(bar)}<span class="sv">${v}${vd}${tipT != null ? `<small>${ago(tipT)}に測定${(t && t.wc && tipT === t.t) || (nh && nh.wc && tipT === nh.t) ? '・水換え前' : ''}</small>` : ''}</span></div>`);
   };
   const t = S.test, nh = S.nh3Test;
   h('温度');
@@ -793,6 +793,7 @@ function coachInner() {
     if (S.nh3Test && S.nh3Test.v >= 1) why.push('アンモニアが多くて菌が邪魔されている → 餌を減らす');
     if (S.waste > 0.25) why.push('食べ残しが多い → 餌を減らす');
     if (!S.eq.air) why.push('エアポンプがない（菌も酸素が要る）');
+    if (S.test.wc) return T('水換えの後、まだ測っていません。', '表示の亜硝酸は水換え前の値です。1/4換えると濃さは3/4になりますが、試験紙の目盛り（0・0.5・1・3・5・10）は粗いので、3が2.3になっても「3」と読めることがあります。菌が追いつくまでは数時間でまた湧いてくるので、換えた直後に測り、半日後にもう一度測ると流れが分かります。');
     const danger = S.test.no2 >= 5 ? '魚が危ないので、まず水換え（1/4）を何回か。' : '';
     return T('亜硝酸が出ています。', danger + (why.length ? '菌の働きを止めている原因：<br>・' + why.join('<br>・') : '立ち上げ中のサインです。亜硝酸を硝酸に変える菌が育つまでもう少し。餌を控えめに。'));
   }
@@ -1502,7 +1503,7 @@ function drawTank(time) {
   for (const f of alive) {
     let a = fishAnim[f.id];
     if (!a) a = fishAnim[f.id] = { x: x + 40 + Math.random() * (w - 80), y: top + Math.random() * (bot - top), vx: (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 14), ph: Math.random() * 6, z: 0.72 + Math.random() * 0.28 };
-    const len = Math.max(7, fishLen(f) * (w / tankWidthCm(S)) / 1.35); // 水槽の幅(px)÷水槽の長さ(cm)＝1cmあたりの画素。体長(cm)をそのまま縮尺
+    const len = Math.max(7, fishLen(f) * (w / tankWidthCm(S)) / (f.sp === 'tilapia' ? 1.15 : 1.35)); // 水槽の幅(px)÷水槽の長さ(cm)＝1cmあたりの画素。体長(cm)をそのまま縮尺
     if (fishAnim[f.id]) fishAnim[f.id].len = len;
     if (!isFinite(a.y) || !isFinite(a.x)) { a.x = x + w / 2; a.y = top + 30; }
     { // 動きの記録：前のフレームからの移動量で泳ぐ速さを出し、尾の振り・向きの切り替え・エラ・背びれをなめらかに

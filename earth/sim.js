@@ -15,7 +15,7 @@ const FISH = {
 };
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃で8か月に約500g・30cm、1年で約900g・37cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。40Lでも稚魚のうちは飼えるが、1匹100gを超えるころには60cm水槽へ引越すか売る。' },
+  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。40Lでも稚魚のうちは飼えるが、1匹100gを超えるころには60cm水槽へ引越すか売る。' },
 };
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
 
@@ -92,7 +92,7 @@ function closeDay(S) {
   if (S.fin.length > 400) S.fin.shift();
   S.led = {};
 }
-const ALLOWANCE = 30000; // 毎月1日の小遣い（円）
+const ALLOWANCE = 15000; // 毎月1日の小遣い（円）
 const WAGE = 1350;       // アルバイトの時給（円）。来てもらった時間ぶん払う（最低1時間）
 function helperDays(S) { return Math.max(1, Math.min(5, S.helperDays || 3)); }
 function helperWorksToday(S) { return S.eq.helper && !S.helperOff && (Math.floor(S.t / 24) % 7) < helperDays(S); } // 週の初めから n 日が出勤日
@@ -141,10 +141,10 @@ function fishLen(f) { return Math.cbrt(f.w / (f.sp === 'tilapia' ? 0.018 : 0.03)
 function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 1日に食べられる量（g）。小さい魚ほど体重に対してたくさん食べる
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
-function fcrOf(f) { return f.sp === 'tilapia' ? 1.2 + f.w / 1000 * 1.8 : FISH[f.sp || 'goldfish'].fcr; }
+function fcrOf(f) { return f.sp === 'tilapia' ? 1.0 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 function rationOf(f) {
   if (f.sp === 'tilapia') { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
-    const r = Math.max(0.014, Math.min(0.1, 0.1 * Math.pow(f.w / 3, -0.32)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
+    const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
     return f.w * r;
   }
   const r = Math.max(0.012, Math.min(0.08, 0.065 * Math.pow(f.w / 3, -0.33)));
@@ -437,12 +437,14 @@ function tick(S) {
     const Tc = cropT(S), tf = plantTempF(P, Tc);
     const effMol = Math.min(mol, P.dli / 10 * 1.4);
     const water = pump ? 1 : 0;
-    p.cause = p.cause || {};
-    if (!pump) { p.hp -= 0.25; p.q -= 0.2; p.cause.dry = (p.cause.dry || 0) * 0.98 + 0.25; }
+    p.cause = p.cause || {}; for (const k in p.cause) p.cause[k] *= 0.98; // 枯れた原因：古い出来事ほど薄れる（前は乾きだけが薄れず、数時間の停電がずっと最大の原因に残っていた）
+    // 水が止まっても、ハイドロコーンが水を抱えているので最初の6時間は傷まない。その先は1時間ごとに弱る
+    p.dryH = pump ? 0 : (p.dryH || 0) + 1;
+    if (!pump && p.dryH > 6) { p.hp -= 0.25; p.q -= 0.2; p.cause.dry = (p.cause.dry || 0) + 0.25; }
     const fFeP = p.foliar > 0 ? Math.max(fFe, 0.95) : fFe; if (p.foliar > 0) p.foliar--;
     const wind = S.eq.circ && !S.outage ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
     let rate = effMol / (P.dli * P.days) * Math.min(tf, fN) * (0.35 + 0.65 * fFeP) * plantPhF(P, ph) * (1 - p.pest * 0.7) * (p.hp / 100) * water * (1 + 0.1 * wind);
-    if (P.type === 'fruit' && S.eq.led && S.ledOn && ledHoursPerDay(S) >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) * 0.98 + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
+    if (P.type === 'fruit' && S.eq.led && S.ledOn && ledHoursPerDay(S) >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
     if (P.type === 'fruit' && p.g >= 1) rate *= 0.4;
     if (P.type === 'cut' && p.g >= 1.3) rate *= 0.2;
     // 栄養の取り合い
@@ -470,11 +472,11 @@ function tick(S) {
       if (p.g > 1.25) { p.q -= 0.08; }
     }
     if (Tc < P.tMin + 2) p.q -= 0.03; // 寒さ傷み
-    if (Tc > P.tMax) { p.q -= 0.05; p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) * 0.98 + 0.03; }
-    if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) * 0.98 + 0.03; }
-    if (p.pest > 0.3) { p.q -= 0.05; p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) * 0.98 + p.pest * 0.06; }
+    if (Tc > P.tMax) { p.q -= 0.05; p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
+    if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) + 0.03; }
+    if (p.pest > 0.3) { p.q -= 0.05; p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) + p.pest * 0.06; }
     if (P.type === 'fruit') tomatoFruit(S, p, tf, fK, mol);
-    if (P.life && p.age > P.life) { p.hp -= 0.08; p.cause.age = (p.cause.age || 0) * 0.98 + 0.08; }
+    if (P.life && p.age > P.life) { p.hp -= 0.08; p.cause.age = (p.cause.age || 0) + 0.08; }
     p.q = Math.max(0, Math.min(100, p.q)); p.hp = Math.min(100, p.hp + (p.hp < 100 && rate > 0 ? 0.02 : 0));
     // 害虫（アブラムシ）
     pests(S, p, i);
@@ -768,6 +770,7 @@ function vacuumGravel(S) { // プロホースで底のフンを吸い出す：�
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= 0.9;
   S.vol -= L;
   S.stats.vacs = (S.stats.vacs || 0) + 1;
+  if (S.test) S.test.wc = S.t; if (S.nh3Test) S.nh3Test.wc = S.t;
   return tapWater(S, S.cap - S.vol) || null;
 }
 function waterChange(S) {
@@ -776,6 +779,7 @@ function waterChange(S) {
   S.rust = (S.rust || 0) * 0.6;
   S.cloud = (S.cloud || 0) * 0.7; S.green = (S.green || 0) * 0.75;
   S.food *= 0.5; S.waste = (S.waste || 0) * 0.5; S.wFood = (S.wFood || 0) * 0.5; S.wPoop = (S.wPoop || 0) * 0.5; S.vol -= L;
+  if (S.test) S.test.wc = S.t; if (S.nh3Test) S.nh3Test.wc = S.t; // 前の測定は「水換え前」の値になる。測り直すまで画面の数字は変わらない
   const r = tapWater(S, S.cap - S.vol);
   return r || null;
 }
