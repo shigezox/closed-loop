@@ -45,7 +45,7 @@ function start(data) {
         if (autoPause && S.log[0] !== before && S.log[0].kind === 'bad') { setSpeed(RT); alertCard('問題が起きたので実時間に戻しました', S.log[0].msg); break; }
       }
     }
-    draw(now / 1000);
+    frame.at = (frame.at || now / 1000) + dt * animRate(); draw(frame.at); // 早送り中は動きも少し速く（ぱぱっと）
     // 出来事の音
     if (S.log[0] !== lastLogHead) {
       let k = 0, played = 0;
@@ -315,6 +315,7 @@ function shopPane() {
   const tabs = `<div class="tabs" role="tablist">${SHOP_TABS.map(([k, n]) => `<button class="tab" role="tab" data-a="shoptab" data-id="${k}" aria-selected="${shopTab === k}">${n}</button>`).join('')}</div>`;
   let items;
   if (shopTab === 'all') { const rec = recommend(); items = (rec.length ? `<div class="reco">いまのおすすめ</div>` + rec.map(shopItemHtml).join('') : '') + `<div class="reco" style="margin-top:6px">すべて</div>` + SHOP.filter(x => !x.soon).map(shopItemHtml).join(''); }
+  else if (shopTab === '機材' || shopTab === '消耗品') items = shopGrouped(SHOP.filter(x => !x.soon && (shopTab === '機材' ? (x.cat === '機材' || x.cat === '拡張') : x.cat === '消耗品')));
   else items = SHOP.filter(x => shopTab === '機材' ? (x.cat === '機材' || x.cat === '拡張') : shopTab === '販路' ? (x.cat === '販路' || x.cat === '人手') : x.cat === shopTab).map(shopItemHtml).join('') + (shopTab === '生き物' ? `<div class="item"><div class="tx"><b>錦鯉／チョウザメ</b><div class="w">家庭の水槽には大きすぎます。段階②「ハウス」の1トン水槽から。</div></div></div>` : '');
   return tabs + items;
 }
@@ -936,9 +937,23 @@ function shopItemHtml(it) {
     const inv = it.inv ? `・在庫 ${(+S.inv[it.inv[0]]).toFixed(it.inv[0] === 'fe' ? 1 : 0)}${it.feedFe ? `（うち鉄入り ${Math.round(S.inv.feedFe || 0)}g）` : ''}` : it.nails ? `・沈めている ${S.nails || 0}握り` : it.cover ? `・入っている ${coverN(S)}本` : it.plant ? `・入っている ${plantN(S)[it.plant]}` : it.shell ? `・入っている ${Math.ceil((S.shell || 0) / 1000)}袋` : '';
     const pred = it.predator && S.predator ? `・活動中 あと${Math.ceil(S.predator / 24)}日` : '';
     const fi = it.fish ? fishCard(it.sp || 'goldfish') : '';
-    return `<div class="item">${icon(SHOP_ICON[it.id])}<div class="tx"><b>${it.name}</b><div class="w">${it.what}${inv}${pred}${it.note ? '　' + it.note : ''}${it.needRep ? `（評判${it.needRep}以上）` : ''}</div>${fi}</div>${right}</div>`;
+    const gen = it.what && !it.fish && !it.channel && it.cat !== '人手'; // 何の道具かを先に。商品名はその下に小さく
+    return `<div class="item">${icon(SHOP_ICON[it.id])}<div class="tx"><b>${gen ? it.what : it.name}</b><div class="w">${gen ? `<span class="brand">${it.name}</span>　` : it.what}${inv}${pred}${it.note ? '　' + it.note : ''}${it.needRep ? `（評判${it.needRep}以上）` : ''}</div>${fi}</div>${right}</div>`;
 }
 function shop() { return SHOP.map(shopItemHtml).join(''); }
+// 機材と消耗品は用途ごとに見出しを付けて並べる
+const SHOP_GROUPS = [
+  ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
+  ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
+  ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank60', 'tank90', 'tank120', 'outdoor']],
+  ['餌', ['feed', 'feed2', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
+];
+function shopGrouped(list) {
+  const used = new Set(), out = [];
+  for (const [g, ids] of SHOP_GROUPS) { const xs = ids.map(id => list.find(x => x.id === id)).filter(Boolean); if (!xs.length) continue; xs.forEach(x => used.add(x)); out.push(`<div class="reco" style="margin-top:10px">${g}</div>` + xs.map(shopItemHtml).join('')); }
+  const rest = list.filter(x => !used.has(x)); if (rest.length) out.push(`<div class="reco" style="margin-top:10px">そのほか</div>` + rest.map(shopItemHtml).join(''));
+  return out.join('');
+}
 
 function equip() {
   const rows = [];
@@ -1090,6 +1105,12 @@ function shellNet(sx, sy, k, seed) { // 赤いラッセル網の袋。中に白�
   ctx.restore();
   ctx.strokeStyle = 'rgba(190,55,40,.95)'; ctx.lineWidth = 1.1; bag(); ctx.stroke();
   ctx.fillStyle = '#c23a2c'; ctx.fillRect(cx - 3, top - 7, 6, 4); ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, top - 7); ctx.quadraticCurveTo(cx + 5, top - 12, cx + 8, top - 9); ctx.stroke(); // 縛った口
+}
+function animRate() { return speed >= 6 ? 2.2 : speed > 1 ? 1.5 : 1; } // 早送りの速さに合わせて、魚・餌・フンの動きを速める（ゲームの時間ほどではない）
+function pickPellet(a, fi, n, x0, w) { // 魚ごとに「持ち場」をずらして、餌に全員が一か所へ固まらないように
+  const lane = x0 + w * (fi + 0.5) / Math.max(1, n); let best = null, bd = 1e9;
+  for (const p of pellets) { if (p.eaten) continue; const d = Math.abs(p.x - lane) * 0.7 + Math.abs(p.x - a.x) * 0.5 + (p.air ? 60 : 0); if (d < bd) { bd = d; best = p; } }
+  return best;
 }
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
@@ -1463,18 +1484,31 @@ function drawTank(time) {
   // 底に溜まった餌の山
   const ground = y + h - 10;
   if (!(S.waste >= 0)) S.waste = 0;
-  const pileH = Math.min(120, Math.max(0, Math.sqrt(S.waste) - 0.55) * 18); // 0.3g以下は山にならない
+  const dens = S.waste / Math.max(1, S.cap / 40); // 40Lあたりの量。大きい水槽ほど同じ量でも薄く広がる
+  const pileH = Math.min(120, Math.max(0, Math.sqrt(dens) - 1.1) * 18); // 段階：①点々 → ②すみに吹き寄せ・まだら → ③一面の層 → ④綿カビ → ⑤ガスの泡
   const pileTop = px => {
     if (pileH < 0.5) return ground;
     const edge = Math.min(1, (px - x) / 70, (x + w - px) / 70);
     const bump = 0.72 + 0.16 * Math.sin(px * 0.045) + 0.12 * Math.sin(px * 0.13 + 1.7);
     return ground - pileH * bump * Math.sqrt(Math.max(0, edge));
   };
-  if (pileH < 0.5 && S.waste > 0.02) { // ごく少量：砂利の上に粒が散っているだけ
-    const n = Math.min(40, Math.ceil(S.waste * 60));
-    for (let i = 0; i < n; i++) { const px = x + 8 + ((i * 53.1) % (w - 16)); ctx.fillStyle = i % 3 ? 'rgba(40,36,30,.7)' : '#9c6a33'; ctx.fillRect(px, ground - 1 - (i % 2), i % 3 ? 1.5 : 2.5, 1.5); }
+  if (S.waste > 0.02) {
+    const pf0 = S.waste > 0 ? (S.wPoop || 0) / S.waste : 0;
+    // ② まだら：流れの弱いところに薄い茶色のしみ（砂利が透けて見える）。量とともに数と濃さが増える
+    if (dens > 0.35) { const m = Math.min(14, Math.floor((dens - 0.35) * 8) + 1), al = Math.min(0.55, 0.12 + (dens - 0.35) * 0.25);
+      for (let i = 0; i < m; i++) { const u = (i * 0.618 + 0.11) % 1, px = x + 14 + u * (w - 28), rw = 10 + (i % 4) * 6 + Math.min(30, dens * 6);
+        ctx.fillStyle = lerpC('#7a5226', '#38342c', pf0).replace('rgb', 'rgba').replace(')', `,${al})`); ctx.beginPath(); ctx.ellipse(px, ground - 1, rw, 2.2 + Math.min(3, dens), 0, 0, 7); ctx.fill(); } }
+    // ② すみの吹き寄せ：ポンプの流れで左右のすみに小山ができる
+    if (dens > 0.5) { const hh = Math.min(14, (dens - 0.5) * 9), ww = Math.min(w * 0.3, 26 + (dens - 0.5) * 40);
+      [[x + 2, 1], [x + w - 2, -1]].forEach(([cx0, dir], k) => { const hk = hh * (k ? 0.7 : 1), wk = ww * (k ? 0.75 : 1);
+        const g2 = ctx.createLinearGradient(0, ground - hk, 0, ground); g2.addColorStop(0, lerpC('#8a5a2b', '#3d3a33', pf0)); g2.addColorStop(1, lerpC('#3a2814', '#24221e', pf0));
+        ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx0, ground); ctx.lineTo(cx0, ground - hk); ctx.quadraticCurveTo(cx0 + dir * wk * 0.45, ground - hk * 0.9, cx0 + dir * wk, ground); ctx.closePath(); ctx.fill(); }); }
+    // ① 点々：砂利のすき間に粒。量に比例して増え、すみほど多い
+    const n = nq(Math.min(160, Math.ceil(dens * 70)));
+    for (let i = 0; i < n; i++) { const u = (i * 0.754877) % 1, b = u < 0.5 ? Math.pow(u * 2, 1.6) / 2 : 1 - Math.pow((1 - u) * 2, 1.6) / 2, px = x + 6 + b * (w - 12);
+      ctx.fillStyle = i % 3 ? 'rgba(40,36,30,.75)' : '#9c6a33'; ctx.fillRect(px, ground - 1 - (i % 3), i % 3 ? 1.6 : 2.6, 1.6); }
   }
-  if (pileH >= 0.5) {
+  if (pileH >= 0.5) { ctx.save(); ctx.globalAlpha = Math.min(1, pileH / 6); // ③ 一面の層は薄く現れて、だんだん濃く
     // 層：下はフンの暗い沈殿（細かい泥）、上に食べ残しの橙の粒が乗る。割合で色と粒の数が変わる
     const pf = S.waste > 0 ? (S.wPoop || 0) / S.waste : 0;
     const gr = ctx.createLinearGradient(0, ground - pileH, 0, ground);
@@ -1492,9 +1526,9 @@ function drawTank(time) {
       ctx.fillStyle = i % 3 ? '#9c6a33' : '#b77d3d'; ctx.fillRect(px, py, 3, 2.2);
     }
     // カビ（白い綿）
-    if (S.waste > 1.5) {
+    if (dens > 2.5) {
       ctx.strokeStyle = 'rgba(240,240,232,.75)'; ctx.lineWidth = 1;
-      const m = Math.min(90, Math.floor((S.waste - 1.5) * 8));
+      const m = Math.min(90, Math.floor((dens - 2.5) * 8));
       for (let i = 0; i < m; i++) {
         const px = x + 10 + ((i * 61.3) % (w - 20)), py = pileTop(px), len = 4 + (i % 5) * 2 + Math.min(14, S.waste);
         ctx.beginPath(); ctx.moveTo(px, py);
@@ -1502,16 +1536,16 @@ function drawTank(time) {
       }
     }
     // 腐敗ガスの泡
-    if (S.waste > 4) {
+    if (dens > 5) {
       ctx.fillStyle = 'rgba(70,60,30,.55)';
-      const m = Math.min(30, Math.floor(S.waste));
+      const m = Math.min(30, Math.floor(dens));
       for (let i = 0; i < m; i++) {
         const px = x + 20 + ((i * 89.1) % (w - 40)), py0 = pileTop(px);
         const span = Math.max(10, py0 - wy), yy = py0 - ((time * (14 + i % 7) + i * 31) % span);
         ctx.beginPath(); ctx.arc(px + Math.sin(time * 2 + i) * 3, yy, 1.5 + (i % 3), 0, 7); ctx.fill();
       }
     }
-  }
+  ctx.restore(); }
   // 魚
   const alive = S.fish.slice().sort((p, q) => ((fishAnim[p.id] || {}).z || 1) - ((fishAnim[q.id] || {}).z || 1)); // 奥の魚から描く
   const top = wy + 10, bot = y + h - 16;
@@ -1551,7 +1585,7 @@ function drawTank(time) {
     }
     if (f.dead) { a.y += (top - a.y) * 0.02; a.mode = null; badge(a.x, a.y - len * 0.5 - 12, 'bad', time, '!', { title: `${fishSp(f).name}：死んでいる`, why: `${f.deathWhy || '死んでしまいました'}。死骸はすぐ腐ってアンモニアが急増し、他の魚も危なくなります。`, items: [{ a: 'corpse', label: '死骸を回収する', cls: 'primary' }, { a: 'tip', id: 'corpse', label: '死骸の害について' }] }); }
     else {
-      const act = Math.max(0.15, fishAppetite(S.T, f.sp)) * (f.hp > 40 ? 1 : 0.4);
+      const act = Math.max(0.15, fishAppetite(S.T, f.sp)) * (f.hp > 40 ? 1 : 0.4) * animRate();
       const tough = ((f.id.charCodeAt(2) * 7 + f.id.charCodeAt(3)) % 100) / 100; // 魚ごとの我慢強さ
       const gasping = gaspLv > 0 && tough < gaspLv * 1.4;
       const hungry = fishAppetite(S.T, f.sp) > 0.2 && f.sat < 1.2 && f.hp > 30;
@@ -1647,15 +1681,18 @@ function drawTank(time) {
       if (chaseY != null) { a.y += (Math.max(top + len * (f.sp === 'tilapia' ? 0.58 : 0.45), Math.min(bot - len * (f.sp === 'tilapia' ? 0.42 : 0.3), chaseY)) - a.y) * 0.06; drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time * (boost > 1 ? 2 : 1) + a.ph, a.tilt || 0, 0); continue; }
       let ty = (a.mode === 'hover' || a.mode === 'come' || a.mode === 'startle') && a.hy != null ? a.hy : a.schoolY != null && a.mode === 'cruise' ? a.schoolY : top + 20 + ((Math.sin(time * 0.3 + a.ph) + 1) / 2) * (bot - top - 30);
       if (a.mode !== 'cruise') a.schoolY = null;
-      const pel = hungry && pellets.length ? pellets[(f.id.charCodeAt(0) + f.id.charCodeAt(1)) % pellets.length] : null;
+      const pel = hungry && pellets.length ? pickPellet(a, alive.indexOf(f), alive.length, x, w) : null;
       if (pel) { a.vx = Math.sign(pel.x - a.x || 1) * Math.abs(a.vx); ty = pel.y; a.x += a.vx * act / 30; }
       ty = Math.max(top + len * (f.sp === 'tilapia' ? 0.58 : 0.45), Math.min(ty, pileTop(a.x) - 4 - len * (f.sp === 'tilapia' ? 0.42 : 0.3))); // 大きい魚が底や水面からはみ出さない
       a.y += (ty - a.y) * (pel ? 0.05 : a.mode === 'hover' ? 0.02 : a.mode === 'come' || a.mode === 'startle' ? 0.06 : 0.01) + (a.mode === 'hover' ? Math.sin(time * 1.3 + a.ph) * 0.12 : 0);
       if (pel && Math.abs(pel.x - a.x) < len * 0.6 && Math.abs(pel.y - a.y) < 8) pel.eaten = true;
     }
+    if (!f.dead) for (const g of alive) { if (g === f || g.dead) continue; const b = fishAnim[g.id]; if (!b || !b.len) continue; // 重なりすぎない：近い魚とは少し押し合う
+      const dx = a.x - b.x, dy = a.y - b.y, rx = (len + b.len) * 0.32, ry = (len + b.len) * 0.16;
+      if (Math.abs(dx) < rx && Math.abs(dy) < ry) { a.x += (dx >= 0 ? 1 : -1) * 0.5 * animRate(); a.y += (dy >= 0 ? 1 : -1) * 0.35 * animRate(); } }
     drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time + a.ph, a.tilt || 0, a.mouth || 0);
     // フン：よく食べている魚ほど出す。尻びれの後ろから細い糸が出て、しばらくぶら下がってから切れて沈む
-    if (!f.dead && poops.length < 60 && Math.random() < 0.0006 * (f.sat > 0.2 ? 1 : 0.15) * Math.min(1, len / 18 + 0.4)) {
+    if (!f.dead && poops.length < 60 && Math.random() < 0.0006 * animRate() * (f.sat > 0.2 ? 1 : 0.15) * Math.min(1, len / 18 + 0.4)) {
       const dir = a.vx < 0 ? -1 : 1;
       poops.push({ fid: f.id, dx: -dir * len * 0.38, dy: len * 0.18, x: a.x - dir * len * 0.38, y: a.y + len * 0.18, L: 2 + len * 0.18, hang: 0.5 + Math.random() * 0.7, ph: Math.random() * 6, col: f.sp === 'tilapia' ? '#3b3a2e' : '#5a3f22' });
     }
@@ -1697,24 +1734,25 @@ function drawTank(time) {
   }
   if (feederFx.left > 0 && time - feederFx.t0 < 1.6) { // 1.6秒かけてぱらぱらと
     const R = FEEDER_RECT, k = Math.min(feederFx.left, Math.ceil(feederFx.n / 40) + 1); feederFx.left -= k;
-    spawnAir(k, R.x + R.w / 2, R.y + R.h + 4, 22, 4);
+    spawnAir(k, R.x + R.w / 2, R.y + R.h + 4, 70, 6); // 水面に少し広がって落ちる
   }
+  const AR = animRate();
   ctx.fillStyle = '#a8702f';
   for (let i = pellets.length - 1; i >= 0; i--) {
     const p = pellets[i];
     if (p.air) { // 空中：放物線で落ち、水面に当たると小さな輪
-      p.vy += 420 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.vx *= 0.985;
-      if (p.y >= wy) { p.air = false; p.y = wy + 1; p.vy = 0; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x)); splashes.push({ x: p.x, t0: time }); }
+      p.vy += 420 * AR / 60; p.x += p.vx * AR / 60; p.y += p.vy * AR / 60; p.vx *= 0.985;
+      if (p.y >= wy) { p.air = false; p.y = wy + 1; p.vy = 0; p.dx = (Math.random() - 0.5) * 1.4 + p.vx / 160; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x)); splashes.push({ x: p.x, t0: time }); }
       continue; // 描くのは drawAirFx（ベッドより手前）
     }
-    if (p.float > 0) p.float -= 1 / 60; else { p.vy = Math.min(40, p.vy + 1.2); p.y += p.vy / 60; p.x += Math.sin(time * 2 + p.sw) * 0.3; }
+    if (p.float > 0) { p.float -= 1 * AR / 60; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x + (p.dx || 0) * AR)); p.dx = (p.dx || 0) * 0.995; } else { p.vy = Math.min(40, p.vy + 1.2 * AR); p.y += p.vy * AR / 60; p.x += Math.sin(time * 2 + p.sw) * 0.3; }
     if (p.eaten || p.y >= pileTop(p.x)) { if (p.eaten) SFX.gulp(); pellets.splice(i, 1); continue; }
     ctx.fillRect(p.x, p.y, 3, 2.4);
   }
   for (let i = poops.length - 1; i >= 0; i--) { // フンの動き：魚にぶら下がる → 切れて沈む → 底に着いたら消える（量は S.waste として別に計算済み）
     const q = poops[i];
-    if (q.hang > 0) { q.hang -= 1 / 60; const a2 = fishAnim[q.fid]; if (a2) { const dir = a2.vx < 0 ? -1 : 1; q.x = a2.x - dir * Math.abs(q.dx); q.y = a2.y + q.dy; } }
-    else { q.y += 14 / 60; q.x += Math.sin(time * 1.5 + q.ph) * 0.15; q.age = (q.age || 0) + 1 / 60; }
+    if (q.hang > 0) { q.hang -= 1 * AR / 60; const a2 = fishAnim[q.fid]; if (a2) { const dir = a2.vx < 0 ? -1 : 1; q.x = a2.x - dir * Math.abs(q.dx); q.y = a2.y + q.dy; } }
+    else { q.y += 14 * AR / 60; q.x += Math.sin(time * 1.5 + q.ph) * 0.15; q.age = (q.age || 0) + 1 * AR / 60; }
     if (q.y >= pileTop(q.x) - 1 || (q.age || 0) > 6) { poops.splice(i, 1); continue; }
     ctx.strokeStyle = q.col; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath();
     for (let k = 0; k <= 4; k++) { const t = k / 4; ctx.lineTo(q.x + Math.sin(time * 3 + q.ph + t * 4) * 0.8 * (q.hang > 0 ? t : 1), q.y + t * q.L); }
@@ -1769,8 +1807,25 @@ function drawTank(time) {
 // 茶＝ニトロソモナス（アンモニア→亜硝酸）、紫＝ニトロスピラ（亜硝酸→硝酸）
 const LENS = { a: [], b: [], nh: [], no2: [], spark: [], last: 0 };
 function lensRand(r) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * (r - 6); return { x: Math.cos(a) * d, y: Math.sin(a) * d }; }
+// ルーペの位置：画面の右上に必ず全部見えるように（シーンの見えている範囲から決める）。ベッドの右寄りの粒をのぞく
+function lensPos() {
+  const rc = cv.getBoundingClientRect(), TW = W + (VIEW.mx || 0) * 2, k = rc.width / TW; // 画面px / シーン単位
+  const toScene = (px, py) => ({ x: (px - rc.left) / k - (VIEW.mx || 0), y: (py - rc.top) / (rc.height / (H + (VIEW.my || 0) + (VIEW.myB || 0))) - (VIEW.my || 0) - sceneExtra() });
+  const r = 54, hdr = (document.getElementById('top') || { offsetHeight: 44 }).offsetHeight || 44;
+  const right = toScene(Math.min(innerWidth, rc.right) - 14, 0).x, top = toScene(0, Math.max(rc.top, 0) + hdr + 28).y;
+  const B = BEDS[0], x = Math.max(B.x + 120, Math.min(B.x + B.w + 30, right - r - 4)), y = Math.max(r + 6, top + r);
+  return { x, y: Math.min(y, B.y - r - 26), r, fx: Math.max(B.x + 30, Math.min(B.x + B.w - 30, x - 40)) };
+}
+function lensBg(r) {
+  return layer('lensbg' + r) || null;
+}
 function drawLens(time) {
-  const cx = 730, cy = 82, r = 68, capA = S.bedL * 10;
+  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = S.bedL * 10;
+  // のぞいている場所（ベッドの粒の表面）に小さな丸と、そこからの点線
+  const B = BEDS[0], fx = P.fx, fy = B.y + 2;
+  ctx.save(); ctx.strokeStyle = 'rgba(40,48,52,.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+  const a0 = Math.atan2(fy - cy, fx - cx); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * (r + 3), cy + Math.sin(a0) * (r + 3)); ctx.lineTo(fx, fy - 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(fx, fy, 8, 4, 0, 0, 7); ctx.stroke(); ctx.restore();
   const dt = Math.min(0.05, Math.max(0.001, time - (LENS.last || time))); LENS.last = time;
   const nA = Math.round(Math.min(1, S.aob / capA) * 34), nB = Math.round(Math.min(1, S.nob / (capA * 1.2)) * 34);
   while (LENS.a.length < nA) LENS.a.push(Object.assign(lensRand(r), { ph: Math.random() * 6, ang: Math.random() * 6, flash: 0 }));
@@ -1802,9 +1857,9 @@ function drawLens(time) {
   for (const m of LENS.nh.concat(LENS.no2)) { m.vx += (Math.random() - 0.5) * 12 * dt; m.vy += (Math.random() - 0.5) * 12 * dt; m.vx *= 0.97; m.vy *= 0.97; m.x += m.vx * dt * 4; m.y += m.vy * dt * 4; const d = Math.hypot(m.x, m.y); if (d > r - 5) { m.x *= (r - 5) / d; m.y *= (r - 5) / d; m.vx *= -1; m.vy *= -1; } }
   // ---- 描く ----
   ctx.save(); ctx.translate(cx, cy);
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); const bg = ctx.createRadialGradient(-20, -20, 10, 0, 0, r); bg.addColorStop(0, '#e6b384'); bg.addColorStop(1, '#c48a5a'); ctx.fillStyle = bg; ctx.fill(); ctx.clip();
-  ctx.fillStyle = 'rgba(150,95,55,.45)'; for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.ellipse(-r + (i * 37 % (2 * r)), -r + (i * 53 % (2 * r)), 6 + i % 4, 3.5 + i % 3, i, 0, 7); ctx.fill(); }
-  ctx.fillStyle = 'rgba(120,200,190,.18)'; ctx.fillRect(-r, -r, 2 * r, 2 * r); // バイオフィルムのぬめり
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.save(); ctx.clip();
+  ctx.drawImage(lensBg(r), -r, -r, 2 * r, 2 * r); // 焼いた粘土の表面（穴だらけ）＋ぬめり。形は1回だけ描く
+  const sw = Math.sin(time * 0.6) * 3; ctx.fillStyle = 'rgba(150,215,205,.10)'; ctx.beginPath(); ctx.ellipse(sw, -r * 0.2, r * 0.9, r * 0.35, 0.3, 0, 7); ctx.fill(); // ゆっくり流れる水
   // アンモニア（青）と亜硝酸（ピンク）の粒
   for (const m of LENS.nh) { ctx.fillStyle = '#3f8fe0'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(m.x - 0.8, m.y - 1.4, 1, 1); }
   for (const m of LENS.no2) { ctx.fillStyle = '#e0559a'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.1, 0, 7); ctx.fill(); }
@@ -1825,11 +1880,23 @@ function drawLens(time) {
   for (const b of LENS.b) bug(b, '#6a3fa8', true);
   // 硝酸（緑のきらめき）
   for (let i = LENS.spark.length - 1; i >= 0; i--) { const s = LENS.spark[i]; s.life -= dt * 1.4; s.y -= dt * 8; if (s.life <= 0) { LENS.spark.splice(i, 1); continue; } ctx.strokeStyle = `rgba(80,200,90,${s.life})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(s.x - 3, s.y); ctx.lineTo(s.x + 3, s.y); ctx.moveTo(s.x, s.y - 3); ctx.lineTo(s.x, s.y + 3); ctx.stroke(); }
-  ctx.restore();
-  // 枠と柄
-  ctx.strokeStyle = '#3a4246'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r - 6, 3.6, 4.6); ctx.stroke();
-  ctx.strokeStyle = '#3a4246'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(cx - r * 0.72, cy + r * 0.72); ctx.lineTo(cx - r * 1.05, cy + r * 1.05); ctx.stroke();
+  const vg = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,5,.45)'); ctx.fillStyle = vg; ctx.fillRect(-r, -r, 2 * r, 2 * r); // ふちが暗い（レンズの周辺減光）
+  ctx.restore(); ctx.restore();
+  // 柄（金属の首＋木の握り）。左下へ
+  const hx = Math.cos(2.36), hy = Math.sin(2.36);
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#59636a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx + hx * r, cy + hy * r); ctx.lineTo(cx + hx * (r + 12), cy + hy * (r + 12)); ctx.stroke();
+  ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(cx + hx * (r + 12), cy + hy * (r + 12)); ctx.lineTo(cx + hx * (r + 42), cy + hy * (r + 42)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,220,180,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + hx * (r + 14) - 2, cy + hy * (r + 14) - 2); ctx.lineTo(cx + hx * (r + 40) - 2, cy + hy * (r + 40) - 2); ctx.stroke(); ctx.lineCap = 'butt';
+  // 枠：太い金属リング＋内側の細い影
+  const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, '#8a959b'); rg.addColorStop(0.5, '#3a4246'); rg.addColorStop(1, '#22282b');
+  ctx.strokeStyle = rg; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, 7); ctx.stroke();
+  // ガラスの照り返し
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r - 8, 3.7, 4.5); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.35, cy - r * 0.42, r * 0.38, r * 0.16, -0.6, 0, 7); ctx.fill();
+  // 凡例（小さく）
+  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'left'; let lx = cx - r + 2; const ly = cy + r + 15;
+  [['#3f8fe0', 'アンモニア'], ['#e0559a', '亜硝酸'], ['#50c85a', '硝酸']].forEach(([c, t]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 3, ly - 3, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,36,40,.8)'; ctx.fillText(t, lx + 9, ly); lx += 12 + ctx.measureText(t).width + 6; });
 }
 function drawRobot(time) {
   const on = S.robotOn !== false && !S.outage, busy = on && S.robotBusy;

@@ -24,6 +24,15 @@ function layer(name, w) {
   const key = name + (w || '');
   if (LAYERS[key]) return LAYERS[key];
   let c;
+  if (name.startsWith('lensbg')) { const r = +name.slice(6); c = mkLayer(2 * r, 2 * r, g => { // ハイドロコーンの表面：赤茶の焼き物に大小の穴、うっすらバイオフィルム
+      const bg = g.createRadialGradient(r * 0.6, r * 0.6, 4, r, r, r * 1.2); bg.addColorStop(0, '#e2ad7c'); bg.addColorStop(1, '#b87a4b'); g.fillStyle = bg; g.fillRect(0, 0, 2 * r, 2 * r);
+      let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${120 + rn() * 60},${70 + rn() * 40},${40 + rn() * 20},.35)`; g.fillRect(rn() * 2 * r, rn() * 2 * r, 1.2, 1.2); } // 粒子
+      for (let i = 0; i < 26; i++) { const x = rn() * 2 * r, y = rn() * 2 * r, a = 2 + rn() * 6, b = a * (0.6 + rn() * 0.3), t = rn() * 3;
+        g.fillStyle = 'rgba(90,48,22,.55)'; g.beginPath(); g.ellipse(x, y, a, b, t, 0, 7); g.fill(); // 穴（菌の住みか）
+        g.strokeStyle = 'rgba(255,225,190,.35)'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(x - 0.6, y - 0.6, a, b, t, 3.3, 5.2); g.stroke(); }
+      for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(120,190,170,.13)'; g.beginPath(); g.ellipse(rn() * 2 * r, rn() * 2 * r, 12 + rn() * 18, 7 + rn() * 10, rn() * 3, 0, 7); g.fill(); } // ぬめり
+    }); LAYERS[key] = c; return c; }
   if (name === 'wall') c = mkLayer(W, H, (g) => {
     // モデルハウスのリビング：塗り壁調の白（グレージュ）、天井の見切り、白い幅木
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f4f1ea'); gr.addColorStop(0.6, '#ebe6dd'); gr.addColorStop(1, '#e1dbd0');
