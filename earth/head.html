@@ -278,7 +278,7 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
   .dock{left:0;right:auto;top:0;bottom:0;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;width:80px;padding:calc(60px + env(safe-area-inset-top,0px)) 6px 8px max(6px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--gl-line)}
   .dock .n{left:auto;right:8px}
   .sheet{left:80px;right:auto;top:0;bottom:0;width:440px;max-height:none;border-radius:0;border-top:0;border-right:1px solid var(--gl-line);transform:translateX(-110%);padding-bottom:0;padding-top:calc(52px + env(safe-area-inset-top,0px))}
-  header.top{left:80px}
+  header.top{left:80px;z-index:8}
 }
 /* やること */
 .task{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 10px 9px 12px;border-radius:var(--r);background:rgba(255,255,255,.05);border-left:3px solid transparent}

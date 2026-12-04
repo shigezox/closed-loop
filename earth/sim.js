@@ -134,7 +134,7 @@ function refillFeeder(S, quiet) {
   const need = Math.max(0, feederCap(S) - (S.feederStock || 0)), g = Math.min(need, S.inv.feed);
   if (need < 0.1) return quiet ? null : '給餌器はいっぱいです。';
   if (g <= 0) return '餌の在庫がありません。';
-  const frac = takeFeed(S, g); S.feederFe = (S.feederFe || 0) + g * frac; S.feederStock = (S.feederStock || 0) + g; S.feederEmptyLog = false;
+  const frac = takeFeed(S, g); S.feederFe = (S.feederFe || 0) + g * frac; S.feederStock = (S.feederStock || 0) + g; S.feederEmptyLog = false; S.refillG = (S.refillG || 0) + g;
   return null;
 }
 function fishLen(f) { return Math.cbrt(f.w / (f.sp === 'tilapia' ? 0.018 : 0.03)); } // 体重(g)から体長(cm)の目安

@@ -278,7 +278,7 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
   .dock{left:0;right:auto;top:0;bottom:0;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;width:80px;padding:calc(60px + env(safe-area-inset-top,0px)) 6px 8px max(6px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--gl-line)}
   .dock .n{left:auto;right:8px}
   .sheet{left:80px;right:auto;top:0;bottom:0;width:440px;max-height:none;border-radius:0;border-top:0;border-right:1px solid var(--gl-line);transform:translateX(-110%);padding-bottom:0;padding-top:calc(52px + env(safe-area-inset-top,0px))}
-  header.top{left:80px}
+  header.top{left:80px;z-index:8}
 }
 /* やること */
 .task{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 10px 9px 12px;border-radius:var(--r);background:rgba(255,255,255,.05);border-left:3px solid transparent}
@@ -514,7 +514,7 @@ function refillFeeder(S, quiet) {
   const need = Math.max(0, feederCap(S) - (S.feederStock || 0)), g = Math.min(need, S.inv.feed);
   if (need < 0.1) return quiet ? null : '給餌器はいっぱいです。';
   if (g <= 0) return '餌の在庫がありません。';
-  const frac = takeFeed(S, g); S.feederFe = (S.feederFe || 0) + g * frac; S.feederStock = (S.feederStock || 0) + g; S.feederEmptyLog = false;
+  const frac = takeFeed(S, g); S.feederFe = (S.feederFe || 0) + g * frac; S.feederStock = (S.feederStock || 0) + g; S.feederEmptyLog = false; S.refillG = (S.refillG || 0) + g;
   return null;
 }
 function fishLen(f) { return Math.cbrt(f.w / (f.sp === 'tilapia' ? 0.018 : 0.03)); } // 体重(g)から体長(cm)の目安
@@ -1943,7 +1943,7 @@ function setSpeed(v) {
 let toastT;
 let hintOpen = false; try { hintOpen = localStorage.getItem('aqp-hint') === '1'; } catch (e) {}
 // ---- ドックとシート（下から出る4枚） ----
-let curSheet = null, recView = '', shopTab = 'all';
+let curSheet = null, recView = '', shopTab = 'all', tankTab = 'look';
 function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === name))); closeMenu(); renderAll(true); }
 function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
 function openAcc(name) { openSheet(name === 'menu' ? 'shop' : name); }
@@ -2013,7 +2013,8 @@ function bind() {
       sellfish: () => openFishPicker(),
       sellone: () => { act(() => sellFishById(S, id)); if (!$('picker').hidden) openFishPicker(); },
       sellask: () => { if (MENU.sellId === id) { MENU.sellId = null; act(() => sellFishById(S, id)); closeMenu(); } else { MENU.sellId = id; if (MENU.rebuild) MENU.rebuild(); } },
-      goequip: () => { openSheet('tank'); setTimeout(() => { const el = $('equipSec'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); },
+      goequip: () => { tankTab = 'equip'; openSheet('tank'); },
+      tanktab: () => { tankTab = id; renderAll(true); const b = $('tankBody'); if (b) { b.scrollTop = 0; if (b.parentElement) b.parentElement.scrollTop = 0; } },
       goshop: () => { shopTab = 'all'; openSheet('shop'); },
       closesheet: () => closeSheets(),
       rotateok: () => { rotateDismissed = true; try { sessionStorage.setItem('aqp-rot', '1'); } catch (e) {} checkOrientation(); },
@@ -2125,7 +2126,7 @@ function todoItems() {
   const t = S.test;
   if (t && S.t - t.t < 48 && t.no2 > 0.5) { if (t.wc) add('warn', `亜硝酸 ${t.no2}（水換え前の値）`, '水換えで下がったかは、測り直さないと分かりません', 'strip', { go: '測る' }); else add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' }); }
   if (alive.length && !hasFeeder(S)) { const want = alive.reduce((s, f) => s + rationOf(f) * fishAppetite(S.T, f.sp), 0); if ((S.fedToday || 0) < want * 0.5 && h >= 7 && h < 21 && S.inv.feed >= 0.2) add('', '餌をやる', `今日はまだ ${(S.fedToday || 0).toFixed(1)}g（1日の目安 ${want.toFixed(1)}g）`, 'feed1', { go: 'ひとつまみ' }); }
-  if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${(S.feederStock || 0).toFixed(0)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
+  if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${gStr(S.feederStock)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
   const ready = S.plants.map((p, i) => p ? [p, i] : null).filter(Boolean).filter(([p]) => { const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 1); });
   if (ready.length) { const [p, i] = ready[0]; add('good', `${ready.length}株が収穫どき`, `${PLANT[p.sp].short}：今売ると 約¥${salePrice(S, p)}`, 'harvest', { go: '収穫', i }); }
   const pest = S.plants.filter(p => p && p.pest > 0.12);
@@ -2153,9 +2154,10 @@ function todoHtml(items) {
 // ---- 水槽の様子：数字＋横棒＋言葉。未測定は「測る」。下に作物と設備 ----
 function tankPane() {
   const diag = `<details class="tip" style="margin-top:8px"><summary>詳しい診断を見る</summary>${coachInner()}${diagnosis()}</details>`;
-  return `<div class="status">${gauges()}</div>
-  <h2>作物（ハイドロコーン ${S.bedL}L・${S.slots}株）</h2><div class="slots">${slots()}</div>
-  <h2 id="equipSec">設備</h2>${equip()}${diag}`;
+  const tabs = `<div class="tabs" role="tablist" style="margin-bottom:8px">${[['look', '様子'], ['crop', '作物'], ['equip', '設備']].map(([k, n]) => `<button class="tab" role="tab" data-a="tanktab" data-id="${k}" aria-selected="${tankTab === k}">${n}</button>`).join('')}</div>`;
+  if (tankTab === 'crop') return tabs + `<h2>作物（ハイドロコーン ${S.bedL}L・${S.slots}株）</h2><div class="slots">${slots()}</div>`;
+  if (tankTab === 'equip') return tabs + `<h2 id="equipSec">設備</h2>${equip()}`;
+  return tabs + `<div class="status">${gauges()}</div>${diag}`;
 }
 // ---- お店：おすすめ3つ＋タブ ----
 function recommend() {
@@ -2534,7 +2536,7 @@ function feedZones() {
   let ctl;
   if (hasFeeder(S)) {
     const verdict = plan == null ? '' : fishMax < 0.01 ? '魚が食べない水温です' : plan > Math.max(fishMax, 0.01) * 1.15 ? '<b class="ng">多すぎ</b>' : plan > bactMax ? '<b class="ng">菌が追いつかない</b>' : plan < fishMax * 0.6 ? '<b class="mid">少なめ</b>' : '<b class="ok">ちょうどいい</b>';
-    ctl = `<div class="fzctl"><span class="fzl"><i class="sw"></i>給餌器の設定 1日 ${plan.toFixed(2)}g ${verdict}　残り${(S.feederStock || 0).toFixed(0)}g</span>
+    ctl = `<div class="fzctl"><span class="fzl"><i class="sw"></i>給餌器の設定 1日 ${plan.toFixed(2)}g ${verdict}　残り${gStr(S.feederStock)}g</span>
       <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ中' : 'おまかせにする'}</button>
       ${S.feederAuto ? '' : `<button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button>`}</div>`;
   } else {
@@ -2686,7 +2688,7 @@ function actions() {
   const out = [];
   if (dead) out.push(B('corpse', '死骸を回収', '急いで', { cls: 'primary' }));
   out.push(B('feed1', '餌をひとつまみ', `0.2g・在庫${S.inv.feed.toFixed(0)}g`, { dis: S.inv.feed < 0.2, cls: dead ? '' : 'primary' }));
-  if (hasFeeder(S)) out.push(B('refill', '給餌器に餌を補充', `残り ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)}g`, { cls: (S.feederStock || 0) < feederCap(S) * 0.2 ? 'primary' : '' }));
+  if (hasFeeder(S)) out.push(B('refill', '給餌器に餌を補充', `残り ${gStr(S.feederStock)}/${feederCap(S)}g`, { cls: (S.feederStock || 0) < feederCap(S) * 0.2 ? 'primary' : '' }));
   out.push(B('strip', '試験紙で測る', `残り${S.inv.strip}枚`, { dis: S.inv.strip <= 0 }));
   if (S.inv.fetest > 0 || S.feTest) out.push(B('fetest', '鉄を測る', `残り${S.inv.fetest || 0}回`, { dis: !(S.inv.fetest > 0) }));
   if (S.inv.nh3test > 0 || S.nh3Test) out.push(B('nh3', 'アンモニアを測る', `残り${S.inv.nh3test}回`, { dis: S.inv.nh3test <= 0 }));
@@ -2817,7 +2819,7 @@ function equip() {
     }
   }
   rows.push(`<div class="set"><label>菌のルーペ（右上の拡大図）</label><button class="btn" data-a="lens">${S.showLens === false ? '隠している' : '表示中'}</button></div>`);
-  if (S.eq.helper) rows.push(`<div class="set"><label>収穫アルバイト（週${helperDays(S)}回・10時・時給¥${WAGE.toLocaleString()}）これまで ${yen(S.stats.wages || 0)}${S.stats.wageHours ? `・${S.stats.wageHours}時間` : ''}</label><span class="num">${S.helperOff ? '休み中' : (S.eq.robot ? 'ロボットが代わりに作業中' : '毎日来ている')}</span><button class="btn" data-a="helper">${S.helperOff ? '呼び戻す' : '休ませる'}</button></div>`);
+  if (S.eq.helper) rows.push(`<div class="set"><label>収穫アルバイト（週${helperDays(S)}回・10時・時給¥${WAGE.toLocaleString()}）これまで ${yen(S.stats.wages || 0)}${S.stats.wageHours ? `・${S.stats.wageHours}時間` : ''}</label><span class="num">${S.helperOff ? '休み中' : (S.eq.robot ? 'ロボットが代わりに作業中' : helperNext(S))}</span><button class="btn" data-a="helper">${S.helperOff ? '呼び戻す' : '休ませる'}</button></div>`);
   if (S.eq.helper) rows.push(`<div class="set"><label>来てもらう回数（週）</label>${pb('helperdaysPlus', -1, '減らす')}<span class="num">週${helperDays(S)}回</span>${pb('helperdaysPlus', 1, '増やす')}</div>`);
   if (S.eq.phctl) rows.push(`<div class="set"><label>pHコントローラー（これを切ったら炭酸カリウムを自動で入れる）<br><small class="fine">炭酸カリウムの残り ${S.inv.k2co3.toFixed(0)}g・これまで${(S.phDosed || 0).toFixed(1)}g</small></label>${pb('phset', -1, '下げる')}<span class="num">pH ${(S.phSet || 7.0).toFixed(1)}</span>${pb('phset', 1, '上げる')}</div>`);
   if (S.nails > 0) rows.push(`<div class="set"><label>鉄釘（${S.nails}握り・残り約${Math.round(S.nailsG || 0)}g）${pH(S) >= 7.5 ? '　pHが高くてほとんど溶けていません' : pH(S) >= 7 ? '　pH7以上なので効きは弱め' : ''}</label></div>`);
@@ -2828,7 +2830,7 @@ function equip() {
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
     const rec = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0) * 0.5;
-    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)}g<br><small class="fine">今の魚と水温なら、1回 約${rec.toFixed(2)}g がおすすめ</small></label>
+    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">今の魚と水温なら、1回 約${rec.toFixed(2)}g がおすすめ</small></label>
       <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ（魚に合わせる）' : '量を固定'}</button>
       ${S.feederAuto ? `<span class="num">1回 ${rec.toFixed(2)}g</span>` : `${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}`}</div>`);
   }
@@ -2936,6 +2938,8 @@ function goals() {
 // ---- 絵 ----
 const cv = $('cv'), ctx = cv.getContext('2d');
 const fishAnim = {};
+function helperNext(S) { const d = Math.floor(S.t / 24) % 7, n = helperDays(S); if (d < n) return S.t % 24 < 10 ? '今日10時に来る' : '今日は来た'; return `次は${7 - d}日後`; }
+function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 const feederFx = { t0: -9, n: 0, left: 0 };
 function drawWormBin(time) {
@@ -3091,9 +3095,9 @@ function sceneTap(q) {
   if (e != null) return openPicker(e);
   if (inRect(q, BAG.x - 8, BAG.y - 12, BAG.w + 16, BAG.h + 16)) { S.touched.bag = true; } if (inRect(q, BAG.x - 8, BAG.y - 12, BAG.w + 16, BAG.h + 16)) return sceneMenu(`餌の袋・在庫${S.inv.feed.toFixed(0)}g`, [
     { a: 'feed1', label: '餌をひとつまみ', sub: '袋を水槽までドラッグしてもOK', dis: S.inv.feed < 0.2, cls: 'primary' },
-    hasFeeder(S) ? { a: 'refill', label: '給餌器に餌を補充', sub: `残り ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)}g` } : null,
+    hasFeeder(S) ? { a: 'refill', label: '給餌器に餌を補充', sub: `残り ${gStr(S.feederStock)}/${feederCap(S)}g` } : null,
     { a: 'goshop', label: '餌を買う（ショップ）' }], q);
-  if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) { S.touched.feeder = true; } if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) return sceneMenu(`自動給餌器・残り ${(S.feederStock || 0).toFixed(0)}/${feederCap(S)}g`, [
+  if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) { S.touched.feeder = true; } if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) return sceneMenu(`自動給餌器・残り ${gStr(S.feederStock)}/${feederCap(S)}g`, [
     { a: 'refill', label: '餌を補充する', cls: 'primary' },
     feederShort(S) ? { a: 'goshop', label: `1回${feederMax(S)}gでは足りない（必要 約${feederShort(S).toFixed(1)}g）`, sub: '池用の大型給餌器をショップで' } : null,
     { a: 'goequip', label: '量とおまかせの設定' }], q);
@@ -3256,7 +3260,7 @@ function drawTank(time) {
       ctx.save(); ctx.translate(R.x + R.w / 2, R.y + R.h - 2); ctx.rotate(spin); ctx.fillStyle = '#5b6871'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 7); ctx.fill(); ctx.fillStyle = '#2b3338'; ctx.fillRect(-4.5, -0.8, 9, 1.6); ctx.fillRect(-0.8, -4.5, 1.6, 9); ctx.restore(); }
     ctx.fillStyle = lv < 0.2 ? '#ef6b5a' : '#5cc27e'; ctx.beginPath(); ctx.arc(R.x + R.w - 5, R.y + R.h - 4, 1.4, 0, 7); ctx.fill(); // 残量ランプ
     if (lv >= 0.2 && feederShort(S)) badge(R.x + R.w / 2, R.y - 10, 'warn', time, '!', { title: '自動給餌器：量が足りない', why: `魚が大きくなり1回 約${feederShort(S).toFixed(1)}g 必要ですが、この給餌器は1回${feederMax(S)}gが上限です。足りない分だけ魚が痩せます。`, items: [{ a: 'goshop', label: '大型の給餌器をショップで', cls: 'primary' }, { a: 'feed1', label: '今は手で足す（ひとつまみ）' }] });
-    if (lv < 0.2) badge(R.x + R.w / 2, R.y - 10, lv <= 0.01 ? 'bad' : 'warn', time, '!', { title: '自動給餌器：' + (lv <= 0.01 ? '空' : '残りわずか'), why: `餌が${lv <= 0.01 ? '空です。魚に餌が行きません' : `残り${(S.feederStock || 0).toFixed(0)}gです`}。`, items: [{ a: 'refill', label: '餌を補充する', cls: 'primary', dis: S.inv.feed < 1 }, S.inv.feed < 1 ? { a: 'goshop', label: '餌を買う' } : null] });
+    if (lv < 0.2) badge(R.x + R.w / 2, R.y - 10, lv <= 0.01 ? 'bad' : 'warn', time, '!', { title: '自動給餌器：' + (lv <= 0.01 ? '空' : '残りわずか'), why: `餌が${lv <= 0.01 ? '空です。魚に餌が行きません' : `残り${gStr(S.feederStock)}gです`}。`, items: [{ a: 'refill', label: '餌を補充する', cls: 'primary', dis: S.inv.feed < 1 }, S.inv.feed < 1 ? { a: 'goshop', label: '餌を買う' } : null] });
   }
   ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + w - 40, y + h - 40); ctx.lineTo(x + w - 40, y - 52); ctx.lineTo(x + w - 70, y - 52); ctx.stroke();
   if (pumpRunning(S)) {
@@ -3525,6 +3529,7 @@ function drawTank(time) {
   const spawnAir = (n, sx, sy, spreadV, upV) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す
     for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
   };
+  if (lastFeedInv != null && S.refillG) lastFeedInv -= S.refillG; S.refillG = 0; // 給餌器への補充は水に落ちない
   if (lastFeedInv != null && S.inv.feed < lastFeedInv - 1e-6) {
     const g = lastFeedInv - S.inv.feed, n = Math.min(nq(400) - pellets.length, Math.ceil(g * 45 * Math.max(0.5, PERF.q)));
     const hx = pelletDropX != null ? Math.max(x + 30, Math.min(x + w - 30, pelletDropX)) : x + w * 0.5;
@@ -5234,5 +5239,27 @@ function drawHelperReflection(time, presence, hand) {
   draw(150 + sway * 0.5, 274, 150, 0.1);
   ctx.restore();
 }
+
+// ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
+// 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
+{ const _sm = sceneMenu; sceneMenu = function (title, items, q) {
+    const m = $('smenu'); if (MENU.hard && performance.now() - MENU.hard < 3000) return;
+    const r = _sm(title, items, q); if (m && !m.hidden) m.style.display = '';
+    const h = m && m.querySelector('.smh');
+    if (h && !h.querySelector('.smx')) { const x = document.createElement('button'); x.className = 'smx'; x.type = 'button'; x.setAttribute('aria-label', '閉じる'); x.textContent = '×';
+      x.style.cssText = 'float:right;margin:-4px -4px 0 8px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.75';
+      x.onclick = e => { e.stopPropagation(); hardCloseMenu(); }; h.prepend(x); }
+    smenuClamp(); requestAnimationFrame(smenuClamp); return r; }; }
+{ const _cm = closeMenu; closeMenu = function () { _cm(); try { clearTimeout(LP.timer); } catch (e) {} const m = $('smenu'); if (m) m.style.display = 'none'; }; }
+function hardCloseMenu() { closeMenu(); MENU.hard = performance.now(); }
+document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.smx'))) MENU.hard = 0; }, { capture: true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('smenu'); if (m && !m.hidden) hardCloseMenu(); } });
+function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.display === 'none') return; const vw = innerWidth, vh = innerHeight;
+  m.style.maxHeight = (vh - 16) + 'px'; m.style.overflowY = 'auto'; m.style.maxWidth = (vw - 16) + 'px';
+  const r = m.getBoundingClientRect(); let x = r.left, y = r.top;
+  if (r.right > vw - 8) x = vw - 8 - r.width; if (x < 8) x = 8; if (r.bottom > vh - 8) y = vh - 8 - r.height; if (y < 8) y = 8;
+  if (x !== r.left) m.style.left = x + 'px'; if (y !== r.top) m.style.top = y + 'px'; }
+addEventListener('resize', smenuClamp);
+setInterval(smenuClamp, 250);
 
 </script>
