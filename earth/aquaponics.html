@@ -1408,7 +1408,7 @@ const SHOP = [
   { id: 'tank120', cat: '拡張', name: '120cm規格水槽セット（120×45×45cm・約240L・専用台付き）', what: '120cm水槽に引越し', price: 68000, tank: 243, note: '家庭用ではこのあたりが上限。満水で300kg近く、床の強さにも注意。ベッドを5つまで置ける。' },
   { id: 'outdoor', cat: '拡張', name: '屋外タンク（1トン級）', what: 'ここから先は屋外へ', price: 0, soon: true, note: '120cmより大きくするなら、庭やハウスの屋外タンクに。段階②で作る予定。' },
   { id: 'helper', cat: '人手', name: '収穫アルバイト（近所の学生）', what: '週に決めた回数、10時に収穫と植え付け', price: 0, eq: 'helper', note: `時給¥${WAGE.toLocaleString()}。雇うときに週何回来てもらうか決める（最大5回）。来た日は作業が無くても最低1時間ぶん払う。餌やりも頼むと朝夕1時間ずつ。空いた所にはレタスを植える（苗代は別）。休ませる日は設定で。` },
-  { id: 'robot', cat: '人手', name: '人型ロボット（オプティマス級）', what: '作業をほぼ全部こなす', price: 3000000, eq: 'robot', note: '発売前のため価格は想定。収穫・植え付け・餌やり・虫取り・足し水・試験紙・pHと鉄の調整・死骸の回収。日当なし、電気代は1日約11円。' },
+  { id: 'robot', cat: '人手', name: '汎用人型ロボット（身長1.7m・量産型）', what: '作業をほぼ全部こなす', price: 3000000, eq: 'robot', note: '価格は量産時の想定。収穫・植え付け・餌やり・虫取り・足し水・試験紙・pHと鉄の調整・死骸の回収。日当なし、電気代は1日約11円。' },
   { id: 'market', cat: '販路', name: '農産物直売所に登録', what: '売値1.8倍（手数料15%）', price: 3000, channel: 'market' },
   { id: 'restaurant', cat: '販路', name: '地元レストランと契約', what: '売値3.2倍（品質80以上）', price: 0, channel: 'restaurant', needRep: 60 },
 ];
@@ -3799,26 +3799,67 @@ function drawLens(time) {
   ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'left'; let lx = cx - r + 2; const ly = cy + r + 15;
   [['#3f8fe0', 'アンモニア'], ['#e0559a', '亜硝酸'], ['#50c85a', '硝酸']].forEach(([c, t]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 3, ly - 3, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,36,40,.8)'; ctx.fillText(t, lx + 9, ly); lx += 12 + ctx.measureText(t).width + 6; });
 }
-function drawRobot(time) {
+function drawRobot(time) { // 人型ロボット：身長約1.7m。明るい外装パネル＋黒い関節と首・骨盤、のっぺりした黒い顔面。実機の人型ロボットの体つきに寄せる
   const on = S.robotOn !== false && !S.outage, busy = on && S.robotBusy;
-  const x = 300, base = 440, sway = on ? Math.sin(time * 1.2) * 1.5 : 0;
+  const x = 300, base = 440, Hm = 182; // px（身長）
+  const sway = on ? Math.sin(time * 1.1) * 1.2 : 0, breathe = on ? Math.sin(time * 1.6) * 0.6 : 0;
+  const panel = ctx.createLinearGradient(-30, 0, 30, 0); panel.addColorStop(0, '#cfd3d6'); panel.addColorStop(0.45, '#f1f3f4'); panel.addColorStop(1, '#b9bfc3');
+  const dark = '#1b1f22', dark2 = '#30363a', glossy = '#0c0f12';
+  const seg = (x0, y0, x1, y1, w0, w1, col) => { // 先細りの部位（丸い端）
+    const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0 + nx * w0, y0 + ny * w0); ctx.lineTo(x1 + nx * w1, y1 + ny * w1); ctx.arc(x1, y1, w1, a + Math.PI / 2, a - Math.PI / 2, true); ctx.lineTo(x0 - nx * w0, y0 - ny * w0); ctx.arc(x0, y0, w0, a - Math.PI / 2, a + Math.PI / 2, true); ctx.closePath(); ctx.fill(); };
+  const joint = (jx, jy, r) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(jx, jy, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(jx - r * 0.3, jy - r * 0.3, r * 0.4, 0, 7); ctx.fill(); };
   ctx.save(); ctx.translate(x, base);
-  const white = '#e9ecee', dark = '#22272b', joint = '#9aa3a8';
-  // 脚
-  ctx.fillStyle = white; ctx.fillRect(-14, -70, 11, 70); ctx.fillRect(3, -70, 11, 70);
-  ctx.fillStyle = joint; ctx.fillRect(-14, -38, 11, 4); ctx.fillRect(3, -38, 11, 4);
-  // 胴
-  ctx.translate(sway, 0);
-  ctx.fillStyle = white; ctx.beginPath(); ctx.moveTo(-20, -72); ctx.lineTo(20, -72); ctx.lineTo(24, -150); ctx.lineTo(-24, -150); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = dark; ctx.fillRect(-16, -140, 32, 22);
-  ctx.fillStyle = on ? '#5fd0ff' : '#3a444a'; ctx.fillRect(-10, -132, 20, 3);
-  // 頭（黒いバイザー）
-  ctx.fillStyle = white; ctx.beginPath(); ctx.ellipse(0, -168, 15, 17, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(1, -168, 12, 10, 0, 0, 7); ctx.fill();
-  // 腕：作業中はベッドや水槽へ伸ばす
-  const reach = busy === 3 ? -1.9 + Math.sin(time * 4) * 0.25 : busy === 1 ? -1.4 + Math.sin(time * 6) * 0.15 : busy === 2 ? -1.1 + Math.sin(time * 3) * 0.3 : -0.1 + Math.sin(time * 1.5) * 0.04;
-  ctx.save(); ctx.translate(22, -142); ctx.rotate(reach); ctx.fillStyle = white; ctx.fillRect(-4, 0, 9, 40); ctx.fillStyle = joint; ctx.fillRect(-4, 18, 9, 4); ctx.fillStyle = dark; ctx.fillRect(-4, 38, 9, 9); ctx.restore();
-  ctx.save(); ctx.translate(-22, -142); ctx.rotate(0.12 - sway * 0.02); ctx.fillStyle = white; ctx.fillRect(-5, 0, 9, 40); ctx.fillStyle = dark; ctx.fillRect(-5, 38, 9, 9); ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 1, 26, 5, 0, 0, 7); ctx.fill(); // 足元の影
+  // ---- 脚（骨盤→ひざ→足首）。少し開いて立つ
+  const hipY = -Hm * 0.50, kneeY = -Hm * 0.27, ankY = -Hm * 0.04;
+  [[-1, 0], [1, 1]].forEach(([sd, k]) => {
+    const hx = sd * 9, kx = sd * 10 + sway * 0.3, ax = sd * 11;
+    seg(hx, hipY, kx, kneeY, 9, 7, dark2);                 // 太ももの内側（黒の下地）
+    seg(hx + sd * 1, hipY + 4, kx + sd * 0.5, kneeY - 6, 7.5, 5.5, panel); // 太もものパネル
+    joint(kx, kneeY, 6.5);
+    seg(kx, kneeY, ax, ankY, 6, 4.5, dark2);
+    seg(kx - sd * 0.5, kneeY + 6, ax - sd * 0.5, ankY - 4, 5, 3.5, panel);  // すねのパネル
+    joint(ax, ankY, 4);
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(ax - 7 + sd * 3, ankY + 1, 15, 6, [3, 3, 2, 2]); ctx.fill(); // 足
+    ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(ax - 5 + sd * 3, ankY - 1, 11, 4, 2); ctx.fill();
+  });
+  // ---- 骨盤（黒）と腰のくびれ
+  ctx.translate(sway, breathe);
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(-13, hipY - 10, 26, 16, 6); ctx.fill();
+  seg(0, hipY - 8, 0, hipY - 24, 8, 7, dark2);          // 腰（黒いしなる部分）
+  // ---- 胴体（胸は広く、腰は細い）
+  const chestTop = -Hm * 0.82, chestBot = hipY - 22;
+  ctx.fillStyle = panel; ctx.beginPath(); ctx.moveTo(-24, chestTop + 6); ctx.quadraticCurveTo(-27, chestTop + 30, -13, chestBot); ctx.lineTo(13, chestBot); ctx.quadraticCurveTo(27, chestTop + 30, 24, chestTop + 6); ctx.quadraticCurveTo(0, chestTop - 2, -24, chestTop + 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = dark2; ctx.beginPath(); ctx.moveTo(-9, chestTop + 34); ctx.lineTo(9, chestTop + 34); ctx.lineTo(8, chestBot - 1); ctx.lineTo(-8, chestBot - 1); ctx.closePath(); ctx.fill(); // 腹（黒いしなる部分）
+  ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(-5, chestTop + 36, 10, 10, 2); ctx.fill(); // 腹のパネル
+  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-18, chestTop + 20); ctx.quadraticCurveTo(0, chestTop + 26, 18, chestTop + 20); ctx.stroke(); // 胸板の分割線
+  ctx.fillStyle = on ? (busy ? '#5fd0ff' : '#7fe0b0') : '#3a444a'; ctx.beginPath(); ctx.arc(0, chestTop + 16, 2, 0, 7); ctx.fill(); // 状態ランプ（小さく）
+  // ---- 首と頭（黒い首、頭は白い殻に黒い顔面）
+  const neckY = chestTop - 2, headCy = chestTop - 22, turn = on ? Math.sin(time * 0.5) * 2.5 : 0;
+  seg(0, neckY + 2, 0, headCy + 8, 5, 4.5, dark);
+  ctx.save(); ctx.translate(turn, 0);
+  ctx.fillStyle = panel; ctx.beginPath(); ctx.ellipse(0, headCy, 13, 15, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, headCy, 13, 15, 0, 0, 7); ctx.clip(); ctx.fillStyle = glossy; ctx.beginPath(); ctx.roundRect(-4, headCy - 13, 18, 27, [9, 12, 12, 9]); ctx.fill(); ctx.restore(); // 顔面：前半分がつるんとした黒
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(5, headCy - 5, 3, 5, 0.3, 0, 7); ctx.fill(); // 顔面の照り
+  ctx.restore();
+  // ---- 腕：肩（黒い球）→上腕（パネル）→ひじ（黒）→前腕→手（黒・指5本）
+  const shY = chestTop + 10;
+  const arm = (sd, upA, loA, fingers) => {
+    ctx.save(); ctx.translate(sd * 24, shY); joint(0, 0, 7.5); ctx.rotate(upA);
+    seg(0, 0, 0, 34, 6, 5, dark2); seg(0, 4, 0, 30, 5, 4, panel);
+    ctx.translate(0, 34); joint(0, 0, 5); ctx.rotate(loA);
+    seg(0, 0, 0, 30, 4.5, 3.5, dark2); seg(0, 3, 0, 27, 3.6, 2.8, panel);
+    ctx.translate(0, 30); ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(-4.5, -1, 9, 10, 2); ctx.fill(); // 手のひら
+    for (let f = 0; f < 4; f++) { const fx = -4 + f * 2.6, cur = fingers; ctx.strokeStyle = dark; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(fx, 8); ctx.lineTo(fx + cur * 1.5, 13); ctx.lineTo(fx + cur * 3, 15.5); ctx.stroke(); }
+    ctx.strokeStyle = dark; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-sd * 4.5, 2); ctx.lineTo(-sd * 7, 6 + fingers * 2); ctx.stroke(); // 親指
+    ctx.restore();
+  };
+  // 作業中は右腕（画面では右側）をベッドや水槽へ伸ばす
+  const reachU = busy === 3 ? -1.9 + Math.sin(time * 4) * 0.25 : busy === 1 ? -1.4 + Math.sin(time * 6) * 0.15 : busy === 2 ? -1.1 + Math.sin(time * 3) * 0.3 : 0.08 + Math.sin(time * 1.3) * 0.03;
+  const reachL = busy ? -0.6 + Math.sin(time * 5) * 0.2 : 0.18;
+  arm(-1, -0.1 - sway * 0.02, 0.22, busy ? 0.3 : 0.6);
+  arm(1, reachU, reachL, busy ? 1 : 0.6);
   ctx.restore();
 }
 function drawNet(B) {
