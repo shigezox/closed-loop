@@ -250,6 +250,8 @@ function addLog(S, msg, kind) {
 function tick(S) {
   const h = hourOf(S);
   if (h === 0 || S.wDay < 0) newDay(S);
+  // 推移の記録（7日＝168時間）。水温は温度計で常時、pHはpH計があるときだけ常時。試験紙と試薬は測った点だけ（testLog）
+  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(Math.round(S.T * 10) / 10); H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
 
   const pump = pumpRunning(S), air = airRunning(S), vol = S.vol;
   const T = S.T;
@@ -749,12 +751,14 @@ function testStrip(S) {
   S.inv.strip--;
   S.test = { t: S.t, no3: nearest(STRIP_STEPS.no3, C.no3(S) * N_TO_NO3), no2: nearest(STRIP_STEPS.no2, C.no2(S) * N_TO_NO2),
     ph: nearest(STRIP_STEPS.ph, pH(S)), kh: nearest(STRIP_STEPS.kh, C.kh(S)) };
+  (S.testLog || (S.testLog = [])).push(Object.assign({}, S.test)); if (S.testLog.length > 80) S.testLog.shift();
   return null;
 }
 function testNH3(S) {
   if (S.inv.nh3test <= 0) return 'アンモニア試薬がありません。';
   S.inv.nh3test--;
   S.nh3Test = { t: S.t, v: nearest(NH4_STEPS, C.tan(S) * N_TO_NH4) };
+  (S.nh3Log || (S.nh3Log = [])).push({ t: S.t, v: S.nh3Test.v }); if (S.nh3Log.length > 80) S.nh3Log.shift();
   return null;
 }
 const FE_STEPS = [0, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2];

@@ -186,6 +186,7 @@ function bind() {
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
+      trend: () => { trendOpen = !trendOpen; try { localStorage.setItem('aq_trend', trendOpen ? '1' : '0'); } catch (e) {} renderAll(true); },
       feedcalc: () => { // 答えの数字は出さない。本物と同じ材料と手順だけ
         const alive = S.fish.filter(f => !f.dead), W = alive.reduce((a, f) => a + f.w, 0), nT = alive.filter(f => f.sp === 'tilapia').length;
         const area = (S.bedL / 10 * 0.035);
@@ -483,6 +484,37 @@ function miniBag(inv, left) {
 function miniStar(rep) {
   return SVG(16, 32, `<path transform="translate(8,16)" d="M0 -7 L2 -2 7 -2 3 1 4.5 6.5 0 3.3 -4.5 6.5 -3 1 -7 -2 -2 -2z" fill="${rep >= 60 ? 'var(--sun)' : 'var(--mute)'}"/>`);
 }
+// 7日の推移：水温は常時、pHはpH計があれば線、試験紙・試薬は点。帯は目標の範囲。開閉は覚える
+let trendOpen = (() => { try { return localStorage.getItem('aq_trend') !== '0'; } catch (e) { return true; } })();
+function spark(title, pts, band, rng, fmt, unit) { // pts: [[hAgo(0..168), v]]
+  const W = 300, Hh = 44, L = 34, x = h => L + (1 - h / 168) * (W - L - 4), y = v => Hh - 4 - (Math.max(rng[0], Math.min(rng[1], v)) - rng[0]) / (rng[1] - rng[0]) * (Hh - 10);
+  let s = `<rect x="${L}" y="${y(band[1])}" width="${W - L - 4}" height="${Math.max(1, y(band[0]) - y(band[1]))}" fill="rgba(120,200,150,.14)"/>`;
+  for (let d = 1; d < 7; d++) s += `<line x1="${x(d * 24)}" x2="${x(d * 24)}" y1="4" y2="${Hh - 4}" stroke="var(--line)" stroke-width="1"/>`;
+  const line = pts.filter(p => p[1] != null);
+  if (line.length > 1 && pts.length > 20) s += `<polyline fill="none" stroke="#9fd3c7" stroke-width="1.3" points="${line.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"/>`;
+  else line.forEach(p => { s += `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2.2" fill="#9fd3c7"/>`; });
+  if (line.length > 1 && pts.length <= 20) s += `<polyline fill="none" stroke="#9fd3c7" stroke-width=".8" stroke-dasharray="2 2" points="${line.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"/>`;
+  const last = line.length ? line[line.length - 1][1] : null;
+  s += `<text x="0" y="${Hh / 2 + 4}" font-size="10" fill="var(--gl-mute)">${title}</text>`;
+  s += `<text x="${W}" y="10" font-size="9" text-anchor="end" fill="var(--gl-mute)">${rng[1]}${unit}</text><text x="${W}" y="${Hh - 2}" font-size="9" text-anchor="end" fill="var(--gl-mute)">${rng[0]}${unit}</text>`;
+  if (!line.length) s += `<text x="${(L + W) / 2}" y="${Hh / 2 + 4}" font-size="9.5" text-anchor="middle" fill="var(--gl-mute)">まだ測っていない</text>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}" role="img" aria-label="${title}の7日の推移${last != null ? `、最新 ${fmt(last)}` : ''}">${s}</svg>`;
+}
+function trendPanel() {
+  if (!trendOpen) return `<div class="trend"><button class="linkb" data-a="trend">▸ 7日の推移を見る</button></div>`;
+  const H = S.hist || { T: [], ph: [] }, n = H.T.length, agoH = i => n - 1 - i;
+  const tl = (S.testLog || []).filter(r => S.t - r.t <= 168), nl = (S.nh3Log || []).filter(r => S.t - r.t <= 168);
+  const pt = (log, k) => log.map(r => [S.t - r.t, r[k]]);
+  const parts = [
+    spark('水温', H.T.map((v, i) => [agoH(i), v]), [22, 28], [10, 34], v => v + '℃', '℃'),
+    spark('pH', hasPhMeter(S) ? H.ph.map((v, i) => [agoH(i), v]) : pt(tl, 'ph'), [6.6, 7.4], [5.5, 8.5], v => v, ''),
+    spark('アンモニア', pt(nl, 'v'), [0, 0.25], [0, 5], v => v + 'mg/L', ''),
+    spark('亜硝酸', pt(tl, 'no2'), [0, 0.5], [0, 10], v => v + 'mg/L', ''),
+    spark('硝酸', pt(tl, 'no3'), [20, 80], [0, 250], v => v + 'mg/L', ''),
+    spark('KH', pt(tl, 'kh'), [3, 6], [0, 20], v => v + '°', ''),
+  ];
+  return `<div class="trend"><button class="linkb" data-a="trend">▾ 7日の推移を隠す</button><p class="fine" style="margin:2px 0 4px">左が7日前、右が今。帯は目標の範囲。水温は温度計で常時${hasPhMeter(S) ? '、pHはpH計で常時' : ''}。試験紙・試薬は測った点だけ（点がなければ何も分からない）</p>${parts.join('')}</div>`;
+}
 function gauges() { // 左カラム「いまの状態」：アイコン無しの一覧。色の帯で良し悪し、古い測定値は薄く
   const out = [];
   const stale = t => t != null && S.t - t > 24 * 3;
@@ -523,6 +555,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   if (S.inv.fetest > 0 || S.feTest) { const fe = S.feTest; g('鉄', [0, 3, [0.3, 2], [0.15, 3], fe ? fe.v : null], fe ? String(fe.v) : '？', fe ? gaugeCls(fe.v, [0.3, 2], [0.15, 3]) : '', fe && fe.t); }
   { const capA = S.bedL * 10, need = S.nInAvg || 0, okA = S.aob >= need * 1.1, okB = S.nob >= need * 1.1;
     g('硝化菌', [0, 1.5, [1.1, 1.5], [0.7, 1.5], need < 1 ? null : Math.min(S.aob, S.nob) / Math.max(1, need)], need < 1 ? '待機' : okA && okB ? '十分' : '育成中', need < 1 ? '' : okA && okB ? 'good' : 'warn'); }
+  out.push(trendPanel());
   h('魚');
   const alive = S.fish.filter(f => !f.dead);
   const avgHp = alive.length ? alive.reduce((a, f) => a + f.hp, 0) / alive.length : 0;
