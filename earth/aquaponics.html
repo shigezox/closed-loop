@@ -5704,13 +5704,21 @@ function drawAircon(time) {
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(R.x, y, R.w, R.h, 6) : ctx.rect(R.x, y, R.w, R.h); ctx.fill();
   ctx.fillStyle = '#cfcdc8'; ctx.fillRect(R.x + 6, y + R.h - 8, R.w - 12, 3); // 吹き出し口
   ctx.fillStyle = on ? (roomRaw(S) > S.ac.set ? '#4fa3e0' : '#f08a3c') : '#bbb'; ctx.beginPath(); ctx.arc(R.x + R.w - 10, y + 9, 2, 0, 7); ctx.fill();
-  if (on) { ctx.font = '600 8px ui-monospace,monospace'; ctx.fillStyle = '#7a8790'; ctx.fillText(S.ac.set + '℃', R.x + R.w - 38, y + 12);
+  ctx.font = '600 9px ui-monospace,monospace'; ctx.fillStyle = on ? '#4a5a64' : '#aaa'; ctx.textAlign = 'right'; ctx.fillText(on ? S.ac.set + '℃' : '切', R.x + R.w - 16, y + 13); ctx.textAlign = 'left';
+  if (on) {
     const col = roomRaw(S) > S.ac.set ? '150,200,240' : '250,180,130';
     for (let i = 0; i < 4; i++) { const ph = (time * 0.5 + i * 0.25) % 1; ctx.strokeStyle = `rgba(${col},${0.35 * (1 - ph)})`; ctx.lineWidth = 1.2; ctx.beginPath();
       const x0 = R.x + 14 + i * 26, y0 = y + R.h + ph * 40; ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + 6, y0 + 6, x0 + 2 + Math.sin(time + i) * 3, y0 + 12); ctx.stroke(); } }
 }
-cv.addEventListener('click', e => { const q = sceneFromEvent(e), R = AC_RECT, y = sceneTopY - 208 + R.y; if (q.x < R.x || q.x > R.x + R.w || q.y < y || q.y > y + R.h + 4) return; e.stopImmediatePropagation();
-  const a = acOf(S); sceneMenu(`エアコン（${a.on ? a.set + '℃' : '切'}）`, [{ a: 'actoggle', label: a.on ? '切る' : '入れる', cls: a.on ? '' : 'primary' }, a.on ? { a: 'acset', i: 1, label: '設定を上げる', sub: `${a.set}℃ → ${Math.min(30, a.set + 1)}℃` } : null, a.on ? { a: 'acset', i: -1, label: '設定を下げる', sub: `${a.set}℃ → ${Math.max(16, a.set - 1)}℃` } : null, { a: 'goequip', label: '設定を見る' }], q); }, true);
+// エアコン：クリックで 切 → 18℃ → 19 … → 30℃ → 切 と順に回る（時計と同じ流儀。黒メニューは出さない）
+const AC_IN = q => { const R = AC_RECT, y = sceneTopY - 208 + R.y; return q.x >= R.x && q.x <= R.x + R.w && q.y >= y && q.y <= y + R.h + 4; };
+cv.addEventListener('click', e => { const q = sceneFromEvent(e); if (!AC_IN(q)) return; e.stopImmediatePropagation();
+  const a = acOf(S);
+  if (!a.on) { a.on = true; a.set = 18; addLog(S, 'エアコンを入れました（18℃）。', 'info'); }
+  else if (a.set >= 30) { a.on = false; addLog(S, 'エアコンを切りました。', 'info'); }
+  else a.set = Math.max(18, a.set) + 1;
+  renderAll(true); save(); }, true);
+cv.addEventListener('mousemove', e => { if (AC_IN(sceneFromEvent(e))) cv.style.cursor = 'pointer'; });
 
 // 右端の付箋（PC）：よく使う道具をメニューを開かずに掴んで、水槽や培地までドラッグして使う
 // 付箋＝タブ。掴む（押す）と引き出しが開き、中の道具を水槽へ落とす。落としたら閉じる
