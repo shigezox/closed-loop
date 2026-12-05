@@ -1264,12 +1264,14 @@ function fishMenu(f, q) {
   };
   MENU.rebuild = build; build();
 }
+function drawerShown() { const d = document.getElementById('drawer'); return !!d && getComputedStyle(d).display !== 'none'; }
 function waterMenu(q) {
   const build = () => {
     const dead = S.fish.some(f => f.dead), fry = S.fish.filter(f => !f.dead && f.w < 2).length;
     sceneMenu(`水槽 ${S.vol.toFixed(1)}/${S.cap}L${tempRead(S) != null ? '・' + tempRead(S).toFixed(1) + '℃' : ''}`, [
       dead ? { a: 'corpse', label: '死骸を回収する', cls: 'primary' } : null,
       S.eggs && !S.eggs.sep ? { a: 'sepEggs', label: '卵を隔離する', sub: `約${S.eggs.n}個・親が食べる前に`, cls: 'primary' } : null,
+      ...(drawerShown() ? [] : [ // PCでは右の付箋に同じ道具があるので、黒メニューには出さない（重なって邪魔）
       { a: 'strip', label: '試験紙で測る', sub: `pH・KH・亜硝酸・硝酸／残り${S.inv.strip}枚`, dis: S.inv.strip <= 0 },
       (S.inv.nh3test > 0 || S.nh3Test) ? { a: 'nh3', label: 'アンモニアを測る', sub: `残り${S.inv.nh3test}回`, dis: S.inv.nh3test <= 0 } : null,
       (S.inv.fetest > 0 || S.feTest) ? { a: 'fetest', label: '鉄を測る', sub: `残り${S.inv.fetest || 0}回`, dis: !(S.inv.fetest > 0) } : null,
@@ -1279,6 +1281,7 @@ function waterMenu(q) {
       S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+1・残り${S.inv.k2co3.toFixed(0)}g` } : null,
       S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
       S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
+      ]),
       fry >= 6 ? { a: 'cull', label: '小さい魚を間引く', sub: `2g未満の稚魚 ${fry}匹` } : null,
       S.fish.some(f => !f.dead) ? { a: 'sellfish', label: '魚をまとめて売る', sub: '一覧から選ぶ' } : null,
     ], q);
