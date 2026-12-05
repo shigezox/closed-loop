@@ -138,6 +138,7 @@ function draw(time) {
     }
   }
   drawClock(358, sceneTopY - 180, 17, hr);
+  drawWallThermo(306, sceneTopY - 186);
   drawAircon(time);
   ctx.drawImage(layer('table'), 0, 440, W, 40);
   drawVase(262, 441); // 観葉植物は撤去（育てる作物と紛らわしいため）。花瓶だけ残す

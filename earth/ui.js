@@ -544,6 +544,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   h('温度');
   g('水温', [0, 36, [18, 26], [10, 29], S.T], S.T.toFixed(1) + '℃', gaugeCls(S.T, [18, 26], [10, 29]));
   g('室温', [0, 36, null, null, roomT(S)], roomT(S).toFixed(1) + '℃', '');
+  g('湿度', [0, 100, null, null, roomRH(S)], roomRH(S).toFixed(0) + '%', '');
   g('外気', [-10, 40, null, null, outdoorT(S)], outdoorT(S).toFixed(1) + '℃', '');
   h('水質');
   if (hasPhMeter(S)) g('pH（計器）', [5, 9, [6.6, 7.4], [6.2, 7.8], pH(S)], pH(S).toFixed(1), gaugeCls(pH(S), [6.6, 7.4], [6.2, 7.8]), null, 'pH <small>計器</small>');
@@ -1817,9 +1818,49 @@ function drawTank(time) {
   tankSurface(x, w, wy, time);
   if (ledActive(S)) { ctx.fillStyle = 'rgba(230,120,255,.16)'; ctx.fillRect(x, wy - 1, w, 7); } // LEDの水面への映り込み
   tankGlass(x, y, w, h);
-  // 水温計
-  ctx.fillStyle = '#fff'; ctx.fillRect(x + 40, y + 20, 48, 20); ctx.fillStyle = '#18302a';
-  ctx.font = '600 13px ui-monospace,Menlo,monospace'; ctx.fillText(S.T.toFixed(1) + '℃', x + 43, y + 35);
+  drawTankThermometer(x + 26, wy + 6, Math.min(110, h * 0.5));
+}
+// 水槽の中の棒状水温計：吸盤でガラスに付ける。赤い液柱の高さで読む（目盛りは10〜40℃、5℃ごとに数字）
+function drawTankThermometer(tx, ty, len) {
+  const T = Math.max(8, Math.min(42, S.T)), lo = 10, hi = 40, bulbR = 4.5, colTop = ty + 8, colBot = ty + len - bulbR * 2 - 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(tx + 1, colBot + bulbR + 2, 3, 2, 0, 0, 7); ctx.fill();
+  // 吸盤
+  ctx.fillStyle = 'rgba(220,230,235,.55)'; ctx.beginPath(); ctx.ellipse(tx, ty + 14, 6, 4, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(200,210,215,.7)'; ctx.fillRect(tx - 1.5, ty + 10, 3, 6);
+  // ガラス管（白い背板付き）
+  ctx.fillStyle = 'rgba(250,250,247,.92)'; ctx.beginPath(); ctx.roundRect(tx - 5, ty, 10, len, 4); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.roundRect(tx - 5, ty, 10, len, 4); ctx.stroke();
+  // 目盛り
+  ctx.strokeStyle = '#333'; ctx.fillStyle = '#333'; ctx.font = '500 5.5px ui-monospace,monospace'; ctx.textAlign = 'left';
+  for (let d = lo; d <= hi; d += 1) { const yy = colBot - (d - lo) / (hi - lo) * (colBot - colTop), big = d % 10 === 0, mid = d % 5 === 0; ctx.lineWidth = big ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(tx + 0.5, yy); ctx.lineTo(tx + (big ? 4 : mid ? 3 : 1.8), yy); ctx.stroke(); if (big) ctx.fillText(String(d), tx - 4.8, yy + 2); }
+  // 液柱（赤）と球
+  const yT = colBot - (T - lo) / (hi - lo) * (colBot - colTop);
+  ctx.strokeStyle = '#d8342a'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx - 1.5, colBot + 2); ctx.lineTo(tx - 1.5, yT); ctx.stroke();
+  ctx.fillStyle = '#d8342a'; ctx.beginPath(); ctx.arc(tx - 1.5, colBot + bulbR + 1, bulbR, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(tx - 3, colBot + bulbR - 0.5, 1.4, 0, 7); ctx.fill();
+  // 緑の「適温」帯（22〜28℃）
+  ctx.fillStyle = 'rgba(80,170,90,.35)'; ctx.fillRect(tx + 2.5, colBot - (28 - lo) / (hi - lo) * (colBot - colTop), 2, (28 - 22) / (hi - lo) * (colBot - colTop));
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx - 3.5, ty + 6); ctx.lineTo(tx - 3.5, ty + len - 8); ctx.stroke(); // ガラスの照り
+  ctx.restore();
+}
+// 壁の温湿度計：丸い2連（上が温度、下が湿度）。針で読む
+function roomRH(S) { const base = { sunny: 45, cloudy: 60, rain: 80, typhoon: 90 }[S.weather] || 55, seas = 10 * Math.sin(2 * Math.PI * (dayOfYear(S) - 110) / 365), ac = acOn(S) ? -8 : 0; return Math.max(20, Math.min(95, base + seas + ac + Math.min(10, S.cap / 40 * 2))); }
+function drawWallThermo(cx, cy) {
+  const dial = (y, r, lo, hi, v, label, unit, col, goodLo, goodHi) => {
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.arc(cx + 1.5, y + 1.5, r + 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3a3532'; ctx.beginPath(); ctx.arc(cx, y, r + 2, 0, 7); ctx.fill(); ctx.fillStyle = '#f7f3ea'; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.fill();
+    const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, ang = x => a0 + (x - lo) / (hi - lo) * (a1 - a0);
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, y, r - 4, ang(goodLo), ang(goodHi)); ctx.stroke(); // 快適帯
+    ctx.strokeStyle = '#333'; ctx.fillStyle = '#333'; ctx.font = '500 4.5px system-ui,sans-serif'; ctx.textAlign = 'center';
+    const n = (hi - lo) / 10;
+    for (let k = 0; k <= n * 2; k++) { const val = lo + k * 5, a = ang(val), big = k % 2 === 0, lab = (val - lo) % ((hi - lo) / 2.5) === 0 || val === hi; ctx.lineWidth = big ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 2), y + Math.sin(a) * (r - 2)); ctx.lineTo(cx + Math.cos(a) * (r - (big ? 6 : 4)), y + Math.sin(a) * (r - (big ? 6 : 4))); ctx.stroke(); if (lab) ctx.fillText(String(val), cx + Math.cos(a) * (r - 10), y + Math.sin(a) * (r - 10) + 1.6); }
+    ctx.font = '500 4px system-ui,sans-serif'; ctx.fillStyle = '#777'; ctx.fillText(label, cx, y + r * 0.45);
+    const a = ang(Math.max(lo, Math.min(hi, v)));
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * 3, y - Math.sin(a) * 3); ctx.lineTo(cx + Math.cos(a) * (r - 6), y + Math.sin(a) * (r - 6)); ctx.stroke();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(cx, y, 1.4, 0, 7); ctx.fill();
+  };
+  ctx.fillStyle = '#5a4a3c'; ctx.beginPath(); ctx.roundRect(cx - 21, cy - 23, 42, 88, 6); ctx.fill(); // 木の台座
+  dial(cy, 17, -10, 40, roomT(S), '℃', '', 'rgba(80,170,90,.6)', 18, 28);
+  dial(cy + 42, 17, 0, 100, roomRH(S), '%RH', '', 'rgba(80,140,200,.6)', 40, 70);
 }
 
 // ルーペ：ハイドロコーンの表面を拡大して、2種類の硝化菌が働く様子を見せる（実際には目に見えない）
