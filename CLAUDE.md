@@ -8,7 +8,7 @@
 - 共通の土台（`ui.js` `sim.js` `gfx.js` など）は地球版由来。火星の変更は原則 `mars*.js` の層か `build_mars.py` の差し替えで行い、土台を直接書き換えない
 - 文言はソースに日本語で書く。手書きの火星層は `L('日本語', 'English')`。土台の文言はビルド時に `TXT()` へ置換される（`i18n/`）。ビルド最後の `miss` が増えたら訳を足す
 - 変更したら `mars/tests/` の `m2shot.js`・`gotest.js`・`earthscan.js`・`earthscan_en.js` を通す。バランスを触ったら `fullrun.js`（780ソル通し）で結末を比べる
-- 地球版 `earth/` も手直し中。`cd earth && python3 build_earth.py` → `earth/aquaponics.html`（生成物だがコミットする）。後付けの層は `deco.js`（飾り・エアコン）と `patch.js`（メニュー）
+- 地球版 `earth/` も手直し中。`cd earth && python3 build_earth.py` → `earth/aquaponics.html`（生成物だがコミットする）。後付けの層は `deco.js`（飾り・エアコン）・`drawer.js`（右端の付箋＝道具のドラッグ・虫眼鏡・顕微鏡）・`patch.js`（メニュー）
 - 作業が一区切りしたら commit & push
 
 ## 設計の芯（変えるときは作者に確認）

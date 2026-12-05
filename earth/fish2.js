@@ -7,8 +7,12 @@ function smoothShape(pts) { // 点を通るなめらかな閉じた輪郭
   for (let i = 0; i < n; i++) { const p = pts[i], m = mid(p, pts[(i + 1) % n]); ctx.quadraticCurveTo(p[0], p[1], m[0], m[1]); }
   ctx.closePath();
 }
+const FISH_LAST = {};
+// 腹の張り：空腹(sat 0)で 0.86、ふつう 1、満腹(sat 1.2)で 1.22。死んだ魚はそのまま
+function bellyF(f) { if (f.dead) return 1; const sat = Math.max(0, Math.min(1.2, f.sat ?? 0.6)); return 0.86 + 0.3 * sat; } // 虫眼鏡用：最後に描いたときの引数
 function drawFish(x, y, len, dir, f, t, tilt = 0, mouth = 0) {
   const an = fishAnim[f.id] || {}, z = an.z || 1;
+  if (!FV.mag) FISH_LAST[f.id] = { x, y, len, dir, t, tilt, mouth };
   const lit = Math.min(1, sunPPFD(S) / 900 + (ledActive(S) ? 0.5 : 0) + 0.15), gy = TANK_RECT.y + TANK_RECT.h - 16, dist = Math.max(0, gy - y);
   if (!f.dead) { ctx.fillStyle = `rgba(20,30,25,${(0.22 * lit * Math.max(0.2, 1 - dist / 170)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(x + dist * 0.12, gy, len * 0.45 * (1 + dist / 300), len * 0.07, 0, 0, 7); ctx.fill(); }
   ctx.save(); ctx.globalAlpha = 0.62 + 0.38 * z;
@@ -103,7 +107,8 @@ function drawTilapia(L, P, bend, wag, flap, f, mouth) {
   // 向こう側の胸びれ（体の後ろに薄く見える）
   ctx.fillStyle = 'rgba(70,95,120,.4)'; ctx.save(); ctx.translate(L * 0.17, -L * 0.04); ctx.rotate(0.15 + flap * 0.5); ctx.beginPath(); ctx.ellipse(-L * 0.09, 0, L * 0.11, L * 0.04, 0, 0, 7); ctx.fill(); ctx.restore();
   // 体：額が坂になり、背が高く、腹は浅い
-  const body = [P(0.5, 0.03), P(0.47, -0.06), P(0.36, -0.2), P(0.22, -0.31), P(0.02, -0.37), P(-0.2, -0.32), P(-0.38, -0.2), P(-0.46, -0.1), P(-0.46, 0.1), P(-0.36, 0.2), P(-0.15, 0.3), P(0.08, 0.33), P(0.3, 0.24), P(0.44, 0.12)];
+  const bf = bellyF(f), Pb = (s, yy) => P(s, yy > 0 ? yy * bf : yy);
+  const body = [Pb(0.5, 0.03), Pb(0.47, -0.06), Pb(0.36, -0.2), Pb(0.22, -0.31), Pb(0.02, -0.37), Pb(-0.2, -0.32), Pb(-0.38, -0.2), Pb(-0.46, -0.1), Pb(-0.46, 0.1), Pb(-0.36, 0.2), Pb(-0.15, 0.3), Pb(0.08, 0.33), Pb(0.3, 0.24), Pb(0.44, 0.12)];
   const top = dead ? '#b9aea2' : weak ? '#5e6672' : '#2c3f5c', midC = dead ? '#d6cbbf' : '#7d99b4', belly = dead ? '#ebe2d6' : '#e8eef2';
   const bg = ctx.createLinearGradient(0, -L * 0.37, 0, L * 0.33); bg.addColorStop(0, top); bg.addColorStop(Math.max(0.2, Math.min(0.8, 0.5 + FV.bank * 0.35)), midC); bg.addColorStop(1, belly); // 倒れると背中側（濃い）が広く見える
   ctx.fillStyle = bg; smoothShape(body); ctx.fill();
@@ -168,8 +173,9 @@ function drawGoldfish(L, P, bend, wag, flap, f, mouth) {
   smoothShape([P(-0.22, 0.2), P(-0.3, 0.36), P(-0.38, 0.3), P(-0.36, 0.14)]); ctx.fill();
   ctx.save(); ctx.translate(L * 0.02, L * 0.24); ctx.rotate(0.8 + flap * 0.3); ctx.beginPath(); ctx.ellipse(-L * 0.06, 0, L * 0.09, L * 0.035, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.fillStyle = 'rgba(220,120,60,.35)'; ctx.save(); ctx.translate(L * 0.2, -L * 0.02); ctx.rotate(0.25 + flap * 0.5); ctx.beginPath(); ctx.ellipse(-L * 0.08, 0, L * 0.1, L * 0.04, 0, 0, 7); ctx.fill(); ctx.restore(); // 向こう側の胸びれ
-  // 体：紡錘形
-  const body = [P(0.5, 0.02), P(0.45, -0.1), P(0.3, -0.22), P(0.05, -0.28), P(-0.2, -0.23), P(-0.4, -0.12), P(-0.46, -0.06), P(-0.46, 0.06), P(-0.38, 0.14), P(-0.15, 0.24), P(0.1, 0.27), P(0.32, 0.2), P(0.46, 0.09)];
+  // 体：紡錘形。腹の張りは満腹度で変わる（空腹だと細く、食べた直後はぽっこり）
+  const bf = bellyF(f), Pb = (s, yy) => P(s, yy > 0 ? yy * bf : yy);
+  const body = [Pb(0.5, 0.02), Pb(0.45, -0.1), Pb(0.3, -0.22), Pb(0.05, -0.28), Pb(-0.2, -0.23), Pb(-0.4, -0.12), Pb(-0.46, -0.06), Pb(-0.46, 0.06), Pb(-0.38, 0.14), Pb(-0.15, 0.24), Pb(0.1, 0.27), Pb(0.32, 0.2), Pb(0.46, 0.09)];
   let top = dead ? '#cdbfae' : weak ? '#c97d4d' : '#dc4a16', mid = dead ? '#ddd0c0' : '#f27a2a', belly = dead ? '#ebe0d2' : weak ? '#efc49d' : '#ffc070';
   if (!dead && FV.sleep) { top = lerpC(top, '#eaa97a', FV.sleep * 0.15); mid = lerpC(mid, '#f6c08a', FV.sleep * 0.15); } // 金魚は夜にほんの少し色がさめる
   const bg = ctx.createLinearGradient(0, -L * 0.28, 0, L * 0.27); bg.addColorStop(0, top); bg.addColorStop(Math.max(0.2, Math.min(0.8, 0.5 + FV.bank * 0.35)), mid); bg.addColorStop(1, belly);

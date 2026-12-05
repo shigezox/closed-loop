@@ -1,0 +1,143 @@
+// 右端の付箋（PC）：よく使う道具をメニューを開かずに掴んで、水槽や培地までドラッグして使う
+// 付箋＝タブ。掴む（押す）と引き出しが開き、中の道具を水槽へ落とす。落としたら閉じる
+const DRAWER = { open: null, drag: null, ghost: null, closeT: 0 };
+function drawerTabs() {
+  const tabs = [
+    { k: 'feed', label: '餌' },
+    { k: 'test', label: '測る' },
+    { k: 'add', label: '入れる' },
+  ];
+  tabs.push({ k: 'mag', label: '虫眼鏡' });
+  if (S.eq.scope) tabs.push({ k: 'scope', label: '顕微鏡' });
+  return tabs;
+}
+// 道具の定義。ok=使えるか、n=残り表示、target='water'|'bed'、run=落としたときの処理（戻り値はトースト文）
+function drawerTiles(k) {
+  const inv = S.inv, T = [];
+  if (k === 'feed') {
+    T.push({ id: 'feed1', ico: 'feedHand', label: 'ひとつまみ', n: `0.2g・残り${inv.feed.toFixed(0)}g`, ok: inv.feed >= 0.2, shop: 'feed', target: 'water',
+      run: p => { pelletDropX = p.x; S.stats.dragFeeds = (S.stats.dragFeeds || 0) + 1; const r = feed(S, 0.2); SFX.plop(3); return r || '餌をひとつまみ（0.2g）'; } });
+    T.push({ id: 'feed3', ico: 'feedPile', label: '3つまみ', n: `0.6g・残り${inv.feed.toFixed(0)}g`, ok: inv.feed >= 0.6, shop: 'feed', target: 'water',
+      run: p => { pelletDropX = p.x; const r = feed(S, 0.6); SFX.plop(7); return r || '餌を3つまみ（0.6g）'; } });
+    if (hasFeeder(S)) T.push({ id: 'refill', ico: 'feed', label: '給餌器に補充', n: `器の中 ${gStr(S.feederStock || 0)}g`, ok: inv.feed >= 1, shop: 'feed', target: 'feeder',
+      run: () => { const r = refillFeeder(S); return r || '給餌器に餌を補充しました'; } });
+  }
+  if (k === 'test') {
+    T.push({ id: 'strip', ico: 'strip', label: '試験紙', n: `pH・KH・亜硝酸・硝酸・残り${inv.strip}枚`, ok: inv.strip > 0, shop: 'strip', target: 'water', run: () => { SFX.pip(); return testStrip(S) || '試験紙で測りました'; } });
+    T.push({ id: 'nh3', ico: 'reagent', label: 'アンモニア試薬', n: `残り${inv.nh3test}回`, ok: inv.nh3test > 0, shop: 'nh3', target: 'water', run: () => { SFX.pip(); return testNH3(S) || 'アンモニアを測りました'; } });
+    if (inv.fetest > 0 || S.feTest) T.push({ id: 'fetest', ico: 'fetest', label: '鉄の試薬', n: `残り${inv.fetest || 0}回`, ok: inv.fetest > 0, shop: 'fetest', target: 'water', run: () => { SFX.pip(); return testFe(S) || '鉄を測りました'; } });
+  }
+  if (k === 'add') {
+    T.push({ id: 'top', ico: 'tap', label: '足し水', n: `${Math.max(0, S.cap - S.vol).toFixed(1)}L 減っている`, ok: S.cap - S.vol >= 0.3, target: 'water', run: () => { SFX.pour(); return topOff(S) || '足し水しました'; } });
+    T.push({ id: 'change', ico: 'bucket', label: '水換え 1/4', n: inv.dechlor > 0 ? `カルキ抜き 残り${inv.dechlor}回` : 'カルキ抜きがない', ok: true, target: 'water', run: () => { SFX.pour(); return waterChange(S) || '水を1/4換えました'; } });
+    if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: 'プロホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
+    T.push({ id: 'potash', ico: 'powder', label: '炭酸カリウム 1g', n: `KH+1・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= 1, shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || '炭酸カリウムを1g入れました'; } });
+    T.push({ id: 'iron', ico: 'iron', label: '鉄キレート 0.4g', n: `残り${(inv.fe || 0).toFixed(1)}g`, ok: inv.fe >= 0.4, shop: 'fe', target: 'water', run: () => { SFX.pinch(); return doseIron(S) || '鉄キレートを0.4g入れました'; } });
+    T.push({ id: 'starter', ico: 'starter', label: '硝化菌スターター', n: `残り${inv.starter || 0}本`, ok: inv.starter > 0, shop: 'starter', target: 'water', run: () => { SFX.pinch(); return doseStarter(S) || '硝化菌スターターを入れました'; } });
+  }
+  if (k === 'scope') {
+    T.push({ id: 'scope', ico: 'scope', label: '顕微鏡', n: S.scopeAt != null ? '培地の粒をのぞいている' : '培地（ハイドロコーン）まで', ok: true, target: 'bed',
+      run: p => { const B = BEDS[0]; S.scopeAt = Math.max(0, Math.min(1, (p.x - B.x - 30) / (B.w - 60))); let msg = '粒をひとつ取って、表面をのぞいた';
+        if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); msg = 'はじめて硝化菌が見えた。ぬめりの中で動いている（想像図）'; }
+        return msg; } });
+  }
+  if (k === 'mag') {
+    T.push({ id: 'mag', ico: 'mag', label: '虫眼鏡', n: MAG.on ? 'のぞいている（クリックでしまう）' : '魚か株まで', ok: true, target: 'any',
+      run: p => { const f = fishAt(p.x, p.y); if (f) { MAG.on = true; MAG.kind = 'fish'; MAG.id = f.id; return `${fishSp(f).name}をのぞいた`; }
+        const i = plantAt(p.x, p.y); if (i != null && S.plants[i]) { MAG.on = true; MAG.kind = 'plant'; MAG.id = i; return `${PLANT[S.plants[i].sp].name}をのぞいた`; }
+        return '魚か株の上で放してください。'; } });
+  }
+  return T;
+}
+// 虫眼鏡：魚や株を2.6倍に拡大して追いかける。背景はいまの絵をそのまま拡大し、魚は線画を描き直してくっきりさせる
+const MAG = { on: false, kind: null, id: null, x: 0, y: 0, r: 64, z: 2.6 };
+function magOff() { MAG.on = false; }
+function magTarget() {
+  if (MAG.kind === 'fish') { const f = S.fish.find(f => f.id === MAG.id), L = FISH_LAST[MAG.id]; if (!f || !L) return null; return { x: L.x, y: L.y, f, L }; }
+  if (MAG.kind === 'plant') { const i = MAG.id, p = S.plants[i]; if (!p) return null; const B = BEDS[Math.floor(i / 4)]; if (!B) return null; const P = PLANT[p.sp], cx = B.x + B.w * ((i % 4) + 0.5) / 4, hgt = P.type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g); return { x: cx, y: B.y + 2 - Math.min(hgt, 60) * 0.5, p }; }
+  return null;
+}
+function drawMag(time) {
+  if (!MAG.on) return; const T = magTarget(); if (!T) { MAG.on = false; return; }
+  const r = MAG.r, z = MAG.z;
+  // 置き場所：対象の右上。はみ出すなら左上
+  let mx = T.x + r + 36, my = T.y - r - 24; if (mx + r > W - 6) mx = T.x - r - 36; mx = Math.max(r + 6, Math.min(W - r - 6, mx)); my = Math.max(r + 6, my);
+  MAG.x += (mx - MAG.x) * 0.2 || 0; MAG.y += (my - MAG.y) * 0.2 || 0; if (!isFinite(MAG.x)) { MAG.x = mx; MAG.y = my; }
+  const cx = MAG.x, cy = MAG.y, m = ctx.getTransform();
+  ctx.save();
+  // 柄（対象の方へ）
+  const a0 = Math.atan2(T.y - cy, T.x - cx); ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * (r + 2), cy + Math.sin(a0) * (r + 2)); ctx.lineTo(cx + Math.cos(a0) * (r + 34), cy + Math.sin(a0) * (r + 34)); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(cx + 3, cy + 4, r + 5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.save(); ctx.clip();
+  // 背景：いまの絵の対象まわりを拡大（キャンバスのピクセルから）
+  const sw = (2 * r) / z, sx = T.x - sw / 2, sy = T.y - sw / 2;
+  try { ctx.drawImage(cv, m.a * sx + m.e, m.d * sy + m.f, m.a * sw, m.d * sw, cx - r, cy - r, 2 * r, 2 * r); } catch (e) {}
+  if (MAG.kind === 'fish') { const L = T.L; ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-L.x, -L.y); FV.mag = true; try { drawFish(L.x, L.y, L.len, L.dir, T.f, L.t, L.tilt, L.mouth); } finally { FV.mag = false; } }
+  ctx.restore();
+  // レンズの照りと枠
+  const gl = ctx.createLinearGradient(cx - r, cy - r, cx + r * 0.4, cy + r * 0.4); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2d2622'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r + 1, 0, 7); ctx.stroke(); ctx.strokeStyle = '#8a7462'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r + 3.5, 0, 7); ctx.stroke();
+  // ひとこと（魚なら満腹度・元気、株なら生育）
+  let cap = '';
+  if (MAG.kind === 'fish') { const f = T.f; cap = f.dead ? '死んでいる' : `${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${f.sat >= 1 ? 'おなかいっぱい' : f.sat > 0.4 ? 'ふつう' : f.sat > 0.1 ? '少しすいている' : 'ぺこぺこ'}・元気${Math.round(f.hp)}`; }
+  else { const p = T.p; cap = `${PLANT[p.sp].name}・生育${Math.min(100, Math.floor(p.g * 100))}%` + (p.pest > 0.01 ? `・アブラムシ${Math.round(p.pest * 100)}%` : ''); }
+  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const w = ctx.measureText(cap).width + 10; ctx.fillStyle = 'rgba(20,24,26,.72)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy + r + 8, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, cx, cy + r + 10.5);
+  ctx.restore();
+}
+function drawerHtml() {
+  const tabs = drawerTabs(), open = DRAWER.open;
+  const tabHtml = tabs.map(t => `<button class="dtab${open === t.k ? ' on' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
+  let panel = '';
+  if (open) {
+    const tiles = drawerTiles(open);
+    panel = `<div class="dpanel"><div class="dph">${tabs.find(t => t.k === open).label}<span>水槽まで引っぱる</span></div>` + tiles.map(t =>
+      `<div class="dtile${t.ok ? '' : ' no'}" data-id="${t.id}" title="${t.label}">${icon(t.ico)}<div class="dtx"><b>${t.label}</b><small>${t.n}</small></div>${t.ok ? '' : `<span class="dbuy">${t.shop ? 'お店へ' : ''}</span>`}</div>`).join('') + `</div>`;
+  }
+  return `<div class="dtabs">${tabHtml}</div>${panel}`;
+}
+function drawerRender() {
+  const el = document.getElementById('drawer'); if (!el) return;
+  const html = drawerHtml(); if (el.dataset.html === html) return; el.dataset.html = html; el.innerHTML = html;
+}
+function drawerOpen(k) { DRAWER.open = k; drawerRender(); }
+function drawerClose() { DRAWER.open = null; drawerRender(); }
+// 落とし先の判定
+function drawerHit(tile, p) {
+  if (tile.target === 'water') return inWater(p);
+  if (tile.target === 'bed') { const B = BEDS[0]; return p.x >= B.x - 10 && p.x <= B.x + B.w + 10 && p.y >= B.y - 70 && p.y <= B.y + 40; }
+  if (tile.target === 'any') return !!(fishAt(p.x, p.y) || plantAt(p.x, p.y) != null);
+  if (tile.target === 'feeder') return typeof FEEDER_RECT !== 'undefined' && inRect(p, FEEDER_RECT.x - 20, FEEDER_RECT.y - 20, FEEDER_RECT.w + 40, FEEDER_RECT.h + 40) || inWater(p);
+  return false;
+}
+function drawerBind() {
+  if (document.getElementById('drawer')) return;
+  const el = document.createElement('aside'); el.id = 'drawer'; el.className = 'drawer'; el.setAttribute('aria-label', '道具の付箋');
+  document.body.appendChild(el);
+  const ghost = document.createElement('div'); ghost.className = 'dghost'; ghost.hidden = true; document.body.appendChild(ghost); DRAWER.ghost = ghost;
+  drawerRender();
+  el.addEventListener('pointerdown', e => {
+    const tab = e.target.closest('.dtab');
+    if (tab) { e.preventDefault(); drawerOpen(DRAWER.open === tab.dataset.k ? null : tab.dataset.k); return; }
+    const tl = e.target.closest('.dtile'); if (!tl || !DRAWER.open) return;
+    const tile = drawerTiles(DRAWER.open).find(t => t.id === tl.dataset.id); if (!tile) return;
+    e.preventDefault();
+    if (!tile.ok) { if (tile.shop) { shopTab = 'all'; openSheet('shop'); toast(`${tile.label}がありません。お店で買えます。`); } else toast('いまは要りません。'); return; }
+    DRAWER.drag = { tile, id: e.pointerId }; ghost.innerHTML = icon(tile.ico) + `<b>${tile.label}</b>`; ghost.hidden = false; ghost.classList.remove('over');
+    ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; SFX.init();
+  });
+  const move = e => { const d = DRAWER.drag; if (!d) return; ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; ghost.classList.toggle('over', drawerHit(d.tile, sceneFromEvent(e))); };
+  const end = e => {
+    const d = DRAWER.drag; if (!d) return; DRAWER.drag = null; ghost.hidden = true;
+    const p = sceneFromEvent(e);
+    if (drawerHit(d.tile, p)) { act(() => d.tile.run(p)); drawerClose(); }
+    else drawerRender();
+  };
+  document.addEventListener('pointermove', move, { passive: true });
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', () => { DRAWER.drag = null; ghost.hidden = true; });
+  // 外をクリックしたら閉じる
+  document.addEventListener('pointerdown', e => { if (DRAWER.open && !e.target.closest('#drawer')) drawerClose(); }, { capture: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && DRAWER.open) drawerClose(); });
+  // 残りの数字を追いかける（開いているとき）
+  setInterval(() => { if (DRAWER.open && !DRAWER.drag) drawerRender(); else if (!DRAWER.open) drawerRender(); }, 500);
+}
+addEventListener('load', drawerBind);

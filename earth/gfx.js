@@ -138,6 +138,7 @@ function draw(time) {
     }
   }
   drawClock(358, sceneTopY - 180, 17, hr);
+  { ctx.save(); ctx.font = '600 8px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const lab = speedLabel(speed); const w = ctx.measureText(lab).width + 8; ctx.fillStyle = speed === RT ? 'rgba(40,44,46,.7)' : 'rgba(200,80,40,.85)'; ctx.beginPath(); ctx.roundRect(358 - w / 2, sceneTopY - 158, w, 11, 3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(lab, 358, sceneTopY - 156.5); ctx.restore(); }
   drawWallThermo(306, sceneTopY - 186);
   drawAircon(time);
   ctx.drawImage(layer('table'), 0, 440, W, 40);
@@ -168,7 +169,8 @@ function draw(time) {
   drawAirFx(time);
   drawSpots(time);
   if (S.eq.net) for (let b = 0; b < nb; b++) drawNet(BEDS[b]);
-  if (S.showLens !== false) drawLens(time);
+  if (S.eq.scope && S.scopeAt != null) drawLens(time);
+  if (typeof drawMag === 'function') drawMag(time);
   if (S.eq.robot) drawRobot(time);
   else if (S.eq.helper && !S.helperOff) { drawHelper(time); drawHelperVoice(time); }
   drawWormBin(time);

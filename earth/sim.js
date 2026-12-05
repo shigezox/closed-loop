@@ -57,7 +57,7 @@ function newGame() {
     money: 15000, climate: 'temperate', bonus1: true,
     vol: 40, cap: 40, tank: 'starter',
     bedL: 10, slots: 4, bedExp: 0,
-    eq: { pump: true, air: false, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
+    eq: { pump: true, thermo: false, thermod: false, scope: false, air: false, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
     heaterSet: 24, fanSet: 26, ledOn: true, feederG: 0.3,
     pumpOk: true, heaterOn: false,
     T: 17, DO: 8,
@@ -229,6 +229,9 @@ function nh3Free(S) { // 毒性のある遊離アンモニア（mg/L）
 }
 function doSat(T) { return Math.max(4, 14.6 - 0.39 * T + 0.0068 * T * T); }
 function hasPhMeter(S) { return S.eq.phmeter || S.eq.phctl; }
+function hasThermo(S) { return !!(S.eq.thermo || S.eq.thermod); }
+// 水温の読み：デジタルは0.1℃、ガラス棒は目で読むので0.5℃刻み。水温計が無ければ null
+function tempRead(S) { if (S.eq.thermod) return Math.round(S.T * 10) / 10; if (S.eq.thermo) return Math.round(S.T * 2) / 2; return null; }
 function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
 function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && S.vol > S.cap * 0.72; }
 function airRunning(S) { return S.eq.air && !S.outage; }
@@ -251,7 +254,7 @@ function tick(S) {
   const h = hourOf(S);
   if (h === 0 || S.wDay < 0) newDay(S);
   // 推移の記録（7日＝168時間）。水温は温度計で常時、pHはpH計があるときだけ常時。試験紙と試薬は測った点だけ（testLog）
-  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(Math.round(S.T * 10) / 10); H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
+  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
 
   const pump = pumpRunning(S), air = airRunning(S), vol = S.vol;
   const T = S.T;
@@ -997,6 +1000,9 @@ const SHOP = [
   { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。水40Lに1袋が目安（置ける数は水槽の大きさまで）。' },
   { id: 'phctl', cat: '機材', name: 'pHコントローラー＋定量ポンプ', what: 'pHを自動で保つ', price: 34800, eq: 'phctl', note: 'pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。' },
   { id: 'phmeter', cat: '機材', name: 'ハンナ pHチェッカー HI98103', what: 'デジタルpH計', price: 6900, eq: 'phmeter', note: 'pHをいつでも0.1刻みで表示。' },
+  { id: 'thermo', cat: '機材', name: 'ニッソー ガラス棒水温計（吸盤付き）', what: 'ガラス棒の水温計', price: 380, eq: 'thermo', note: '水槽の中に付ける。赤い液柱の高さを目で読む（0.5℃刻みくらい）。' },
+  { id: 'thermod', cat: '機材', name: 'GEX デジタル水温計（センサー式）', what: 'デジタル水温計', price: 1280, eq: 'thermod', note: '外に表示器、水の中にセンサー。0.1℃まで数字で出る。電池式。' },
+  { id: 'scope', cat: '機材', name: '学習用 生物顕微鏡（40〜400倍・LED付き）', what: '顕微鏡', price: 9800, eq: 'scope', note: '右の付箋に「顕微鏡」が増える。培地の粒を取ってのぞくと、ぬめり（バイオフィルム）の中の硝化菌が見える（想像図）。' },
   { id: 'feeder', cat: '機材', name: 'エーハイム オートフィーダー', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
   { id: 'pondfeeder', cat: '機材', name: 'Fish Mate P7000（池用自動給餌器）', what: '大型の自動給餌器（約3kg）', price: 12800, eq: 'pondfeeder', note: '池や大きな水槽向け。1回30gまで、約3kg入る。価格は輸入品の参考。' },
   { id: 'ato', cat: '機材', name: '自動給水（フロートバルブ＋水道直結ホース）', what: '足し水を自動で', price: 2980, eq: 'ato', note: '水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。' },
