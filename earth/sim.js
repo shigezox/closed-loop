@@ -124,7 +124,7 @@ function placeNails(S) {
 }
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
-function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederAuto ? smartMeal(S) : S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
+function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
 function feederCap(S) { return S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
@@ -530,7 +530,7 @@ function tick(S) {
 
   // 自動給餌器（8時と17時）
   if (hasFeeder(S) && (h === 8 || h === 17)) {
-    const g = Math.min(feederMax(S), S.feederAuto ? smartMeal(S) : S.feederG);
+    const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {
       const ffrac = S.feederStock > 0 ? Math.min(1, (S.feederFe || 0) / S.feederStock) : 0;
       if (S.feederStock >= g) { S.feederStock -= g; S.feederFe = Math.max(0, (S.feederFe || 0) - g * ffrac); addFood(S, g, ffrac); S.fedToday = (S.fedToday || 0) + g; S.feederEmptyLog = false; S.feederDrop = (S.feederDrop || 0) + g; }
@@ -540,9 +540,9 @@ function tick(S) {
       }
     }
   }
-  // アルバイトの朝夕の餌やり（頼んだとき）
+  // アルバイトの朝夕の餌やり（頼んだとき）。量はあなたが決めた「1回の量」どおり（バイトは判断しない）
   if (helperWorksToday(S) && S.helperFeed && !(S.eq.robot && S.robotOn !== false) && (h === 8 || h === 17)) {
-    const g = smartMeal(S);
+    const g = S.feederG;
     if (g > 0.005 && S.inv.feed >= g) { addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g; }
     payWage(S, 1); // 餌やりだけでも来てもらえば1時間ぶん
   }
@@ -901,8 +901,8 @@ function automation(S, h) {
   S.robotBusy = 0;
   if (robot) {
     const alive = S.fish.filter(f => !f.dead);
-    if (h === 8 || h === 17) { // 餌：魚の大きさに合わせて半日分
-      const g = alive.reduce((a, f) => a + rationOf(f) * 0.5 * fishAppetite(S.T, f.sp), 0);
+    if (h === 8 || h === 17) { // 餌：あなたが決めた「1回の量」どおり（ロボットも量は判断しない）
+      const g = S.feederG;
       if (g > 0.02 && !hasFeeder(S)) { feed(S, Math.round(g * 100) / 100, true); S.robotBusy = 1; }
     }
     if (h === 9) {

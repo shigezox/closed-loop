@@ -505,7 +505,7 @@ function placeNails(S) {
 }
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
-function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederAuto ? smartMeal(S) : S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
+function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
 function feederCap(S) { return S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
@@ -911,7 +911,7 @@ function tick(S) {
 
   // 自動給餌器（8時と17時）
   if (hasFeeder(S) && (h === 8 || h === 17)) {
-    const g = Math.min(feederMax(S), S.feederAuto ? smartMeal(S) : S.feederG);
+    const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {
       const ffrac = S.feederStock > 0 ? Math.min(1, (S.feederFe || 0) / S.feederStock) : 0;
       if (S.feederStock >= g) { S.feederStock -= g; S.feederFe = Math.max(0, (S.feederFe || 0) - g * ffrac); addFood(S, g, ffrac); S.fedToday = (S.fedToday || 0) + g; S.feederEmptyLog = false; S.feederDrop = (S.feederDrop || 0) + g; }
@@ -921,9 +921,9 @@ function tick(S) {
       }
     }
   }
-  // アルバイトの朝夕の餌やり（頼んだとき）
+  // アルバイトの朝夕の餌やり（頼んだとき）。量はあなたが決めた「1回の量」どおり（バイトは判断しない）
   if (helperWorksToday(S) && S.helperFeed && !(S.eq.robot && S.robotOn !== false) && (h === 8 || h === 17)) {
-    const g = smartMeal(S);
+    const g = S.feederG;
     if (g > 0.005 && S.inv.feed >= g) { addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g; }
     payWage(S, 1); // 餌やりだけでも来てもらえば1時間ぶん
   }
@@ -1282,8 +1282,8 @@ function automation(S, h) {
   S.robotBusy = 0;
   if (robot) {
     const alive = S.fish.filter(f => !f.dead);
-    if (h === 8 || h === 17) { // 餌：魚の大きさに合わせて半日分
-      const g = alive.reduce((a, f) => a + rationOf(f) * 0.5 * fishAppetite(S.T, f.sp), 0);
+    if (h === 8 || h === 17) { // 餌：あなたが決めた「1回の量」どおり（ロボットも量は判断しない）
+      const g = S.feederG;
       if (g > 0.02 && !hasFeeder(S)) { feed(S, Math.round(g * 100) / 100, true); S.robotBusy = 1; }
     }
     if (h === 9) {
@@ -1488,7 +1488,7 @@ const TIPS = [
     game: '住める表面積の分しか増えません。ベッドを増やすと住みかが増えます。25〜30℃・pH7.5前後・酸素たっぷりで一番よく働き、pH6を切るとほとんど止まります。アンモニアが濃すぎると、亜硝酸を食べる菌のほうが邪魔されて、亜硝酸がなかなか減らなくなります。' },
   { id: 'feedbudget', cat: '水のしくみ', t: '餌の量は「魚」ではなく「菌」で決まる',
     b: '餌やりの本には「体重の2〜5%」と書いてありますが、それは魚が食べきれる量。アクアポニックスで本当の上限は、その餌から出るアンモニアを菌が処理しきれる量です。立ち上げ直後や魚を一度にたくさん入れたときは菌が追いついておらず、食べたいだけやるとアンモニア→亜硝酸が数日で跳ね上がって全滅します。実務では「5分で食べきる量」「試験紙でアンモニア・亜硝酸が出たら半分に減らす」で合わせます。もう一つの上限は作物の量（UVIの目安：栽培面積1㎡あたり1日60〜100g）。魚・菌・作物のいちばん小さい所に合わせるのがコツです。',
-    gm: '「設備」の給餌器の行に、魚が食べたい量・菌が処理できる量・作物が吸える量の3つを出しています。おすすめは魚と菌の小さいほう。魚が多すぎると「やること」に警告が出ます。' },
+    gm: 'ゲームは答えのグラム数を教えません。「設備」の給餌器の行の「目安の出し方」に、いまの魚の総体重・水温・栽培面積と計算の手順だけ出すので、自分で決めて、試験紙の結果で直していきます。給餌器もアルバイトもロボットも、あなたが決めた1回の量どおりにやります。' },
   { id: 'lens', cat: '水のしくみ', t: 'ルーペの見方（菌が働く様子）',
     b: '右上のルーペは、ハイドロコーンの表面を顕微鏡でのぞいたイメージです（実際には目に見えません）。青い粒＝アンモニア、ピンクの粒＝亜硝酸、緑のきらめき＝硝酸。茶色の短い棒がニトロソモナス（アンモニアを食べて亜硝酸を出す）、紫のくねくねした棒がニトロスピラ（亜硝酸を食べて硝酸を出す）。菌が粒に寄っていって、食べた瞬間に光ります。',
     game: '粒の数は水中の実際の濃さ、菌の数は実際の量、動きの速さは働き具合（水温・pH・酸素で変わる）に合わせています。pHが下がったり水が冷えたりすると、菌の動きが鈍くなるのが見えます。' },
@@ -2067,8 +2067,7 @@ function bind() {
       helperdaysPlus: () => { S.helperDays = Math.max(1, Math.min(5, helperDays(S) + i)); renderAll(true); save(); },
       heat: () => { S.heaterSet = Math.max(18, Math.min(30, S.heaterSet + i)); renderAll(true); },
       fan: () => { S.fanSet = Math.max(22, Math.min(30, S.fanSet + i)); renderAll(true); },
-      feeder: () => { const g = S.feederG, st = v => v < 0.5 ? 0.05 : v < 2 ? 0.1 : v < 10 ? 0.5 : 1; const step = i > 0 ? st(g) : st(Math.max(0.05, g - 0.001)); S.feederG = Math.max(0.05, Math.min(feederMax(S), Math.round((g + i * step) * 100) / 100)); renderAll(true); },
-      feederAuto: () => { S.feederAuto = !S.feederAuto; renderAll(true); },
+      feeder: () => { const g = S.feederG, st = v => v < 0.5 ? 0.05 : v < 2 ? 0.1 : v < 10 ? 0.5 : 1; const step = i > 0 ? st(g) : st(Math.max(0.05, g - 0.001)); S.feederG = Math.max(0, Math.min(feederMax(S), Math.round((g + i * step) * 100) / 100)); renderAll(true); },
       refill: () => act(() => refillFeeder(S), '給餌器に餌を補充しました'),
       airpow: () => { S.airPower = Math.max(0.25, Math.min(1, (S.airPower || 1) + i * 0.25)); renderAll(true); },
       phset: () => { S.phSet = Math.max(6.4, Math.min(7.6, Math.round(((S.phSet || 7.0) + i * 0.1) * 10) / 10)); renderAll(true); },
@@ -2172,7 +2171,7 @@ function todoItems() {
   { const B = feedBudget(S); if (B.over > 2 && S.fish.filter(f => !f.dead).length) add('warn', '魚の数に菌が追いついていない', '食欲どおりにやるとアンモニア・亜硝酸が跳ねる。試験紙で見ながら餌を絞る', 'feedcalc', { go: '目安の出し方' }); }
   if (t && S.t - t.t < 48 && t.no2 > 0.5) { if (t.wc) add('warn', `亜硝酸 ${t.no2}（水換え前の値）`, '水換えで下がったかは、測り直さないと分かりません', 'strip', { go: '測る' }); else add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' }); }
   if (alive.length && !hasFeeder(S)) { const want = alive.reduce((s, f) => s + rationOf(f) * fishAppetite(S.T, f.sp), 0); if ((S.fedToday || 0) < want * 0.5 && h >= 7 && h < 21 && S.inv.feed >= 0.2) add('', '餌をやる', `今日はまだ ${(S.fedToday || 0).toFixed(1)}g（1日の目安 ${want.toFixed(1)}g）`, 'feed1', { go: 'ひとつまみ' }); }
-  if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${gStr(S.feederStock)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
+  if (hasFeeder(S) && alive.length) { const g = S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${gStr(S.feederStock)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
   const ready = S.plants.map((p, i) => p ? [p, i] : null).filter(Boolean).filter(([p]) => { const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 1); });
   if (ready.length) { const [p, i] = ready[0]; add('good', `${ready.length}株が収穫どき`, `${PLANT[p.sp].short}：今売ると 約¥${salePrice(S, p)}`, 'harvest', { go: '収穫', i }); }
   const pest = S.plants.filter(p => p && p.pest > 0.12);
@@ -2542,13 +2541,13 @@ function diagnosis() {
 // 餌のストライクゾーン：1日にあげる量（g）に対して、魚・菌・作物それぞれの「ちょうどいい」
 function feedZones() {
   const alive = S.fish.filter(f => !f.dead);
-  if (!alive.length) return hasFeeder(S) ? `<div class="phz"><div class="phzh">餌のストライクゾーン（1日あたり）</div><div class="fzctl"><span class="fzl">魚がいません。給餌器の餌はすべて腐ります。</span><button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ中（止まっています）' : 'おまかせにする'}</button>${S.feederAuto ? '' : `<button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button>`}</div></div>` : '';
+  if (!alive.length) return hasFeeder(S) ? `<div class="phz"><div class="phzh">餌のストライクゾーン（1日あたり）</div><div class="fzctl"><span class="fzl">魚がいません。給餌器の餌はすべて腐ります。</span><button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button></div></div>` : '';
   const fishMax = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0); // 今の水温で食べきれる量
   const bactMax = S.aob * Math.max(0.05, S.actA || 0.5) / 32;                          // 菌が分解できる量（餌1gで約32mgの窒素）
   const plantWant = S.plants.filter(Boolean).reduce((a, p) => a + PLANT[p.sp].nNeed / PLANT[p.sp].days, 0) / 32;
   const today = S.fedToday || 0, yest = S.fedYesterday || 0;
-  // 自動給餌器の1日の予定量（おまかせなら菌の分解量を超えない範囲で食べきれる量）
-  const plan = hasFeeder(S) ? (S.feederAuto ? smartMeal(S) * 2 : Math.min(feederMax(S), S.feederG) * 2) : (S.eq.helper && S.helperFeed && !S.helperOff ? smartMeal(S) * 2 : null);
+  // 自動給餌器の1日の予定量（1回の量×2。量はあなたが決める）
+  const plan = hasFeeder(S) ? Math.min(feederMax(S), S.feederG) * 2 : (S.eq.helper && S.helperFeed && !S.helperOff ? S.feederG * 2 : null);
   const max = Math.max(0.2, fishMax * 1.5, bactMax * 1.2, plantWant * 1.5, today, yest, plan || 0) * 1.1;
   const X0 = 62, X1 = 332, x = v => X0 + Math.min(1, v / max) * (X1 - X0);
   const rowsZ = [
@@ -2584,8 +2583,7 @@ function feedZones() {
   if (hasFeeder(S)) {
     const verdict = plan == null ? '' : fishMax < 0.01 ? '魚が食べない水温です' : plan > Math.max(fishMax, 0.01) * 1.15 ? '<b class="ng">多すぎ</b>' : plan > bactMax ? '<b class="ng">菌が追いつかない</b>' : plan < fishMax * 0.6 ? '<b class="mid">少なめ</b>' : '<b class="ok">ちょうどいい</b>';
     ctl = `<div class="fzctl"><span class="fzl"><i class="sw"></i>給餌器の設定 1日 ${plan.toFixed(2)}g ${verdict}　残り${gStr(S.feederStock)}g</span>
-      <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ中' : 'おまかせにする'}</button>
-      ${S.feederAuto ? '' : `<button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button>`}</div>`;
+      <button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button></div>`;
   } else {
     ctl = `<div class="fzctl"><span class="fzl">手でやるときは、ちょうどいい範囲に入るまで「ひとつまみ」を押す</span><button class="btn" data-a="feed1">ひとつまみ（0.2g）</button><span class="fine">自動給餌器を買うと、ここで量を決められます</span></div>`;
   }
@@ -2688,13 +2686,13 @@ function coachInner() {
   if ((S.cloud || 0) > 0.3) return T('水が白く濁っています。', '有機物（食べ残し・フン）に対して、ろ材に住む菌がまだ育っていないと、水中を漂う細菌が一気に増えて白く濁ります。餌を減らせば数日で澄みます。水換えで一時的に薄まりますが、換えすぎると立ち上げが遅れます。');
   if ((S.green || 0) > 0.5) return T('水が緑色です（アオコ）。', '窓の光が水槽に当たり、硝酸を肥料に植物プランクトンが増えています。昼は酸素を出しますが、夜は酸素を使うので明け方に酸欠になりがち。水槽に光を当てない工夫を。');
   if (hasFeeder(S) && (S.feederStock || 0) <= 0.01 && alive.length) return T('自動給餌器が空です。', '「給餌器に餌を補充」を押してください。アルバイトやロボットがいれば、来たときに補充してくれます。');
-  if (hasFeeder(S) && !S.feederAuto && alive.length) {
+  if (hasFeeder(S) && alive.length) {
     const B = feedBudget(S), rec = B.rec * 0.5;
     if (B.limit === 'bact' && B.over > 1.5 && S.feederG > rec * 1.3) return T('魚の数に対して、菌がまだ追いついていません。', '魚の食欲から出した量をそのままやると、アンモニアと亜硝酸が数日で跳ね上がります。本物と同じく、試験紙でアンモニアか亜硝酸が出たら量を半分に。魚は数日食べなくても死にません。<button class="linkb" data-a="feedcalc">目安の出し方</button>');
     if (feederShort(S)) return T(`自動給餌器の1回${feederMax(S)}gでは足りません。`, `魚が大きくなり、今は1回 約${feederShort(S).toFixed(1)}g 必要です。小型の給餌器は1回${feederMax(S)}gが上限なので、魚が痩せていきます。池用の大型給餌器にするか、餌袋から手で足しましょう。`);
     if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎるようです。', `設定は1回 ${S.feederG.toFixed(2)}g。底に食べ残しが残るなら多すぎのサインです。魚の総体重と水温から目安を出し直してみましょう。<button class="linkb" data-a="feedcalc">目安の出し方</button>`);
   }
-  if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備と設定」で量を減らすか、おまかせにしましょう。');
+  if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備」で量を0にしましょう。');
   { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (S.bedL * 10);
     if (alive.length && load > 0.9) return T(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, '魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。'); }
   if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? 'プロホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、プロホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
@@ -2889,15 +2887,14 @@ function equip() {
   if (S.eq.phctl) rows.push(`<div class="set"><label>pHコントローラー（これを切ったら炭酸カリウムを自動で入れる）<br><small class="fine">炭酸カリウムの残り ${S.inv.k2co3.toFixed(0)}g・これまで${(S.phDosed || 0).toFixed(1)}g</small></label>${pb('phset', -1, '下げる')}<span class="num">pH ${(S.phSet || 7.0).toFixed(1)}</span>${pb('phset', 1, '上げる')}</div>`);
   if (S.nails > 0) rows.push(`<div class="set"><label>鉄釘（${S.nails}握り・残り約${Math.round(S.nailsG || 0)}g）${pH(S) >= 7.5 ? '　pHが高くてほとんど溶けていません' : pH(S) >= 7 ? '　pH7以上なので効きは弱め' : ''}</label></div>`);
   if (S.shell > 0) rows.push(`<div class="set"><label>カキ殻（pHが7を切ると溶けてKHを補う）</label><span class="num">残り ${S.shell.toFixed(0)}g</span></div>`);
-  if (S.eq.helper) rows.push(`<div class="set"><label>アルバイトに朝夕の餌やりも頼む（魚に合わせた量・朝夕1時間ずつ ¥${(WAGE * 2).toLocaleString()}/日）</label><button class="btn" data-a="helperFeed">${S.helperFeed ? '頼んでいる' : '頼んでいない'}</button></div>`);
+  if (S.eq.helper) rows.push(`<div class="set"><label>アルバイトに朝夕の餌やりも頼む（あなたが決めた1回の量どおり・朝夕1時間ずつ ¥${(WAGE * 2).toLocaleString()}/日）</label><button class="btn" data-a="helperFeed">${S.helperFeed ? '頼んでいる' : '頼んでいない'}</button></div>`);
   if (S.eq.robot) rows.push(`<div class="set"><label>人型ロボット（8・9・10・17時に作業）</label><button class="btn" data-a="robot">${S.robotOn === false ? '停止中' : '稼働中'}</button></div>`);
   if (S.eq.helper || S.eq.robot) rows.push(`<div class="set"><label>空いた所に植える作物</label>${Object.keys(PLANT).map(k => `<button class="btn" data-a="autocrop" data-id="${k}" ${(S.autoCrop || 'lettuce') === k ? 'disabled' : ''}>${PLANT[k].short}</button>`).join('')}</div>`);
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
     const B = feedBudget(S), rec = B.rec * 0.5;
     rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
-      <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ（魚に合わせる）' : '量を固定'}</button>
-      ${S.feederAuto ? `<span class="num">おまかせ</span>` : `${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}`}</div>`);
+      ${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}</div>`);
   }
   const ch = Object.keys(CHANNELS).filter(k => S.channels[k]).map(k => `<button class="btn" data-a="channel" data-id="${k}" ${S.channel === k ? 'disabled' : ''}>${CHANNELS[k].name}</button>`).join('');
   rows.push(`<div class="set"><label>売り先（収穫した物はここで売る）</label>${ch}</div>`);
@@ -3184,7 +3181,7 @@ function sceneTap(q) {
   if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) { S.touched.feeder = true; } if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) return sceneMenu(`自動給餌器・残り ${gStr(S.feederStock)}/${feederCap(S)}g`, [
     { a: 'refill', label: '餌を補充する', cls: 'primary' },
     feederShort(S) ? { a: 'goshop', label: `1回${feederMax(S)}gでは足りない（必要 約${feederShort(S).toFixed(1)}g）`, sub: '池用の大型給餌器をショップで' } : null,
-    { a: 'goequip', label: '量とおまかせの設定' }], q);
+    { a: 'goequip', label: '1回の量を決める' }], q);
   if (S.eq.wormbin && inRect(q, WORM_RECT.x - 6, WORM_RECT.y - 10, WORM_RECT.w + 12, WORM_RECT.h + 14)) { S.touched.worm = true; return sceneMenu(`ミミズコンポスト・堆肥 ${(S.castings || 0).toFixed(0)}g・未分解 ${(S.wormFood || 0).toFixed(0)}g`, [
     { a: 'castings', label: '堆肥50gをベッドにまく', sub: 'カリウム・鉄・微量要素がゆっくり出る', dis: (S.castings || 0) < 50, cls: (S.castings || 0) >= 50 ? 'primary' : '' },
     { a: 'scraps', label: '台所の野菜くずを入れる', sub: '1日1回・約150g', dis: S.scrapsDay === Math.floor(S.t / 24) },
