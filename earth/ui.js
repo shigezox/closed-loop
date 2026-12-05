@@ -167,7 +167,7 @@ function bind() {
       sellbig: () => { act(() => sellBigFish(S)); openFishPicker(); },
       sepEggs: () => { act(() => separateEggs(S), '卵を隔離ケースに移しました。親に食べられずに孵ります'); showTip('breeding'); },
       cull: () => { act(() => cullFry(S)); showTip('stocking'); },
-      harvest: () => { const sp = S.plants[i] && S.plants[i].sp; act(() => harvest(S, i)); showTip(sp && PLANT[sp] ? sp : 'channel'); },
+      harvest: () => { const sp = S.plants[i] && S.plants[i].sp; if (!plantCanH(i)) return pullPlant(i); act(() => harvest(S, i)); showTip(sp && PLANT[sp] ? sp : 'channel'); },
       picker: () => openPicker(i),
       pickclose: () => { $('picker').hidden = true; },
       plantSp: () => { $('picker').hidden = true; act(() => plant(S, i, id), PLANT[id].name + 'の苗を植えました'); showTip(id); },
@@ -892,8 +892,7 @@ function slots() {
     return `<div class="slot"><div class="nm">${P.name}</div><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div>
       <div class="meta">${st}${flags.length ? '・<span style="color:var(--warn)">' + flags.join('・') + '</span>' : ''}</div>
       <div class="meta price">${price}</div>
-      <div class="row"><button class="btn" data-a="harvest" data-i="${i}" ${canH ? '' : 'disabled'}>収穫</button>
-      <button class="btn" data-a="uproot" data-i="${i}">${u ? '本当に抜く' : '抜く'}</button>${u ? `<button class="btn" data-a="cancel">やめる</button>` : ''}</div></div>`;
+      <div class="row"><button class="btn" data-a="harvest" data-i="${i}">${canH ? '収穫' : u ? '本当に抜く' : '抜く（売り物にならない）'}</button>${u ? `<button class="btn" data-a="cancel">やめる</button>` : ''}</div></div>`;
   }).join('');
 }
 
@@ -1233,6 +1232,14 @@ function emptySlotAt(sx, sy) {
   return null;
 }
 const inRect = (q, x, y, w, h) => q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h;
+// 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
+function plantCanH(i) { const p = S.plants[i]; if (!p) return false; const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 0.6); }
+// 小さい株を引き抜く：1回目は確認、4秒以内にもう一度で抜く（収穫と同じ動作。売り物にはならない）
+function pullPlant(i) {
+  const p = S.plants[i]; if (!p) return;
+  if (confirmKey === 'u' + i && performance.now() - (pullPlant.t || 0) < 4000) { confirmKey = null; act(() => uproot(S, i), `${PLANT[p.sp].short}を抜きました（売り物にはなりません）`); return; }
+  confirmKey = 'u' + i; pullPlant.t = performance.now(); toast(PLANT[p.sp].type === 'fruit' ? '熟した実がまだ無い。もう一度引っぱると株ごと抜きます' : 'まだ小さい。もう一度引っぱると抜きます（売り物にはなりません）'); renderAll(true);
+}
 function plantMenu(i, q) {
   const build = () => {
     const p = S.plants[i]; if (!p) return closeMenu();
@@ -1357,7 +1364,7 @@ function bindPick() {
     const i = plantAt(q.x, q.y);
     if (i == null) { sceneTap(q); return; }
     const pl = S.plants[i], P = PLANT[pl.sp]; S.touched.plant = true;
-    if (pl.pest <= 0.01) { plantMenu(i, q); return; }
+    if (pl.pest <= 0.01) { if (!bindPick.hinted) { bindPick.hinted = true; toast('株は上に引っぱると収穫（小さいうちは抜くだけ）。アブラムシが付いたらタップで取れる'); } return; } // 黒メニューは出さない
     pl.pest *= 0.72; if (pl.pest < 0.015) pl.pest = 0;
     S.stats.picked = (S.stats.picked || 0) + 1;
     flicks.push({ x: q.x, y: q.y, t0: performance.now() / 1000 });

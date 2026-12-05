@@ -143,3 +143,41 @@ function drawerBind() {
   setInterval(() => { if (DRAWER.open && !DRAWER.drag) drawerRender(); else if (!DRAWER.open) drawerRender(); }, 500);
 }
 addEventListener('load', drawerBind);
+
+// 株：マウスを乗せると光る枠、上に引っぱると収穫（小さいうちは抜く）。黒メニューは出さない
+const PHOV = { i: null, drag: null, eat: 0 };
+function plantBox(i) { const p = S.plants[i]; if (!p) return null; const B = BEDS[Math.floor(i / 4)]; if (!B) return null; const P = PLANT[p.sp], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2; const hgt = P.type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g); return { x: cx - 34, y: base - hgt - 14, w: 68, h: hgt + 18, cx, base }; }
+function drawPlantHover(time) {
+  const i = PHOV.drag ? PHOV.drag.i : PHOV.i; if (i == null) return; const b = plantBox(i); if (!b) return;
+  const can = plantCanH(i), pull = PHOV.drag ? Math.min(1, Math.max(0, -PHOV.drag.dy) / 60) : 0;
+  ctx.save();
+  const a = 0.55 + 0.25 * Math.sin(time * 4);
+  ctx.setLineDash([6, 4]); ctx.lineDashOffset = -time * 20;
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.stroke(); // 下敷きの黒で葉の上でも見える
+  ctx.strokeStyle = can ? `rgba(140,245,165,${0.6 + a * 0.4})` : `rgba(255,255,255,${0.5 + a * 0.4})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.stroke(); ctx.setLineDash([]);
+  if (can) { ctx.fillStyle = `rgba(120,230,150,${0.08 + 0.05 * Math.sin(time * 4)})`; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.fill(); }
+  // ひとこと（上へ引っぱる）
+  const p = S.plants[i], P = PLANT[p.sp], cap = PHOV.drag ? (pull >= 1 ? (can ? '放すと収穫' : '放すと抜く') : '↑ 上へ') : (can ? `↑ 引っぱって収穫 約¥${salePrice(S, p)}` : `${P.short} 生育${Math.min(100, Math.floor(p.g * 100))}%`);
+  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const w = ctx.measureText(cap).width + 10;
+  ctx.fillStyle = 'rgba(20,24,26,.72)'; ctx.beginPath(); ctx.roundRect(b.cx - w / 2, b.y - pull * 10 - 16, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, b.cx, b.y - pull * 10 - 4);
+  ctx.restore();
+}
+function plantHoverBind() {
+  cv.addEventListener('mousemove', e => { if (PHOV.drag || (typeof DRAG === 'object' && DRAG.on)) return; const q = sceneFromEvent(e); const i = plantAt(q.x, q.y); PHOV.i = i; if (i != null) cv.style.cursor = 'grab'; });
+  cv.addEventListener('mouseleave', () => { PHOV.i = null; });
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || (typeof DRAG === 'object' && DRAG.on) || DRAWER.drag) return; const q = sceneFromEvent(e); const i = plantAt(q.x, q.y); if (i == null) return;
+    PHOV.drag = { i, y0: e.clientY, x0: e.clientX, dy: 0, done: false }; e.stopImmediatePropagation(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  }, true);
+  cv.addEventListener('pointermove', e => { const D = PHOV.drag; if (!D) return; D.dy = e.clientY - D.y0; e.stopImmediatePropagation(); }, true);
+  const up = e => {
+    const D = PHOV.drag; if (!D) return; PHOV.drag = null; e.stopImmediatePropagation();
+    if (-D.dy >= 60 && Math.abs(e.clientX - D.x0) < 80) { // 上へ60px以上で収穫（小さいうちは抜く＝2回で確定）
+      PHOV.eat = performance.now(); const i = D.i; if (!S.plants[i]) return;
+      if (plantCanH(i)) { const sp = S.plants[i].sp; act(() => harvest(S, i)); SFX.harvest && SFX.harvest(); showTip(PLANT[sp] ? sp : 'channel'); } else pullPlant(i);
+    }
+  };
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', () => { PHOV.drag = null; }, true);
+  cv.addEventListener('click', e => { if (PHOV.eat && performance.now() - PHOV.eat < 500) { PHOV.eat = 0; e.stopImmediatePropagation(); } }, true);
+}
+addEventListener('load', plantHoverBind);
