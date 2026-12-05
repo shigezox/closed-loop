@@ -461,9 +461,11 @@ function drawBed(b, time) {
     for (let r = 0; r < 2 + Math.floor(g * 4); r++) { ctx.beginPath(); ctx.moveTo(cx + (r - 2) * 3, base - 2); ctx.quadraticCurveTo(cx + (r - 2) * 6, base + 2, cx + (r - 2) * 8 + Math.sin(r * 3) * 3, base + 7); ctx.stroke(); }
     plantPose(p, i, cx, time);
     ctx.save(); ctx.translate(cx, base); ctx.rotate(PV.lean); ctx.scale(1, 0.84 + 0.16 * PV.perk); ctx.translate(-cx, -base); // 光の方へ傾き、暗いと背が縮む
+    const glow = typeof plantGlow === 'function' ? plantGlow(i) : 0; // 収穫できる株にマウスを乗せると外周に沿って光る（トマトは実だけ）
+    if (glow && PLANT[p.sp].type !== 'fruit') { ctx.shadowColor = `rgba(170,255,190,${0.9 * glow})`; ctx.shadowBlur = 10 + 6 * glow; }
     if (p.g < 0.12) drawSeedling(cx, base, p, time);
     else ({ lettuce: drawLettuce, tomato: drawTomato, basil: drawBasil, chard: drawChard, cress: drawCress }[p.sp] || drawLettuce)(cx, base, p, time, i);
-    ctx.restore();
+    ctx.restore(); ctx.shadowBlur = 0; ctx.shadowColor = 'rgba(0,0,0,0)';
     if (p.g >= 0.12) plantBadge(cx, base, p, time);
   }
 }
@@ -741,7 +743,10 @@ function drawTomato(cx, base, p, time) {
   ctx.strokeStyle = '#5d8a33'; ctx.lineWidth = 0.9; // 実の房の柄
   p.fruits.slice(0, 16).forEach((a, i) => { const fx = cx + (i % 2 ? 10 : -8), fy = base - 30 - i * (hgt - 40) / 16; ctx.beginPath(); ctx.moveTo(cx + 2, fy - 8); ctx.quadraticCurveTo(fx, fy - 9, fx, fy - 3 - a * 4); ctx.stroke(); });
   p.fruits.slice(0, 16).forEach((a, i) => tomato(cx + (i % 2 ? 10 : -8), base - 30 - i * (hgt - 40) / 16, 3 + a * 4, a < 0.7 ? '#7fb046' : lerpC('#7fb046', '#e0a431', (a - 0.7) / 0.3)));
-  for (let i = 0; i < Math.min(8, p.ripe); i++) tomato(cx + (i % 2 ? -10 : 9), base - 40 - i * 14, 7, '#d8322a');
+  { const glow = typeof plantGlow === 'function' ? plantGlow(S.plants.indexOf(p)) : 0; ctx.save();
+    if (glow) { ctx.shadowColor = `rgba(255,200,60,${glow})`; ctx.shadowBlur = 14 + 8 * glow; ctx.fillStyle = `rgba(255,240,170,${0.8 * glow})`; // 熟した実だけ、まわりに光の幕（2回重ねて濃く）
+      for (let pass = 0; pass < 3; pass++) for (let i = 0; i < Math.min(8, p.ripe); i++) { ctx.beginPath(); ctx.arc(cx + (i % 2 ? -10 : 9), base - 40 - i * 14, 10, 0, 7); ctx.fill(); } }
+    for (let i = 0; i < Math.min(8, p.ripe); i++) tomato(cx + (i % 2 ? -10 : 9), base - 40 - i * 14, 7, '#d8322a'); ctx.restore(); }
   pestsDots(cx, base - hgt * 0.6, p, 18, hgt * 0.35);
 }
 

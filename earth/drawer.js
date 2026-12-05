@@ -152,18 +152,14 @@ addEventListener('load', drawerBind);
 // 株：マウスを乗せると光る枠、上に引っぱると収穫（小さいうちは抜く）。黒メニューは出さない
 const PHOV = { i: null, drag: null, eat: 0 };
 function plantBox(i) { const p = S.plants[i]; if (!p) return null; const B = BEDS[Math.floor(i / 4)]; if (!B) return null; const P = PLANT[p.sp], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2; const hgt = P.type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g); return { x: cx - 34, y: base - hgt - 14, w: 68, h: hgt + 18, cx, base }; }
+// 光の強さ（0〜1）：乗せているとき、引っぱると強く。収穫できる株だけ
+function plantGlow(i) { const h = PHOV.drag ? PHOV.drag.i : PHOV.i; if (h !== i || !S.plants[i]) return 0; const pull = PHOV.drag ? Math.min(1, Math.max(0, -PHOV.drag.dy) / 60) : 0; return plantCanH(i) ? 0.75 + 0.25 * pull : 0.25 + 0.2 * pull; }
 function drawPlantHover(time) {
   const i = PHOV.drag ? PHOV.drag.i : PHOV.i; if (i == null) return; const b = plantBox(i); if (!b) return;
   const can = plantCanH(i), pull = PHOV.drag ? Math.min(1, Math.max(0, -PHOV.drag.dy) / 60) : 0;
-  ctx.save();
-  const a = 0.55 + 0.25 * Math.sin(time * 4);
-  ctx.setLineDash([6, 4]); ctx.lineDashOffset = -time * 20;
-  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.stroke(); // 下敷きの黒で葉の上でも見える
-  ctx.strokeStyle = can ? `rgba(140,245,165,${0.6 + a * 0.4})` : `rgba(255,255,255,${0.5 + a * 0.4})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.stroke(); ctx.setLineDash([]);
-  if (can) { ctx.fillStyle = `rgba(120,230,150,${0.08 + 0.05 * Math.sin(time * 4)})`; ctx.beginPath(); ctx.roundRect(b.x, b.y - pull * 10, b.w, b.h, 8); ctx.fill(); }
-  // ひとこと（上へ引っぱる）
+  // ひとこと（上へ引っぱる）。枠は描かず、株そのものが光る
   const p = S.plants[i], P = PLANT[p.sp], cap = PHOV.drag ? (pull >= 1 ? (can ? '放すと収穫' : '放すと抜く') : '↑ 上へ') : (can ? `↑ 引っぱって収穫 約¥${salePrice(S, p)}` : `${P.short} 生育${Math.min(100, Math.floor(p.g * 100))}%`);
-  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const w = ctx.measureText(cap).width + 10;
+  ctx.save(); ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const w = ctx.measureText(cap).width + 10;
   ctx.fillStyle = 'rgba(20,24,26,.72)'; ctx.beginPath(); ctx.roundRect(b.cx - w / 2, b.y - pull * 10 - 16, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, b.cx, b.y - pull * 10 - 4);
   ctx.restore();
 }
