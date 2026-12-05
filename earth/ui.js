@@ -187,6 +187,17 @@ function bind() {
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
+      feedcalc: () => { // 答えの数字は出さない。本物と同じ材料と手順だけ
+        const alive = S.fish.filter(f => !f.dead), W = alive.reduce((a, f) => a + f.w, 0), nT = alive.filter(f => f.sp === 'tilapia').length;
+        const area = (S.bedL / 10 * 0.035);
+        alertCard('餌の目安の出し方（答えは自分で）', `<b>① 魚ベース</b>　いまの魚：${alive.length}匹・総体重 約${W.toFixed(0)}g・水温 ${S.T.toFixed(1)}℃。<br>
+          1日の餌＝総体重 × 率。率は1匹の大きさで変わる${nT ? '（ティラピア）' : '（金魚）'}：<br>
+          ${nT ? '〜5g 10〜15%／5〜20g 6〜8%／20〜100g 4〜5%／100〜300g 2.5〜3%／300g〜 1.5〜2%' : '夏 1〜2%／春秋 0.5〜1%／冬はごく少なく'}。<br>
+          水温で補正：${nT ? '26〜30℃で満額、22℃で半分、18℃以下はほぼ食べない' : '20℃以上で満額、15℃で半分、10℃以下はほぼ食べない'}。これを朝夕2回に分ける。<br><br>
+          <b>② 野菜ベース</b>　栽培面積 約${area.toFixed(3)}㎡（ハイドロコーン ${S.bedL}L）。メディアベッドの目安は 1㎡あたり1日 60〜100g。<br><br>
+          <b>③ 菌ベース（本当の上限）</b>　数字では見えない。立ち上げ中や魚を足した直後は①より必ず少なくし、試験紙でアンモニアか亜硝酸が出たら半分に。5分で食べきる量、食べ残しが底に残らない量が合格。<br><br>
+          3つのうちいちばん小さい所に合わせる。`);
+      },
       noop: () => {},
       gofin: () => { recView = 'fin'; openSheet('rec'); },
       finrange: () => { finRange = +id; renderAll(true); },
@@ -264,7 +275,7 @@ function todoItems() {
   if (!S.pumpOk) add('urgent', 'ポンプが壊れている', 'ベッドに水が行かず、作物がしおれます', 'goshop', { go: 'お店へ' });
   if (S.eggs && !S.eggs.sep) add('urgent', '卵を隔離する', `約${S.eggs.n}個。親が食べてしまう前に`, 'sepEggs', { go: '隔離' });
   const t = S.test;
-  { const B = feedBudget(S); if (B.over > 2 && S.fish.filter(f => !f.dead).length) add('warn', '魚の数に菌が追いついていない', `魚が食べたい餌は1日${B.want.toFixed(1)}g、菌が処理できるのは1日${B.bact.toFixed(1)}g。餌は菌の分までに絞る（食べたいだけやると全滅）`, 'goequip', { go: '給餌の設定' }); }
+  { const B = feedBudget(S); if (B.over > 2 && S.fish.filter(f => !f.dead).length) add('warn', '魚の数に菌が追いついていない', '食欲どおりにやるとアンモニア・亜硝酸が跳ねる。試験紙で見ながら餌を絞る', 'feedcalc', { go: '目安の出し方' }); }
   if (t && S.t - t.t < 48 && t.no2 > 0.5) { if (t.wc) add('warn', `亜硝酸 ${t.no2}（水換え前の値）`, '水換えで下がったかは、測り直さないと分かりません', 'strip', { go: '測る' }); else add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' }); }
   if (alive.length && !hasFeeder(S)) { const want = alive.reduce((s, f) => s + rationOf(f) * fishAppetite(S.T, f.sp), 0); if ((S.fedToday || 0) < want * 0.5 && h >= 7 && h < 21 && S.inv.feed >= 0.2) add('', '餌をやる', `今日はまだ ${(S.fedToday || 0).toFixed(1)}g（1日の目安 ${want.toFixed(1)}g）`, 'feed1', { go: 'ひとつまみ' }); }
   if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${gStr(S.feederStock)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
@@ -785,9 +796,9 @@ function coachInner() {
   if (hasFeeder(S) && (S.feederStock || 0) <= 0.01 && alive.length) return T('自動給餌器が空です。', '「給餌器に餌を補充」を押してください。アルバイトやロボットがいれば、来たときに補充してくれます。');
   if (hasFeeder(S) && !S.feederAuto && alive.length) {
     const B = feedBudget(S), rec = B.rec * 0.5;
-    if (B.limit === 'bact' && B.over > 1.5 && S.feederG > rec * 1.3) return T('魚の食べたい量より、菌が追いつく量のほうがずっと少ない。', `魚が食べたいのは1日 ${B.want.toFixed(1)}g ですが、いまの菌が処理できるのは1日 ${B.bact.toFixed(1)}g。食べたいだけやるとアンモニアと亜硝酸が一気に上がって全滅します。菌が増えるまでは1回 ${rec.toFixed(2)}g までに絞り、足りない分は魚を減らすか我慢させます（魚は数日食べなくても死にません）。`);
+    if (B.limit === 'bact' && B.over > 1.5 && S.feederG > rec * 1.3) return T('魚の数に対して、菌がまだ追いついていません。', '魚の食欲から出した量をそのままやると、アンモニアと亜硝酸が数日で跳ね上がります。本物と同じく、試験紙でアンモニアか亜硝酸が出たら量を半分に。魚は数日食べなくても死にません。<button class="linkb" data-a="feedcalc">目安の出し方</button>');
     if (feederShort(S)) return T(`自動給餌器の1回${feederMax(S)}gでは足りません。`, `魚が大きくなり、今は1回 約${feederShort(S).toFixed(1)}g 必要です。小型の給餌器は1回${feederMax(S)}gが上限なので、魚が痩せていきます。池用の大型給餌器にするか、餌袋から手で足しましょう。`);
-    if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎます。', `今の魚と水温なら1回 約${rec.toFixed(2)}g で足ります（設定は${S.feederG.toFixed(2)}g）。食べ残しが腐ってアンモニアと亜硝酸のもとになります。「設備と設定」で減らすか、「おまかせ」にしましょう。`);
+    if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎるようです。', `設定は1回 ${S.feederG.toFixed(2)}g。底に食べ残しが残るなら多すぎのサインです。魚の総体重と水温から目安を出し直してみましょう。<button class="linkb" data-a="feedcalc">目安の出し方</button>`);
   }
   if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備と設定」で量を減らすか、おまかせにしましょう。');
   { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (S.bedL * 10);
@@ -990,10 +1001,9 @@ function equip() {
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
     const B = feedBudget(S), rec = B.rec * 0.5;
-    const why = B.limit === 'bact' ? `<b style="color:var(--warn,#e6b35a)">上限は菌の処理量</b>（魚は1日${B.want.toFixed(1)}g食べたいが、菌が追いつくのは1日${B.bact.toFixed(1)}g）` : `魚の食欲から（菌は1日${B.bact.toFixed(1)}gまで処理できる）`;
-    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">おすすめ 1回 約${rec.toFixed(2)}g — ${why}。作物が吸えるのは1日約${B.plant.toFixed(1)}g</small></label>
+    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
       <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ（魚に合わせる）' : '量を固定'}</button>
-      ${S.feederAuto ? `<span class="num">1回 ${rec.toFixed(2)}g</span>` : `${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}`}</div>`);
+      ${S.feederAuto ? `<span class="num">おまかせ</span>` : `${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}`}</div>`);
   }
   const ch = Object.keys(CHANNELS).filter(k => S.channels[k]).map(k => `<button class="btn" data-a="channel" data-id="${k}" ${S.channel === k ? 'disabled' : ''}>${CHANNELS[k].name}</button>`).join('');
   rows.push(`<div class="set"><label>売り先（収穫した物はここで売る）</label>${ch}</div>`);
