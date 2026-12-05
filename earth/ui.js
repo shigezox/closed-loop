@@ -210,6 +210,8 @@ function bind() {
       scopeoff: () => { S.scopeAt = null; closeMenu(); renderAll(true); save(); },
       helper: () => { S.helperOff = !S.helperOff; S.eq.helper = true; addLog(S, S.helperOff ? 'アルバイトをしばらく休みにしました。' : 'アルバイトにまた毎日来てもらうことにしました。', 'info'); renderAll(true); },
       robot: () => { S.robotOn = S.robotOn === false; renderAll(true); },
+      circ: () => { S.circOff = !S.circOff; renderAll(true); save(); },
+      uv: () => { S.uvOff = !S.uvOff; renderAll(true); save(); },
       autocrop: () => { S.autoCrop = id; renderAll(true); },
       diag: () => { diagOpen = !diagOpen; try { localStorage.setItem('aqp-diag', diagOpen ? '1' : '0'); } catch (e) {} renderAll(true); },
       cheat: () => { S.money += 100000; ledger(S, 'other', 100000); S.cheated = (S.cheated || 0) + 100000; addLog(S, 'テスト用に ¥100,000 を受け取りました。', 'info'); toast('¥100,000 を足しました'); renderAll(true); save(); },
@@ -992,7 +994,8 @@ function equip() {
   if (S.eq.air) rows.push(`<div class="set"><label>エアポンプ ${airModel(S).name}（${airRunning(S) ? '運転中' : '停止'}）<br><small class="fine">エアストーン${airStones(S)}個・空気 約${airLpm(S).toFixed(1)}L/分・この水量だと酸素の効き ${airKla(S) >= 1 ? '強い' : airKla(S) >= 0.45 ? 'ふつう' : airKla(S) >= 0.2 ? '弱い' : 'ほとんど効かない'}</small></label>${pb('airpow', -1, '弱める')}<span class="num">${Math.round((S.airPower || 1) * 100)}%</span>${pb('airpow', 1, '強める')}</div>`);
   { const ac = S.ac || { on: false, set: 24 }; rows.push(`<div class="set"><label>部屋のエアコン ${ac.on ? `（${roomRaw(S) > ac.set ? '冷房' : '暖房'}中・約${Math.round(acWatts(S))}W・1日 約¥${Math.round(acWatts(S) * 24 / 1000 * ELEC_YEN_PER_KWH).toLocaleString()}）` : '（切）'}<br><small class="fine">室温を設定温度に近づける。水温・作物・ミミズに効く。外との差が大きいほど電気代がかさむ</small></label>${ac.on ? `${pb('acset', -1, '下げる')}<span class="num">${ac.set}℃</span>${pb('acset', 1, '上げる')}` : ''}<button class="btn" data-a="actoggle">${ac.on ? '切る' : '入れる'}</button></div>`); }
   if (S.eq.heater) R(`ヒーター設定温度 ${S.heaterOn ? '（加熱中）' : ''}`, S.heaterSet + '℃', pb('heat', -1, '下げる'), pb('heat', 1, '上げる'));
-  if (S.eq.circ) R('サーキュレーター（葉に風）', S.outage ? '停電中' : '弱運転・約18W', '', '');
+  if (S.eq.circ) rows.push(`<div class="set"><label>サーキュレーター（葉に風・約18W）</label><button class="btn" data-a="circ">${S.outage ? '停電中' : S.circOff ? '切' : '運転中'}</button></div>`);
+  if (S.eq.uv) rows.push(`<div class="set"><label>UV殺菌灯（約9W）</label><button class="btn" data-a="uv">${S.outage ? '停電中' : S.uvOff ? '切' : '運転中'}</button></div>`);
   if (S.eq.fan) R(`冷却ファンが回り始める温度 ${S.fanOn ? '（運転中）' : ''}`, S.fanSet + '℃', pb('fan', -1, '下げる'), pb('fan', 1, '上げる'));
   if (S.eq.led) {
     const [a, b] = ledWindow(S);
@@ -1309,21 +1312,11 @@ function sceneTap(q) {
   if (f) { S.touched.fish = true; return fishMenu(f, q); }
   const e = emptySlotAt(q.x, q.y);
   if (e != null) return openPicker(e);
-  if (inRect(q, BAG.x - 8, BAG.y - 12, BAG.w + 16, BAG.h + 16)) { S.touched.bag = true; } if (inRect(q, BAG.x - 8, BAG.y - 12, BAG.w + 16, BAG.h + 16)) return sceneMenu(`餌の袋・在庫${S.inv.feed.toFixed(0)}g`, [
-    { a: 'feed1', label: '餌をひとつまみ', sub: '袋を水槽までドラッグしてもOK', dis: S.inv.feed < 0.2, cls: 'primary' },
-    hasFeeder(S) ? { a: 'refill', label: '給餌器に餌を補充', sub: `残り ${gStr(S.feederStock)}/${feederCap(S)}g` } : null,
-    { a: 'goshop', label: '餌を買う（ショップ）' }], q);
-  if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) { S.touched.feeder = true; } if (hasFeeder(S) && inRect(q, FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12)) return sceneMenu(`自動給餌器・残り ${gStr(S.feederStock)}/${feederCap(S)}g`, [
-    { a: 'refill', label: '餌を補充する', cls: 'primary' },
-    feederShort(S) ? { a: 'goshop', label: `1回${feederMax(S)}gでは足りない（必要 約${feederShort(S).toFixed(1)}g）`, sub: '池用の大型給餌器をショップで' } : null,
-    { a: 'goequip', label: '1回の量を決める' }], q);
-  if (S.eq.wormbin && inRect(q, WORM_RECT.x - 6, WORM_RECT.y - 10, WORM_RECT.w + 12, WORM_RECT.h + 14)) { S.touched.worm = true; return sceneMenu(`ミミズコンポスト・堆肥 ${(S.castings || 0).toFixed(0)}g・未分解 ${(S.wormFood || 0).toFixed(0)}g`, [
+  if (typeof equipTap === 'function' && equipTap(q)) return; // 機材は本体を触って切り替える（黒メニューは出さない）
+  if (!drawerShown() && S.eq.wormbin && inRect(q, WORM_RECT.x - 6, WORM_RECT.y - 10, WORM_RECT.w + 12, WORM_RECT.h + 14)) { S.touched.worm = true; return sceneMenu(`ミミズコンポスト・堆肥 ${(S.castings || 0).toFixed(0)}g・未分解 ${(S.wormFood || 0).toFixed(0)}g`, [
     { a: 'castings', label: '堆肥50gをベッドにまく', sub: 'カリウム・鉄・微量要素がゆっくり出る', dis: (S.castings || 0) < 50, cls: (S.castings || 0) >= 50 ? 'primary' : '' },
     { a: 'scraps', label: '台所の野菜くずを入れる', sub: '1日1回・約150g', dis: S.scrapsDay === Math.floor(S.t / 24) },
     { a: 'tip', id: 'compost', label: 'ミミズコンポストについて' }], q); }
-  if (S.eq.heater && inRect(q, TANK_RECT.x + 8, TANK_RECT.y + 14, 24, TANK_RECT.h * 0.7)) return sceneMenu('ヒーター', [{ a: 'goequip', label: '設定温度を変える' }], q);
-  if (inRect(q, TANK_RECT.x + TANK_RECT.w - 64, TANK_RECT.y + TANK_RECT.h - 48, 48, 40)) return sceneMenu(S.pumpOk ? 'ポンプ（運転中）' : 'ポンプ（故障）', [S.pumpOk ? { a: 'goequip', label: '設備を見る' } : { a: 'goshop', label: '買い直す（ショップ）', cls: 'primary' }], q);
-  if (S.eq.led && inRect(q, 400, 36, 300, 32)) return sceneMenu('LED', [{ a: 'goequip', label: '点灯時間を変える' }], q);
   if (inWater(q)) { tankKnock(q); S.touched.water = true; showWaterChip(q); }
 }
 function airStoneXs(x, w, ns) { return ns === 1 ? [x + w / 2] : ns === 2 ? [x + w * 0.36, x + w * 0.66] : [x + w * 0.3, x + w * 0.52, x + w * 0.72]; }

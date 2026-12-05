@@ -172,6 +172,7 @@ function draw(time) {
   if (S.eq.scope && S.scopeAt != null) drawLens(time);
   if (typeof drawMag === 'function') drawMag(time);
   if (typeof drawPlantHover === 'function') drawPlantHover(time);
+  if (typeof drawEqLabel === 'function') drawEqLabel(time);
   if (S.eq.robot) drawRobot(time);
   else if (S.eq.helper && !S.helperOff) { drawHelper(time); drawHelperVoice(time); }
   drawWormBin(time);

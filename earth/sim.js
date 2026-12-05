@@ -235,6 +235,8 @@ function tempRead(S) { if (S.eq.thermod) return Math.round(S.T * 10) / 10; if (S
 function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
 function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && S.vol > S.cap * 0.72; }
 function airRunning(S) { return S.eq.air && !S.outage; }
+function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
+function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
 // エアポンプの機種：吐出量(L/分)と消費電力(W)。数字は目安
 const AIR_MODELS = { sspp3: { name: '水作 水心 SSPP-3S', lpm: 1.5, w: 3.5 }, sspp7: { name: '水作 水心 SSPP-7S', lpm: 3.5, w: 6 }, lp40: { name: '安永 LP-40A', lpm: 40, w: 32 } };
 function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
@@ -267,7 +269,7 @@ function tick(S) {
     if (ledActive(S)) watts += 100;
     if (hasFeeder(S)) watts += 0.1;
     if (S.eq.phctl) watts += 3;
-    if (S.eq.uv) watts += 9;
+    if (uvRun(S)) watts += 9;
     if (S.eq.robot && S.robotOn !== false) watts += 15; // 待機と充電（1日0.36kWhほど）
   }
   // --- 水温 ---
@@ -280,7 +282,7 @@ function tick(S) {
   if (S.heaterOn) { dT += 80 * 3600 / (4186 * vol); watts += 80; }
   const fanOn = S.eq.fan && !S.outage && T > S.fanSet;
   if (fanOn) { dT -= 0.45; watts += 3; }
-  if (S.eq.circ && !S.outage) watts += 18;
+  if (circRun(S)) watts += 18;
   watts += acWatts(S);
   if (ledActive(S)) dT += 0.03;
   if (pump) dT += 0.01;
@@ -290,7 +292,7 @@ function tick(S) {
   S.money -= yen; S.stats.elec += yen; S.stats.elecMonth += yen; ledger(S, 'elec', -yen);
 
   // --- 蒸発 ---
-  const evap = 0.006 + 0.001 * Math.max(0, S.T - 8) + (fanOn ? 0.03 : 0) + (S.eq.air ? 0.002 : 0) + (S.eq.circ && !S.outage ? 0.006 : 0);
+  const evap = 0.006 + 0.001 * Math.max(0, S.T - 8) + (fanOn ? 0.03 : 0) + (S.eq.air ? 0.002 : 0) + (circRun(S) ? 0.006 : 0);
   S.vol = Math.max(5, S.vol - evap);
   // 自動給水（フロートバルブ）：水位が下がると水道水が少しずつ入る。電気は使わない
   S.atoFlow = false;
@@ -399,8 +401,8 @@ function tick(S) {
   S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
   const tilaBio = S.fish.filter(f => !f.dead && f.sp === 'tilapia').reduce((a, f) => a + f.w, 0) / 1000; // kg
-  S.green = Math.max(0, Math.min(1, (S.green || 0) + 0.0012 * tankLight * Math.min(1, no3cNow(S) / 40) * (S.T > 15 ? 1 : 0.3) - (S.green || 0) * (0.0015 + (S.eq.shade ? 0.004 : 0) + (S.eq.uv && !S.outage ? 0.02 : 0) + tilaBio * 0.004)));
-  if (S.eq.uv && !S.outage) S.cloud *= 0.985; // UVは漂う細菌も減らす
+  S.green = Math.max(0, Math.min(1, (S.green || 0) + 0.0012 * tankLight * Math.min(1, no3cNow(S) / 40) * (S.T > 15 ? 1 : 0.3) - (S.green || 0) * (0.0015 + (S.eq.shade ? 0.004 : 0) + (uvRun(S) ? 0.02 : 0) + tilaBio * 0.004)));
+  if (uvRun(S)) S.cloud *= 0.985; // UVは漂う細菌も減らす
   if (S.green > 0.05) { const up = Math.min(S.no3, S.green * 0.4); S.no3 -= up; } // アオコも硝酸を吸う
   o2demand += S.cloud * 6 + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
   // --- 酸素 ---
@@ -468,7 +470,7 @@ function tick(S) {
     p.dryH = pump ? 0 : (p.dryH || 0) + 1;
     if (!pump && p.dryH > 6) { p.hp -= 0.25; p.q -= 0.2; p.cause.dry = (p.cause.dry || 0) + 0.25; }
     const fFeP = p.foliar > 0 ? Math.max(fFe, 0.95) : fFe; if (p.foliar > 0) p.foliar--;
-    const wind = S.eq.circ && !S.outage ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
+    const wind = circRun(S) ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
     let rate = effMol / (P.dli * P.days) * Math.min(tf, fN) * (0.35 + 0.65 * fFeP) * plantPhF(P, ph) * (1 - p.pest * 0.7) * (p.hp / 100) * water * (1 + 0.1 * wind);
     if (P.type === 'fruit' && S.eq.led && S.ledOn && ledHoursPerDay(S) >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
     if (P.type === 'fruit' && p.g >= 1) rate *= 0.4;
@@ -494,7 +496,7 @@ function tick(S) {
       if (p.yellowPeak) p.yellowPeak = Math.max(0, p.yellowPeak - rate * 1.5 - (p.foliar > 0 ? 0.004 : 0)); // 新しい葉に入れ替わると薄れる
     }
     if (P.bolt) {
-      if (Tc > P.bolt && p.g > 0.5) p.q -= 0.06 * (Tc - P.bolt) * (S.eq.circ && !S.outage ? 0.5 : 1); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
+      if (Tc > P.bolt && p.g > 0.5) p.q -= 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
       if (p.g > 1.25) { p.q -= 0.08; }
     }
     if (Tc < P.tMin + 2) p.q -= 0.03; // 寒さ傷み
@@ -694,14 +696,14 @@ function pests(S, p, i) {
     // 屋内（段階①）は外から飛んで来る機会が少ない：窓を開ける春・秋に服や風に乗ってたまに入る程度。
     // 持ち込みは「買ってきた苗」が主な経路なので、植え付け直後の苗に小さな確率で最初から付いている（plant() 側）
     const indoor = !S.outdoor;
-    const pr = (indoor ? 0.00004 : 0.0002) * (T > 13 && T < 30 ? 1 : 0.15) * (S.eq.net ? 0.15 : 1) * (S.eq.circ && !S.outage ? 0.6 : 1) * (PLANT[p.sp].type === 'fruit' ? 1.3 : 1) * season;
+    const pr = (indoor ? 0.00004 : 0.0002) * (T > 13 && T < 30 ? 1 : 0.15) * (S.eq.net ? 0.15 : 1) * (circRun(S) ? 0.6 : 1) * (PLANT[p.sp].type === 'fruit' ? 1.3 : 1) * season;
     if (rnd(S) < pr) { p.pest = 0.04; addLog(S, `${PLANT[p.sp].short}にアブラムシが付きました。${indoor ? '（窓や服について入ったようです）' : ''}`, 'warn'); }
     // 隣から移る
     const nb = [S.plants[i - 1], S.plants[i + 1]].filter(Boolean);
     if (nb.some(n => n.pest > 0.4) && rnd(S) < 0.01) p.pest = 0.04;
     return;
   }
-  p.pest += p.pest * 0.011 * (1 - p.pest) * (T > 12 ? 1 : 0.2) * (S.eq.circ && !S.outage ? 0.75 : 1); // 風があると増えにくい
+  p.pest += p.pest * 0.011 * (1 - p.pest) * (T > 12 ? 1 : 0.2) * (circRun(S) ? 0.75 : 1); // 風があると増えにくい
   if (S.predator > 0) p.pest -= 0.035;
   if (p.pest < 0.01) p.pest = 0;
   p.pest = Math.min(1, Math.max(0, p.pest));
