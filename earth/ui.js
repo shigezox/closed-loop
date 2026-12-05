@@ -17,7 +17,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } cat
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
-  if (data && typeof data.speed === 'number') speed = data.speed > 0 ? Math.min(24, data.speed) : RT;
+  if (data && typeof data.speed === 'number') speed = data.speed > 0 ? Math.min(6, data.speed) : RT;
   if (S.eq.led && S.eq.timer == null && S.ledTimerMig == null) { S.eq.timer = true; S.ledFrom = 6; S.ledTo = 20; S.ledTimerMig = true; } // 旧データ：以前は6〜20時固定だったのでタイマー付き扱い
   if (!S.bonus1) { // 初期資金の見直し（¥5,000→¥15,000）を、遊んでいる途中のデータにも反映
     S.bonus1 = true; S.money += 10000; ledger(S, 'other', 10000); S.inv.nh3test += 5;
@@ -73,7 +73,7 @@ function start(data) {
   window.claude?.hot?.snapshot?.(() => ({ S, speed }));
 }
 
-const SPEEDS = [RT, 1, 2, 6, 12, 24]; // 時計をクリックすると順に切り替わる（6段階）
+const SPEEDS = [RT, 1, 2, 3, 4, 6]; // 最大 ×6 // 時計をクリックすると順に切り替わる（6段階）
 function speedLabel(v) { return v === RT ? '実時間' : '×' + v; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
