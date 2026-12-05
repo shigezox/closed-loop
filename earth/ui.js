@@ -951,6 +951,10 @@ function shopItemHtml(it) {
     else if (it.repair && S.pumpOk) right = `<span class="owned">動いている</span>`;
     else if (it.tank && S.cap >= it.tank) right = `<span class="owned">引越し済み</span>`;
     else if (it.soon) right = `<span class="owned">準備中</span>`;
+    else if (it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) right = `<span class="owned">${AIR_MODELS[it.air].lpm === airModel(S).lpm ? '使用中' : '大きいのを使用中'}</span>`;
+    else if (it.stone && S.eq.air && airStones(S) >= 3) right = `<span class="owned">3個入っている</span>`;
+    else if (it.plant && plantN(S)[it.plant] >= 4) right = `<span class="owned">4つ植えている</span>`;
+    else if (it.nails && (S.nails || 0) >= 3) right = `<span class="owned">3握り沈めている</span>`;
     else if (it.bed && S.bedExp >= maxBedExp(S)) right = `<span class="owned">置き場所なし</span>`;
     else if (it.cover && coverN(S) >= 3) right = `<span class="owned">3本入っている</span>`;
     else if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) right = `<span class="owned">${shellMax(S)}袋入っている</span>`;
