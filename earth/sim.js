@@ -126,6 +126,16 @@ function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
 function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederAuto ? smartMeal(S) : S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
 function feederCap(S) { return S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
+// 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
+function feedBudget(S) {
+  const alive = S.fish.filter(f => !f.dead);
+  const want = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0);             // 1日g
+  const bact = S.aob * Math.max(0.3, S.actA || 0.5) / 32 * 1.3;                                    // 菌がアンモニアに追いつく1日g（少し超える分は菌が増える）
+  const plant = S.bedL / 10 * 0.035 * 80;                                                           // 栽培面積から（UVIの目安 60〜100g/㎡・日。10Lベッド≒0.035㎡）
+  const rec = Math.min(want * 1.15, Math.max(bact, 0.3));
+  const limit = rec >= want * 1.15 - 1e-9 ? 'fish' : 'bact';
+  return { want, bact, plant, rec, limit, over: want > 0 ? want / Math.max(bact, 0.3) : 0 };
+}
 function smartMeal(S) { // 魚の大きさと水温から1日に食べきれる量を、朝夕2回に分けて出す。菌の処理能力は少し超えてよい（超えた分で菌が増えるので、ずっと頭打ちにならない）
   const want = S.fish.filter(f => !f.dead).reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0);
   const bactCap = S.aob * Math.max(0.3, S.actA || 0.5) / 32 * 1.3;

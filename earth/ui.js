@@ -264,6 +264,7 @@ function todoItems() {
   if (!S.pumpOk) add('urgent', 'ポンプが壊れている', 'ベッドに水が行かず、作物がしおれます', 'goshop', { go: 'お店へ' });
   if (S.eggs && !S.eggs.sep) add('urgent', '卵を隔離する', `約${S.eggs.n}個。親が食べてしまう前に`, 'sepEggs', { go: '隔離' });
   const t = S.test;
+  { const B = feedBudget(S); if (B.over > 2 && S.fish.filter(f => !f.dead).length) add('warn', '魚の数に菌が追いついていない', `魚が食べたい餌は1日${B.want.toFixed(1)}g、菌が処理できるのは1日${B.bact.toFixed(1)}g。餌は菌の分までに絞る（食べたいだけやると全滅）`, 'goequip', { go: '給餌の設定' }); }
   if (t && S.t - t.t < 48 && t.no2 > 0.5) { if (t.wc) add('warn', `亜硝酸 ${t.no2}（水換え前の値）`, '水換えで下がったかは、測り直さないと分かりません', 'strip', { go: '測る' }); else add('urgent', `亜硝酸 ${t.no2}`, '魚に危ない値。水を換えると薄まります', 'change', { go: '水換え' }); }
   if (alive.length && !hasFeeder(S)) { const want = alive.reduce((s, f) => s + rationOf(f) * fishAppetite(S.T, f.sp), 0); if ((S.fedToday || 0) < want * 0.5 && h >= 7 && h < 21 && S.inv.feed >= 0.2) add('', '餌をやる', `今日はまだ ${(S.fedToday || 0).toFixed(1)}g（1日の目安 ${want.toFixed(1)}g）`, 'feed1', { go: 'ひとつまみ' }); }
   if (hasFeeder(S) && alive.length) { const g = S.feederAuto ? smartMeal(S) : S.feederG; const days = g > 0 ? (S.feederStock || 0) / (g * 2) : 9; if (days < 1.5) add(days < 0.5 ? 'urgent' : 'warn', '給餌器に餌を補充する', `残り ${gStr(S.feederStock)}g（あと約${Math.max(0, days).toFixed(1)}日）`, 'refill', { go: '補充' }); if (feederShort(S)) add('warn', `給餌器の1回${feederMax(S)}gでは足りない`, `今の魚には1回 約${feederShort(S).toFixed(1)}g 必要`, 'goshop', { go: 'お店へ' }); }
@@ -783,7 +784,8 @@ function coachInner() {
   if ((S.green || 0) > 0.5) return T('水が緑色です（アオコ）。', '窓の光が水槽に当たり、硝酸を肥料に植物プランクトンが増えています。昼は酸素を出しますが、夜は酸素を使うので明け方に酸欠になりがち。水槽に光を当てない工夫を。');
   if (hasFeeder(S) && (S.feederStock || 0) <= 0.01 && alive.length) return T('自動給餌器が空です。', '「給餌器に餌を補充」を押してください。アルバイトやロボットがいれば、来たときに補充してくれます。');
   if (hasFeeder(S) && !S.feederAuto && alive.length) {
-    const rec = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0) * 0.5;
+    const B = feedBudget(S), rec = B.rec * 0.5;
+    if (B.limit === 'bact' && B.over > 1.5 && S.feederG > rec * 1.3) return T('魚の食べたい量より、菌が追いつく量のほうがずっと少ない。', `魚が食べたいのは1日 ${B.want.toFixed(1)}g ですが、いまの菌が処理できるのは1日 ${B.bact.toFixed(1)}g。食べたいだけやるとアンモニアと亜硝酸が一気に上がって全滅します。菌が増えるまでは1回 ${rec.toFixed(2)}g までに絞り、足りない分は魚を減らすか我慢させます（魚は数日食べなくても死にません）。`);
     if (feederShort(S)) return T(`自動給餌器の1回${feederMax(S)}gでは足りません。`, `魚が大きくなり、今は1回 約${feederShort(S).toFixed(1)}g 必要です。小型の給餌器は1回${feederMax(S)}gが上限なので、魚が痩せていきます。池用の大型給餌器にするか、餌袋から手で足しましょう。`);
     if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎます。', `今の魚と水温なら1回 約${rec.toFixed(2)}g で足ります（設定は${S.feederG.toFixed(2)}g）。食べ残しが腐ってアンモニアと亜硝酸のもとになります。「設備と設定」で減らすか、「おまかせ」にしましょう。`);
   }
@@ -987,8 +989,9 @@ function equip() {
   if (S.eq.helper || S.eq.robot) rows.push(`<div class="set"><label>空いた所に植える作物</label>${Object.keys(PLANT).map(k => `<button class="btn" data-a="autocrop" data-id="${k}" ${(S.autoCrop || 'lettuce') === k ? 'disabled' : ''}>${PLANT[k].short}</button>`).join('')}</div>`);
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
-    const rec = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0) * 0.5;
-    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">今の魚と水温なら、1回 約${rec.toFixed(2)}g がおすすめ</small></label>
+    const B = feedBudget(S), rec = B.rec * 0.5;
+    const why = B.limit === 'bact' ? `<b style="color:var(--warn,#e6b35a)">上限は菌の処理量</b>（魚は1日${B.want.toFixed(1)}g食べたいが、菌が追いつくのは1日${B.bact.toFixed(1)}g）` : `魚の食欲から（菌は1日${B.bact.toFixed(1)}gまで処理できる）`;
+    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">おすすめ 1回 約${rec.toFixed(2)}g — ${why}。作物が吸えるのは1日約${B.plant.toFixed(1)}g</small></label>
       <button class="btn" data-a="feederAuto">${S.feederAuto ? 'おまかせ（魚に合わせる）' : '量を固定'}</button>
       ${S.feederAuto ? `<span class="num">1回 ${rec.toFixed(2)}g</span>` : `${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}`}</div>`);
   }
