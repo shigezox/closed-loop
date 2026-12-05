@@ -3844,7 +3844,7 @@ function drawWallThermo(cx, cy) {
 
 // ルーペ：ハイドロコーンの表面を拡大して、2種類の硝化菌が働く様子を見せる（実際には目に見えない）
 // 茶＝ニトロソモナス（アンモニア→亜硝酸）、紫＝ニトロスピラ（亜硝酸→硝酸）
-const LENS = { a: [], b: [], nh: [], no2: [], spark: [], last: 0 };
+const LENS = { a: [], b: [], nh: [], no2: [], no3: [], spark: [], last: 0 };
 function lensRand(r) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * (r - 6); return { x: Math.cos(a) * d, y: Math.sin(a) * d }; }
 // ルーペの位置：画面の右上に必ず全部見えるように（シーンの見えている範囲から決める）。ベッドの右寄りの粒をのぞく
 function lensPos() {
@@ -3868,17 +3868,21 @@ function drawLens(time) {
   const a0 = Math.atan2(fy - cy, fx - cx); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * (r + 3), cy + Math.sin(a0) * (r + 3)); ctx.lineTo(fx, fy - 7); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(fx, fy, 8, 4, 0, 0, 7); ctx.stroke(); ctx.restore();
   const dt = Math.min(0.05, Math.max(0.001, time - (LENS.last || time))); LENS.last = time;
-  const nA = Math.round(Math.min(1, S.aob / capA) * 34), nB = Math.round(Math.min(1, S.nob / (capA * 1.2)) * 34);
+  // 菌の数：住みかいっぱいで約110匹、立ち上げ直後はほぼゼロ。差がひと目で分かるように線形で大きく振る
+  const nA = Math.round(Math.min(1, S.aob / capA) * 110), nB = Math.round(Math.min(1, S.nob / (capA * 1.2)) * 110);
   while (LENS.a.length < nA) LENS.a.push(Object.assign(lensRand(r), { ph: Math.random() * 6, ang: Math.random() * 6, flash: 0 }));
   while (LENS.a.length > nA) LENS.a.pop();
   while (LENS.b.length < nB) LENS.b.push(Object.assign(lensRand(r), { ph: Math.random() * 6, ang: Math.random() * 6, flash: 0 }));
   while (LENS.b.length > nB) LENS.b.pop();
   // 水中の濃さに合わせて粒を出す
-  const wantNH = Math.min(36, Math.round(C.tan(S) * N_TO_NH4 * 22)), wantNO2 = Math.min(36, Math.round(C.no2(S) * N_TO_NO2 * 9));
+  // 粒の数は濃さに比例：アンモニア 1mg/L≒40粒（3で満杯）、亜硝酸 1mg/L≒30粒、硝酸 1mg/L≒1粒（100で満杯）
+  const wantNH = Math.min(140, Math.round(C.tan(S) * N_TO_NH4 * 40)), wantNO2 = Math.min(140, Math.round(C.no2(S) * N_TO_NO2 * 30)), wantNO3 = Math.min(120, Math.round(C.no3(S) * N_TO_NO3));
   if (LENS.nh.length < wantNH && Math.random() < 0.5) LENS.nh.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
   while (LENS.nh.length > wantNH + 4) LENS.nh.shift();
   if (LENS.no2.length < wantNO2 && Math.random() < 0.3) LENS.no2.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
   while (LENS.no2.length > wantNO2 + 6) LENS.no2.shift();
+  if (LENS.no3.length < wantNO3 && Math.random() < 0.5) LENS.no3.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
+  while (LENS.no3.length > wantNO3 + 4) LENS.no3.shift();
   const actA = S.actA || 0, actB = S.actB || 0;
   const step = (list, foods, act, onEat) => {
     for (const b of list) {
@@ -3895,12 +3899,17 @@ function drawLens(time) {
   };
   step(LENS.a, LENS.nh, actA, b => LENS.no2.push({ x: b.x + 3, y: b.y + 2, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3 }));
   step(LENS.b, LENS.no2, actB, b => LENS.spark.push({ x: b.x, y: b.y, life: 1 }));
-  for (const m of LENS.nh.concat(LENS.no2)) { m.vx += (Math.random() - 0.5) * 12 * dt; m.vy += (Math.random() - 0.5) * 12 * dt; m.vx *= 0.97; m.vy *= 0.97; m.x += m.vx * dt * 4; m.y += m.vy * dt * 4; const d = Math.hypot(m.x, m.y); if (d > r - 5) { m.x *= (r - 5) / d; m.y *= (r - 5) / d; m.vx *= -1; m.vy *= -1; } }
+  for (const m of LENS.nh.concat(LENS.no2, LENS.no3)) { m.vx += (Math.random() - 0.5) * 12 * dt; m.vy += (Math.random() - 0.5) * 12 * dt; m.vx *= 0.97; m.vy *= 0.97; m.x += m.vx * dt * 4; m.y += m.vy * dt * 4; const d = Math.hypot(m.x, m.y); if (d > r - 5) { m.x *= (r - 5) / d; m.y *= (r - 5) / d; m.vx *= -1; m.vy *= -1; } }
   // ---- 描く ----
   ctx.save(); ctx.translate(cx, cy);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.save(); ctx.clip();
   ctx.drawImage(lensBg(r), -r, -r, 2 * r, 2 * r); // 焼いた粘土の表面（穴だらけ）＋ぬめり。形は1回だけ描く
   const sw = Math.sin(time * 0.6) * 3; ctx.fillStyle = 'rgba(150,215,205,.10)'; ctx.beginPath(); ctx.ellipse(sw, -r * 0.2, r * 0.9, r * 0.35, 0.3, 0, 7); ctx.fill(); // ゆっくり流れる水
+  // バイオフィルム：菌が多いほど表面がぬめりで厚く覆われる（少ないと素焼きの地肌が見える）
+  { const cov = Math.min(1, (S.aob + S.nob) / (capA * 2.2)); if (cov > 0.02) { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(120,80,60,${0.42 * cov})`); g.addColorStop(1, `rgba(90,60,70,${0.28 * cov})`); ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+      ctx.fillStyle = `rgba(150,110,90,${0.25 * cov})`; for (let k = 0; k < 9; k++) { const a = k * 0.7 + 1, d = r * (0.25 + 0.5 * ((k * 37) % 10) / 10); ctx.beginPath(); ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d, 10 + 8 * cov, 6 + 5 * cov, a, 0, 7); ctx.fill(); } } }
+  // 硝酸（緑の小さな粒・たまっていくもの）
+  for (const m of LENS.no3) { ctx.fillStyle = 'rgba(70,190,90,.75)'; ctx.beginPath(); ctx.arc(m.x, m.y, 1.4, 0, 7); ctx.fill(); }
   // アンモニア（青）と亜硝酸（ピンク）の粒
   for (const m of LENS.nh) { ctx.fillStyle = '#3f8fe0'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(m.x - 0.8, m.y - 1.4, 1, 1); }
   for (const m of LENS.no2) { ctx.fillStyle = '#e0559a'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.1, 0, 7); ctx.fill(); }
@@ -3917,8 +3926,9 @@ function drawLens(time) {
     for (let k = 1; k <= 5; k++) ctx.lineTo(-5 - k * 1.6, Math.sin(k + b.ph * 4) * 1.5); ctx.stroke();
     ctx.restore();
   };
-  for (const b of LENS.a) bug(b, '#7a4a1c', false);
-  for (const b of LENS.b) bug(b, '#6a3fa8', true);
+  { const sc = nA + nB > 90 ? 0.7 : nA + nB > 40 ? 0.85 : 1; // 多いときは少し小さく描いて密度で見せる
+    for (const b of LENS.a) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sc, sc); ctx.translate(-b.x, -b.y); bug(b, '#7a4a1c', false); ctx.restore(); }
+    for (const b of LENS.b) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sc, sc); ctx.translate(-b.x, -b.y); bug(b, '#6a3fa8', true); ctx.restore(); } }
   // 硝酸（緑のきらめき）
   for (let i = LENS.spark.length - 1; i >= 0; i--) { const s = LENS.spark[i]; s.life -= dt * 1.4; s.y -= dt * 8; if (s.life <= 0) { LENS.spark.splice(i, 1); continue; } ctx.strokeStyle = `rgba(80,200,90,${s.life})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(s.x - 3, s.y); ctx.lineTo(s.x + 3, s.y); ctx.moveTo(s.x, s.y - 3); ctx.lineTo(s.x, s.y + 3); ctx.stroke(); }
   const vg = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,5,.45)'); ctx.fillStyle = vg; ctx.fillRect(-r, -r, 2 * r, 2 * r); // ふちが暗い（レンズの周辺減光）
