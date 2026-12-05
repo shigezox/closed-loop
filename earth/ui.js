@@ -234,11 +234,14 @@ function bind() {
 
 // ---- 表示 ----
 const cache = {};
-function put(id, html) { if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; } }
+// シートの中身の描き直しは、スクロール中は止める（描き直すたびに慣性スクロールが切れてカクつく・位置が勝手にずれる）
+const SCROLLING = { t: 0 };
+['scroll', 'wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest('.sheet .bd')) SCROLLING.t = performance.now(); }, { capture: true, passive: true }));
+function put(id, html, force) { if (cache[id] === html) return; if (!force && performance.now() - SCROLLING.t < 400) { put.pending = true; return; } cache[id] = html; $(id).innerHTML = html; }
 function ago(t) { if (t == null) return ''; const h = S.t - t; return h < 24 ? `${h}時間前` : `${Math.floor(h / 24)}日前`; }
 
 function renderAll(force) {
-  if (force) for (const k in cache) delete cache[k];
+  if (force) { for (const k in cache) delete cache[k]; SCROLLING.t = 0; }
   const d = dateOf(S);
   const wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather];
   $('clock').textContent = `${d.y}年目 ${d.m}/${d.d} ${d.h}時 ${wx}`;
