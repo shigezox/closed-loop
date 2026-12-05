@@ -530,11 +530,16 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   g('魚の重さ', [0, Math.max(1, S.vol * 10), [0, S.vol * 5], [0, S.vol * 8], fishBiomass(S)], alive.length ? `${fishBiomass(S) >= 1000 ? (fishBiomass(S) / 1000).toFixed(2) + 'kg' : fishBiomass(S).toFixed(0) + 'g'}<small>平均${(fishBiomass(S) / alive.length).toFixed(fishBiomass(S) / alive.length < 10 ? 1 : 0)}g</small>` : '0g', '', null, '総重量');
   h('ベッド・在庫');
   g('光（ベッド）', [0, 800, [200, 600], [100, 800], totalPPFD(S)], String(Math.round(totalPPFD(S))) + '<small>µmol</small>', '', null, '光');
-  g('餌の在庫', [0, 500, [100, 500], [30, 500], S.inv.feed], S.inv.feed.toFixed(0) + 'g', S.waste > 0.6 ? 'bad' : S.waste > 0.25 ? 'warn' : '', null, '餌');
+  g('餌の在庫', [0, 500, [100, 500], [30, 500], S.inv.feed], S.inv.feed.toFixed(0) + 'g', '', null, '餌');
+  h('水槽の底（貴重な情報源：多すぎ・少なすぎが先に出る）');
+  const wf = S.wFood || 0, wp = S.wPoop || 0, fl = S.food || 0, sc = Math.max(1, S.cap / 40);
+  g('浮いている餌', [0, 2 * sc, [0, 0.1 * sc], [0, 0.3 * sc], fl], fl.toFixed(2) + 'g', fl > 0.3 * sc ? 'bad' : fl > 0.1 * sc ? 'warn' : '');
+  g('底の食べ残し', [0, 3 * sc, [0, 0.2 * sc], [0, 0.5 * sc], wf], wf.toFixed(2) + 'g', wf > 0.5 * sc ? 'bad' : wf > 0.2 * sc ? 'warn' : '');
+  g('底のフン', [0, 3 * sc, [0, 0.5 * sc], [0, 1.0 * sc], wp], wp.toFixed(2) + 'g', wp > 1.0 * sc ? 'bad' : wp > 0.5 * sc ? 'warn' : '');
   return out.join('');
 }
 
-const TIP_OF = { '魚の重さ': 'feedratio', '硝化菌': 'bacteria', '室温': 'temp', '外気': 'temp', '水温': 'temp', '水量': 'evap', 'pH（計器）': 'ph', 'pH': 'ph', 'KH（緩衝力）': 'kh', 'アンモニア': 'nh3', '鉄': 'iron', '亜硝酸': 'no2', '硝酸': 'no3', '魚': 'goldfish', '光（ベッド）': 'ppfd', '餌の在庫': 'feeding', '評判': 'channel' };
+const TIP_OF = { '魚の重さ': 'feedratio', '硝化菌': 'bacteria', '室温': 'temp', '外気': 'temp', '水温': 'temp', '水量': 'evap', 'pH（計器）': 'ph', 'pH': 'ph', 'KH（緩衝力）': 'kh', 'アンモニア': 'nh3', '鉄': 'iron', '亜硝酸': 'no2', '硝酸': 'no3', '魚': 'goldfish', '光（ベッド）': 'ppfd', '餌の在庫': 'feeding', '浮いている餌': 'feedbudget', '底の食べ残し': 'siphon', '底のフン': 'siphon', '評判': 'channel' };
 const COACH_TIP = [[/ろ過が追いつか/, 'stocking'], [/硝酸が溜まりすぎ/, 'feedratio'], [/給餌/, 'feeding'], [/白く濁/, 'cloudy'], [/緑色/, 'greenwater'], [/追い回/, 'mixing'], [/卵を産み/, 'breeding'], [/寒すぎ/, 'tilapia'], [/過密/, 'stocking'], [/死骸/, 'corpse'], [/ポンプ/, 'pump'], [/停電/, 'do'], [/水位/, 'evap'], [/鼻上げ/, 'gasp'], [/白点/, 'ich'], [/食べ残し/, 'feeding'], [/測って/, 'cycle'], [/亜硝酸/, 'no2'], [/pHが下/, 'kh'], [/pHが高/, 'freenh3'], [/黄色/, 'iron'], [/アブラムシ/, 'nopesticide'], [/収穫できる/, 'bolting'], [/トマトが熟/, 'tomato'], [/トマトの花/, 'pollination'], [/冷たく/, 'temp'], [/硝酸/, 'feedratio'], [/立ち上げ/, 'startup']];
 function coach() {
   const html = coachInner();
@@ -644,57 +649,24 @@ function diagnosis() {
   R('在庫', low.length ? 'warn' : 'good', low.length ? low.join('・') : `餌はあと${feedDays > 365 ? '1年以上' : Math.floor(feedDays) + '日'}分`, 'feeding');
   return `<div class="diag">${rows.join('')}</div>` + `<div class="zones"><div class="zhint">ストライクゾーン：濃い色＝いちばん好き／薄い色＝我慢できる／点線＝全員の重なる所</div>${feedZones()}${tempZones()}${phZones()}</div>`;
 }
-// 餌のストライクゾーン：1日にあげる量（g）に対して、魚・菌・作物それぞれの「ちょうどいい」
+// 餌の記録：答え（ちょうどいい量）は出さない。本物で見られるものだけ——あげた量、浮いている食べ残し、底の餌カス、試験紙の結果
 function feedZones() {
-  const alive = S.fish.filter(f => !f.dead);
-  if (!alive.length) return hasFeeder(S) ? `<div class="phz"><div class="phzh">餌のストライクゾーン（1日あたり）</div><div class="fzctl"><span class="fzl">魚がいません。給餌器の餌はすべて腐ります。</span><button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button></div></div>` : '';
-  const fishMax = alive.reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0); // 今の水温で食べきれる量
-  const bactMax = S.aob * Math.max(0.05, S.actA || 0.5) / 32;                          // 菌が分解できる量（餌1gで約32mgの窒素）
-  const plantWant = S.plants.filter(Boolean).reduce((a, p) => a + PLANT[p.sp].nNeed / PLANT[p.sp].days, 0) / 32;
-  const today = S.fedToday || 0, yest = S.fedYesterday || 0;
-  // 自動給餌器の1日の予定量（1回の量×2。量はあなたが決める）
-  const plan = hasFeeder(S) ? Math.min(feederMax(S), S.feederG) * 2 : (S.eq.helper && S.helperFeed && !S.helperOff ? S.feederG * 2 : null);
-  const max = Math.max(0.2, fishMax * 1.5, bactMax * 1.2, plantWant * 1.5, today, yest, plan || 0) * 1.1;
-  const X0 = 62, X1 = 332, x = v => X0 + Math.min(1, v / max) * (X1 - X0);
-  const rowsZ = [
-    ['魚', [fishMax * 0.4, fishMax * 1.15], [fishMax * 0.7, fishMax], '#e0702a', fishMax < 0.01 ? '寒くて食べない' : ''],
-    ['硝化菌', [0, bactMax], [0, bactMax * 0.7], '#9a6a2a', ''],
-    ['作物', [plantWant * 0.5, max], [plantWant * 0.8, max], '#3f8f3a', plantWant < 0.01 ? '植えていない' : ''],
-  ];
-  let s = '';
-  rowsZ.forEach(([name, ok, best, col, note], i) => {
-    const y = 14 + i * 15;
-    s += `<text x="0" y="${y + 8}" font-size="10" fill="var(--ink)">${name}</text>`;
-    s += `<rect x="${X0}" y="${y}" width="${X1 - X0}" height="9" rx="2.5" fill="var(--line)" opacity=".45"/>`;
-    if (note) { s += `<text x="${X0 + 6}" y="${y + 8}" font-size="9" fill="var(--mute)">${note}</text>`; return; }
-    s += `<rect x="${x(ok[0])}" y="${y}" width="${Math.max(1, x(ok[1]) - x(ok[0]))}" height="9" rx="2.5" fill="${col}" opacity=".3"/>`;
-    s += `<rect x="${x(best[0])}" y="${y}" width="${Math.max(1, x(best[1]) - x(best[0]))}" height="9" rx="2.5" fill="${col}" opacity=".85"/>`;
-  });
-  const H = rowsZ.length * 15;
-  // ちょうどいい範囲：作物の欲しい量以上・魚が食べきれる量以下・菌がこなせる量以下
-  const goodLo = Math.max(fishMax * 0.7, plantWant * 0.8 * (plantWant > 0.01 ? 1 : 0)), goodHi = Math.min(fishMax, bactMax);
-  if (goodLo <= goodHi && fishMax > 0.01) {
-    s += `<rect x="${x(goodLo)}" y="12" width="${Math.max(2, x(goodHi) - x(goodLo))}" height="${H + 4}" fill="none" stroke="var(--ink)" stroke-dasharray="3 2" rx="2"/>`;
-    s += `<text x="${(X0 + X1) / 2}" y="${H + 28}" font-size="9.5" text-anchor="middle" fill="var(--ink)">ちょうどいい：1日 ${goodLo.toFixed(1)}〜${goodHi.toFixed(1)}g（ひとつまみ0.2gで約${Math.round(goodLo / 0.2)}〜${Math.max(1, Math.round(goodHi / 0.2))}回）</text>`;
-  } else if (fishMax > 0.01) {
-    const why = bactMax < fishMax * 0.7 ? '菌が育つまで餌は控えめに' : '作物が多くて魚の餌だけでは肥料が足りない';
-    s += `<text x="${(X0 + X1) / 2}" y="${H + 28}" font-size="9.5" text-anchor="middle" fill="var(--warn)">全員ちょうどいい量がない：${why}</text>`;
-  }
-  const mark = (v, label, col, yOff) => { const nx = x(v); s += `<line x1="${nx}" x2="${nx}" y1="10" y2="${H + 18}" stroke="${col}" stroke-width="2"${col === 'var(--mute)' ? ' stroke-dasharray="3 2"' : ''}/><text x="${Math.min(X1 - 20, Math.max(X0 + 20, nx))}" y="${yOff}" font-size="10" text-anchor="middle" fill="${col}">${label}</text>`; };
-  if (yest > 0) mark(yest, `昨日 ${yest.toFixed(1)}g`, 'var(--mute)', 8);
-  mark(today, `今日 ${today.toFixed(1)}g`, 'var(--bad)', yest > 0 && Math.abs(x(yest) - x(today)) < 50 ? -4 : 8);
-  if (plan != null) { const px = x(plan); s += `<path d="M${px - 5} ${H + 18} l5 -7 l5 7z" fill="var(--water)"/><line x1="${px}" x2="${px}" y1="12" y2="${H + 14}" stroke="var(--water)" stroke-width="2.5" opacity=".8"/>`; }
-  // 給餌量の調整ボタン
-  let ctl;
-  if (hasFeeder(S)) {
-    const verdict = plan == null ? '' : fishMax < 0.01 ? '魚が食べない水温です' : plan > Math.max(fishMax, 0.01) * 1.15 ? '<b class="ng">多すぎ</b>' : plan > bactMax ? '<b class="ng">菌が追いつかない</b>' : plan < fishMax * 0.6 ? '<b class="mid">少なめ</b>' : '<b class="ok">ちょうどいい</b>';
-    ctl = `<div class="fzctl"><span class="fzl"><i class="sw"></i>給餌器の設定 1日 ${plan.toFixed(2)}g ${verdict}　残り${gStr(S.feederStock)}g</span>
-      <button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button></div>`;
-  } else {
-    ctl = `<div class="fzctl"><span class="fzl">手でやるときは、ちょうどいい範囲に入るまで「ひとつまみ」を押す</span><button class="btn" data-a="feed1">ひとつまみ（0.2g）</button><span class="fine">自動給餌器を買うと、ここで量を決められます</span></div>`;
-  }
-  return `<div class="phz"><div class="phzh">餌のストライクゾーン（1日あたり）</div>
-    <svg viewBox="0 -14 340 ${H + 46}" width="100%" role="img" aria-label="1日にあげる餌の量について、魚・菌・作物それぞれのちょうどいい範囲と、今日と昨日にあげた量">${s}</svg>${ctl}</div>`;
+  const alive = S.fish.filter(f => !f.dead), today = S.fedToday || 0, yest = S.fedYesterday || 0;
+  const ctlBtns = `<button class="btn" data-a="feeder" data-i="-1" aria-label="1回の量を減らす">−</button><span class="num">1回 ${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span><button class="btn" data-a="feeder" data-i="1" aria-label="1回の量を増やす">＋</button>`;
+  if (!alive.length) return hasFeeder(S) ? `<div class="phz"><div class="phzh">餌</div><div class="fzctl"><span class="fzl">魚がいません。給餌器の餌はすべて腐ります。</span>${ctlBtns}</div></div>` : '';
+  const t = S.test, nh = S.nh3Test, floating = S.food || 0, bottom = S.wFood || 0;
+  const sign = [];
+  if (floating > 0.15) sign.push(`<b class="ng">浮いた食べ残し ${floating.toFixed(2)}g</b>（5分で食べきれていない）`);
+  if (bottom > 0.3) sign.push(`<b class="ng">底の餌カス ${bottom.toFixed(2)}g</b>`);
+  if (nh && S.t - nh.t < 72 && nh.v >= 0.5) sign.push(`<b class="ng">アンモニア ${nh.v}</b>（${ago(nh.t)}）`);
+  if (t && S.t - t.t < 72 && t.no2 >= 0.5) sign.push(`<b class="ng">亜硝酸 ${t.no2}</b>（${ago(t.t)}）`);
+  const read = sign.length ? `多すぎのサイン：${sign.join('・')}。<b>量を半分に</b>` : (!t && !nh ? 'まだ水を測っていない。餌の多い少ないは試験紙で分かる' : '多すぎのサインは出ていない。足りているかは魚の寄り方と育ちで見る');
+  const ctl = hasFeeder(S)
+    ? `<div class="fzctl"><span class="fzl"><i class="sw"></i>給餌器 1日 ${(Math.min(feederMax(S), S.feederG) * 2).toFixed(2)}g（8時・17時）　残り${gStr(S.feederStock)}g</span>${ctlBtns}</div>`
+    : `<div class="fzctl"><span class="fzl">手でやる：ひとつまみ0.2g。5分で食べきる量が目安</span><button class="btn" data-a="feed1">ひとつまみ（0.2g）</button></div>`;
+  return `<div class="phz"><div class="phzh">餌 <small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></div>
+    <div class="fzctl"><span class="fzl">今日 ${today.toFixed(1)}g　昨日 ${yest.toFixed(1)}g　魚 ${alive.length}匹・総体重 ${alive.reduce((a, f) => a + f.w, 0).toFixed(0)}g</span></div>
+    <div class="fzctl"><span class="fzl">${read}</span></div>${ctl}</div>`;
 }
 // 水温のストライクゾーン：魚・硝化菌・作物の好みと、今の水温
 function tempZones() {
