@@ -19,6 +19,8 @@ function drawerTiles(k) {
       run: p => { pelletDropX = p.x; S.stats.dragFeeds = (S.stats.dragFeeds || 0) + 1; const r = feed(S, 0.2); SFX.plop(3); return r || '餌をひとつまみ（0.2g）'; } });
     T.push({ id: 'feed3', ico: 'feedPile', label: '3つまみ', n: `0.6g・残り${inv.feed.toFixed(0)}g`, ok: inv.feed >= 0.6, shop: 'feed', target: 'water',
       run: p => { pelletDropX = p.x; const r = feed(S, 0.6); SFX.plop(7); return r || '餌を3つまみ（0.6g）'; } });
+    T.push({ id: 'feedsink', ico: 'feedPile', label: '沈む餌 ひとつまみ', n: `0.2g・残り${(inv.feedS || 0).toFixed(0)}g`, ok: (inv.feedS || 0) >= 0.2, shop: 'feedsink', target: 'water',
+      run: p => { pelletDropX = p.x; const r = feedSink(S, 0.2); SFX.plop(3); return r || '沈む餌をひとつまみ（0.2g）'; } });
     if (hasFeeder(S)) T.push({ id: 'refill', ico: 'feed', label: '給餌器に補充', n: `器の中 ${gStr(S.feederStock || 0)}g`, ok: inv.feed >= 1, shop: 'feed', target: 'feeder',
       run: () => { const r = refillFeeder(S); return r || '給餌器に餌を補充しました'; } });
   }

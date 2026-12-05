@@ -66,7 +66,7 @@ function newGame() {
     food: 0, waste: 0, corpses: 0, // 水中の食べ残し(g)、死骸(g)
     fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5)],
     plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null],
-    inv: { feed: 100, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
+    inv: { feed: 100, feedS: 0, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
     ich: null, predator: 0, pollen: 0, outage: 0, weather: 'sunny', wDay: -1,
     tHist: [], test: null, nh3Test: null,
     rep: 10, channel: 'neighbor', channels: { neighbor: true, market: false, restaurant: false },
@@ -323,11 +323,13 @@ function tick(S) {
   if (S.waste == null) S.waste = 0;
   let eaten = Math.min(S.food, desire);
   S.food -= eaten;
+  { const fs = S.foodS || 0, e2 = Math.min(fs, desire - eaten); S.foodS = fs - e2; eaten += e2; } // 沈む餌も食べる（浮いた餌のあと）
   if (S.wFood == null) { S.wFood = S.waste || 0; S.wPoop = 0; }            // 旧データ：今ある分は食べ残し扱い
   const scav = Math.min(S.wFood, (desire - eaten) * 0.25); // 底に沈んだ餌（食べ残し）は少しはつつく。フンは食べない
   S.wFood -= scav; S.waste -= scav; eaten += scav;
   // 食べられなかった餌は1時間ごとに半分ずつ底へ沈み、食べ残しになる
   const sink = S.food * 0.5; S.food -= sink; S.waste += sink; S.wFood += sink;
+  if (S.foodS > 0) { S.waste += S.foodS; S.wFood += S.foodS; S.foodS = 0; } // 沈む餌の食べ残しは全部そのまま底に
   let respO2 = 0;
   for (const f of alive) {
     const sp = fishSp(f), appetite = fishAppetite(S.T, f.sp);
@@ -741,6 +743,12 @@ function newDay(S) {
 }
 
 // ---- プレイヤーの操作 ----
+// 沈む餌：浮かずに底へ。食べ残しはその時間のうちに底の食べ残しになる（浮いた餌の合図が出ない）
+function feedSink(S, g) {
+  if ((S.inv.feedS || 0) < g) return '沈む餌が足りません。ショップで買えます。';
+  S.inv.feedS -= g; S.foodS = (S.foodS || 0) + g; S.sinkDrop = (S.sinkDrop || 0) + g; S.fedToday = (S.fedToday || 0) + g;
+  return null;
+}
 function feed(S, g, auto) {
   if (S.inv.feed < g) { if (!auto) return '餌が足りません。ショップで買えます。'; return; }
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;
@@ -1015,6 +1023,7 @@ const SHOP = [
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
   { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
+  { id: 'feedsink', cat: '消耗品', name: 'キョーリン ひかりクレスト（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
   { id: 'feed2', cat: '消耗品', name: '業務用 金魚の餌 2kg', what: '餌 2kg', price: 4800, inv: ['feed', 2000], note: '1gあたり半額以下。' },
   { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },

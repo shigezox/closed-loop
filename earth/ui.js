@@ -570,6 +570,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   h('ベッド・在庫');
   g('光（ベッド）', [0, 800, [200, 600], [100, 800], totalPPFD(S)], String(Math.round(totalPPFD(S))) + '<small>µmol</small>', '', null, '光');
   g('餌の在庫', [0, 500, [100, 500], [30, 500], S.inv.feed], S.inv.feed.toFixed(0) + 'g', '', null, '餌');
+  if (S.inv.feedS > 0) g('沈む餌', [0, 500, [100, 500], [30, 500], S.inv.feedS], S.inv.feedS.toFixed(0) + 'g', '', null, '餌');
   h('水槽の底（貴重な情報源：多すぎ・少なすぎが先に出る）');
   const wf = S.wFood || 0, wp = S.wPoop || 0, fl = S.food || 0, sc = Math.max(1, S.cap / 40);
   g('浮いている餌', [0, 2 * sc, [0, 0.1 * sc], [0, 0.3 * sc], fl], fl.toFixed(2) + 'g', fl > 0.3 * sc ? 'bad' : fl > 0.1 * sc ? 'warn' : '');
@@ -971,7 +972,7 @@ const SHOP_GROUPS = [
   ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['thermo', 'thermod', 'heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
   ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
   ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank60', 'tank90', 'tank120', 'outdoor']],
-  ['餌', ['feed', 'feed2', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
+  ['餌', ['feed', 'feed2', 'feedsink', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
 ];
 function shopGrouped(list) {
   const used = new Set(), out = [];
@@ -1743,8 +1744,8 @@ function drawTank(time) {
   }
   for (const id in fishAnim) if (!alive.some(f => f.id === id)) delete fishAnim[id];
   // 落ちていく餌
-  const spawnAir = (n, sx, sy, spreadV, upV) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す
-    for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
+  const spawnAir = (n, sx, sy, spreadV, upV, sink) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す。sink=沈む餌（浮かない・濃い色・底で待つ）
+    for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, sink: !!sink, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: sink ? 0 : 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
   };
   if (lastFeedInv != null && S.refillG) lastFeedInv -= S.refillG; S.refillG = 0; // 給餌器への補充は水に落ちない
   if (lastFeedInv != null && S.inv.feed < lastFeedInv - 1e-6) {
@@ -1755,6 +1756,11 @@ function drawTank(time) {
     pelletDropX = null;
   }
   lastFeedInv = S.inv.feed;
+  if ((S.sinkDrop || 0) > 0) { // 沈む餌：浮かずにそのまま底へ
+    const g = S.sinkDrop; S.sinkDrop = 0; const n = Math.min(nq(400) - pellets.length, Math.ceil(g * 45 * Math.max(0.5, PERF.q)));
+    const hx = pelletDropX != null ? Math.max(x + 30, Math.min(x + w - 30, pelletDropX)) : x + w * 0.5;
+    scatterFx = { x: hx, y: wy - 30, t0: time }; spawnAir(n, hx, wy - 24, 90 + Math.min(120, g * 20), 26, true); pelletDropX = null;
+  }
   if ((S.feederDrop || 0) > 0) { // 自動給餌器：ドラムが回って口からこぼれ落ちる
     const R = FEEDER_RECT, g = S.feederDrop; S.feederDrop = 0;
     feederFx.t0 = time; feederFx.n = Math.ceil(g * 45); feederFx.left = feederFx.n;
@@ -1774,8 +1780,9 @@ function drawTank(time) {
       continue; // 描くのは drawAirFx（ベッドより手前）
     }
     if (p.float > 0) { p.float -= 1 * AR / 60; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x + (p.dx || 0) * AR)); p.dx = (p.dx || 0) * 0.995; } else { p.vy = Math.min(40, p.vy + 1.2 * AR); p.y += p.vy * AR / 60; p.x += Math.sin(time * 2 + p.sw) * 0.3; }
-    if (p.eaten || p.y >= pileTop(p.x)) { if (p.eaten) SFX.gulp(); pellets.splice(i, 1); continue; }
-    ctx.fillRect(p.x, p.y, 3, 2.4);
+    if (p.eaten) { SFX.gulp(); pellets.splice(i, 1); continue; }
+    if (p.y >= pileTop(p.x)) { if (!p.sink) { pellets.splice(i, 1); continue; } p.y = pileTop(p.x) - 0.5; p.rest = (p.rest || 0) + AR / 60; if (p.rest > 45) { pellets.splice(i, 1); continue; } } // 沈む餌は底でしばらく待つ（魚が降りて食べる）
+    ctx.fillStyle = p.sink ? '#5b3b1c' : '#a8702f'; ctx.fillRect(p.x, p.y, 3, 2.4);
   }
   for (let i = poops.length - 1; i >= 0; i--) { // フンの動き：魚にぶら下がる → 切れて沈む → 底に着いたら消える（量は S.waste として別に計算済み）
     const q = poops[i];

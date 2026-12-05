@@ -472,7 +472,7 @@ function newGame() {
     food: 0, waste: 0, corpses: 0, // 水中の食べ残し(g)、死骸(g)
     fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5)],
     plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null],
-    inv: { feed: 100, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
+    inv: { feed: 100, feedS: 0, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
     ich: null, predator: 0, pollen: 0, outage: 0, weather: 'sunny', wDay: -1,
     tHist: [], test: null, nh3Test: null,
     rep: 10, channel: 'neighbor', channels: { neighbor: true, market: false, restaurant: false },
@@ -729,11 +729,13 @@ function tick(S) {
   if (S.waste == null) S.waste = 0;
   let eaten = Math.min(S.food, desire);
   S.food -= eaten;
+  { const fs = S.foodS || 0, e2 = Math.min(fs, desire - eaten); S.foodS = fs - e2; eaten += e2; } // 沈む餌も食べる（浮いた餌のあと）
   if (S.wFood == null) { S.wFood = S.waste || 0; S.wPoop = 0; }            // 旧データ：今ある分は食べ残し扱い
   const scav = Math.min(S.wFood, (desire - eaten) * 0.25); // 底に沈んだ餌（食べ残し）は少しはつつく。フンは食べない
   S.wFood -= scav; S.waste -= scav; eaten += scav;
   // 食べられなかった餌は1時間ごとに半分ずつ底へ沈み、食べ残しになる
   const sink = S.food * 0.5; S.food -= sink; S.waste += sink; S.wFood += sink;
+  if (S.foodS > 0) { S.waste += S.foodS; S.wFood += S.foodS; S.foodS = 0; } // 沈む餌の食べ残しは全部そのまま底に
   let respO2 = 0;
   for (const f of alive) {
     const sp = fishSp(f), appetite = fishAppetite(S.T, f.sp);
@@ -1147,6 +1149,12 @@ function newDay(S) {
 }
 
 // ---- プレイヤーの操作 ----
+// 沈む餌：浮かずに底へ。食べ残しはその時間のうちに底の食べ残しになる（浮いた餌の合図が出ない）
+function feedSink(S, g) {
+  if ((S.inv.feedS || 0) < g) return '沈む餌が足りません。ショップで買えます。';
+  S.inv.feedS -= g; S.foodS = (S.foodS || 0) + g; S.sinkDrop = (S.sinkDrop || 0) + g; S.fedToday = (S.fedToday || 0) + g;
+  return null;
+}
 function feed(S, g, auto) {
   if (S.inv.feed < g) { if (!auto) return '餌が足りません。ショップで買えます。'; return; }
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;
@@ -1421,6 +1429,7 @@ const SHOP = [
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
   { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
+  { id: 'feedsink', cat: '消耗品', name: 'キョーリン ひかりクレスト（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
   { id: 'feed2', cat: '消耗品', name: '業務用 金魚の餌 2kg', what: '餌 2kg', price: 4800, inv: ['feed', 2000], note: '1gあたり半額以下。' },
   { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
@@ -1924,7 +1933,7 @@ function icon(name) {
 }
 const ACTION_ICON = { spray: 'spray', refill: 'feed', corpse: 'corpse', feed1: 'feedHand', strip: 'strip', nh3: 'reagent', fetest: 'fetest', top: 'tap', change: 'bucket', potash: 'powder', iron: 'iron', starter: 'starter', pick: 'pick', pollen: 'pollen', sepEggs: 'eggs', sellfish: 'coin', cull: 'fry' };
 const SHOP_ICON = { air: 'air', airstone: 'air', air7: 'air', lp40: 'air', heater: 'heater', fan: 'fan', circ: 'fan', timer: 'led', siphon: 'ato', wormbin: 'cover', led: 'led', phmeter: 'phmeter', thermo: 'tube', thermod: 'phmeter', scope: 'scope', feeder: 'feeder', pondfeeder: 'feeder', net: 'net', pollinator: 'pollinator', pump: 'pump', ato: 'ato', cover: 'cover', shell: 'shell', phctl: 'phctl', shade: 'shade', uv: 'uv',
-  feed: 'feed', feed2: 'feedbig', feedfe: 'feed', spray: 'spray', nails: 'nails', strip: 'stripbox', nh3: 'reagent', fetest: 'fetest', k2co3: 'powder', fe: 'iron', dechlor: 'dechlor', starter: 'starter', predator: 'predator',
+  feed: 'feed', feedsink: 'feedPile', feed2: 'feedbig', feedfe: 'feed', spray: 'spray', nails: 'nails', strip: 'stripbox', nh3: 'reagent', fetest: 'fetest', k2co3: 'powder', fe: 'iron', dechlor: 'dechlor', starter: 'starter', predator: 'predator',
   goldfish: 'goldfish', goldfish5: 'goldfish', tilapia5: 'tilapia', tilapiaM: 'tilapia', bed: 'bed', tank60: 'tank', tank90: 'tank', tank120: 'tank', outdoor: 'tank', market: 'market', restaurant: 'restaurant', helper: 'helper', robot: 'robot' };
 
 </script>
@@ -2501,6 +2510,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   h('ベッド・在庫');
   g('光（ベッド）', [0, 800, [200, 600], [100, 800], totalPPFD(S)], String(Math.round(totalPPFD(S))) + '<small>µmol</small>', '', null, '光');
   g('餌の在庫', [0, 500, [100, 500], [30, 500], S.inv.feed], S.inv.feed.toFixed(0) + 'g', '', null, '餌');
+  if (S.inv.feedS > 0) g('沈む餌', [0, 500, [100, 500], [30, 500], S.inv.feedS], S.inv.feedS.toFixed(0) + 'g', '', null, '餌');
   h('水槽の底（貴重な情報源：多すぎ・少なすぎが先に出る）');
   const wf = S.wFood || 0, wp = S.wPoop || 0, fl = S.food || 0, sc = Math.max(1, S.cap / 40);
   g('浮いている餌', [0, 2 * sc, [0, 0.1 * sc], [0, 0.3 * sc], fl], fl.toFixed(2) + 'g', fl > 0.3 * sc ? 'bad' : fl > 0.1 * sc ? 'warn' : '');
@@ -2902,7 +2912,7 @@ const SHOP_GROUPS = [
   ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['thermo', 'thermod', 'heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
   ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
   ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank60', 'tank90', 'tank120', 'outdoor']],
-  ['餌', ['feed', 'feed2', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
+  ['餌', ['feed', 'feed2', 'feedsink', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
 ];
 function shopGrouped(list) {
   const used = new Set(), out = [];
@@ -3674,8 +3684,8 @@ function drawTank(time) {
   }
   for (const id in fishAnim) if (!alive.some(f => f.id === id)) delete fishAnim[id];
   // 落ちていく餌
-  const spawnAir = (n, sx, sy, spreadV, upV) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す
-    for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
+  const spawnAir = (n, sx, sy, spreadV, upV, sink) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す。sink=沈む餌（浮かない・濃い色・底で待つ）
+    for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, sink: !!sink, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: sink ? 0 : 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
   };
   if (lastFeedInv != null && S.refillG) lastFeedInv -= S.refillG; S.refillG = 0; // 給餌器への補充は水に落ちない
   if (lastFeedInv != null && S.inv.feed < lastFeedInv - 1e-6) {
@@ -3686,6 +3696,11 @@ function drawTank(time) {
     pelletDropX = null;
   }
   lastFeedInv = S.inv.feed;
+  if ((S.sinkDrop || 0) > 0) { // 沈む餌：浮かずにそのまま底へ
+    const g = S.sinkDrop; S.sinkDrop = 0; const n = Math.min(nq(400) - pellets.length, Math.ceil(g * 45 * Math.max(0.5, PERF.q)));
+    const hx = pelletDropX != null ? Math.max(x + 30, Math.min(x + w - 30, pelletDropX)) : x + w * 0.5;
+    scatterFx = { x: hx, y: wy - 30, t0: time }; spawnAir(n, hx, wy - 24, 90 + Math.min(120, g * 20), 26, true); pelletDropX = null;
+  }
   if ((S.feederDrop || 0) > 0) { // 自動給餌器：ドラムが回って口からこぼれ落ちる
     const R = FEEDER_RECT, g = S.feederDrop; S.feederDrop = 0;
     feederFx.t0 = time; feederFx.n = Math.ceil(g * 45); feederFx.left = feederFx.n;
@@ -3705,8 +3720,9 @@ function drawTank(time) {
       continue; // 描くのは drawAirFx（ベッドより手前）
     }
     if (p.float > 0) { p.float -= 1 * AR / 60; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x + (p.dx || 0) * AR)); p.dx = (p.dx || 0) * 0.995; } else { p.vy = Math.min(40, p.vy + 1.2 * AR); p.y += p.vy * AR / 60; p.x += Math.sin(time * 2 + p.sw) * 0.3; }
-    if (p.eaten || p.y >= pileTop(p.x)) { if (p.eaten) SFX.gulp(); pellets.splice(i, 1); continue; }
-    ctx.fillRect(p.x, p.y, 3, 2.4);
+    if (p.eaten) { SFX.gulp(); pellets.splice(i, 1); continue; }
+    if (p.y >= pileTop(p.x)) { if (!p.sink) { pellets.splice(i, 1); continue; } p.y = pileTop(p.x) - 0.5; p.rest = (p.rest || 0) + AR / 60; if (p.rest > 45) { pellets.splice(i, 1); continue; } } // 沈む餌は底でしばらく待つ（魚が降りて食べる）
+    ctx.fillStyle = p.sink ? '#5b3b1c' : '#a8702f'; ctx.fillRect(p.x, p.y, 3, 2.4);
   }
   for (let i = poops.length - 1; i >= 0; i--) { // フンの動き：魚にぶら下がる → 切れて沈む → 底に着いたら消える（量は S.waste として別に計算済み）
     const q = poops[i];
@@ -5702,6 +5718,8 @@ function drawerTiles(k) {
       run: p => { pelletDropX = p.x; S.stats.dragFeeds = (S.stats.dragFeeds || 0) + 1; const r = feed(S, 0.2); SFX.plop(3); return r || '餌をひとつまみ（0.2g）'; } });
     T.push({ id: 'feed3', ico: 'feedPile', label: '3つまみ', n: `0.6g・残り${inv.feed.toFixed(0)}g`, ok: inv.feed >= 0.6, shop: 'feed', target: 'water',
       run: p => { pelletDropX = p.x; const r = feed(S, 0.6); SFX.plop(7); return r || '餌を3つまみ（0.6g）'; } });
+    T.push({ id: 'feedsink', ico: 'feedPile', label: '沈む餌 ひとつまみ', n: `0.2g・残り${(inv.feedS || 0).toFixed(0)}g`, ok: (inv.feedS || 0) >= 0.2, shop: 'feedsink', target: 'water',
+      run: p => { pelletDropX = p.x; const r = feedSink(S, 0.2); SFX.plop(3); return r || '沈む餌をひとつまみ（0.2g）'; } });
     if (hasFeeder(S)) T.push({ id: 'refill', ico: 'feed', label: '給餌器に補充', n: `器の中 ${gStr(S.feederStock || 0)}g`, ok: inv.feed >= 1, shop: 'feed', target: 'feeder',
       run: () => { const r = refillFeeder(S); return r || '給餌器に餌を補充しました'; } });
   }
