@@ -53,7 +53,7 @@ const CLIMATE = {
 
 function newGame() {
   return {
-    v: 1, t: (90 * 24) + 8, // 4/1 8時から
+    v: 1, t: realStartT(), t0: realStartT(), year0: new Date().getFullYear(), // 遊び始めた実際の日の朝8時から（季節も実際に合わせる）
     money: 15000, climate: 'temperate', bonus1: true,
     vol: 40, cap: 40, tank: 'starter',
     bedL: 10, slots: 4, bedExp: 0,
@@ -166,6 +166,11 @@ function mkPlant(sp) { return { sp, g: 0.04, hp: 100, q: 100, age: 0, pest: 0, f
 
 // ---- 時間 ----
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+// 実際の今日の「年の中の日」から始める（うるう日は無視）
+function realStartT() { const d = new Date(), j = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5); return Math.min(364, j) * 24 + 8; }
+// 実際の暦の日付（年は year0 から数える）と「○年○ヶ月○日目」
+function realDate(S) { const y0 = S.year0 || new Date().getFullYear(); return new Date(y0, 0, 1 + Math.floor(S.t / 24), Math.floor(S.t % 24)); }
+function elapsedYMD(S) { const days = Math.floor((S.t - (S.t0 ?? (90 * 24 + 8))) / 24) + 1; const y = Math.floor(days / 365), m = Math.floor((days % 365) / 30), d = days % 365 % 30; return { y, m, d, days }; }
 function dayOfYear(S) { return Math.floor(S.t / 24) % 365; }
 function hourOf(S) { return S.t % 24; }
 function yearOf(S) { return Math.floor(S.t / 24 / 365) + 1; }
@@ -256,7 +261,7 @@ function tick(S) {
   const h = hourOf(S);
   if (h === 0 || S.wDay < 0) newDay(S);
   // 推移の記録（7日＝168時間）。水温は温度計で常時、pHはpH計があるときだけ常時。試験紙と試薬は測った点だけ（testLog）
-  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
+  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); for (const k of ['food', 'wFood', 'wPoop']) { (H[k] ||= []).push(Math.round((S[k] || 0) * 100) / 100); if (H[k].length > 168) H[k].shift(); } H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
 
   const pump = pumpRunning(S), air = airRunning(S), vol = S.vol;
   const T = S.T;
