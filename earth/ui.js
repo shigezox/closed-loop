@@ -345,6 +345,7 @@ function shopPane() {
 function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}・小遣い 毎月¥${ALLOWANCE.toLocaleString()}</span></button>
+    <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
     <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>

@@ -85,6 +85,38 @@ function maxBedExp(S) { return S.cap >= 243 ? 4 : S.cap >= 157 ? 3 : S.cap >= 57
 function ledger(S, cat, yen) {
   if (!S.led) S.led = {};
   S.led[cat] = (S.led[cat] || 0) + yen;
+  if (S.yr) S.yr.led[cat] = (S.yr.led[cat] || 0) + yen;
+}
+// ---- 年ごとのまとめ（リザルト用）：遊び始めてから1年ごとに締めて S.years に積む。12年でひと区切り ----
+const GOAL_YEARS = 12;
+function yearOpen(S) {
+  S.yr = { y: elapsedYMD(S).y + 1, t0: S.t, stats0: Object.assign({}, S.stats), money0: Math.round(S.money), led: {}, days: 0, no2Days: 0, nh3Days: 0, hotDays: 0, coldDays: 0, deadDays: 0, maxFish: 0 };
+}
+function yearSummary(S) { // いまの年（締める前）のまとめ。締めた年と同じ形
+  const y = S.yr, L = y.led, d = k => (S.stats[k] || 0) - (y.stats0[k] || 0);
+  const sum = ks => ks.reduce((a, k) => a + (L[k] || 0), 0);
+  return { y: y.y, days: y.days, money0: y.money0, money1: Math.round(S.money),
+    sales: sum(['veg', 'fish']), veg: L.veg || 0, fishYen: L.fish || 0, allow: L.allow || 0,
+    run: -sum(['elec', 'water', 'wage', 'seed', 'supply']), invest: -sum(['equip', 'life', 'channel']), elec: -(L.elec || 0),
+    harvested: d('harvested'), lettuce: d('lettuce'), tomato: d('tomato'), fishSold: d('fishSold'), tilapiaSold: d('tilapiaSold'), deaths: d('deaths'), born: d('born'),
+    no2Days: y.no2Days, nh3Days: y.nh3Days, badDays: y.badDays || 0, hotDays: y.hotDays, coldDays: y.coldDays, deadDays: y.deadDays, maxFish: y.maxFish, cap: S.cap, slots: S.slots };
+}
+function yearDay(S) { // 毎日0時に呼ぶ。水の悪かった日を数え、年が変わっていれば締める
+  if (!S.yr) yearOpen(S);
+  const y = S.yr; y.days++;
+  const alive = S.fish.filter(f => !f.dead).length; if (!alive) y.deadDays++; if (alive > y.maxFish) y.maxFish = alive;
+  if (alive) { // 魚がいる日だけ数える（水が荒れた日＝どちらか一方でも超えた日。1日は1回）
+    const n2 = S.no2 / S.vol >= 0.5, n3 = nh3Free(S) >= 0.05;
+    if (n2) y.no2Days++; if (n3) y.nh3Days++; if (n2 || n3) y.badDays = (y.badDays || 0) + 1;
+  }
+  if (S.T > 30) y.hotDays++; if (S.T < 12) y.coldDays++;
+  if (elapsedYMD(S).y + 1 > y.y) {
+    (S.years ||= []).push(yearSummary(S));
+    const n = S.years.length;
+    addLog(S, `${n}年目が終わりました。売上 ¥${Math.round(S.years[n - 1].sales).toLocaleString()}・収穫 ${S.years[n - 1].harvested}回。`, 'info');
+    if (n === GOAL_YEARS && !S.goalDone) { S.goalDone = true; S.resultShow = true; addLog(S, `${GOAL_YEARS}年がひと区切り。まとめ（リザルト）を見られます。`, 'good'); }
+    yearOpen(S);
+  }
 }
 function closeDay(S) {
   if (!S.fin) S.fin = [];
@@ -745,6 +777,7 @@ function newDay(S) {
     S.stats.elecMonth = 0;
   }
   S.rep = Math.max(0, S.rep - 0.15);
+  yearDay(S);
   S.fedYesterday = S.fedToday || 0; S.fedToday = 0;
   breeding(S);
 }
@@ -1116,4 +1149,4 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };

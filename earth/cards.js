@@ -66,7 +66,7 @@ function cardsBuild() {
 <section class="card"><h3>入れる</h3><div class="acts" id="cd-add"></div></section>
 <section class="card"><h3>栽培槽</h3><div class="plots" id="cd-plots"></div></section>
 <section class="card"><h3>設備（押すと切り替わる）</h3><div class="eq" id="cd-eq"></div></section>
-<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button></section>`;
+<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
   vis.querySelector('.nav.l').onclick = e => { e.stopPropagation(); cardsCam(-1); }; vis.querySelector('.nav.r').onclick = e => { e.stopPropagation(); cardsCam(1); };
