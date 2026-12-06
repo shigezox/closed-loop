@@ -270,7 +270,9 @@ function hasThermo(S) { return !!(S.eq.thermo || S.eq.thermod); }
 // 水温の読み：デジタルは0.1℃、ガラス棒は目で読むので0.5℃刻み。水温計が無ければ null
 function tempRead(S) { if (S.eq.thermod) return Math.round(S.T * 10) / 10; if (S.eq.thermo) return Math.round(S.T * 2) / 2; return null; }
 function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
-function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && S.vol > S.cap * 0.72; }
+// ポンプの吸い込み口は底から数cm。水面がそこまで下がったとき（容量の約15%）だけ空回りする。半分減ったくらいでは回り続ける
+const PUMP_DRY = 0.15;
+function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && S.vol > S.cap * PUMP_DRY; }
 function airRunning(S) { return S.eq.air && !S.outage; }
 function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
 function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
@@ -330,7 +332,7 @@ function tick(S) {
 
   // --- 蒸発 ---
   const evap = 0.006 + 0.001 * Math.max(0, S.T - 8) + (fanOn ? 0.03 : 0) + (S.eq.air ? 0.002 : 0) + (circRun(S) ? 0.006 : 0);
-  S.vol = Math.max(5, S.vol - evap);
+  S.vol = Math.max(Math.min(5, S.cap * 0.1), S.vol - evap);
   // 自動給水（フロートバルブ）：水位が下がると水道水が少しずつ入る。電気は使わない
   S.atoFlow = false;
   if (S.eq.ato && S.vol < S.cap * 0.97) {
@@ -340,9 +342,9 @@ function tick(S) {
     S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25; // 上下水道 約250円/m³
     S.atoFlow = true;
   }
-  if (S.eq.pump && S.pumpOk && S.vol < S.cap * 0.72 && !S.outage) {
+  if (S.eq.pump && S.pumpOk && S.vol < S.cap * PUMP_DRY && !S.outage) {
     S.dryHours = (S.dryHours || 0) + 1;
-    if (S.dryHours === 1) addLog(S, '水位が下がってポンプが空回りしています。足し水を！', 'bad');
+    if (S.dryHours === 1) addLog(S, '水が底すれすれ。ポンプが空回りしています。すぐ足し水を！魚も危ない。', 'bad');
     if (S.dryHours > 10) { S.pumpOk = false; addLog(S, 'ポンプが空運転で壊れました。ショップで買い直してください。', 'bad'); }
   } else S.dryHours = 0;
 
