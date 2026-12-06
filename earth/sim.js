@@ -15,7 +15,7 @@ const FISH = {
 };
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。40Lでも稚魚のうちは飼えるが、1匹100gを超えるころには60cm水槽へ引越すか売る。' },
+  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
 
@@ -54,18 +54,19 @@ const CLIMATE = {
 function newGame() {
   return {
     v: 1, t: realStartT(), t0: realStartT(), year0: new Date().getFullYear(), // 遊び始めた実際の日の朝8時から（季節も実際に合わせる）
-    money: 15000, climate: 'temperate', bonus1: true,
-    vol: 40, cap: 40, tank: 'starter',
-    bedL: 10, slots: 4, bedExp: 0,
-    eq: { pump: true, thermo: false, thermod: false, scope: false, air: false, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
+    money: 30000, climate: 'temperate', bonus1: true,
+    // 序章は90cm規格水槽（90×45×45cm・約157L）。40cmは「金魚の延長」で小さすぎ、500L以上は分離層などの世話が増える。その中間
+    vol: 157, cap: 157, tank: 'tank90', airModel: 'sspp7',
+    bedL: 20, slots: 8, bedExp: 1,
+    eq: { pump: true, thermo: true, thermod: false, scope: false, air: true, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
     heaterSet: 24, fanSet: 26, ledOn: true, feederG: 0.3,
     pumpOk: true, heaterOn: false,
     T: 17, DO: 8,
-    tan: 0, no2: 0, no3: 4 * 40 / N_TO_NO3, kh: 2.5 * 40, fe: 0.3 * 40, k: 3 * 40, // mg（khは dKH·L）
+    tan: 0, no2: 0, no3: 4 * 157 / N_TO_NO3, kh: 2.5 * 157, fe: 0.3 * 157, k: 3 * 157, // mg（khは dKH·L）
     aob: 3, nob: 3, // 硝化菌の能力（mgN/日）
     food: 0, waste: 0, corpses: 0, // 水中の食べ残し(g)、死骸(g)
-    fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5)],
-    plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null],
+    fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5), mkFish(5.5), mkFish(6), mkFish(4.5), mkFish(5)],
+    plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null, null, null, null, null],
     inv: { feed: 100, feedS: 0, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
     ich: null, predator: 0, pollen: 0, outage: 0, weather: 'sunny', wDay: -1,
     tHist: [], test: null, nh3Test: null,
@@ -1036,9 +1037,9 @@ function sellBigFish(S) {
 
 // ---- ショップ（価格は2026年時点の参考実勢。変動します） ----
 const SHOP = [
-  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
+  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
   { id: 'airstone', cat: '機材', name: 'エアストーン（分岐・チューブ付き）', what: 'エアストーンを1個追加（最大3個）', price: 480, stone: 1, note: '同じポンプの空気を分けて複数の場所から出す。泡が細かく散って酸素の効きが少し上がり、水槽の隅まで水が回る。' },
-  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。買うと今のエアポンプと入れ替え。' },
+  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
   { id: 'lp40', cat: '機材', name: '安永 LP-40A（エアーポンプ・ブロワー）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
   { id: 'heater', cat: '機材', name: 'GEX セーフカバー ヒートナビ SH80', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
   { id: 'circ', cat: '機材', name: '無印良品 サーキュレーター（低騒音・小型）', what: '葉に風を当てる扇風機（約18W・弱運転）', price: 3990, eq: 'circ', note: '植物工場では当たり前の装備。葉のまわりの空気を入れ替えて光合成と蒸散を助け、茎を丈夫にし、チップバーンや病気を減らす。アブラムシも付きにくい。蒸発は少し増える。' },
@@ -1080,11 +1081,9 @@ const SHOP = [
   { id: 'predator', cat: '消耗品', name: 'アフィパール（コレマンアブラバチ）', what: 'アブラムシの天敵', price: 5500, predator: 24 * 30, note: '30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。' },
   { id: 'goldfish', cat: '生き物', name: '小赤（金魚）', what: '1匹・約5g', price: 40, fish: 1 },
   { id: 'goldfish5', cat: '生き物', name: '小赤（金魚）5匹', what: '5匹・約5g・オスメス混合', price: 180, fish: 5 },
-  { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ。40Lでも稚魚のうちは飼える（ヒーター必須）。' },
+  { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ（ヒーター必須）。' },
   { id: 'tilapiaM', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（オスのみ）', what: '5匹・約3g・オスだけ', price: 2500, fish: 5, sp: 'tilapia', sex: 'm', note: '増えない。オスのほうが大きく育つ。養殖ではこちらが普通。' },
-  { id: 'bed', cat: '拡張', name: '栽培ベッド増設（ハイドロコーン10L＋トレー）', what: '苗4株分＋バクテリアの住みか', price: 3800, bed: true, note: '40L水槽には1つまで。60cm水槽なら2つまで。' },
-  { id: 'tank60', cat: '拡張', name: 'GEX マリーナ 600（約57L）', what: '60cm水槽に引越し', price: 6500, tank: 57, note: '水が多いほど水質も水温も安定する。ベッドを3つまで置ける。' },
-  { id: 'tank90', cat: '拡張', name: '90cm規格水槽セット（90×45×45cm・約157L・専用台付き）', what: '90cm水槽に引越し', price: 38000, tank: 157, note: '水と砂利で200kg近くなるので専用台が要る。ベッドを4つまで置ける。' },
+  { id: 'bed', cat: '拡張', name: '栽培ベッド増設（ハイドロコーン10L＋トレー）', what: '苗4株分＋バクテリアの住みか', price: 3800, bed: true, note: '90cm水槽には3つまで（最初から1つ付いている）。120cmなら4つまで。' },
   { id: 'tank120', cat: '拡張', name: '120cm規格水槽セット（120×45×45cm・約240L・専用台付き）', what: '120cm水槽に引越し', price: 68000, tank: 243, note: '家庭用ではこのあたりが上限。満水で300kg近く、床の強さにも注意。ベッドを5つまで置ける。' },
   { id: 'outdoor', cat: '拡張', name: '屋外タンク（1トン級）', what: 'ここから先は屋外へ', price: 0, soon: true, note: '120cmより大きくするなら、庭やハウスの屋外タンクに。段階②で作る予定。' },
   { id: 'helper', cat: '人手', name: '収穫アルバイト（近所の学生）', what: '週に決めた回数、10時に収穫と植え付け', price: 0, eq: 'helper', note: `時給¥${WAGE.toLocaleString()}。雇うときに週何回来てもらうか決める（最大5回）。来た日は作業が無くても最低1時間ぶん払う。餌やりも頼むと朝夕1時間ずつ。空いた所にはレタスを植える（苗代は別）。休ませる日は設定で。` },

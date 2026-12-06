@@ -425,7 +425,7 @@ const FISH = {
 };
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。40Lでも稚魚のうちは飼えるが、1匹100gを超えるころには60cm水槽へ引越すか売る。' },
+  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
 
@@ -464,18 +464,19 @@ const CLIMATE = {
 function newGame() {
   return {
     v: 1, t: realStartT(), t0: realStartT(), year0: new Date().getFullYear(), // 遊び始めた実際の日の朝8時から（季節も実際に合わせる）
-    money: 15000, climate: 'temperate', bonus1: true,
-    vol: 40, cap: 40, tank: 'starter',
-    bedL: 10, slots: 4, bedExp: 0,
-    eq: { pump: true, thermo: false, thermod: false, scope: false, air: false, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
+    money: 30000, climate: 'temperate', bonus1: true,
+    // 序章は90cm規格水槽（90×45×45cm・約157L）。40cmは「金魚の延長」で小さすぎ、500L以上は分離層などの世話が増える。その中間
+    vol: 157, cap: 157, tank: 'tank90', airModel: 'sspp7',
+    bedL: 20, slots: 8, bedExp: 1,
+    eq: { pump: true, thermo: true, thermod: false, scope: false, air: true, heater: false, fan: false, led: false, feeder: false, phmeter: false, net: false, pollinator: false },
     heaterSet: 24, fanSet: 26, ledOn: true, feederG: 0.3,
     pumpOk: true, heaterOn: false,
     T: 17, DO: 8,
-    tan: 0, no2: 0, no3: 4 * 40 / N_TO_NO3, kh: 2.5 * 40, fe: 0.3 * 40, k: 3 * 40, // mg（khは dKH·L）
+    tan: 0, no2: 0, no3: 4 * 157 / N_TO_NO3, kh: 2.5 * 157, fe: 0.3 * 157, k: 3 * 157, // mg（khは dKH·L）
     aob: 3, nob: 3, // 硝化菌の能力（mgN/日）
     food: 0, waste: 0, corpses: 0, // 水中の食べ残し(g)、死骸(g)
-    fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5)],
-    plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null],
+    fish: [mkFish(6), mkFish(5.5), mkFish(6.5), mkFish(5), mkFish(5.5), mkFish(6), mkFish(4.5), mkFish(5)],
+    plants: [mkPlant('lettuce'), mkPlant('lettuce'), null, null, null, null, null, null],
     inv: { feed: 100, feedS: 0, strip: 10, nh3test: 5, fetest: 0, spray: 0, feedFe: 0, k2co3: 0, fe: 0, dechlor: 20, starter: 0 },
     ich: null, predator: 0, pollen: 0, outage: 0, weather: 'sunny', wDay: -1,
     tHist: [], test: null, nh3Test: null,
@@ -1446,9 +1447,9 @@ function sellBigFish(S) {
 
 // ---- ショップ（価格は2026年時点の参考実勢。変動します） ----
 const SHOP = [
-  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
+  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
   { id: 'airstone', cat: '機材', name: 'エアストーン（分岐・チューブ付き）', what: 'エアストーンを1個追加（最大3個）', price: 480, stone: 1, note: '同じポンプの空気を分けて複数の場所から出す。泡が細かく散って酸素の効きが少し上がり、水槽の隅まで水が回る。' },
-  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。買うと今のエアポンプと入れ替え。' },
+  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
   { id: 'lp40', cat: '機材', name: '安永 LP-40A（エアーポンプ・ブロワー）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
   { id: 'heater', cat: '機材', name: 'GEX セーフカバー ヒートナビ SH80', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
   { id: 'circ', cat: '機材', name: '無印良品 サーキュレーター（低騒音・小型）', what: '葉に風を当てる扇風機（約18W・弱運転）', price: 3990, eq: 'circ', note: '植物工場では当たり前の装備。葉のまわりの空気を入れ替えて光合成と蒸散を助け、茎を丈夫にし、チップバーンや病気を減らす。アブラムシも付きにくい。蒸発は少し増える。' },
@@ -1490,11 +1491,9 @@ const SHOP = [
   { id: 'predator', cat: '消耗品', name: 'アフィパール（コレマンアブラバチ）', what: 'アブラムシの天敵', price: 5500, predator: 24 * 30, note: '30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。' },
   { id: 'goldfish', cat: '生き物', name: '小赤（金魚）', what: '1匹・約5g', price: 40, fish: 1 },
   { id: 'goldfish5', cat: '生き物', name: '小赤（金魚）5匹', what: '5匹・約5g・オスメス混合', price: 180, fish: 5 },
-  { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ。40Lでも稚魚のうちは飼える（ヒーター必須）。' },
+  { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ（ヒーター必須）。' },
   { id: 'tilapiaM', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（オスのみ）', what: '5匹・約3g・オスだけ', price: 2500, fish: 5, sp: 'tilapia', sex: 'm', note: '増えない。オスのほうが大きく育つ。養殖ではこちらが普通。' },
-  { id: 'bed', cat: '拡張', name: '栽培ベッド増設（ハイドロコーン10L＋トレー）', what: '苗4株分＋バクテリアの住みか', price: 3800, bed: true, note: '40L水槽には1つまで。60cm水槽なら2つまで。' },
-  { id: 'tank60', cat: '拡張', name: 'GEX マリーナ 600（約57L）', what: '60cm水槽に引越し', price: 6500, tank: 57, note: '水が多いほど水質も水温も安定する。ベッドを3つまで置ける。' },
-  { id: 'tank90', cat: '拡張', name: '90cm規格水槽セット（90×45×45cm・約157L・専用台付き）', what: '90cm水槽に引越し', price: 38000, tank: 157, note: '水と砂利で200kg近くなるので専用台が要る。ベッドを4つまで置ける。' },
+  { id: 'bed', cat: '拡張', name: '栽培ベッド増設（ハイドロコーン10L＋トレー）', what: '苗4株分＋バクテリアの住みか', price: 3800, bed: true, note: '90cm水槽には3つまで（最初から1つ付いている）。120cmなら4つまで。' },
   { id: 'tank120', cat: '拡張', name: '120cm規格水槽セット（120×45×45cm・約240L・専用台付き）', what: '120cm水槽に引越し', price: 68000, tank: 243, note: '家庭用ではこのあたりが上限。満水で300kg近く、床の強さにも注意。ベッドを5つまで置ける。' },
   { id: 'outdoor', cat: '拡張', name: '屋外タンク（1トン級）', what: 'ここから先は屋外へ', price: 0, soon: true, note: '120cmより大きくするなら、庭やハウスの屋外タンクに。段階②で作る予定。' },
   { id: 'helper', cat: '人手', name: '収穫アルバイト（近所の学生）', what: '週に決めた回数、10時に収穫と植え付け', price: 0, eq: 'helper', note: `時給¥${WAGE.toLocaleString()}。雇うときに週何回来てもらうか決める（最大5回）。来た日は作業が無くても最低1時間ぶん払う。餌やりも頼むと朝夕1時間ずつ。空いた所にはレタスを植える（苗代は別）。休ませる日は設定で。` },
@@ -1659,7 +1658,7 @@ const TIPS = [
     b: '魚は食べた餌の2〜3割をフンとして出します。普通の水槽ではこれが砂利に溜まるので、プロホース（サイフォン式の掃除ホース）で水ごと吸い出すのが定番の手入れです。アクアポニックスではポンプが細かいフンを栽培ベッドへ運び、そこで微生物が分解して肥料になるので掃除の頻度は減りますが、粗いフンは底に残ります。溜めすぎると腐ってアンモニアと酸欠のもと。ハウス規模になると沈殿槽やドラムフィルターで機械的に取り除きます。',
     gm: 'ゲームでは食べた餌の25%がフンとして底に溜まり、ポンプが1日に約1割をベッドへ運びます。プロホースで吸うとフンの7割と水の1割が出て、水道水で足し水されます。' },
   { id: 'hobbymoney', cat: 'お金', t: '家庭用は趣味。お金はどこから？',
-    b: '40L水槽とレタス数株の家庭用アクアポニックスは、現実でも「野菜を売って儲ける装置」ではありません。電気代だけでレタスの売上を上回ります。それでも世界中で楽しまれているのは、魚と野菜が一つの輪で回るのを毎日眺める面白さと、育てた野菜を食べる満足のためです。お金は本業から趣味に回す、が実態です。',
+    b: '90cm水槽とレタス数株の家庭用アクアポニックスは、現実でも「野菜を売って儲ける装置」ではありません。電気代だけでレタスの売上を上回ります。それでも世界中で楽しまれているのは、魚と野菜が一つの輪で回るのを毎日眺める面白さと、育てた野菜を食べる満足のためです。お金は本業から趣味に回す、が実態です。',
     gm: 'このゲームでも家庭用の段階は趣味として扱い、毎月1日に小遣い¥15,000が入ります。売上は「評判」と腕試し。段階②（ハウス）からは本当の経営になります。' },
   { id: 'indoorpest', cat: '作物', t: '屋内でも虫は付く？',
     b: '屋内の水耕では、畑ほど虫は付きません。アブラムシが入る経路はほぼ「買ってきた苗に付いていた」「春・秋に開けた窓や服について入った」の2つで、一度入ると天敵がいないぶん増えやすいのが屋内の特徴です。屋内で本当に多いのはむしろキノコバエ（湿った培地に湧く小バエ）や、暖房で乾いた部屋のハダニ。ハウスに出ると一気に虫の種類も量も増えます。',
@@ -1739,7 +1738,7 @@ const TIPS = [
     b: '植物は赤と青の光をよく使い、緑はあまり使いません（だから葉は緑に見える）。赤と青だけのLEDは紫色に光ります。最近は人が作業しやすいように白っぽい「フルスペクトル」が主流です。',
     game: 'Mars Hydro TS 600は100W。タイマーで6〜20時の14時間点灯なら電気代は月¥1,300ほど。タイマー無しの24時間点灯だと月¥2,200。' },
   { id: 'temp', cat: '光と温度', t: '水温',
-    b: '魚・作物・バクテリアのすべてに効く一番大事な数字。水は温まりにくく冷めにくいので、水量が多いほど温度が安定します。40Lの水槽は、部屋の温度にすぐ引っ張られます。',
+    b: '魚・作物・バクテリアのすべてに効く一番大事な数字。水は温まりにくく冷めにくいので、水量が多いほど温度が安定します。家庭用の水槽は、部屋の温度にすぐ引っ張られます。',
     game: '金魚は18〜26℃、レタスは15〜22℃、トマトは20〜28℃が快適。冬はヒーター、夏は冷却ファンで調整。' },
   { id: 'heater', cat: '光と温度', t: 'ヒーターとサーモスタット',
     b: 'サーモスタットは「設定温度を下回ったら電気を入れ、上回ったら切る」装置。ヒーター一体型と別売りがあります。冬に外気が冷えるほど、電気代がかさみます。',
@@ -2010,7 +2009,7 @@ function start(data) {
     addLog(S, '開業支援金 ¥10,000 とアンモニア試薬5回分が届きました。', 'good');
   }
   if (!S.log.length) {
-    addLog(S, '窓辺に40L水槽・ポンプ・ハイドロコーンの栽培ベッドを組みました（スターター一式 約¥15,000）。金魚4匹とレタス苗2株から始めます。家庭用のうちは趣味なので、毎月1日に小遣い¥30,000が入ります。', 'info');
+    addLog(S, '部屋に90cm水槽（約157L）・ポンプ・エアポンプ・水温計・ハイドロコーンの栽培ベッド2つを組みました（一式 約¥60,000）。金魚8匹とレタス苗2株から始めます。家庭用のうちは趣味なので、毎月1日に小遣い¥15,000が入ります。', 'info');
     addLog(S, '立ち上げ直後の水槽には、アンモニアを分解するバクテリアがまだほとんどいません。餌は少なめに。', 'warn');
   }
   if (!S.touched) S.touched = {};
@@ -2847,7 +2846,7 @@ function actions() {
   if (S.inv.nh3test > 0 || S.nh3Test) out.push(B('nh3', 'アンモニアを測る', `残り${S.inv.nh3test}回`, { dis: S.inv.nh3test <= 0 }));
   out.push(B('top', '足し水', `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回`));
   out.push(B('change', '水換え（1/4）', 'アンモニア・亜硝酸を薄める'));
-  if (S.inv.k2co3 >= 1) out.push(B('potash', '炭酸カリウム 1g', `KH+1・残り${S.inv.k2co3.toFixed(0)}g`));
+  if (S.inv.k2co3 >= 1) out.push(B('potash', '炭酸カリウム 1g', `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g`));
   if (S.inv.fe >= 0.4) out.push(B('iron', '鉄キレート 0.4g', `残り${S.inv.fe.toFixed(1)}g`));
   if (S.inv.spray > 0) out.push(B('spray', '葉面散布（鉄）', `残り${S.inv.spray}回・黄色い葉の応急処置`));
   if (S.inv.starter > 0) out.push(B('starter', '硝化菌スターター', `残り${S.inv.starter}本`));
@@ -2963,7 +2962,7 @@ function shop() { return SHOP.map(shopItemHtml).join(''); }
 const SHOP_GROUPS = [
   ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['thermo', 'thermod', 'heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
   ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
-  ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank60', 'tank90', 'tank120', 'outdoor']],
+  ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank120', 'outdoor']],
   ['餌', ['feed', 'feed2', 'feedsink', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
 ];
 function shopGrouped(list) {
@@ -3279,7 +3278,7 @@ function waterMenu(q) {
       { a: 'top', label: '足し水', sub: `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回` },
       { a: 'change', label: '水を1/4換える', sub: 'アンモニア・亜硝酸を薄める' },
       S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `プロホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（プロホースをショップで）' } : null,
-      S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+1・残り${S.inv.k2co3.toFixed(0)}g` } : null,
+      S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g` } : null,
       S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
       S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
       ]),
@@ -5811,7 +5810,7 @@ function drawerTiles(k) {
     T.push({ id: 'top', ico: 'tap', label: '足し水', n: `${Math.max(0, S.cap - S.vol).toFixed(1)}L 減っている`, ok: S.cap - S.vol >= 0.3, target: 'water', run: () => { SFX.pour(); return topOff(S) || '足し水しました'; } });
     T.push({ id: 'change', ico: 'bucket', label: '水換え 1/4', n: inv.dechlor > 0 ? `カルキ抜き 残り${inv.dechlor}回` : 'カルキ抜きがない', ok: true, target: 'water', run: () => { SFX.pour(); return waterChange(S) || '水を1/4換えました'; } });
     if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: 'プロホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
-    T.push({ id: 'potash', ico: 'powder', label: '炭酸カリウム 1g', n: `KH+1・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= 1, shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || '炭酸カリウムを1g入れました'; } });
+    T.push({ id: 'potash', ico: 'powder', label: '炭酸カリウム 1g', n: `KH+${(40 / S.vol).toFixed(2)}・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= 1, shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || '炭酸カリウムを1g入れました'; } });
     T.push({ id: 'iron', ico: 'iron', label: '鉄キレート 0.4g', n: `残り${(inv.fe || 0).toFixed(1)}g`, ok: inv.fe >= 0.4, shop: 'fe', target: 'water', run: () => { SFX.pinch(); return doseIron(S) || '鉄キレートを0.4g入れました'; } });
     if (S.eq.wormbin) {
       T.push({ id: 'scraps', ico: 'cover', label: '野菜くず 150g', n: S.scrapsDay === Math.floor(S.t / 24) ? '今日はもう入れた' : 'ミミズコンポストまで・1日1回', ok: S.scrapsDay !== Math.floor(S.t / 24), target: 'worm', run: () => addScraps(S) || '野菜くずを入れました。ミミズが食べて堆肥になります' });

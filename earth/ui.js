@@ -24,7 +24,7 @@ function start(data) {
     addLog(S, '開業支援金 ¥10,000 とアンモニア試薬5回分が届きました。', 'good');
   }
   if (!S.log.length) {
-    addLog(S, '窓辺に40L水槽・ポンプ・ハイドロコーンの栽培ベッドを組みました（スターター一式 約¥15,000）。金魚4匹とレタス苗2株から始めます。家庭用のうちは趣味なので、毎月1日に小遣い¥30,000が入ります。', 'info');
+    addLog(S, '部屋に90cm水槽（約157L）・ポンプ・エアポンプ・水温計・ハイドロコーンの栽培ベッド2つを組みました（一式 約¥60,000）。金魚8匹とレタス苗2株から始めます。家庭用のうちは趣味なので、毎月1日に小遣い¥15,000が入ります。', 'info');
     addLog(S, '立ち上げ直後の水槽には、アンモニアを分解するバクテリアがまだほとんどいません。餌は少なめに。', 'warn');
   }
   if (!S.touched) S.touched = {};
@@ -861,7 +861,7 @@ function actions() {
   if (S.inv.nh3test > 0 || S.nh3Test) out.push(B('nh3', 'アンモニアを測る', `残り${S.inv.nh3test}回`, { dis: S.inv.nh3test <= 0 }));
   out.push(B('top', '足し水', `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回`));
   out.push(B('change', '水換え（1/4）', 'アンモニア・亜硝酸を薄める'));
-  if (S.inv.k2co3 >= 1) out.push(B('potash', '炭酸カリウム 1g', `KH+1・残り${S.inv.k2co3.toFixed(0)}g`));
+  if (S.inv.k2co3 >= 1) out.push(B('potash', '炭酸カリウム 1g', `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g`));
   if (S.inv.fe >= 0.4) out.push(B('iron', '鉄キレート 0.4g', `残り${S.inv.fe.toFixed(1)}g`));
   if (S.inv.spray > 0) out.push(B('spray', '葉面散布（鉄）', `残り${S.inv.spray}回・黄色い葉の応急処置`));
   if (S.inv.starter > 0) out.push(B('starter', '硝化菌スターター', `残り${S.inv.starter}本`));
@@ -977,7 +977,7 @@ function shop() { return SHOP.map(shopItemHtml).join(''); }
 const SHOP_GROUPS = [
   ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['thermo', 'thermod', 'heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
   ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
-  ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank60', 'tank90', 'tank120', 'outdoor']],
+  ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank120', 'outdoor']],
   ['餌', ['feed', 'feed2', 'feedsink', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
 ];
 function shopGrouped(list) {
@@ -1293,7 +1293,7 @@ function waterMenu(q) {
       { a: 'top', label: '足し水', sub: `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回` },
       { a: 'change', label: '水を1/4換える', sub: 'アンモニア・亜硝酸を薄める' },
       S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `プロホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（プロホースをショップで）' } : null,
-      S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+1・残り${S.inv.k2co3.toFixed(0)}g` } : null,
+      S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g` } : null,
       S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
       S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
       ]),
