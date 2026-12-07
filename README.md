@@ -4,12 +4,12 @@
 1枚の HTML で動く（サーバー不要・ブラウザで開くだけ）。日本語／英語。
 
 - 遊ぶ: `mars/mars.html` をブラウザで開く（英語は末尾に `?lang=en`）
-- 地球版（家庭の40L水槽版・凍結）: `earth/aquaponics.html`
+- 地球版（家庭の90cm水槽から屋外500Lへ。縦持ちのスマホはカード画面）: `earth/aquaponics.html`（`?ui=pc` で従来画面、`?ui=cards` でカード画面を強制）
 
 ## 構成
 
 ```
-earth/   地球版の保存版（2026-12-01 時点で凍結。火星版の土台になったもの）
+earth/   地球版（手直し中。序章＝90cm水槽、本編＝屋外500L・分離層。火星版の土台になったもの）
 mars/    火星版のソースとビルド
   head.html body.html sim.js tips.js sfx.js icons.js ui.js gfx.js fish2.js helper2.js   … 共通の土台（地球版から引き継いだ計算と画面）
   mars.js        環境（太陽光43%・外気・砂嵐）、外部カメラ
