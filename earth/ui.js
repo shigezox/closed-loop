@@ -188,7 +188,6 @@ function bind() {
       ledto: () => { S.ledTo = ((S.ledTo ?? 20) + i + 24) % 24; renderAll(true); },
       channel: () => { S.channel = id; renderAll(true); },
       autop: () => { autoPause = !autoPause; renderAll(true); },
-      mainstart: () => { if (confirmKey === 'mainstart') { confirmKey = null; act(() => startMain(S, { bed: 'media', fish: 'tilapia', house: false }), '本編を始めました'); setSpeed(RT); } else { confirmKey = 'mainstart'; renderAll(true); } },
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
@@ -348,6 +347,7 @@ function shopPane() {
 function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}・小遣い 毎月¥${ALLOWANCE.toLocaleString()}</span></button>
+    ${isMain(S) ? '' : `<button data-a="door"><b>本編への扉</b><span>${doorReady(S) ? '開いている。屋外500Lへ' : doorConds(S).filter(c => c.ok).length + '/3 そろった'}</span></button>`}
     <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
@@ -364,7 +364,7 @@ function recPane() {
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード"></textarea></div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
     <div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>
-    ${isMain(S) ? '' : `<div class="set"><label>本編（屋外500L・分離層あり）を始める<span class="sub">試作。扉はまだ無いので設定から。開業資金¥1,000,000が入り、12年の時計がここから動く</span></label><button class="btn" data-a="mainstart">${confirmKey === 'mainstart' ? '本当に始める' : '始める…'}</button></div>`}
+
     <p class="fine">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`;
   return '';
 }
@@ -1168,7 +1168,7 @@ function drawSpots(time) { // 「触れる物」の印：触るまで細い輪�
   if (!S.touched) S.touched = {};
   const spots = [];
   const f0 = S.fish.find(f => !f.dead && fishAnim[f.id]); if (f0 && !S.touched.fish) { const a = fishAnim[f0.id]; spots.push([a.x, a.y]); }
-  const pi = S.plants.findIndex((p, i) => p && p.g >= 0.12); if (pi >= 0 && !S.touched.plant) { const B = BEDS[Math.floor(pi / 4)]; spots.push([B.x + B.w * ((pi % 4) + 0.5) / 4, B.y - 40]); }
+  const pi = S.plants.findIndex((p, i) => p && p.g >= 0.12); if (pi >= 0 && !S.touched.plant && BEDS[Math.floor(pi / 4)]) { const B = BEDS[Math.floor(pi / 4)]; spots.push([B.x + B.w * ((pi % 4) + 0.5) / 4, B.y - 40]); }
   if (!S.touched.bag) spots.push([BAG.x + BAG.w / 2, BAG.y + BAG.h / 2]);
   if (hasFeeder(S) && !S.touched.feeder) spots.push([FEEDER_RECT.x + FEEDER_RECT.w / 2, FEEDER_RECT.y + FEEDER_RECT.h / 2]);
   if (!S.touched.water) spots.push([TANK_RECT.x + TANK_RECT.w * 0.3, TANK_RECT.y + TANK_RECT.h * 0.55]);
@@ -1334,7 +1334,7 @@ function plantAt(sx, sy) {
   let best = null, bd = 1e9;
   for (let i = 0; i < S.plants.length; i++) {
     const p = S.plants[i]; if (!p) continue;
-    const B = BEDS[Math.floor(i / 4)], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2;
+    const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2;
     const hgt = PLANT[p.sp].type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g);
     if (Math.abs(sx - cx) <= 32 && sy <= base + 8 && sy >= base - hgt - 20) { const d = Math.abs(sx - cx); if (d < bd) { bd = d; best = i; } }
   }
@@ -2076,7 +2076,7 @@ function drawRobot(time) { // 人型ロボット：身長約1.7m。明るい外�
   ctx.restore();
 }
 function drawNet(B) {
-  const nb = Math.ceil(S.slots / 4), aboveB = B.above != null && B.above < nb ? BEDS[B.above] : null;
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4)), aboveB = B.above != null && B.above < nb ? BEDS[B.above] : null;
   if (aboveB) { // 上に棚がある段：棚と棚の間に張った平らな網
     const shelfBottom = aboveB.y + 52, yTop = shelfBottom + 2, yBot = B.y + 6;
     ctx.save(); ctx.beginPath(); ctx.rect(B.x - 2, yTop, B.w + 4, yBot - yTop); ctx.clip();

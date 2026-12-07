@@ -1196,6 +1196,7 @@ function newDay(S) {
   }
   S.rep = Math.max(0, S.rep - 0.15);
   yearDay(S);
+  if ((S.fedToday || 0) > 0 && !hasFeeder(S)) S.stats.feedDays = (S.stats.feedDays || 0) + 1; // 自分の手で餌の量を決めた日（扉の条件）
   S.fedYesterday = S.fedToday || 0; S.fedToday = 0;
   breeding(S);
 }
@@ -1240,15 +1241,30 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
 // ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, nets: 8000, backup: 10000, house: 150000 };
 const MAIN_FUND = 1000000;
+// 序章→本編の扉。3つそろったら開く
+const DOOR_FEED_DAYS = 14;
+function doorConds(S) {
+  return [
+    { id: 'cycle', t: '立ち上げを越えた', why: '亜硝酸の山を越えて菌が育った', ok: !!S.milestones.cycle },
+    { id: 'first', t: '収穫を1回した', why: '野菜が売れるところまで回した', ok: S.stats.harvested >= 1 },
+    { id: 'feed', t: `餌の量を自分で決めた日が${DOOR_FEED_DAYS}日`, why: `手で餌をやった日 ${Math.min(DOOR_FEED_DAYS, S.stats.feedDays || 0)}/${DOOR_FEED_DAYS}`, ok: (S.stats.feedDays || 0) >= DOOR_FEED_DAYS },
+  ];
+}
+function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
+function mainKitCost(S, o) {
+  let c = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
+  if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
+  if (o.house) c += MAIN_KIT.house;
+  c += 30 * (o.fish === 'tilapia' ? 300 : 36) + 6000;
+  return c;
+}
 function startMain(S, o) {
   o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true }, o || {});
   if (isMain(S)) return 'もう本編です。';
   const t = S.t;
   S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
   S.money += MAIN_FUND; ledger(S, 'fund', MAIN_FUND); S.stats.fund = (S.stats.fund || 0) + MAIN_FUND;
-  let cost = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
-  if (S.airModel !== 'lp40') cost += MAIN_KIT.blower;
-  if (o.house) cost += MAIN_KIT.house;
+  let cost = mainKitCost(S, o) - 30 * (o.fish === 'tilapia' ? 300 : 36) - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
   // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
   const oldVol = S.vol;
@@ -1263,7 +1279,7 @@ function startMain(S, o) {
   S.airModel = 'lp40'; S.airStones = 3; S.heaterSet = o.fish === 'tilapia' ? 26 : 18; S.pumpOk = true;
   S.outdoor = true; S.house = !!o.house; S.ac = null;
   // 魚
-  if (!o.keepFish) S.fish = [];
+  if (!o.keepFish) { S.fish = []; addLog(S, '金魚はご近所に譲った。', 'info'); }
   S.fish = S.fish.filter(f => !f.dead);
   const n = o.fish === 'tilapia' ? 30 : 30, price = o.fish === 'tilapia' ? 300 : 36;
   for (let i = 0; i < n; i++) S.fish.push(mkFish(o.fish === 'tilapia' ? 3 : 5, o.fish));
@@ -1640,7 +1656,7 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
 
 // ===== 豆知識（ゲーム内の用語集） =====
 // game: そのゲームでの扱い（数字・ボタン）。real: 実物での話。
@@ -2253,7 +2269,6 @@ function bind() {
       ledto: () => { S.ledTo = ((S.ledTo ?? 20) + i + 24) % 24; renderAll(true); },
       channel: () => { S.channel = id; renderAll(true); },
       autop: () => { autoPause = !autoPause; renderAll(true); },
-      mainstart: () => { if (confirmKey === 'mainstart') { confirmKey = null; act(() => startMain(S, { bed: 'media', fish: 'tilapia', house: false }), '本編を始めました'); setSpeed(RT); } else { confirmKey = 'mainstart'; renderAll(true); } },
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
@@ -2413,6 +2428,7 @@ function shopPane() {
 function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}・小遣い 毎月¥${ALLOWANCE.toLocaleString()}</span></button>
+    ${isMain(S) ? '' : `<button data-a="door"><b>本編への扉</b><span>${doorReady(S) ? '開いている。屋外500Lへ' : doorConds(S).filter(c => c.ok).length + '/3 そろった'}</span></button>`}
     <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
@@ -2429,7 +2445,7 @@ function recPane() {
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード"></textarea></div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
     <div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>
-    ${isMain(S) ? '' : `<div class="set"><label>本編（屋外500L・分離層あり）を始める<span class="sub">試作。扉はまだ無いので設定から。開業資金¥1,000,000が入り、12年の時計がここから動く</span></label><button class="btn" data-a="mainstart">${confirmKey === 'mainstart' ? '本当に始める' : '始める…'}</button></div>`}
+
     <p class="fine">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`;
   return '';
 }
@@ -3233,7 +3249,7 @@ function drawSpots(time) { // 「触れる物」の印：触るまで細い輪�
   if (!S.touched) S.touched = {};
   const spots = [];
   const f0 = S.fish.find(f => !f.dead && fishAnim[f.id]); if (f0 && !S.touched.fish) { const a = fishAnim[f0.id]; spots.push([a.x, a.y]); }
-  const pi = S.plants.findIndex((p, i) => p && p.g >= 0.12); if (pi >= 0 && !S.touched.plant) { const B = BEDS[Math.floor(pi / 4)]; spots.push([B.x + B.w * ((pi % 4) + 0.5) / 4, B.y - 40]); }
+  const pi = S.plants.findIndex((p, i) => p && p.g >= 0.12); if (pi >= 0 && !S.touched.plant && BEDS[Math.floor(pi / 4)]) { const B = BEDS[Math.floor(pi / 4)]; spots.push([B.x + B.w * ((pi % 4) + 0.5) / 4, B.y - 40]); }
   if (!S.touched.bag) spots.push([BAG.x + BAG.w / 2, BAG.y + BAG.h / 2]);
   if (hasFeeder(S) && !S.touched.feeder) spots.push([FEEDER_RECT.x + FEEDER_RECT.w / 2, FEEDER_RECT.y + FEEDER_RECT.h / 2]);
   if (!S.touched.water) spots.push([TANK_RECT.x + TANK_RECT.w * 0.3, TANK_RECT.y + TANK_RECT.h * 0.55]);
@@ -3399,7 +3415,7 @@ function plantAt(sx, sy) {
   let best = null, bd = 1e9;
   for (let i = 0; i < S.plants.length; i++) {
     const p = S.plants[i]; if (!p) continue;
-    const B = BEDS[Math.floor(i / 4)], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2;
+    const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2;
     const hgt = PLANT[p.sp].type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g);
     if (Math.abs(sx - cx) <= 32 && sy <= base + 8 && sy >= base - hgt - 20) { const d = Math.abs(sx - cx); if (d < bd) { bd = d; best = i; } }
   }
@@ -4141,7 +4157,7 @@ function drawRobot(time) { // 人型ロボット：身長約1.7m。明るい外�
   ctx.restore();
 }
 function drawNet(B) {
-  const nb = Math.ceil(S.slots / 4), aboveB = B.above != null && B.above < nb ? BEDS[B.above] : null;
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4)), aboveB = B.above != null && B.above < nb ? BEDS[B.above] : null;
   if (aboveB) { // 上に棚がある段：棚と棚の間に張った平らな網
     const shelfBottom = aboveB.y + 52, yTop = shelfBottom + 2, yBot = B.y + 6;
     ctx.save(); ctx.beginPath(); ctx.rect(B.x - 2, yTop, B.w + 4, yBot - yTop); ctx.clip();
@@ -4351,7 +4367,7 @@ function draw(time) {
   const light = VIS.light, day = VIS.day;
   const extra = sceneExtra();
   if (H !== 480 + extra) { H = 480 + extra; fit(); }
-  const nb = Math.ceil(S.slots / 4); sceneTopY = 214;
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4)); sceneTopY = 214; // 本編（24株）の絵は別に作る。今の場面はベッド5列まで
   BADGES.length = 0;
   ctx.drawImage(layer('wall'), 0, 0, W, H);
   if (VIEW.mx > 0) drawMargins(VIEW.mx);
@@ -5143,10 +5159,10 @@ function drawKnocks(time) {
 
 // 葉面散布の霧
 function drawSpray(time) {
-  const nb = Math.ceil(S.slots / 4);
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4));
   for (let i = 0; i < S.plants.length; i++) {
     const p = S.plants[i]; if (!p) continue;
-    const B = BEDS[Math.floor(i / 4)], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2, hgt = 30 + 60 * Math.min(1, p.g);
+    const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2, hgt = 30 + 60 * Math.min(1, p.g);
     for (let k = 0; k < 10; k++) { const ph = ((time * 0.9 + k * 0.1 + i * 0.3) % 1); ctx.fillStyle = `rgba(230,240,255,${(1 - ph) * 0.55})`; ctx.beginPath(); ctx.arc(cx - 26 + ph * 52 + Math.sin(k * 7) * 8, base - hgt * 0.5 + Math.cos(k * 5) * hgt * 0.4 - ph * 6, 1.2 + ph * 2.5, 0, 7); ctx.fill(); }
   }
 }
@@ -6150,7 +6166,7 @@ function cardsBuild() {
 <section class="card"><h3>入れる</h3><div class="acts" id="cd-add"></div></section>
 <section class="card"><h3>栽培槽</h3><div class="plots" id="cd-plots"></div></section>
 <section class="card"><h3>設備（押すと切り替わる）</h3><div class="eq" id="cd-eq"></div></section>
-<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button></section>`;
+<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
   vis.querySelector('.nav.l').onclick = e => { e.stopPropagation(); cardsCam(-1); }; vis.querySelector('.nav.r').onclick = e => { e.stopPropagation(); cardsCam(1); };
@@ -6387,6 +6403,99 @@ if (typeof EXTRA_A !== 'object') var EXTRA_A = {};
 EXTRA_A.result = () => resultOpen(!!S.goalDone);
 document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="result"]'); if (b) resultOpen(!!S.goalDone); });
 setInterval(() => { if (typeof S === 'object' && S && S.resultShow && !RESULT.open) { S.resultShow = false; save(); resultOpen(true); } }, 800);
+
+// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外500Lへ ----
+const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: false, keepFish: true }, skip: false };
+function doorCss() {
+  if (document.getElementById('door-css')) return;
+  const st = document.createElement('style'); st.id = 'door-css'; st.textContent = `
+#door{position:fixed;inset:0;z-index:40;overflow:auto;background:#0f1517;color:#e6e9ea;font-family:system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#door .in{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+#door h1{margin:0;font-weight:700;font-size:22px;letter-spacing:.06em}
+#door .lead{color:#b7c0c4;font-size:14px;line-height:1.7;margin:0}
+#door h2{margin:6px 0 0;font-size:12.5px;letter-spacing:.14em;color:#8a969c;font-weight:600;font-family:inherit}
+#door .box{background:#161e21;border:1px solid #243035;border-radius:12px;padding:10px 12px}
+#door .cond{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #1d272b}
+#door .cond:last-child{border-bottom:0}
+#door .cond i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #2c363b;display:grid;place-items:center;font-style:normal;font-size:13px;color:#8a969c}
+#door .cond.ok i{background:#9fd8c6;color:#0f1517;border-color:#9fd8c6}
+#door .cond b{display:block;font-size:14px}
+#door .cond small{color:#8a969c;font-size:12px}
+#door .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#door .opts.two{grid-template-columns:1fr 1fr}
+#door .opts button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:12px;padding:10px 10px;text-align:left;font-family:inherit;cursor:pointer;min-height:76px;display:flex;flex-direction:column;gap:3px}
+#door .opts button b{font-size:14px}
+#door .opts button small{font-size:11.5px;color:#8a969c;line-height:1.4}
+#door .opts button[aria-pressed="true"]{background:#e6e9ea;color:#0f1517;border-color:#e6e9ea}
+#door .opts button[aria-pressed="true"] small{color:#3a4a50}
+#door .sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+#door .sum .k{color:#8a969c}#door .sum .v{text-align:right}
+#door .sum .tot{border-top:1px solid #243035;padding-top:6px;font-weight:700}
+#door .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+#door .btns button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:12px;padding:14px 12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+#door .btns button.pri{background:#9fd8c6;color:#0f1517;border-color:#9fd8c6}
+#door .btns button:disabled{opacity:.4;cursor:default}
+#door .fine{font-size:12px;color:#8a969c;line-height:1.6}
+#door .fine button{background:none;border:0;color:#9fd8c6;text-decoration:underline;font:inherit;cursor:pointer;padding:0}`;
+  document.head.appendChild(st);
+}
+const DY = n => '¥' + Math.round(n).toLocaleString();
+function doorHtml() {
+  const conds = doorConds(S), ready = doorReady(S) || DOOR.skip, sel = DOOR.sel, cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
+  const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
+  const alive = S.fish.filter(f => !f.dead).length;
+  return `<div class="in">
+    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の500Lタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
+    <h2>扉の条件</h2>
+    <div class="box">${conds.map(c => `<div class="cond ${c.ok ? 'ok' : ''}"><i>${c.ok ? '✓' : ''}</i><div><b>${c.t}</b><small>${c.why}</small></div></div>`).join('')}</div>
+    ${ready ? '' : `<div class="fine">そろうと自動で開きます。${DOOR.skip ? '' : '慣れている人は <button data-d="skip">序章を飛ばす</button>'}</div>`}
+    <h2>栽培の方式</h2>
+    <div class="opts">
+      ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}
+      ${opt('bed', 'nft', 'NFT', '塩ビ管に薄く流す。安くて軽い。停電で根がすぐ乾く。' + DY(MAIN_KIT.bed.nft))}
+      ${opt('bed', 'dwc', 'DWC', '発泡板に浮かべる。葉物が速い。エアが止まると根腐れ。' + DY(MAIN_KIT.bed.dwc))}
+    </div>
+    <h2>魚</h2>
+    <div class="opts two">
+      ${opt('fish', 'tilapia', 'ティラピア 30匹', '食用。暑さに強く、冬は加温が要る。1匹¥300')}
+      ${opt('fish', 'goldfish', '金魚 30匹', '観賞用。冬に強く安い。売値は小さい。1匹¥36')}
+    </div>
+    <h2>置き場所</h2>
+    <div class="opts two">
+      ${opt('house', 'false', '軒下（露地）', '安い。冬の加温代が重い。雨と鳥が来る')}
+      ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。日較差が縮み、冬の加温代が半分')}
+    </div>
+    ${alive ? `<h2>いまの金魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '500Lに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
+    <h2>お金</h2>
+    <div class="box"><div class="sum">
+      <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>
+      <span class="k">開業資金（貯金を崩す）</span><span class="v">+${DY(MAIN_FUND)}</span>
+      <span class="k">設備一式・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
+      <span class="k tot">始めたときの手元</span><span class="v tot">${DY(left)}</span>
+    </div><div class="fine" style="margin-top:6px">毎月の小遣い ¥${ALLOWANCE.toLocaleString()} は続く。開業資金はリザルトで「投資の元手」として数える。</div></div>
+    <div class="btns"><button data-d="close">あとで</button><button data-d="go" class="pri" ${ready ? '' : 'disabled'}>この設備で始める</button></div>
+  </div>`;
+}
+function doorOpen() {
+  doorCss(); if (typeof closeMenu === 'function') closeMenu(); if (typeof closeSheets === 'function') closeSheets();
+  let el = DOOR.el; if (!el) { el = document.createElement('div'); el.id = 'door'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '本編への扉'); document.body.appendChild(el); DOOR.el = el;
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; DOOR.sel[k] = v === 'true' ? true : v === 'false' ? false : v; el.innerHTML = doorHtml(); return; }
+      if (b.dataset.d === 'skip') { DOOR.skip = true; el.innerHTML = doorHtml(); return; }
+      if (b.dataset.d === 'close') return doorClose();
+      if (b.dataset.d === 'go') { const r = startMain(S, DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('tank'); renderAll(true); toast('本編が始まった。分離層の排泥を忘れずに。'); if (typeof showTip === 'function') showTip('bigtank'); }
+    }); }
+  el.innerHTML = doorHtml(); el.hidden = false; el.scrollTop = 0; DOOR.open = true;
+}
+function doorClose() { if (DOOR.el) DOOR.el.hidden = true; DOOR.open = false; }
+if (typeof EXTRA_A !== 'object') var EXTRA_A = {};
+EXTRA_A.door = () => doorOpen();
+document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="door"]'); if (b) doorOpen(); });
+setInterval(() => {
+  if (typeof S !== 'object' || !S) return;
+  const cd = document.getElementById('cd-door'); if (cd) cd.hidden = isMain(S);
+  if (!DOOR.open && !S.doorSeen && doorReady(S) && !(typeof RESULT === 'object' && RESULT.open)) { S.doorSeen = true; save(); if (typeof setSpeed === 'function') setSpeed(RT); doorOpen(); }
+}, 800);
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない

@@ -117,7 +117,7 @@ function draw(time) {
   const light = VIS.light, day = VIS.day;
   const extra = sceneExtra();
   if (H !== 480 + extra) { H = 480 + extra; fit(); }
-  const nb = Math.ceil(S.slots / 4); sceneTopY = 214;
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4)); sceneTopY = 214; // 本編（24株）の絵は別に作る。今の場面はベッド5列まで
   BADGES.length = 0;
   ctx.drawImage(layer('wall'), 0, 0, W, H);
   if (VIEW.mx > 0) drawMargins(VIEW.mx);
@@ -909,10 +909,10 @@ function drawKnocks(time) {
 
 // 葉面散布の霧
 function drawSpray(time) {
-  const nb = Math.ceil(S.slots / 4);
+  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4));
   for (let i = 0; i < S.plants.length; i++) {
     const p = S.plants[i]; if (!p) continue;
-    const B = BEDS[Math.floor(i / 4)], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2, hgt = 30 + 60 * Math.min(1, p.g);
+    const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2, hgt = 30 + 60 * Math.min(1, p.g);
     for (let k = 0; k < 10; k++) { const ph = ((time * 0.9 + k * 0.1 + i * 0.3) % 1); ctx.fillStyle = `rgba(230,240,255,${(1 - ph) * 0.55})`; ctx.beginPath(); ctx.arc(cx - 26 + ph * 52 + Math.sin(k * 7) * 8, base - hgt * 0.5 + Math.cos(k * 5) * hgt * 0.4 - ph * 6, 1.2 + ph * 2.5, 0, 7); ctx.fill(); }
   }
 }

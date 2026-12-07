@@ -786,6 +786,7 @@ function newDay(S) {
   }
   S.rep = Math.max(0, S.rep - 0.15);
   yearDay(S);
+  if ((S.fedToday || 0) > 0 && !hasFeeder(S)) S.stats.feedDays = (S.stats.feedDays || 0) + 1; // 自分の手で餌の量を決めた日（扉の条件）
   S.fedYesterday = S.fedToday || 0; S.fedToday = 0;
   breeding(S);
 }
@@ -830,15 +831,30 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
 // ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, nets: 8000, backup: 10000, house: 150000 };
 const MAIN_FUND = 1000000;
+// 序章→本編の扉。3つそろったら開く
+const DOOR_FEED_DAYS = 14;
+function doorConds(S) {
+  return [
+    { id: 'cycle', t: '立ち上げを越えた', why: '亜硝酸の山を越えて菌が育った', ok: !!S.milestones.cycle },
+    { id: 'first', t: '収穫を1回した', why: '野菜が売れるところまで回した', ok: S.stats.harvested >= 1 },
+    { id: 'feed', t: `餌の量を自分で決めた日が${DOOR_FEED_DAYS}日`, why: `手で餌をやった日 ${Math.min(DOOR_FEED_DAYS, S.stats.feedDays || 0)}/${DOOR_FEED_DAYS}`, ok: (S.stats.feedDays || 0) >= DOOR_FEED_DAYS },
+  ];
+}
+function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
+function mainKitCost(S, o) {
+  let c = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
+  if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
+  if (o.house) c += MAIN_KIT.house;
+  c += 30 * (o.fish === 'tilapia' ? 300 : 36) + 6000;
+  return c;
+}
 function startMain(S, o) {
   o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true }, o || {});
   if (isMain(S)) return 'もう本編です。';
   const t = S.t;
   S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
   S.money += MAIN_FUND; ledger(S, 'fund', MAIN_FUND); S.stats.fund = (S.stats.fund || 0) + MAIN_FUND;
-  let cost = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
-  if (S.airModel !== 'lp40') cost += MAIN_KIT.blower;
-  if (o.house) cost += MAIN_KIT.house;
+  let cost = mainKitCost(S, o) - 30 * (o.fish === 'tilapia' ? 300 : 36) - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
   // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
   const oldVol = S.vol;
@@ -853,7 +869,7 @@ function startMain(S, o) {
   S.airModel = 'lp40'; S.airStones = 3; S.heaterSet = o.fish === 'tilapia' ? 26 : 18; S.pumpOk = true;
   S.outdoor = true; S.house = !!o.house; S.ac = null;
   // 魚
-  if (!o.keepFish) S.fish = [];
+  if (!o.keepFish) { S.fish = []; addLog(S, '金魚はご近所に譲った。', 'info'); }
   S.fish = S.fish.filter(f => !f.dead);
   const n = o.fish === 'tilapia' ? 30 : 30, price = o.fish === 'tilapia' ? 300 : 36;
   for (let i = 0; i < n; i++) S.fish.push(mkFish(o.fish === 'tilapia' ? 3 : 5, o.fish));
@@ -1230,4 +1246,4 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
