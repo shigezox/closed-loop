@@ -141,6 +141,7 @@ function bind() {
       top: () => act(() => topOff(S), '足し水しました'),
       change: () => act(() => waterChange(S), '水を1/4換えました'),
       vac: () => act(() => vacuumGravel(S), '底のフンを吸い出しました（水も1割入れ替え）'),
+      drain: () => act(() => drainSludge(S), '分離層を排泥しました'),
       scraps: () => act(() => addScraps(S), '野菜くずを入れました。ミミズが食べて堆肥になります'),
       castings: () => act(() => spreadCastings(S), 'ミミズ堆肥50gをベッドにまきました（カリウム・鉄・微量要素）'),
       potash: () => act(() => dosePotash(S), '炭酸カリウムを1g入れました'),
@@ -187,6 +188,7 @@ function bind() {
       ledto: () => { S.ledTo = ((S.ledTo ?? 20) + i + 24) % 24; renderAll(true); },
       channel: () => { S.channel = id; renderAll(true); },
       autop: () => { autoPause = !autoPause; renderAll(true); },
+      mainstart: () => { if (confirmKey === 'mainstart') { confirmKey = null; act(() => startMain(S, { bed: 'media', fish: 'tilapia', house: false }), '本編を始めました'); setSpeed(RT); } else { confirmKey = 'mainstart'; renderAll(true); } },
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
@@ -295,7 +297,8 @@ function todoItems() {
     if (t.ph <= 6.4 || t.kh <= 1) add(t.ph <= 6.0 ? 'urgent' : 'warn', t.ph <= 6.4 ? `pHが落ちている（${t.ph.toFixed(1)}）` : 'KHが尽きかけている', '菌がアンモニアを分解するたびにKH（クッション）が減り、無くなるとpHが急落します', S.inv.k2co3 >= 1 ? 'potash' : 'goshop', { go: S.inv.k2co3 >= 1 ? '炭酸カリウム1g' : S.shell > 0 ? 'お店へ' : 'カキ殻を買う' });
     else if (t.kh <= 2 && !S.shell) add('', 'KHが薄くなってきた', `KH ${t.kh}°。カキ殻を沈めておくと、pHが7を切ったときだけ溶けて支えます`, 'goshop', { go: 'カキ殻を買う' });
   }
-  if (S.vol < S.cap * 0.9) add('warn', '水位が下がっている', `${(S.cap - S.vol).toFixed(1)}L 足りません`, 'top', { go: '足し水' });
+  if (S.vol < S.cap * 0.9) add('warn', isMain(S) ? 'サンプの水位が下がっている' : '水位が下がっている', `${(S.cap - S.vol).toFixed(1)}L 足りません`, 'top', { go: '足し水' });
+  if (isMain(S) && S.sep) { const P = S.sep, d = Math.floor((S.t - P.lastDrain) / 24); if (P.rot > 0.3) add('urgent', '分離層が腐っている', `ヘドロ${Math.round(P.solids)}g。アンモニアが出て酸素が減る`, 'drain', { go: '排泥' }); else if (d >= 7 && P.solids >= 20) add('warn', `分離層の排泥（${d}日ぶり）`, `ヘドロ${Math.round(P.solids)}g。週1回が目安`, 'drain', { go: '排泥' }); }
   if (S.eq.wormbin && (S.castings || 0) >= 50) add('good', `ミミズ堆肥が ${(S.castings || 0).toFixed(0)}g できた`, 'ベッドにまくとカリウムと鉄が補えます', 'castings', { go: 'まく' });
   if (S.eq.wormbin && S.scrapsDay !== Math.floor(S.t / 24) && (S.wormFood || 0) < 100) add('', 'ミミズに野菜くずを', '餌が切れるとミミズが減ります（1日1回）', 'scraps', { go: '入れる' });
   if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? '底に食べ残しが溜まっている' : '底にフンが溜まっている', `フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? '吸い出す' : 'プロホースを買う' });
@@ -361,6 +364,7 @@ function recPane() {
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード"></textarea></div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
     <div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>
+    ${isMain(S) ? '' : `<div class="set"><label>本編（屋外500L・分離層あり）を始める<span class="sub">試作。扉はまだ無いので設定から。開業資金¥1,000,000が入り、12年の時計がここから動く</span></label><button class="btn" data-a="mainstart">${confirmKey === 'mainstart' ? '本当に始める' : '始める…'}</button></div>`}
     <p class="fine">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`;
   return '';
 }
@@ -1035,7 +1039,7 @@ function equip() {
 
 // ---- お金タブ：所持金の推移・毎日の収支・内訳・見通し ----
 let finRange = 90;
-const FIN_COL = { veg: '#3f8f3a', fish: '#e0702a', other: '#8fa3a0', elec: '#c9a227', water: '#4c8fbf', wage: '#b0569c', seed: '#7fb046', supply: '#c97a34', equip: '#6b7b85', life: '#e8a07a', channel: '#9a8cc0' };
+const FIN_COL = { veg: '#3f8f3a', fish: '#e0702a', other: '#8fa3a0', fund: '#9fd8c6', elec: '#c9a227', water: '#4c8fbf', wage: '#b0569c', seed: '#7fb046', supply: '#c97a34', equip: '#6b7b85', life: '#e8a07a', channel: '#9a8cc0' };
 function finPane() {
   const fin = (S.fin || []).slice();
   // 今日の分（締める前）も最後に足して表示する

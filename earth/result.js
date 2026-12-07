@@ -72,6 +72,7 @@ function resultLessons(T, ys) {
   // 規模
   const last = ys[ys.length - 1] || {};
   L.push(`いまの規模は 水槽 ${last.cap || S.cap}L・栽培 ${last.slots || S.slots}株。気候は「${(typeof CLIMATE === 'object' && CLIMATE[S.climate] || {}).name || S.climate}」。${T.recov >= 1 ? 'ここまでの手つきなら、次は1トン水槽と10坪の温室を考えてもいい。' : 'この規模で元が取れてから次へ。'}`);
+  if (S.sep && (S.stats.drains || 0) >= 0) L.push(`分離層の排泥 <b>${S.stats.drains || 0}回</b>（捨てたヘドロ 約${((S.stats.sludge || 0) / 1000).toFixed(1)}kg）。${(S.stats.drains || 0) < T.years * 40 ? '週1回のペースに届いていない。腐らせた分がアンモニアになって魚に回った。' : '週1回のペースを守れている。'}`);
   // 小遣い
   if (T.allow) L.push(`小遣いからの持ち出しは合計 ${RY(T.allow)}。${T.net > 0 ? '黒字なので、本当は持ち出さなくても回っていた。' : '持ち出しが無ければ続かなかった。'}`);
   return L;

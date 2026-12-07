@@ -33,6 +33,7 @@ function drawerTiles(k) {
     T.push({ id: 'top', ico: 'tap', label: '足し水', n: `${Math.max(0, S.cap - S.vol).toFixed(1)}L 減っている`, ok: S.cap - S.vol >= 0.3, target: 'water', run: () => { SFX.pour(); return topOff(S) || '足し水しました'; } });
     T.push({ id: 'change', ico: 'bucket', label: '水換え 1/4', n: inv.dechlor > 0 ? `カルキ抜き 残り${inv.dechlor}回` : 'カルキ抜きがない', ok: true, target: 'water', run: () => { SFX.pour(); return waterChange(S) || '水を1/4換えました'; } });
     if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: 'プロホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
+    if (typeof isMain === 'function' && isMain(S) && S.sep) T.push({ id: 'drain', ico: 'bucket', label: '分離層の排泥', n: `ヘドロ ${Math.round(S.sep.solids)}g・${S.sep.rot > 0.3 ? '腐りかけ' : Math.floor((S.t - S.sep.lastDrain) / 24) + '日前に排泥'}`, ok: S.sep.solids >= 20 || S.sep.rot >= 0.1, target: 'any', run: () => { SFX.pour(); return drainSludge(S) || '排泥しました'; } });
     T.push({ id: 'potash', ico: 'powder', label: '炭酸カリウム 1g', n: `KH+${(40 / S.vol).toFixed(2)}・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= 1, shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || '炭酸カリウムを1g入れました'; } });
     T.push({ id: 'iron', ico: 'iron', label: '鉄キレート 0.4g', n: `残り${(inv.fe || 0).toFixed(1)}g`, ok: inv.fe >= 0.4, shop: 'fe', target: 'water', run: () => { SFX.pinch(); return doseIron(S) || '鉄キレートを0.4g入れました'; } });
     if (S.eq.wormbin) {

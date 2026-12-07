@@ -53,7 +53,7 @@ const CLIMATE = {
 
 function newGame() {
   return {
-    v: 1, t: realStartT(), t0: realStartT(), year0: new Date().getFullYear(), // 遊び始めた実際の日の朝8時から（季節も実際に合わせる）
+    v: 1, stage: 'prologue', t: realStartT(), t0: realStartT(), year0: new Date().getFullYear(), // 遊び始めた実際の日の朝8時から（季節も実際に合わせる）
     money: 30000, climate: 'temperate', bonus1: true,
     // 序章は90cm規格水槽（90×45×45cm・約157L）。40cmは「金魚の延長」で小さすぎ、500L以上は分離層などの世話が増える。その中間
     vol: 157, cap: 157, tank: 'tank90', airModel: 'sspp7',
@@ -100,7 +100,7 @@ function yearSummary(S) { // いまの年（締める前）のまとめ。締め
     sales: sum(['veg', 'fish']), veg: L.veg || 0, fishYen: L.fish || 0, allow: L.allow || 0,
     run: -sum(['elec', 'water', 'wage', 'seed', 'supply']), invest: -sum(['equip', 'life', 'channel']), elec: -(L.elec || 0),
     harvested: d('harvested'), lettuce: d('lettuce'), tomato: d('tomato'), fishSold: d('fishSold'), tilapiaSold: d('tilapiaSold'), deaths: d('deaths'), born: d('born'),
-    no2Days: y.no2Days, nh3Days: y.nh3Days, badDays: y.badDays || 0, hotDays: y.hotDays, coldDays: y.coldDays, deadDays: y.deadDays, maxFish: y.maxFish, cap: S.cap, slots: S.slots };
+    no2Days: y.no2Days, nh3Days: y.nh3Days, badDays: y.badDays || 0, drains: d('drains'), hotDays: y.hotDays, coldDays: y.coldDays, deadDays: y.deadDays, maxFish: y.maxFish, cap: S.cap, slots: S.slots };
 }
 function yearDay(S) { // 毎日0時に呼ぶ。水の悪かった日を数え、年が変わっていれば締める
   if (!S.yr) yearOpen(S);
@@ -133,7 +133,7 @@ function coverN(S) { return S.coverN != null ? S.coverN : (S.eq && S.eq.cover ? 
 function shellMax(S) { return Math.max(1, Math.round(S.cap / 40)); }
 function payWage(S, hours) { const y = Math.round(WAGE * hours); S.money -= y; ledger(S, 'wage', -y); S.stats.wages = (S.stats.wages || 0) + y; S.stats.wageHours = (S.stats.wageHours || 0) + hours; return y; }
 const LEDGER = {
-  in: { veg: '野菜の売上', fish: '魚の売上', allow: '毎月の小遣い', other: 'その他の収入' },
+  in: { veg: '野菜の売上', fish: '魚の売上', allow: '毎月の小遣い', fund: '開業資金', other: 'その他の収入' },
   out: { elec: '電気代', water: '水道代', wage: '人件費', seed: '苗代', supply: '餌・消耗品', equip: '機材・拡張', life: '魚・生き物', channel: '販路の登録' },
 };
 // 餌の出し入れ：在庫のうち「鉄入り」の割合を保ちながら使う
@@ -273,7 +273,11 @@ function tempRead(S) { if (S.eq.thermod) return Math.round(S.T * 10) / 10; if (S
 function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
 // ポンプの吸い込み口は底から数cm。水面がそこまで下がったとき（容量の約15%）だけ空回りする。半分減ったくらいでは回り続ける
 const PUMP_DRY = 0.15;
-function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && S.vol > S.cap * PUMP_DRY; }
+function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && !pumpDry(S); }
+// 本編（屋外タンク）ではポンプはサンプ（受け槽）に置く。魚タンクは常に満水で、蒸発ぶんはサンプの水位が下がる
+function isMain(S) { return S.stage === 'main'; }
+function sumpLevel(S) { return isMain(S) && S.sump ? S.vol - S.tankL : null; } // サンプの水（L）
+function pumpDry(S) { const sl = sumpLevel(S); return sl != null ? sl < S.sump.cap * PUMP_DRY : S.vol < S.cap * PUMP_DRY; }
 function airRunning(S) { return S.eq.air && !S.outage; }
 function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
 function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
@@ -343,9 +347,9 @@ function tick(S) {
     S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25; // 上下水道 約250円/m³
     S.atoFlow = true;
   }
-  if (S.eq.pump && S.pumpOk && S.vol < S.cap * PUMP_DRY && !S.outage) {
+  if (S.eq.pump && S.pumpOk && pumpDry(S) && !S.outage) {
     S.dryHours = (S.dryHours || 0) + 1;
-    if (S.dryHours === 1) addLog(S, '水が底すれすれ。ポンプが空回りしています。すぐ足し水を！魚も危ない。', 'bad');
+    if (S.dryHours === 1) addLog(S, isMain(S) ? 'サンプの水が底すれすれ。ポンプが空回りしています。すぐ足し水を！' : '水が底すれすれ。ポンプが空回りしています。すぐ足し水を！魚も危ない。', 'bad');
     if (S.dryHours > 10) { S.pumpOk = false; addLog(S, 'ポンプが空運転で壊れました。ショップで買い直してください。', 'bad'); }
   } else S.dryHours = 0;
 
@@ -396,6 +400,7 @@ function tick(S) {
   S.waste += eaten * 0.25; S.wPoop += eaten * 0.25; // 残りはフン（固形）として底に。腐ってからアンモニアになる
   if (pump) { const toBed = S.wPoop * 0.006; S.wPoop -= toBed; S.waste -= toBed; S.bedSolids = (S.bedSolids || 0) + toBed; } // ポンプが細かいフンをベッドへ運ぶ（1日に約1.5割。食べ残しの粒は重くて運ばれない）
   if (S.bedSolids > 0) { const m = S.bedSolids * 0.01 * Math.max(0.15, fTb); S.bedSolids -= m; S.tan += m * 48; } // ベッドの中でゆっくり分解
+  sepTick(S, pump, fTb);
   S.k += eaten * 9; S.fe += eaten * (0.25 + 1.1 * (S.foodFeFrac || 0)); // 鉄入りの餌なら鉄が多く出る
 
   // 食べ残しと死骸が腐る
@@ -405,7 +410,7 @@ function tick(S) {
   const decay = dW + dF; S.tan += decay * 48;
   const cdec = S.corpses * 0.02 * Math.max(0.15, fTb);
   S.corpses -= cdec; S.tan += cdec * 28;
-  let o2demand = respO2 + decay * 900 + cdec * 250;
+  let o2demand = respO2 + decay * 900 + cdec * 250 + (S.sepO2 || 0);
   // 1日あたりの窒素の流入（菌がこなすべき量）のならし値
   S.nInAvg = (S.nInAvg || 0) * 0.98 + (eaten * 32 + decay * 48 + cdec * 28) * 24 * 0.02;
 
@@ -785,6 +790,81 @@ function newDay(S) {
   breeding(S);
 }
 
+// ---- 分離層（沈殿槽）：本編だけ。魚タンクの糞と食べ残しが流れ込んで溜まる。週1の排泥で捨てる ----
+// 溜めたままにすると底が嫌気になって腐り、アンモニアと酸素消費が増える（硫化水素はアンモニアと酸欠にまとめて表す）
+const SEP_CAP_G = 600;   // 100Lの沈殿槽に溜められる固形物（乾燥重量g）の目安。超えた分は溢れてベッドへ流れる
+function sepTick(S, pump, fTb) {
+  S.sepO2 = 0;
+  if (!isMain(S) || !S.sep) return;
+  const P = S.sep;
+  if (pump) { // 丸型タンクの中央排水：糞は1時間に15%、食べ残しの粒は8%が分離層へ
+    const dp = (S.wPoop || 0) * 0.15, df = (S.wFood || 0) * 0.08;
+    S.wPoop -= dp; S.wFood -= df; S.waste = Math.max(0, (S.wFood || 0) + (S.wPoop || 0));
+    P.solids += dp + df;
+  }
+  const fRot = Math.max(0.15, fTb);
+  // 溜まりすぎ・放置で嫌気が進む。排泥で戻る
+  const fill = P.solids / SEP_CAP_G, days = (S.t - P.lastDrain) / 24;
+  const press = Math.max(0, fill - 0.3) * 2 + Math.max(0, days - 7) / 7 * Math.min(1, fill / 0.1); // 放置の効きはヘドロが60g以上あるとき
+  P.rot = Math.max(0, Math.min(1, P.rot + (press > 0 ? 0.004 * press * fRot : -0.01)));
+  // 分解：好気なら少しずつ無機化。嫌気が進むと一気にアンモニアが出て酸素も食う
+  const m = P.solids * (0.003 + 0.012 * P.rot) * fRot;
+  P.solids -= m; S.tan += m * 48;
+  S.sepO2 = P.solids * P.rot * 0.0015 * 900;
+  if (P.solids > SEP_CAP_G) { const over = P.solids - SEP_CAP_G; P.solids = SEP_CAP_G; S.bedSolids = (S.bedSolids || 0) + over; } // 溢れた分はベッドへ（目詰まりのもと）
+  if (P.rot > 0.3 && !P.warned) { P.warned = true; addLog(S, '分離層の底が腐り始めた（黒いヘドロ・泡）。排泥をしないとアンモニアが出て酸素も減る。', 'bad'); }
+  if (P.rot < 0.1) P.warned = false;
+}
+function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨てる。水も30Lほど一緒に出る
+  if (!isMain(S) || !S.sep) return '分離層がありません。';
+  const P = S.sep;
+  if (P.solids < 20 && P.rot < 0.1) { P.lastDrain = S.t; return '分離層はまだきれいです（バルブを開けて確かめた）。'; } // 確かめた日も「見た」に数える
+  const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
+  for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
+  S.vol = keep;
+  const out = P.solids * 0.95; P.solids -= out; P.rot = 0; P.lastDrain = S.t; P.warned = false;
+  S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
+  addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
+  return null;
+}
+// ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
+const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, nets: 8000, backup: 10000, house: 150000 };
+const MAIN_FUND = 1000000;
+function startMain(S, o) {
+  o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true }, o || {});
+  if (isMain(S)) return 'もう本編です。';
+  const t = S.t;
+  S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
+  S.money += MAIN_FUND; ledger(S, 'fund', MAIN_FUND); S.stats.fund = (S.stats.fund || 0) + MAIN_FUND;
+  let cost = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
+  if (S.airModel !== 'lp40') cost += MAIN_KIT.blower;
+  if (o.house) cost += MAIN_KIT.house;
+  S.money -= cost; ledger(S, 'equip', -cost);
+  // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
+  const oldVol = S.vol;
+  S.tankL = 500; S.sump = { cap: 200 }; S.cap = 700; S.tank = 'out500';
+  S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
+  const add = S.cap - oldVol; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
+  S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
+  // ベッド 2m²
+  S.bedType = o.bed; S.bedL = 200; S.bedExp = 0; S.slots = 24; S.plants = S.plants.filter(Boolean).slice(0, 24); while (S.plants.length < 24) S.plants.push(null);
+  // 機材
+  Object.assign(S.eq, { pump: true, air: true, heater: true, thermo: true, ato: true, net: true, siphon: S.eq.siphon });
+  S.airModel = 'lp40'; S.airStones = 3; S.heaterSet = o.fish === 'tilapia' ? 26 : 18; S.pumpOk = true;
+  S.outdoor = true; S.house = !!o.house; S.ac = null;
+  // 魚
+  if (!o.keepFish) S.fish = [];
+  S.fish = S.fish.filter(f => !f.dead);
+  const n = o.fish === 'tilapia' ? 30 : 30, price = o.fish === 'tilapia' ? 300 : 36;
+  for (let i = 0; i < n; i++) S.fish.push(mkFish(o.fish === 'tilapia' ? 3 : 5, o.fish));
+  S.money -= n * price; ledger(S, 'life', -n * price);
+  S.inv.feed += 10000; S.money -= 6000; ledger(S, 'supply', -6000); // 餌10kg袋
+  S.inv.dechlor += 50;
+  addLog(S, `庭に500Lの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
+  addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
+  return null;
+}
+
 // ---- プレイヤーの操作 ----
 // 沈む餌：浮かずに底へ。食べ残しはその時間のうちに底の食べ残しになる（浮いた餌の合図が出ない）
 function feedSink(S, g) {
@@ -1150,4 +1230,4 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
