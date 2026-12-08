@@ -312,13 +312,13 @@ function tick(S) {
   // 推移の記録（7日＝168時間）。水温は温度計で常時、pHはpH計があるときだけ常時。試験紙と試薬は測った点だけ（testLog）
   { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); for (const k of ['food', 'wFood', 'wPoop', 'fw', 'air']) { (H[k] ||= []).push(k === 'fw' ? Math.round(fishBiomass(S)) : k === 'air' ? Math.round(roomT(S) * 10) / 10 : Math.round((S[k] || 0) * 100) / 100); if (H[k].length > 168) H[k].shift(); } H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
 
-  const pump = pumpRunning(S), air = airRunning(S), vol = S.vol;
+  const pump = pumpRunning(S), air = airRunning(S), vol = S.vol, pf = pump ? (S.pumpPower || 1) : 0; // ポンプの出力（20〜100%）
   const T = S.T;
 
   // --- 電気代 ---
   let watts = 0;
   if (!S.outage) {
-    if (S.eq.pump && S.pumpOk) watts += 7;
+    if (S.eq.pump && S.pumpOk) watts += 7 * (0.3 + 0.7 * (S.pumpPower || 1));
     if (S.eq.air) watts += airModel(S).w * (0.6 + 0.4 * (S.airPower || 1));
     if (ledActive(S)) watts += 100;
     if (hasFeeder(S)) watts += 0.1;
@@ -408,7 +408,7 @@ function tick(S) {
   }
   S.tan += eaten * 20;              // 食べた餌の窒素のうち、エラから出るアンモニア（mgN）
   S.waste += eaten * 0.25; S.wPoop += eaten * 0.25; // 残りはフン（固形）として底に。腐ってからアンモニアになる
-  if (pump) { const toBed = S.wPoop * 0.006; S.wPoop -= toBed; S.waste -= toBed; S.bedSolids = (S.bedSolids || 0) + toBed; } // ポンプが細かいフンをベッドへ運ぶ（1日に約1.5割。食べ残しの粒は重くて運ばれない）
+  if (pump) { const toBed = S.wPoop * 0.006 * pf; S.wPoop -= toBed; S.waste -= toBed; S.bedSolids = (S.bedSolids || 0) + toBed; } // ポンプが細かいフンをベッドへ運ぶ（1日に約1.5割。食べ残しの粒は重くて運ばれない）
   if (S.bedSolids > 0) { const m = S.bedSolids * 0.01 * Math.max(0.15, fTb); S.bedSolids -= m; S.tan += m * 48; } // ベッドの中でゆっくり分解
   sepTick(S, pump, fTb);
   S.k += eaten * 9; S.fe += eaten * (0.25 + 1.1 * (S.foodFeFrac || 0)); // 鉄入りの餌なら鉄が多く出る
@@ -427,7 +427,7 @@ function tick(S) {
   // --- 硝化菌（アンモニア→亜硝酸→硝酸） ---
   const fpH = Math.max(0.05, Math.min(1, (ph - 5.5) / 1.5));
   const fDO = Math.max(0, Math.min(1, S.DO / 2.5));
-  const capA = S.bedL * 10 * (pump ? 1 : 0.5), capB = capA * 1.2;
+  const capA = S.bedL * 10 * (pump ? 0.5 + 0.5 * pf : 0.5), capB = capA * 1.2;
   const tanC = C.tan(S), no2C = C.no2(S);
   const env = fTb * fpH * fDO;
   let r1 = Math.min(S.tan, S.aob / 24 * tanC / (tanC + 0.6) * env);
@@ -461,7 +461,7 @@ function tick(S) {
   if (S.green > 0.05) { const up = Math.min(S.no3, S.green * 0.4); S.no3 -= up; } // アオコも硝酸を吸う
   o2demand += S.cloud * 6 + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
   // --- 酸素 ---
-  const kla = 0.03 + (pump ? 0.2 : 0) + airKla(S);
+  const kla = 0.03 + (pump ? 0.2 * pf : 0) + airKla(S);
   S.DO = Math.max(0, S.DO + (doSat(S.T) - S.DO) * (1 - Math.exp(-kla * 1.3)) - o2demand / vol); // 強いエアでも行き過ぎないように
 
   // --- 魚の体調 ---
@@ -520,7 +520,7 @@ function tick(S) {
     p.age += 1 / 24;
     const Tc = cropT(S), tf = plantTempF(P, Tc);
     const effMol = Math.min(mol, P.dli / 10 * 1.4);
-    const water = pump ? 1 : 0;
+    const water = pump ? Math.min(1, pf / 0.3) : 0; // 30%を切ると根に届く水が細る
     p.cause = p.cause || {}; for (const k in p.cause) p.cause[k] *= 0.98; // 枯れた原因：古い出来事ほど薄れる（前は乾きだけが薄れず、数時間の停電がずっと最大の原因に残っていた）
     // 水が止まっても、ハイドロコーンが水を抱えているので最初の6時間は傷まない。その先は1時間ごとに弱る
     p.dryH = pump ? 0 : (p.dryH || 0) + 1;
@@ -814,7 +814,7 @@ function sepTick(S, pump, fTb) {
   if (!isMain(S) || !S.sep) return;
   const P = S.sep;
   if (pump) { // 丸型タンクの中央排水：糞は1時間に15%、食べ残しの粒は8%が分離層へ
-    const dp = (S.wPoop || 0) * 0.15, df = (S.wFood || 0) * 0.08;
+    const k = S.pumpPower || 1, dp = (S.wPoop || 0) * 0.15 * k, df = (S.wFood || 0) * 0.08 * k;
     S.wPoop -= dp; S.wFood -= df; S.waste = Math.max(0, (S.wFood || 0) + (S.wPoop || 0));
     P.solids += dp + df;
   }

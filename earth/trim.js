@@ -2,13 +2,13 @@
 // ---- お店：おすすめ廃止・一般名・1行説明・本編/練習で品ぞろえを変える ----
 const SHOP_NM = {
   air: ['エアポンプ 小', 'エア 1.5L/分。水槽1本ぶん'], air7: ['エアポンプ 中', 'エア 3.5L/分。90cmに十分'], lp40: ['エアポンプ 大', 'エア 40L/分。屋外タンク用'],
-  airstone: ['エアストーン', '泡の出口を1つ増やす（最大3）'], heater: ['ヒーター', '水を温める。温度は −＋ で'], circ: ['サーキュレーター', '葉に風を当てて蒸れを防ぐ'],
+  airstone: ['エアストーン', '泡の出口を1つ増やす（最大3）'], heater: ['ヒーター', '水を温める。温度は −＋ で'], pump: ['水中ポンプ', '壊れたら買い直す。出力は −＋ で'], circ: ['サーキュレーター', '葉に風を当てて蒸れを防ぐ'],
   fan: ['冷却ファン', '水面に風を当てて冷やす'], siphon: ['底の掃除ホース', '底のフンを水ごと吸い出す'], timer: ['コンセントタイマー', 'LEDを決まった時間だけ点ける'],
   led: ['植物育成LED', '日照不足を補う'], shell: ['牡蠣殻', '入れておくとpHが下がりにくい'], phmeter: ['デジタルpH計', 'pHをいつでも読める'],
   thermo: ['ガラス水温計', '安い。目盛りを読む'], thermod: ['デジタル水温計', '水温を数字で読む'], scope: ['顕微鏡', '培地の菌をのぞく（想像図）'],
   ato: ['自動給水バルブ', '減った水を自動で足す'], shade: ['遮光シート', '水槽の苔を減らす'], uv: ['UV殺菌灯', 'アオコと白濁を減らす'],
   vallis: ['水草（細い葉）', '魚の隠れ場所になる'], anubias: ['水草（丸い葉）', '魚の隠れ場所になる'], cover: ['流木', '魚の隠れ家になる'],
-  pollinator: ['電動受粉器', 'トマトの実つきを助ける'], pump: ['水中ポンプ', '壊れたら買い直す'],
+  pollinator: ['電動受粉器', 'トマトの実つきを助ける'],
   feed: ['餌 200g', '浮く餌'], feed2: ['餌 2kg', '浮く餌'], feed10k: ['餌 10kg', '浮く餌・業務用'], feedfe: ['鉄入りの餌 500g', '鉄を少し足せる浮く餌'],
   strip: ['試験紙 25枚', 'pH・KH・亜硝酸・硝酸'], nh3: ['アンモニア試薬', '約20回分'], fetest: ['鉄の試薬', '約20回分'],
   k2co3: ['炭酸カリウム', 'pHとKHを上げる'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
@@ -31,7 +31,7 @@ shopPane = function () {
 };
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
-function trimMigrate() { if (!S) return; for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; S.airPower = 1; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 }; }
+function trimMigrate() { if (!S) return; for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 }; }
 // ---- 問題が起きたら時計を止めて待つ（不在でも安全。決めるのは自分） ----
 function holdOn(msg) {
   if (!CARDS.on) { setSpeed(RT); toast(msg); return; }
