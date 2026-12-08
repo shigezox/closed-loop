@@ -7100,7 +7100,7 @@ function zenDraw(time) {
     const bx = Math.round(m(B.x)), by = Math.round(F - 42 - (B.back ? 10 : 0)), ly = by - 50 - (B.back ? 2 : 0), lw = Math.round(m(2.2)), lx = bx + Math.round(m(0.1)), on = bedLedOn(S, B.i);
     A(lx + 6, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); A(lx + lw - 7, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); // 吊りワイヤー
     if (on) { const k0 = 0.07 + 0.22 * ZG.n; // 赤＋青の育成光＝赤紫。夜ほど強く（夜中にびっくりするほど光っているハウスのあれ）
-      for (let j = 1; j < F - ly; j++) { const u = j / (F - ly), sp = Math.round(j * 0.35); A(lx + 2 - sp, ly + j, lw - 4 + sp * 2, 1, `rgba(214,70,255,${k0 * (1 - u * 0.7) * (j < by - ly ? 1 : 0.55)})`); }
+      for (let j = 1; j < F - ly; j++) { const u = j / (F - ly), sp = Math.round(j * 0.35); A(lx + 2 - sp, ly + j, lw - 4 + sp * 2, 1, `rgba(214,70,255,${k0 * (1 - u * 0.7) * (j < by - ly ? 1 : j < by - ly + 13 ? 0.12 : 0.55)})`); } // ベッドの横板の高さはほとんど染めない
       A(lx - 14, F - 3, lw + 28, 3, `rgba(255,90,230,${0.1 + 0.25 * ZG.n})`); // 床に落ちた光
       lights.push([lx, ly + 2, lw, 1, '#ff4fd8', 4]); washes.push([lx + lw / 2, ly + 30]);
       for (let q = 0; q < lw - 2; q += 2) diodes.push([lx + 1 + q, ly + 2, (q >> 1) % 3 === 2 ? '#6f7dff' : '#ff3a5c']); }
@@ -7149,9 +7149,9 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   if (!back) for (const fx of [0.06, 0.5, 0.94]) box(x + w * fx - 1, y + d, 3, F - y - d, ZR.steel, { grad: false });
   box(x, y, w, d, back ? ZR.steel.map((c, i) => ZR.steel[Math.max(0, i - 1)]) : ZR.steel);
   for (let i = 0; i < w - 4; i++) Rc(x + 2 + i, y + 1, 1, 1, ZR.soil[(i * 7 + idx) % 5 < 2 ? 2 : 3]); // 培地の表面
-  Rc(x + 2, y + 2, w - 4, d - 4, back ? ZR.soil[1] : ZR.soil[2]);
+  Rc0(x + 2, y + 2, w - 4, d - 4, back ? ZR.soil[1] : ZR.soil[2]); // 培地の側面（ベッドの横板の中）は光を受けない
   if (lit) { A(x + 2, y + 1, w - 4, 1, `rgba(255,120,240,${lit * 1.2})`); A(x, y, w, 1, `rgba(255,150,245,${lit})`); } // 光を受ける上の面
-  if (!back) for (let i = 0; i < 50; i++) Rc(x + 3 + zenHash(i + idx * 77) * (w - 6), y + 3 + zenHash(i + idx * 77 + 7) * (d - 6), 1, 1, i % 3 ? ZR.soil[3] : ZR.soil[1]);
+  if (!back) for (let i = 0; i < 50; i++) Rc0(x + 3 + zenHash(i + idx * 77) * (w - 6), y + 3 + zenHash(i + idx * 77 + 7) * (d - 6), 1, 1, i % 3 ? ZR.soil[3] : ZR.soil[1]);
   if (!back) box(x + w - 6, y + d, 3, 6, ZR.steel, { grad: false });
   if (!p) return;
   const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35;
@@ -7159,16 +7159,16 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
     const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
-    if (sp === 'lettuce') { // ロメイン：株ごとに形を変える（先細り・寸胴・外葉が開く）。下はすぼまり、中ほどがふくらむ
-      const h = Math.max(2, Math.round((2 + gr * 9) * v)), W0 = 2 + gr * 4.5, kind = zenHash(i * 3 + idx * 7 + 1), top = kind < 0.4 ? 0.7 : kind < 0.75 ? 1.05 : 0.85;
-      for (let j = 0; j < h; j++) { const u = j / Math.max(1, h - 1), prof = (0.6 + 0.45 * Math.sin(Math.PI * u * 0.85)) * (1 - (1 - top) * Math.max(0, (u - 0.55) / 0.45));
-        const ww = Math.max(1, Math.round(W0 * prof) - (j === h - 1 && W0 * prof > 3 ? 1 : 0)), yy = by - 1 - j, xx = Math.round(cx - ww / 2 + (u > 0.5 ? sway * (u - 0.5) * 2 : 0));
-        Rc(xx, yy, ww, 1, Lc(u > 0.75 ? 3 : 2)); if (ww > 2) { Rc(xx, yy, 1, 1, Lc(u > 0.4 ? 4 : 3)); Rc(xx + ww - 1, yy, 1, 1, Lc(1)); }
-        if (ww > 4 && u < 0.7) Rc(Math.round(cx), yy, 1, 1, j % 3 ? Lc(3) : Lc(4)); } // 白っぽい中肋
-      if (gr > 0.35) { const sp2 = Math.round(1 + gr * 2), lh = Math.max(1, Math.round(h * 0.28)); // 外葉：左右に開いて垂れる
-        if (kind > 0.25) for (let k = 0; k < sp2; k++) Rc(Math.round(cx - W0 / 2 - 1 - k), by - 2 - Math.round(lh * (1 - k / sp2)), 2, 1, Lc(k === sp2 - 1 ? 3 : 2));
-        if (kind < 0.85) for (let k = 0; k < sp2; k++) Rc(Math.round(cx + W0 / 2 - 1 + k), by - 2 - Math.round(lh * 0.8 * (1 - k / sp2)), 2, 1, Lc(k === sp2 - 1 ? 2 : 1)); }
-      Rc(cx - W0 / 2, by - 1, W0, 1, Lc(0)); }
+    if (sp === 'lettuce') { // ロメイン：根元の1点から上へ扇状に葉が開く。葉は先ほど幅広。株ごとに開き方が違う
+      const h = Math.max(2, Math.round((2 + gr * 9) * v)), kind = zenHash(i * 3 + idx * 7 + 1), spread = (0.18 + kind * 0.32) * Math.min(1, 0.4 + gr), nL = gr < 0.3 ? 3 : 6;
+      const leaf = (a, len, c0, c1, c2) => { const sx = Math.sin(a), cy0 = Math.cos(a); let px = null;
+        for (let k = 1; k <= len; k++) { const u = k / len, x = cx + sx * k + (u > 0.6 ? sway * (u - 0.6) : 0), y = by - 1 - cy0 * k, w = u < 0.25 ? 1 : u < 0.5 ? 2 : (gr > 0.6 ? 3 : 2);
+          Rc(Math.round(x - w / 2), Math.round(y), w, 1, u > 0.85 ? c2 : c0); if (w > 1) Rc(Math.round(x - w / 2) + (sx < 0 ? 0 : w - 1), Math.round(y), 1, 1, c1); } };
+      for (let k = 1; k < h * 0.9; k++) { const hw = Math.max(0, Math.sin(spread) * k * 0.95 + (k > h * 0.4 ? 0.5 : 0)); Rc(Math.round(cx - hw), by - 1 - k, Math.round(hw * 2) + 1, 1, Lc(1)); } // 葉の重なりの奥（暗い芯）
+      const seq = nL === 3 ? [0, -1, 1] : [0.15, -0.25, 0.45, -0.6, -1, 1];
+      for (const f of seq) { const outer = Math.abs(f) > 0.8, a = f * spread * (outer ? 1.6 : 1), len = Math.round(h * (outer ? 0.55 : 0.85 + 0.15 * (1 - Math.abs(f))));
+        leaf(a, Math.max(1, len), outer ? Lc(2) : Math.abs(f) < 0.3 ? Lc(2) : Lc(3), Math.abs(f) < 0.3 ? Lc(1) : Lc(4), Lc(outer ? 3 : 4)); }
+      Rc(cx - 1, by - 1, 3, 1, Lc(0)); }
     else if (sp === 'basil') { const h = Math.max(2, Math.round((2 + gr * 10) * v)), wd = Math.max(2, Math.round(2 + gr * 5)); Rc(cx, by - h, 1, h, Lc(1));
       for (let j = 0; j < Math.max(1, h / 3); j++) { const yy = by - h + j * 3; Rc(cx - wd / 2 + sway, yy, wd, 2, Lc(2)); Rc(cx - wd / 2 + sway, yy, Math.max(1, wd - 1), 1, Lc(j === 0 ? 4 : 3)); Rc(cx + wd / 2 - 1 + sway, yy + 1, 1, 1, Lc(0)); } }
     else if (sp === 'chard') { const h = Math.max(3, Math.round((3 + gr * 14) * v)), st = i % 3 === 0 ? ZR.gold : ZR.red;
