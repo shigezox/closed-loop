@@ -37,7 +37,7 @@ const DY = n => '¥' + Math.round(n).toLocaleString();
 function doorHtml() {
   const conds = doorConds(S), ready = doorReady(S) || DOOR.skip, sel = DOOR.sel, cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
-  const alive = S.fish.filter(f => !f.dead).length;
+  const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
     <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の500Lタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
     <h2>扉の条件</h2>
@@ -51,15 +51,16 @@ function doorHtml() {
     </div>
     <h2>魚</h2>
     <div class="opts two">
-      ${opt('fish', 'tilapia', 'ティラピア 30匹', '食用。暑さに強く、冬は加温が要る。1匹¥300')}
-      ${opt('fish', 'goldfish', '金魚 30匹', '観賞用。冬に強く安い。売値は小さい。1匹¥36')}
+      ${opt('fish', 'tilapia', 'ティラピア 30匹', '暖かい水が好き。冬は加温。1匹¥300')}
+      ${opt('fish', 'trout', 'ニジマス 30匹', '冷たい水が好き。夏の暑さに弱い。1匹¥150')}
+      ${opt('fish', 'catfish', 'ナマズ 30匹', '丈夫で酸欠に強い。1匹¥200')}
     </div>
     <h2>置き場所</h2>
     <div class="opts two">
       ${opt('house', 'false', '軒下（露地）', '安い。冬の加温代が重い。雨と鳥が来る')}
       ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。日較差が縮み、冬の加温代が半分')}
     </div>
-    ${alive ? `<h2>いまの金魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '500Lに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
+    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '500Lに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
     <div class="box"><div class="sum">
       <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>

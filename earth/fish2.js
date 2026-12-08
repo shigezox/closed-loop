@@ -27,7 +27,7 @@ function drawFish(x, y, len, dir, f, t, tilt = 0, mouth = 0) {
   const env = s => Math.pow(Math.max(0, 0.32 - s) / 0.82, 1.7);                     // 頭は動かず、後ろへ行くほど大きく
   const bend = s => f.dead ? 0 : Math.sin(wp - (0.5 - s) * 2.4) * L * (0.03 + 0.1 * sp01) * env(s); // 体を伝わる波
   const P = (s, yy) => [s * L, bend(s) + yy * L];                                 // 体の座標（s: 前+0.5〜後-0.5）
-  if (f.sp === 'tilapia') drawTilapia(L, P, bend, wag, flap, f, mouth);
+  if (isFood(f)) drawTilapia(L, P, bend, wag, flap, f, mouth);
   else drawGoldfish(L, P, bend, wag, flap, f, mouth);
   if (S.ich && S.ich.on && !f.dead) { ctx.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const q = P(-0.3 + i * 0.07, (i % 2 ? -1 : 1) * 0.08); ctx.beginPath(); ctx.arc(q[0], q[1], 0.9, 0, 7); ctx.fill(); } }
   ctx.restore();

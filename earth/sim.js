@@ -11,10 +11,20 @@ const FISH = {
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
     nh3Tol: 0.45, no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
-    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 20, matureW: 100, breedT: [24, 33] },
+    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 20, matureW: 100, breedT: [24, 33], food: true },
+  // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
+  trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
+    nh3Tol: 0.3, no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
+    sellMinW: 300, sell: w => Math.round(w * 2.2), fryPrice: 30, matureW: 9e9, food: true },
+  catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.3, tOk: [6, 32], tLethal: [1, 36],
+    nh3Tol: 0.5, no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
+    sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
+function isFood(f) { return !!FISH[f.sp || 'goldfish'].food; }
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
+  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬので、夏前に売り切るのが定石。' },
+  catfish: { ph: [6.5, 7.0, 8.0, 8.5], temp: '22〜28℃（2〜34℃）', growth: 'ふつう（暖かいと半年で約400g）', sell: '400g以上・食用 1gあたり約1.1円', breed: '水槽では殖えない', note: '酸欠と汚れに強く、失敗しにくい。売値は中くらい。' },
   tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
@@ -156,9 +166,9 @@ function placeNails(S) {
   S.nails = (S.nails || 0) + 1; S.nailsG = (S.nailsG || 0) + 50; return null;
 }
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
-function feederMax(S) { return S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
+function feederMax(S) { return isMain(S) ? 1000 : S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
 function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
-function feederCap(S) { return S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
+function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
   const alive = S.fish.filter(f => !f.dead);
@@ -182,13 +192,13 @@ function refillFeeder(S, quiet) {
   const frac = takeFeed(S, g); S.feederFe = (S.feederFe || 0) + g * frac; S.feederStock = (S.feederStock || 0) + g; S.feederEmptyLog = false; S.refillG = (S.refillG || 0) + g;
   return null;
 }
-function fishLen(f) { return Math.cbrt(f.w / (f.sp === 'tilapia' ? 0.018 : 0.03)); } // 体重(g)から体長(cm)の目安
+function fishLen(f) { return Math.cbrt(f.w / (isFood(f) ? 0.018 : 0.03)); } // 体重(g)から体長(cm)の目安
 function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 1日に食べられる量（g）。小さい魚ほど体重に対してたくさん食べる
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
-function fcrOf(f) { return f.sp === 'tilapia' ? 1.0 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
+function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 function rationOf(f) {
-  if (f.sp === 'tilapia') { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
+  if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
     return f.w * r;
   }
@@ -300,7 +310,7 @@ function tick(S) {
   const h = hourOf(S);
   if (h === 0 || S.wDay < 0) newDay(S);
   // 推移の記録（7日＝168時間）。水温は温度計で常時、pHはpH計があるときだけ常時。試験紙と試薬は測った点だけ（testLog）
-  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); for (const k of ['food', 'wFood', 'wPoop']) { (H[k] ||= []).push(Math.round((S[k] || 0) * 100) / 100); if (H[k].length > 168) H[k].shift(); } H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
+  { const H = S.hist || (S.hist = { T: [], ph: [] }); H.T.push(tempRead(S)); for (const k of ['food', 'wFood', 'wPoop', 'fw', 'air']) { (H[k] ||= []).push(k === 'fw' ? Math.round(fishBiomass(S)) : k === 'air' ? Math.round(roomT(S) * 10) / 10 : Math.round((S[k] || 0) * 100) / 100); if (H[k].length > 168) H[k].shift(); } H.ph.push(hasPhMeter(S) ? Math.round(pH(S) * 100) / 100 : null); if (H.T.length > 168) { H.T.shift(); H.ph.shift(); } }
 
   const pump = pumpRunning(S), air = airRunning(S), vol = S.vol;
   const T = S.T;
@@ -480,6 +490,7 @@ function tick(S) {
       f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
     f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 ? 0 : 0.12));          // 飢えている間は回復しない
+    if (S.safe) f.hp = Math.max(f.hp, 35);                                   // 留守のあいだは死なない（弱ったところで時計が止まる）
     if (f.hp <= 0) {
       f.dead = true; f.hp = 0; S.stats.deaths++;
       f.deathWhy = fishDeathReason(S, f, sp, nh3, no2, ph);
@@ -584,13 +595,14 @@ function tick(S) {
 
   // 自動給餌器（8時と17時）
   if (hasFeeder(S) && (h === 8 || h === 17)) {
+    if (isMain(S) && S.inv.feed > 0) refillFeeder(S, true); // 本編は餌の在庫から直接出る（補充の手間なし）
     const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {
       const ffrac = S.feederStock > 0 ? Math.min(1, (S.feederFe || 0) / S.feederStock) : 0;
       if (S.feederStock >= g) { S.feederStock -= g; S.feederFe = Math.max(0, (S.feederFe || 0) - g * ffrac); addFood(S, g, ffrac); S.fedToday = (S.fedToday || 0) + g; S.feederEmptyLog = false; S.feederDrop = (S.feederDrop || 0) + g; }
       else {
         if (S.feederStock > 0) { addFood(S, S.feederStock, ffrac); S.fedToday = (S.fedToday || 0) + S.feederStock; S.feederDrop = (S.feederDrop || 0) + S.feederStock; S.feederStock = 0; S.feederFe = 0; }
-        if (!S.feederEmptyLog) { addLog(S, '自動給餌器の餌が空になりました。「給餌器に餌を補充」を。', 'warn'); S.feederEmptyLog = true; }
+        if (!S.feederEmptyLog) { addLog(S, isMain(S) ? '餌の在庫が尽きた。お店で買う。' : '自動給餌器の餌が空になりました。「給餌器に餌を補充」を。', isMain(S) ? 'bad' : 'warn'); S.feederEmptyLog = true; }
       }
     }
   }
@@ -734,7 +746,9 @@ function tomatoFruit(S, p, tf, fK, mol) {
     if (p.ripeAge > 24 * 8) { p.rotted += p.ripe; p.ripe = 0; p.ripeAge = 0; addLog(S, 'トマトが熟れすぎて落ちました。こまめに収穫を。', 'warn'); }
   }
 }
+const PESTS_ON = false; // 虫は一旦なし（2026-12-07）。戻すときは true
 function pests(S, p, i) {
+  if (!PESTS_ON) { p.pest = 0; return; }
   const T = S.T, d = dayOfYear(S);
   const season = (d > 90 && d < 170) || (d > 240 && d < 310) ? 1.6 : 1;
   if (p.pest <= 0) {
@@ -786,6 +800,7 @@ function newDay(S) {
   }
   S.rep = Math.max(0, S.rep - 0.15);
   yearDay(S);
+  bsfTick(S);
   if ((S.fedToday || 0) > 0 && !hasFeeder(S)) S.stats.feedDays = (S.stats.feedDays || 0) + 1; // 自分の手で餌の量を決めた日（扉の条件）
   S.fedYesterday = S.fedToday || 0; S.fedToday = 0;
   breeding(S);
@@ -823,13 +838,29 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
   S.vol = keep;
-  const out = P.solids * 0.95; P.solids -= out; P.rot = 0; P.lastDrain = S.t; P.warned = false;
+  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ P.rot = 0; P.lastDrain = S.t; P.warned = false;
   S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
   addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
   return null;
 }
+// ---- アメリカミズアブ（BSF）：本編に最初から付く。分離層のヘドロと野菜くずを食べて幼虫になり、幼虫は魚の餌になる ----
+// ゲームでは羽化しない（本物は成虫に卵を産ませる場所が要る）。外が15℃を切ると動かない
+function bsfTick(S) { // 毎日1回
+  if (!S.bsf) return;
+  const B = S.bsf, T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
+  const eat = B.food * 0.12 * act; B.food -= eat; B.larvae += eat * 0.15; B.act = act;
+}
+function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3分の1）
+  if (!S.bsf) return 'ミズアブの箱がありません。';
+  if (S.bsf.larvae < 30) return '幼虫はまだ少ない。';
+  const g = S.bsf.larvae; S.bsf.larvae = 0; const dry = g * 0.35;
+  S.inv.feed += dry; S.stats.bsfFeed = (S.stats.bsfFeed || 0) + dry;
+  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん）。`, 'good');
+  return null;
+}
 // ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, nets: 8000, backup: 10000, house: 150000 };
+const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
+const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 0 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1000000;
 // 序章→本編の扉。3つそろったら開く
 const DOOR_FEED_DAYS = 14;
@@ -842,10 +873,10 @@ function doorConds(S) {
 }
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
-  let c = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.nets + MAIN_KIT.backup;
+  let c = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
-  c += 30 * (o.fish === 'tilapia' ? 300 : 36) + 6000;
+  const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += F.n * F.price + 6000;
   return c;
 }
 function startMain(S, o) {
@@ -854,7 +885,8 @@ function startMain(S, o) {
   const t = S.t;
   S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
   S.money += MAIN_FUND; ledger(S, 'fund', MAIN_FUND); S.stats.fund = (S.stats.fund || 0) + MAIN_FUND;
-  let cost = mainKitCost(S, o) - 30 * (o.fish === 'tilapia' ? 300 : 36) - 6000;
+  const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia;
+  let cost = mainKitCost(S, o) - F.n * F.price - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
   // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
   const oldVol = S.vol;
@@ -865,16 +897,18 @@ function startMain(S, o) {
   // ベッド 2m²
   S.bedType = o.bed; S.bedL = 200; S.bedExp = 0; S.slots = 24; S.plants = S.plants.filter(Boolean).slice(0, 24); while (S.plants.length < 24) S.plants.push(null);
   // 機材
-  Object.assign(S.eq, { pump: true, air: true, heater: true, thermo: true, ato: true, net: true, siphon: S.eq.siphon });
-  S.airModel = 'lp40'; S.airStones = 3; S.heaterSet = o.fish === 'tilapia' ? 26 : 18; S.pumpOk = true;
+  Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
+  S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
+  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 0, act: 0 }; S.feederStock = 0;
   S.outdoor = true; S.house = !!o.house; S.ac = null;
   // 魚
-  if (!o.keepFish) { S.fish = []; addLog(S, '金魚はご近所に譲った。', 'info'); }
+  { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }
   S.fish = S.fish.filter(f => !f.dead);
-  const n = o.fish === 'tilapia' ? 30 : 30, price = o.fish === 'tilapia' ? 300 : 36;
-  for (let i = 0; i < n; i++) S.fish.push(mkFish(o.fish === 'tilapia' ? 3 : 5, o.fish));
+  const n = F.n, price = F.price;
+  for (let i = 0; i < n; i++) S.fish.push(mkFish(F.w0 * (0.8 + 0.4 * rnd(S)), o.fish));
+  S.feederG = Math.round(n * F.w0 * 0.04 / 2 * 10) / 10; // 1回の量（1日2回）。最初は体重の4%
   S.money -= n * price; ledger(S, 'life', -n * price);
-  S.inv.feed += 10000; S.money -= 6000; ledger(S, 'supply', -6000); // 餌10kg袋
+  S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
   addLog(S, `庭に500Lの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
   addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
@@ -998,6 +1032,7 @@ function harvest(S, i) {
   const p = S.plants[i]; if (!p) return;
   const P = PLANT[p.sp];
   if (S.eq.wormbin) S.wormFood = (S.wormFood || 0) + (P.type === 'fruit' ? 10 : 35); // 外葉や根はコンポストへ
+  if (S.bsf) S.bsf.food += P.type === 'fruit' ? 10 : 60; // 外葉や根はミズアブの箱へ
   if (P.type === 'head' || P.type === 'cut') {
     if (p.g < (P.type === 'cut' ? 0.9 : 0.6)) return 'まだ小さすぎます。';
     const size = Math.min(1.15, p.g);
@@ -1105,9 +1140,9 @@ function fishPrice(f) {
   const sp = fishSp(f);
   if (f.w >= sp.sellMinW) return sp.sell(f.w);
   if (f.w < 2) return sp.fryPrice;
-  return f.sp === 'tilapia' ? Math.max(20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
+  return isFood(f) ? Math.max(20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
 }
-function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (f.sp === 'tilapia' ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として' : '小魚として（安い）'; }
+function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として' : '小魚として（安い）'; }
 function sellFishById(S, id) {
   const f = S.fish.find(x => x.id === id && !x.dead);
   if (!f) return 'その魚はいません。';
@@ -1115,7 +1150,7 @@ function sellFishById(S, id) {
   const yen = fishPrice(f), sp = fishSp(f);
   S.fish = S.fish.filter(x => x !== f);
   S.money += yen; S.stats.earned += yen; S.stats.fishSold++; ledger(S, 'fish', yen);
-  if (f.sp === 'tilapia' && f.w >= sp.sellMinW) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + 1;
+  if (isFood(f) && f.w >= sp.sellMinW) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + 1;
   addLog(S, `${sp.name}（${f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm）を ¥${yen.toLocaleString()} で売りました。`, 'good');
   return null;
 }
@@ -1126,7 +1161,7 @@ function sellBigFish(S) {
   for (const f of big) { yen += fishSp(f).sell(f.w); cnt[fishSp(f).name] = (cnt[fishSp(f).name] || 0) + 1; }
   S.fish = S.fish.filter(f => !big.includes(f));
   S.money += yen; S.stats.earned += yen; S.stats.fishSold += big.length; ledger(S, 'fish', yen);
-  if (big.some(f => f.sp === 'tilapia')) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + big.filter(f => f.sp === 'tilapia').length;
+  if (big.some(isFood)) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + big.filter(isFood).length;
   addLog(S, `大きくなった魚（${Object.entries(cnt).map(([k, v]) => k + v + '匹').join('・')}）を ¥${yen.toLocaleString()} で売りました。`, 'good');
   return null;
 }
@@ -1177,6 +1212,10 @@ const SHOP = [
   { id: 'predator', cat: '消耗品', name: 'アフィパール（コレマンアブラバチ）', what: 'アブラムシの天敵', price: 5500, predator: 24 * 30, note: '30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。' },
   { id: 'goldfish', cat: '生き物', name: '小赤（金魚）', what: '1匹・約5g', price: 40, fish: 1 },
   { id: 'goldfish5', cat: '生き物', name: '小赤（金魚）5匹', what: '5匹・約5g・オスメス混合', price: 180, fish: 5 },
+  { id: 'feed10k', cat: '消耗品', name: '餌 10kg', what: '浮く餌・業務用', price: 6000, inv: ['feed', 10000] },
+  { id: 'tilapia10', cat: '生き物', name: 'ティラピア稚魚 10匹', what: '約3g', price: 3000, fish: 10, sp: 'tilapia', w0: 3 },
+  { id: 'trout10', cat: '生き物', name: 'ニジマス稚魚 10匹', what: '約5g', price: 1500, fish: 10, sp: 'trout', w0: 5 },
+  { id: 'catfish10', cat: '生き物', name: 'ナマズ稚魚 10匹', what: '約4g', price: 2000, fish: 10, sp: 'catfish', w0: 4 },
   { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ（ヒーター必須）。' },
   { id: 'tilapiaM', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（オスのみ）', what: '5匹・約3g・オスだけ', price: 2500, fish: 5, sp: 'tilapia', sex: 'm', note: '増えない。オスのほうが大きく育つ。養殖ではこちらが普通。' },
   { id: 'bed', cat: '拡張', name: '栽培ベッド増設（ハイドロコーン10L＋トレー）', what: '苗4株分＋バクテリアの住みか', price: 3800, bed: true, note: '90cm水槽には3つまで（最初から1つ付いている）。120cmなら4つまで。' },
@@ -1219,7 +1258,7 @@ function buy(S, id) {
   if (it.shell) S.shell = (S.shell || 0) + it.shell;
   if (it.cover) { S.coverN = coverN(S) + 1; S.eq.cover = true; }
   if (it.plant) plantN(S)[it.plant]++;
-  if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp === 'tilapia' ? mkFish(2.5 + rnd(S), 'tilapia', it.sex) : mkFish(4.5 + rnd(S) * 1.5));
+  if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp && it.sp !== 'goldfish' ? mkFish((it.w0 || 3) * (0.8 + 0.4 * rnd(S)), it.sp, it.sex) : mkFish(4.5 + rnd(S) * 1.5));
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
   if (it.channel) { S.channels[it.channel] = true; S.channel = it.channel; }
@@ -1246,4 +1285,4 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { bsfCollect, bsfTick, isFood, doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };

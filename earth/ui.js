@@ -2,8 +2,9 @@
 const SAVE_KEY = 'aquaponics-koubou-v1';
 let lastLogHead = null;
 const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
-const spOf = b => b.dataset.sp === 'rt' ? RT : +b.dataset.sp;
-let S, speed = 1, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
+const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
+const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : +b.dataset.sp;
+let S, speed = 2 / 15, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
 const $ = id => document.getElementById(id);
@@ -13,11 +14,11 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = speed === RT ? 'rt' : 'ff'; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
-  if (data && typeof data.speed === 'number') speed = data.speed > 0 ? Math.min(6, data.speed) : RT;
+  if (data && typeof data.speed === 'number') speed = data.speed > 0 && data.speed !== RT ? FF : RT;
   if (S.eq.led && S.eq.timer == null && S.ledTimerMig == null) { S.eq.timer = true; S.ledFrom = 6; S.ledTo = 20; S.ledTimerMig = true; } // 旧データ：以前は6〜20時固定だったのでタイマー付き扱い
   if (!S.bonus1) { // 初期資金の見直し（¥5,000→¥15,000）を、遊んでいる途中のデータにも反映
     S.bonus1 = true; S.money += 10000; ledger(S, 'other', 10000); S.inv.nh3test += 5;
@@ -37,13 +38,13 @@ function start(data) {
     if (document.hidden) { requestAnimationFrame(frame); return; }                 // 裏に回ったら描かない（時間も進めない＝実機の電池を使わない）
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     { const t0 = performance.now(); frame.t0 = t0; }
-    if (speed > 0) {
+    if (speed > 0 && !S.hold) {
       acc += dt * speed;
       let n = Math.floor(acc); acc -= n;
       const before = S.log.length ? S.log[0] : null;
       while (n-- > 0) {
         tick(S);
-        if (autoPause && S.log[0] !== before && S.log[0].kind === 'bad') { setSpeed(RT); alertCard('問題が起きたので実時間に戻しました', S.log[0].msg); break; }
+        if (autoPause && S.log[0] !== before && S.log[0].kind === 'bad') { if (typeof holdOn === 'function') holdOn(S.log[0].msg); break; }
       }
     }
     frame.at = (frame.at || now / 1000) + dt * animRate(); draw(frame.at); // 早送り中は動きも少し速く（ぱぱっと）
@@ -73,8 +74,8 @@ function start(data) {
   window.claude?.hot?.snapshot?.(() => ({ S, speed }));
 }
 
-const SPEEDS = [RT, 1, 2, 3, 4, 6]; // 最大 ×6 // 時計をクリックすると順に切り替わる（6段階）
-function speedLabel(v) { return v === RT ? '実時間' : '×' + v; }
+const SPEEDS = [RT, FF]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
+function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : '×' + v; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;
@@ -353,7 +354,7 @@ function recPane() {
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
     <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>
     <button data-a="recview" data-id="xfer"><b>別の端末へ</b><span>引き継ぎコード</span></button>
-    <button data-a="recview" data-id="set"><b>設定</b><span>音 ${SFX.on ? 'オン' : 'オフ'}・自動停止 ${autoPause ? 'する' : 'しない'}</span></button>
+    <button data-a="recview" data-id="set"><b>設定</b><span>音 ${SFX.on ? 'オン' : 'オフ'}・時計を止める ${autoPause ? 'する' : 'しない'}</span></button>
   </div>`;
   if (recView === 'fin') return finPane();
   if (recView === 'log') return logPane();
@@ -363,7 +364,7 @@ function recPane() {
     <div class="row2"><button class="btn" data-a="xcopy">コードをコピー</button><button class="btn" data-a="xload">読み込む</button></div>
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード"></textarea></div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
-    <div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>
+    <div class="set"><label>悪い出来事が起きたら時計を止める</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>
 
     <p class="fine">機材名と価格は2026年時点の参考実勢価格です。数値モデルは実際の窒素循環・遊離アンモニアの式をもとに、ゲーム向けに単純化しています。</p>`;
   return '';
@@ -1028,7 +1029,7 @@ function equip() {
   const ch = Object.keys(CHANNELS).filter(k => S.channels[k]).map(k => `<button class="btn" data-a="channel" data-id="${k}" ${S.channel === k ? 'disabled' : ''}>${CHANNELS[k].name}</button>`).join('');
   rows.push(`<div class="set"><label>売り先（収穫した物はここで売る）</label>${ch}</div>`);
   rows.push(`<div class="set"><label>今月の電気代（31円/kWh）</label><span class="num">${yen(S.stats.elecMonth)}</span></div>`);
-  rows.push(`<div class="set"><label>悪い出来事が起きたら実時間に戻す</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>`);
+  rows.push(`<div class="set"><label>悪い出来事が起きたら時計を止める</label><button class="btn" data-a="autop">${autoPause ? 'する' : 'しない'}</button></div>`);
   rows.push(`<div class="set"><label>これまで：売上 ${yen(S.stats.earned)}・収穫 ${S.stats.harvested}回・電気代 ${yen(S.stats.elec)}・死なせた魚 ${S.stats.deaths}匹</label></div>`);
   rows.push(`<div class="set"><label>テスト用：お金を足す${S.cheated ? `（これまで ${yen(S.cheated)}）` : ''}</label><button class="btn" data-a="cheat">¥100,000 もらう</button></div>`);
   rows.push(confirmKey === 'reset'
@@ -1278,7 +1279,7 @@ function fishMenu(f, q) {
     sceneMenu(`${sp.name} ${f.sex === 'm' ? 'オス' : 'メス'}・${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm・元気${Math.round(f.hp)}`, [
       { a: 'feed1', label: '餌をひとつまみ', sub: `0.2g・在庫${S.inv.feed.toFixed(0)}g`, dis: S.inv.feed < 0.2 },
       { a: 'sellask', id: f.id, label: ask ? `本当に売る（¥${fishPrice(f).toLocaleString()}）` : `この魚を売る ¥${fishPrice(f).toLocaleString()}`, sub: ask ? 'もう一度押すと売ります' : fishPriceLabel(f), dis: f.brood > 0, cls: ask ? 'primary' : '' },
-      { a: 'tip', id: f.sp === 'tilapia' ? 'tilapia' : 'goldfish', label: 'この魚について' },
+      { a: 'tip', id: isFood(f) ? 'tilapia' : 'goldfish', label: 'この魚について' },
     ], q);
   };
   MENU.rebuild = build; build();
@@ -1598,7 +1599,7 @@ function drawTank(time) {
   for (const f of alive) {
     let a = fishAnim[f.id];
     if (!a) a = fishAnim[f.id] = { x: x + 40 + Math.random() * (w - 80), y: top + Math.random() * (bot - top), vx: (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 14), ph: Math.random() * 6, z: 0.72 + Math.random() * 0.28 };
-    const len = Math.max(7, fishLen(f) * (w / tankWidthCm(S)) / (f.sp === 'tilapia' ? 1.15 : 1.35)); // 水槽の幅(px)÷水槽の長さ(cm)＝1cmあたりの画素。体長(cm)をそのまま縮尺
+    const len = Math.max(7, fishLen(f) * (w / tankWidthCm(S)) / (isFood(f) ? 1.15 : 1.35)); // 水槽の幅(px)÷水槽の長さ(cm)＝1cmあたりの画素。体長(cm)をそのまま縮尺
     if (fishAnim[f.id]) fishAnim[f.id].len = len;
     if (!isFinite(a.y) || !isFinite(a.x)) { a.x = x + w / 2; a.y = top + 30; }
     { // 動きの記録：前のフレームからの移動量で泳ぐ速さを出し、尾の振り・向きの切り替え・エラ・背びれをなめらかに
@@ -1665,19 +1666,19 @@ function drawTank(time) {
       a.chasing = false;
       let chaseY = null, boost = 1;
       if (f.sp === 'tilapia' && f.sex === 'm' && f.w >= 100 && sleepLv(S) < 0.5 && ((time * 0.15 + tough * 3) % 1) < 0.3) {
-        const gs = S.fish.filter(g => g.sp !== 'tilapia' && !g.dead && fishAnim[g.id]);
+        const gs = S.fish.filter(g => !isFood(g) && !g.dead && fishAnim[g.id]);
         if (gs.length) { const ga = fishAnim[gs[Math.floor(tough * 97) % gs.length].id]; a.vx = Math.sign(ga.x - a.x || 1) * Math.abs(a.vx); chaseY = ga.y; boost = 3.2; a.chasing = true; }
       }
-      if (f.sp !== 'tilapia') for (const c of chasers) if (Math.abs(c.x - a.x) < 60 && Math.abs(c.y - a.y) < 40) { a.vx = Math.sign(a.x - c.x || 1) * Math.abs(a.vx); boost = 3.5; chaseY = a.y + (a.y > c.y ? 25 : -25); }
+      if (!isFood(f)) for (const c of chasers) if (Math.abs(c.x - a.x) < 60 && Math.abs(c.y - a.y) < 40) { a.vx = Math.sign(a.x - c.x || 1) * Math.abs(a.vx); boost = 3.5; chaseY = a.y + (a.y > c.y ? 25 : -25); }
       // 泳ぎ方のパターン：流す／その場でとどまる／ダッシュ／惰性で滑る。夜はゆっくり低いところで休む
       const sleep = sleepLv(S), night = sleep > 0.3;
-      const yLo = top + len * (f.sp === 'tilapia' ? 0.58 : 0.45), yHi = bot - len * (f.sp === 'tilapia' ? 0.42 : 0.3);
+      const yLo = top + len * (isFood(f) ? 0.58 : 0.45), yHi = bot - len * (isFood(f) ? 0.42 : 0.3);
       if (!a.mode || time > (a.modeUntil || 0)) {
         const r = Math.random();
         a.mode = night ? (r < 0.9 ? 'hover' : 'glide') : r < 0.5 ? 'cruise' : r < 0.74 ? 'hover' : r < 0.9 ? 'dart' : 'glide';
         a.modeUntil = time + (a.mode === 'dart' ? 0.5 + Math.random() * 0.5 : a.mode === 'glide' ? 1.2 + Math.random() * 1.5 : night ? 8 + Math.random() * 12 : 3 + Math.random() * 6);
         if (a.mode === 'dart') { a.dartBoost = 3.5; if (Math.random() < 0.4) a.vx = -a.vx; }
-        if (a.mode === 'hover') a.hy = night ? yHi - Math.random() * (yHi - yLo) * (f.sp === 'tilapia' ? 0.08 : 0.35) : yLo + Math.random() * (yHi - yLo); // 夜：ティラピアは底で、金魚は低いところで休む
+        if (a.mode === 'hover') a.hy = night ? yHi - Math.random() * (yHi - yLo) * (isFood(f) ? 0.08 : 0.35) : yLo + Math.random() * (yHi - yLo); // 夜：ティラピアは底で、金魚は低いところで休む
         // ティラピアは泡で遊ぶ：昼間、エアが出ていれば泡の柱へ行き、泡に乗って浮き上がってはくるっと落ちる
         if (f.sp === 'tilapia' && !night && airRunning(S) && f.hp > 50 && Math.random() < 0.22) {
           const xs = airStoneXs(x, w, airStones(S)); let bx = xs[0]; for (const q of xs) if (Math.abs(q - a.x) < Math.abs(bx - a.x)) bx = q;
@@ -1697,9 +1698,9 @@ function drawTank(time) {
       if (a.mode !== 'come' && a.mode !== 'startle') mult *= 1 - 0.85 * sleep;
       if (a.mode === 'display') { const ra = fishAnim[a.rival]; if (ra) { a.vx = Math.sign(ra.x - a.x || 1) * Math.abs(a.vx); chaseY = ra.y + Math.sin(time * 3 + a.ph) * 3; } }
       // 金魚は群れたがる：近くの金魚と向きをそろえて少し寄る
-      if (f.sp !== 'tilapia' && a.mode === 'cruise' && boost === 1 && sleep < 0.5) {
+      if (!isFood(f) && a.mode === 'cruise' && boost === 1 && sleep < 0.5) {
         let near = null, nd = 160;
-        for (const g of S.fish) { if (g === f || g.dead || g.sp === 'tilapia') continue; const ga = fishAnim[g.id]; if (!ga) continue; const d = Math.hypot(ga.x - a.x, ga.y - a.y); if (d < nd) { nd = d; near = ga; } }
+        for (const g of S.fish) { if (g === f || g.dead || isFood(g)) continue; const ga = fishAnim[g.id]; if (!ga) continue; const d = Math.hypot(ga.x - a.x, ga.y - a.y); if (d < nd) { nd = d; near = ga; } }
         if (near && nd > 30 && Math.random() < 0.03) { a.vx = Math.sign(near.vx || 1) * Math.abs(a.vx); a.schoolY = near.y + (Math.random() - 0.5) * 30; }
       }
       if ((a.turnRate || 7) < 9) mult *= 0.3 + 0.7 * Math.abs(a.face ?? 1); // ゆっくり翻っている間は前に進まない
@@ -1719,12 +1720,12 @@ function drawTank(time) {
           chaseY = a.rideY + Math.sin(time * 9 + a.bph) * 2;
         }
       }
-      if (chaseY != null) { a.y += (Math.max(top + len * (f.sp === 'tilapia' ? 0.58 : 0.45), Math.min(bot - len * (f.sp === 'tilapia' ? 0.42 : 0.3), chaseY)) - a.y) * 0.06; drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time * (boost > 1 ? 2 : 1) + a.ph, a.tilt || 0, 0); continue; }
+      if (chaseY != null) { a.y += (Math.max(top + len * (isFood(f) ? 0.58 : 0.45), Math.min(bot - len * (isFood(f) ? 0.42 : 0.3), chaseY)) - a.y) * 0.06; drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time * (boost > 1 ? 2 : 1) + a.ph, a.tilt || 0, 0); continue; }
       let ty = (a.mode === 'hover' || a.mode === 'come' || a.mode === 'startle') && a.hy != null ? a.hy : a.schoolY != null && a.mode === 'cruise' ? a.schoolY : top + 20 + ((Math.sin(time * 0.3 + a.ph) + 1) / 2) * (bot - top - 30);
       if (a.mode !== 'cruise') a.schoolY = null;
       const pel = hungry && pellets.length ? pickPellet(a, alive.indexOf(f), alive.length, x, w) : null;
       if (pel) { a.vx = Math.sign(pel.x - a.x || 1) * Math.abs(a.vx); ty = pel.y; a.x += a.vx * act / 30; }
-      ty = Math.max(top + len * (f.sp === 'tilapia' ? 0.58 : 0.45), Math.min(ty, pileTop(a.x) - 4 - len * (f.sp === 'tilapia' ? 0.42 : 0.3))); // 大きい魚が底や水面からはみ出さない
+      ty = Math.max(top + len * (isFood(f) ? 0.58 : 0.45), Math.min(ty, pileTop(a.x) - 4 - len * (isFood(f) ? 0.42 : 0.3))); // 大きい魚が底や水面からはみ出さない
       a.y += (ty - a.y) * (pel ? 0.05 : a.mode === 'hover' ? 0.02 : a.mode === 'come' || a.mode === 'startle' ? 0.06 : 0.01) + (a.mode === 'hover' ? Math.sin(time * 1.3 + a.ph) * 0.12 : 0);
       if (pel && Math.abs(pel.x - a.x) < len * 0.6 && Math.abs(pel.y - a.y) < 8) pel.eaten = true;
     }

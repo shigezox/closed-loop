@@ -18,9 +18,21 @@ body.cards .scene { position: static; height: auto; background: none; }
 body.cards #cards { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #0f1416; color: #e6e9ea; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 body.cards .card { flex: none; background: #171d20; border: 1px solid #252d31; border-radius: 14px; padding: 12px 14px; }
 body.cards .card h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; color: #8a969c; font-weight: 700; }
-body.cards .c-date { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
-body.cards .c-date .d { font: 700 22px/1.2 var(--f-num, ui-monospace, monospace); }
-body.cards .c-date .e { font: 600 13px var(--f-num, ui-monospace, monospace); color: #8a969c; text-align: right; }
+body.cards .c-date { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 8px 12px; }
+body.cards .c-date .d { font: 700 15px/1.2 var(--f-num, ui-monospace, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.cards .c-date .e { font: 600 12px var(--f-num, ui-monospace, monospace); color: #8a969c; text-align: right; }
+body.cards .c-date .sp { display: flex; gap: 4px; } body.cards .c-date .sp button { background: #1f272b; border: 1px solid #2c363b; color: #c9d0d3; border-radius: 8px; padding: 4px 10px; font: 700 12px var(--f-num, ui-monospace, monospace); }
+body.cards .c-date .sp button[aria-pressed="true"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; } body.cards .c-date .sp button.hold { background: #4a2a24; border-color: #7a3a2e; color: #ffd9cf; }
+body.cards .c-hold { position: sticky; top: 0; z-index: 15; flex: none; background: #3a2420; border: 1px solid #7a3a2e; color: #ffe3da; border-radius: 10px; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.cards .c-bars .r { display: grid; grid-template-columns: 5.2em 1fr 4.2em; align-items: end; gap: 8px; height: 26px; margin-bottom: 5px; font-size: 12px; }
+body.cards .c-bars .r b { font-weight: 600; color: #aab4b9; align-self: center; } body.cards .c-bars .r span { font: 600 12px var(--f-num, ui-monospace, monospace); text-align: right; align-self: center; }
+body.cards .c-bars .bs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; height: 100%; align-items: end; background: #11171a; border-radius: 4px; padding: 2px 3px; }
+body.cards .c-bars .bs i { display: block; background: #5f9ea0; border-radius: 2px 2px 0 0; } body.cards .c-bars .bs i.bad { background: #ff6b5a; } body.cards .c-bars .bs i.z { height: 0; }
+body.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 52px; font-size: 11px; padding: 4px; }
+body.cards .hvall { width: 100%; margin-top: 8px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }
+body.cards .eq .row { display: grid; grid-template-columns: auto 44px 1fr 44px; align-items: center; gap: 8px; background: #1f272b; border: 1px solid #2c363b; border-radius: 12px; padding: 6px 8px 6px 12px; }
+body.cards .eq .row button { min-height: 40px; padding: 0; justify-content: center; align-items: center; font-size: 20px; border-radius: 10px; background: #11171a; }
+body.cards .eq .row b { white-space: nowrap; } body.cards .eq .row span { color: #9fd3c7; font: 700 12px var(--f-num, ui-monospace, monospace); text-align: center; }
 body.cards .c-date .w { font-size: 13px; color: #8a969c; }
 body.cards .c-date .m { font: 700 16px var(--f-num, ui-monospace, monospace); text-align: right; } body.cards .c-date .m.neg { color: #ff6b5a; }
 body.cards .c-speed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
@@ -34,7 +46,7 @@ body.cards .c-vis .nav { position: absolute; top: 50%; transform: translateY(-50
 body.cards .c-vis .empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #8a969c; font-size: 14px; text-align: center; padding: 20px; }
 body.cards .c-graph { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } body.cards .c-graph svg { display: block; }
 body.cards .c-graph .g { background: #11171a; border-radius: 8px; padding: 4px 6px 2px; }
-body.cards .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.cards .acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 body.cards .acts button, body.cards .eq button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 11px 12px; text-align: left; font-size: 14.5px; font-weight: 700; min-height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 body.cards .acts button small, body.cards .eq button small { font-weight: 500; font-size: 11.5px; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.cards .acts button:disabled { opacity: .4; }
@@ -57,15 +69,12 @@ function cardsBuild() {
   const root = document.createElement('div'); root.id = 'cards';
   root.innerHTML = `
 <section class="card c-date" id="cd-date"></section>
-<section class="card c-speed" id="cd-speed"></section>
+<div class="c-hold" id="cd-hold" hidden></div>
 <section class="card c-vis" id="cd-vis"><div class="osd"><span class="nm"></span><span class="dots"></span></div><button class="nav l" aria-label="前">‹</button><button class="nav r" aria-label="次">›</button><div class="empty" id="cd-visempty" hidden></div></section>
-<section class="card"><h3>7日の推移</h3><div class="c-graph" id="cd-graph"></div></section>
-<section class="card"><h3>やること</h3><div id="cd-todo"></div></section>
-<section class="card"><h3>餌</h3><div class="acts" id="cd-feed"></div></section>
-<section class="card"><h3>測る</h3><div class="acts" id="cd-test"></div></section>
-<section class="card"><h3>入れる</h3><div class="acts" id="cd-add"></div></section>
-<section class="card"><h3>栽培槽</h3><div class="plots" id="cd-plots"></div></section>
-<section class="card"><h3>設備（押すと切り替わる）</h3><div class="eq" id="cd-eq"></div></section>
+<section class="card"><h3>7日の推移（1日の平均）</h3><div class="c-bars" id="cd-graph"></div></section>
+<section class="card"><h3>道具</h3><div class="acts" id="cd-tools"></div></section>
+<section class="card"><h3>栽培槽</h3><div id="cd-plots"></div></section>
+<section class="card"><h3>設備</h3><div class="eq" id="cd-eq"></div></section>
 <section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
@@ -74,10 +83,13 @@ function cardsBuild() {
     vis.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) cardsCam(dx < 0 ? 1 : -1); }, { passive: true }); }
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sp) { setSpeed(spOf(b)); cardsRender(true); return; }
-    if (b.dataset.cd === 'shop') { shopTab = 'all'; return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
+    if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
+    if (b.dataset.hold) { holdOff(); return; }
+    if (b.dataset.step) { const it = eqItems().find(x => x.k === b.dataset.k); if (it && it.step) { it.step(+b.dataset.step); renderAll(true); save(); cardsRender(true); } return; }
+    if (b.dataset.hv) { let n = 0; for (let i = 0; i < S.slots; i++) if (S.plants[i] && plantCanH(i)) { act(() => harvest(S, i)); n++; } toast(n ? `${n}株を収穫した` : '収穫どきの株はない'); cardsRender(true); return; }
+    if (b.dataset.cd === 'shop') { shopTab = '消耗品'; return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
     if (b.dataset.cd === 'rec') { recView = ''; return curSheet === 'rec' ? closeSheets() : openSheet('rec'); }
-    if (b.dataset.tile) { const t = cardsTile(b.dataset.tile); if (!t) return; if (!t.ok) { if (t.shop) { shopTab = 'all'; openSheet('shop'); toast(`${t.label}がありません。お店で買えます。`); } return; } act(() => t.run({ x: TANK_RECT.x + TANK_RECT.w / 2, y: TANK_RECT.y + 20 })); cardsRender(true); return; }
+    if (b.dataset.tile) { const t = cardsTile(b.dataset.tile); if (!t) return; if (!t.ok) { if (t.shop) { shopTab = '消耗品'; openSheet('shop'); toast(`${t.label}がありません。お店で買えます。`); } return; } act(() => t.run({ x: TANK_RECT.x + TANK_RECT.w / 2, y: TANK_RECT.y + 20 })); cardsRender(true); return; }
     if (b.dataset.eq) { const it = eqItems().find(x => x.k === b.dataset.eq); if (it) { it.tap(); renderAll(true); save(); cardsRender(true); } return; }
     if (b.dataset.plot != null) { const i = +b.dataset.plot; if (!S.plants[i]) return openPicker(i); if (plantCanH(i)) { const sp = S.plants[i].sp; act(() => harvest(S, i)); showTip(PLANT[sp] ? sp : 'channel'); } else pullPlant(i); cardsRender(true); return; }
     if (b.dataset.scope === 'on') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } save(); cardsCamTo('scope'); return; }
@@ -121,39 +133,45 @@ function cardsEnable(on) {
 function cardsPut(id, html) { if (CARDS.html[id] === html) return; const el = document.getElementById(id); if (!el) return; CARDS.html[id] = html; el.innerHTML = html; }
 function cardsRender(force) {
   if (!CARDS.on || !S) return; if (force) CARDS.html = {};
-  // 日付：実際の暦＋何日目。右にお金
+  // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
-    const ymd = `${D.getFullYear()}年${D.getMonth() + 1}月${D.getDate()}日`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    cardsPut('cd-date', `<div class="d">${ymd}</div><div class="e">${el}</div><div class="w">${hourOf(S)}時・${wx}・${tempRead(S) != null ? '水温 ' + tempRead(S).toFixed(1) + '℃' : '水温計なし'}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>`); }
-  cardsPut('cd-speed', SPEEDS.map(v => `<button data-sp="${v === RT ? 'rt' : v}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join(''));
-  // グラフ 4本×2段
-  { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length, agoH = i => n - 1 - i;
-    const tl = (S.testLog || []).filter(r => S.t - r.t <= 168), nl = (S.nh3Log || []).filter(r => S.t - r.t <= 168), pt = (log, k) => log.map(r => [S.t - r.t, r[k]]);
-    const hs = k => (Hh[k] || []).map((v, i) => [agoH(i), v]);
-    const g = [
-      spark('水温', hs('T'), [22, 28], [10, 34], v => v + '℃', '℃'),
-      spark('pH', hasPhMeter(S) ? hs('ph') : pt(tl, 'ph'), [6.6, 7.4], [5.5, 8.5], v => v, ''),
-      spark('アンモニア', pt(nl, 'v'), [0, 0.25], [0, 5], v => v + 'mg/L', ''),
-      spark('亜硝酸', pt(tl, 'no2'), [0, 0.5], [0, 10], v => v + 'mg/L', ''),
-      spark('硝酸', pt(tl, 'no3'), [20, 80], [0, 250], v => v + 'mg/L', ''),
-      spark('KH', pt(tl, 'kh'), [3, 6], [0, 20], v => v + '°', ''),
-      spark('浮いた餌', hs('food'), [0, 0.1], [0, 2], v => v + 'g', 'g'),
-      spark('底の食べ残し', hs('wFood'), [0, 0.2], [0, 3], v => v + 'g', 'g'),
+    const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : SPEEDS.map(v => `<button data-sp="${v === RT ? 'rt' : 'ff'}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    cardsPut('cd-date', `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>`); }
+  // 7日の推移：1行1項目、1日1本（その日の平均）。測っていない日は棒なし、危ない日は赤
+  { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;
+    const tl = (S.testLog || []).filter(r => S.t - r.t < 168), nl = (S.nh3Log || []).filter(r => S.t - r.t < 168);
+    const fromH = k => (Hh[k] || []).map((v, i) => [n - 1 - i, v]), fromL = (log, k) => log.map(r => [S.t - r.t, r[k]]);
+    const days = pts => { const a = Array.from({ length: 7 }, () => []); for (const [ago, v] of pts) { if (v == null || isNaN(v)) continue; const d = Math.floor(ago / 24); if (d >= 0 && d < 7) a[6 - d].push(+v); } return a.map(x => x.length ? x.reduce((p, q) => p + q, 0) / x.length : null); };
+    const fw = days(fromH('fw')), fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
+    const rows = [
+      ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
+      ['pH', days(hasPhMeter(S) ? fromH('ph') : fromL(tl, 'ph')), [5.5, 8.5], v => v < 6.2 || v > 8, v => v.toFixed(1)],
+      ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(2)],
+      ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1)],
+      ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + ''],
+      ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
+      ['魚の体重', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
+      [isMain(S) ? '外気温' : '室温', days(fromH('air')), [-5, 38], v => v < 5 || v > 33, v => v.toFixed(0) + '℃'],
     ];
-    cardsPut('cd-graph', g.map(x => `<div class="g">${x}</div>`).join('')); }
-  cardsPut('cd-todo', todoHtml(todoItems()));
-  const tiles = k => drawerTiles(k).map(t => `<button data-tile="${t.id}" class="${t.ok ? '' : 'no'}">${t.label}<small>${t.n}${!t.ok && t.shop ? '・お店へ' : ''}</small></button>`).join('');
-  cardsPut('cd-feed', tiles('feed'));
-  cardsPut('cd-test', tiles('test') + (S.eq.scope ? (S.scopeAt != null ? `<button data-scope="off">顕微鏡をしまう<small>培地の粒をのぞいている</small></button>` : `<button data-scope="on">顕微鏡を置く<small>培地の粒の表面をのぞく</small></button>`) : ''));
-  cardsPut('cd-add', tiles('add'));
-  // 栽培槽：マス目。収穫どきは緑。空きは＋
-  { let h = ''; for (let i = 0; i < S.slots; i++) { const p = S.plants[i]; if (!p) { h += `<button class="empty" data-plot="${i}">＋</button>`; continue; } const P = PLANT[p.sp], can = plantCanH(i), pct = Math.min(100, Math.floor(p.g * 100));
-      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}<small>${can ? (P.type === 'fruit' ? `熟した実 ${p.ripe}個・収穫` : `収穫 約¥${salePrice(S, p)}`) : `生育${pct}%${p.pest > 0.01 ? '・虫' : ''}`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
-    cardsPut('cd-plots', h); }
-  cardsPut('cd-eq', eqItems().filter(it => !['bag', 'worm'].includes(it.k)).map(it => { const s = it.label(); const i = s.indexOf(' '); return `<button data-eq="${it.k}"><b>${i > 0 ? s.slice(0, i) : s}</b><span>${i > 0 ? s.slice(i + 1) : ''}</span></button>`; }).join(''));
+    cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
+      return `<div class="r"><b>${nm}</b><div class="bs">${a.map(v => v == null ? '<i class="z"></i>' : `<i class="${bad(v) ? 'bad' : ''}" style="height:${Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)).toFixed(0)}%"></i>`).join('')}</div><span>${last == null ? '—' : fmt(last)}</span></div>`; }).join('')); }
+  // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
+  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'potash', 'iron', 'starter'];
+    const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
+    let h = all.map(t => `<button data-tile="${t.id}" class="${t.ok ? '' : 'no'}">${t.label}<small>${t.n}${!t.ok && t.shop ? '・お店へ' : ''}</small></button>`).join('');
+    if (S.eq.scope) h += S.scopeAt != null ? `<button data-scope="off">顕微鏡をしまう<small>培地の粒をのぞいている</small></button>` : `<button data-scope="on">顕微鏡を置く<small>培地の粒の表面をのぞく</small></button>`;
+    cardsPut('cd-tools', h); }
+  // 栽培槽：ひと枠のマス目。収穫どきは緑。空きは＋。本編は「収穫どきを全部採る」
+  { let h = '', ready = 0; for (let i = 0; i < S.slots; i++) { const p = S.plants[i]; if (!p) { h += `<button class="empty" data-plot="${i}">＋</button>`; continue; } const P = PLANT[p.sp], can = plantCanH(i), pct = Math.min(100, Math.floor(p.g * 100)); if (can) ready++;
+      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}<small>${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
+    cardsPut('cd-plots', `<div class="plots${S.slots > 12 ? ' p6' : ''}">${h}</div>` + (isMain(S) ? `<button class="hvall" data-hv="1" ${ready ? '' : 'disabled'}>収穫どきを全部採る${ready ? `（${ready}株）` : ''}</button>` : '')); }
+  cardsPut('cd-eq', eqItems().filter(it => !['bag', 'worm', 'robot'].includes(it.k)).map(it => { const s = it.label(); const i = s.indexOf(' '), nm = i > 0 ? s.slice(0, i) : s, v = i > 0 ? s.slice(i + 1) : '';
+    if (it.step) return `<div class="row"><b>${nm}</b><button data-k="${it.k}" data-step="-1">−</button><span>${v}</span><button data-k="${it.k}" data-step="1">＋</button></div>`;
+    return `<button data-eq="${it.k}"><b>${nm}</b><span>${v}</span></button>`; }).join(''));
 }
 // エアコンは eqItems に無い（deco.js の本体クリック）ので、設備カードから同じ順送りで
-{ const _eq = eqItems; eqItems = function () { const L = _eq(); L.push({ k: 'ac', r: [-9999, -9999, 0, 0], label: () => `エアコン ${S.ac && S.ac.on ? S.ac.set + '℃' : '切'}`, tap: () => { const a = acOf(S); if (!a.on) { a.on = true; a.set = 18; } else if (a.set >= 30) a.on = false; else a.set = Math.max(18, a.set) + 1; } }); return L; }; }
+{ const _eq = eqItems; eqItems = function () { const L = _eq(); L.push({ k: 'ac', r: [-9999, -9999, 0, 0], label: () => `エアコン ${S.ac && S.ac.on ? S.ac.set + '℃' : '切'}`, step: d => { const a = acOf(S); if (!a.on) { if (d > 0) { a.on = true; a.set = 18; } return; } if (d < 0 && a.set <= 18) { a.on = false; return; } a.set = Math.max(18, Math.min(30, a.set + d)); }, tap: () => { const a = acOf(S); if (!a.on) { a.on = true; a.set = 18; } else if (a.set >= 30) a.on = false; else a.set = Math.max(18, a.set) + 1; } }); return L; }; }
 setInterval(() => { if (CARDS.on && S) cardsRender(); }, 500);
 addEventListener('resize', () => { const w = cardsWanted(); if (w !== CARDS.on) cardsEnable(w); else if (CARDS.on) fit(); });
 addEventListener('load', () => { if (cardsWanted()) setTimeout(() => cardsEnable(true), 0); });
