@@ -563,6 +563,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   h('水質');
   if (hasPhMeter(S)) g('pH（計器）', [5, 9, [6.6, 7.4], [6.2, 7.8], pH(S)], pH(S).toFixed(1), gaugeCls(pH(S), [6.6, 7.4], [6.2, 7.8]), null, 'pH <small>計器</small>');
   else g('pH', [5, 9, [6.6, 7.4], [6.2, 7.8], t ? t.ph : null], t ? t.ph.toFixed(1) : '？', t ? gaugeCls(t.ph, [6.6, 7.4], [6.2, 7.8]) : '', t && t.t);
+  if (S.eq.dometer) g('酸素', [0, 12, [6, 12], [4, 12], S.DO], S.DO.toFixed(1) + '<small>mg/L</small>', gaugeCls(S.DO, [6, 12], [4, 12]), null, '酸素 <small>計器</small>');
   g('KH（緩衝力）', [0, 16, [3, 10], [1, 15], t ? t.kh : null], t ? t.kh + '°' : '？', t ? gaugeCls(t.kh, [3, 10], [1, 15]) : '', t && t.t);
   g('アンモニア', [0, 2, [0, 0.5], [0, 1], nh ? nh.v : null], nh ? String(nh.v) : '？', nh ? gaugeCls(nh.v, [0, 0.5], [0, 1]) : '', nh && nh.t);
   g('亜硝酸', [0, 2, [0, 0.5], [0, 1], t ? t.no2 : null], t ? String(t.no2) : '？', t ? gaugeCls(t.no2, [0, 0.5], [0, 1]) : '', t && t.t);
@@ -982,7 +983,7 @@ function shop() { return SHOP.map(shopItemHtml).join(''); }
 // 機材と消耗品は用途ごとに見出しを付けて並べる
 const SHOP_GROUPS = [
   ['空気（エアポンプ）', ['air', 'air7', 'lp40', 'airstone']], ['水を回す', ['pump']], ['温度', ['thermo', 'thermod', 'heater', 'fan', 'circ']], ['光', ['led', 'timer', 'shade']],
-  ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
+  ['餌やり', ['feeder', 'pondfeeder']], ['水の管理・測る道具', ['siphon', 'ato', 'uv', 'phmeter', 'dometer', 'phctl', 'scope']], ['水槽の中（隠れ家・水草）', ['cover', 'vallis', 'anubias']],
   ['作物を守る・実らせる', ['net', 'pollinator', 'wormbin']], ['広げる', ['bed', 'tank120', 'outdoor']],
   ['餌', ['feed', 'feed2', 'feedsink', 'feedfe']], ['水を測る', ['strip', 'nh3', 'fetest']], ['pHとKH', ['k2co3', 'shell']], ['鉄', ['fe', 'spray', 'nails']], ['水づくり', ['dechlor', 'starter']], ['虫対策', ['predator']],
 ];
