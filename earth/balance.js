@@ -9,7 +9,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
   const out = await p.evaluate(async (cfg) => {
     holdOn = () => {}; // 自動なので止めない
     const BAD = {}; const _al = addLog; addLog = function (S2, msg, kind) { if (kind === 'bad' || kind === 'warn') { const k = msg.replace(/[0-9.]+/g, '#').slice(0, 44); BAD[k] = (BAD[k] || 0) + 1; } return _al.apply(this, arguments); };
-    S.money = cfg.money0 || 500000; S.fish = []; if (cfg.pol) S.eq.pollinator = true;
+    S.money = cfg.money0 || 500000; S.fish = []; if (cfg.pol) S.eq.pollinator = true; if (cfg.cool) { buy(S, 'wellcool'); S.coolSet = cfg.cool; }
     startMain(S, Object.assign({ fish: 'tilapia', bed: 'media', house: true, tanks: 2, beds: 6, n: 80, keepFish: false }, cfg));
     const yrs = cfg.years || 12, rows = [];
     let no3max = 0, minDO = 99;
@@ -22,6 +22,10 @@ const cfg = JSON.parse(process.argv[2] || '{}');
         if (!S.plants[i]) plant(S, i, (cfg.mix && cfg.mix[i]) || (cropT(S) > 23 ? 'basil' : 'lettuce'));
       }
       if (cfg.tt && d % 10 === 0 && S.plants[0]) { const q = S.plants[0]; rows.push([d, Math.round(q.age), q.g.toFixed(2), q.fruits.length, q.ripe, Math.round(q.hp), cropT(S).toFixed(1), Math.round(q.q)].join(' ')); }
+      // 加温：ニジマスは凍らない程度（4℃）だけ。白点病が出たら（ニジマス以外）28℃に上げて治す
+      if (cfg.fish === 'trout') { S.eq.heater = true; S.heaterSet = 4; }
+      else if (S.ich && S.ich.on) { S.eq.heater = true; S.heaterSet = 28; }
+      else if (S.eq.heater && S.heaterSet === 28) S.heaterSet = MAIN_FISH[cfg.fish || 'tilapia'].heat || 18;
       if (d % 7 === 0) drainSludge(S);
       bsfCollect(S);
       const alive = S.fish.filter(f => !f.dead);

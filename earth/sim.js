@@ -20,10 +20,13 @@ const FISH = {
     nh3Tol: 0.5, no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
     sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
+function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainFish : 'goldfish'; }
+const ICH_COLD = { goldfish: 15, tilapia: 20, catfish: 10, trout: 6 };
+function ichColdT(S) { return ICH_COLD[ichSp(S)] || 15; } // 白点病が出やすい「寒すぎ」の線。ナマズは冬に5℃前後で冬眠のように過ごすので低め、ニジマスは冷水魚
 function isFood(f) { return !!FISH[f.sp || 'goldfish'].food; }
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬので、夏前に売り切るのが定石。' },
+  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬ。ハウスの中は札幌でも夏に25℃を超えるので、井戸水で冷やすか、夏前に売り切る。白点病は加温で治せない。' },
   catfish: { ph: [6.5, 7.0, 8.0, 8.5], temp: '22〜28℃（2〜34℃）', growth: 'ふつう（暖かいと半年で約400g）', sell: '400g以上・食用 1gあたり約1.1円', breed: '水槽では殖えない', note: '酸欠と汚れに強く、失敗しにくい。売値は中くらい。' },
   tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
@@ -64,7 +67,11 @@ function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
 
 // 季節・天気（温帯＝日本型）
 const CLIMATE = {
-  temperate: { name: '温帯（四季あり・水は豊富）', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700 },
+  // 本編の扉で3つから選ぶ（2026-12-08）。平年値（気象庁）から：年平均・1月と8月の差の半分・1日の上下・夏の日差し。
+  // tsuyu: 梅雨の日（年のはじめから数えた日）、typh: 台風の来やすさと時期、snow: 冬の曇りがちな度合い
+  cold: { name: '寒い地方（札幌あたり）', short: '札幌', mean: 9.2, amp: 12.7, daily: 3.8, sunPeak: 1650, tsuyu: null, typh: [0.008, 225, 270], snow: 0.25 },
+  temperate: { name: '東京あたり（四季あり・水は豊富）', short: '東京', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700, tsuyu: [158, 200], typh: [0.025, 213, 280], snow: 0 },
+  warm: { name: '暖かい地方（那覇あたり）', short: '那覇', mean: 23.3, amp: 6.0, daily: 3.0, sunPeak: 1850, tsuyu: [130, 172], typh: [0.05, 170, 290], snow: 0 },
 };
 
 function newGame() {
@@ -230,6 +237,7 @@ function dateOf(S) {
 }
 
 // ---- 環境 ----
+function gwT(S) { return (CLIMATE[S.climate] || CLIMATE.temperate).mean + 1.5; } // 地下水の温度：その土地の年平均気温より少し高く、1年じゅうほぼ一定
 function rnd(S) { // 再現できる乱数（セーブ中に持つ）
   S.seq = (S.seq * 1103515245 + 12345) % 2147483648;
   return S.seq / 2147483648;
@@ -341,13 +349,16 @@ function tick(S) {
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
   if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
-  const fanOn = S.eq.fan && !S.outage && T > S.fanSet;
+  const fanOn = S.eq.fan && !isMain(S) && !S.outage && T > S.fanSet; // 小さな冷却ファンは練習の水槽用（2トンには効かない）
+  // 井戸水の熱交換器（本編）：地下水（その土地の年平均＋1.5℃くらい）を熱交換コイルに通して冷やす。地下水より冷たくはならない
+  S.coolOn = false;
+  if (isMain(S) && S.eq.wellcool && !S.outage && T > (S.coolSet || 16)) { const gw = gwT(S); if (gw < T) dT += (gw - T) * 0.1; watts += 150 * (S.tanks || 1); S.coolOn = true; }
   if (fanOn) { dT -= 0.45; watts += 3; }
   if (circRun(S)) watts += 18;
   watts += acWatts(S);
   if (ledActive(S)) dT += 0.03;
   if (pump) dT += 0.01;
-  S.T = T + dT;
+  S.T = Math.max(0, T + dT); // 0℃より下は氷が張るだけで、水はそれ以上冷えない
   S.fanOn = fanOn;
   const yen = watts / 1000 * ELEC_YEN_PER_KWH;
   S.money -= yen; S.stats.elec += yen; S.stats.elecMonth += yen; ledger(S, 'elec', -yen);
@@ -510,7 +521,10 @@ function tick(S) {
 
   // --- 白点病 ---
   if (S.ich && S.ich.on) {
-    if (S.T >= 27.5) S.ich.cure += 1 / 72;
+    if (ichSp(S) === 'trout') { // 冷水魚は加温で治せない。白点虫は低温で動きが鈍り、魚の免疫で2週間ほどかけて落ちる
+      const sw = S.tHist.length ? Math.max(...S.tHist) - Math.min(...S.tHist) : 0;
+      if (S.T >= 8 && S.T <= 16 && sw < 3) S.ich.cure += 1 / (24 * 14); else S.ich.cure = Math.max(0, S.ich.cure - 1 / 600);
+    } else if (S.T >= 27.5) S.ich.cure += 1 / 72;
     else S.ich.cure = Math.max(0, S.ich.cure - 1 / 300);
     if (S.ich.cure >= 1) { S.ich = null; addLog(S, '白点病が治まりました。', 'good'); }
   }
@@ -784,10 +798,12 @@ function newDay(S) {
   const d = dayOfYear(S), dt = dateOf(S);
   S.wDay = d;
   const r = rnd(S);
-  const rainy = (d > 158 && d < 200) ? 0.55 : 0.25; // 梅雨
+  const CL = CLIMATE[S.climate] || CLIMATE.temperate;
+  const winter = d < 60 || d > 330;
+  const rainy = (CL.tsuyu && d > CL.tsuyu[0] && d < CL.tsuyu[1]) ? 0.55 : 0.25 + (winter ? CL.snow : 0); // 梅雨・雪国の冬の曇り
   S.weather = r < rainy * 0.5 ? 'rain' : r < rainy ? 'cloudy' : (r < rainy + 0.2 ? 'cloudy' : 'sunny');
   S.wNoise = (rnd(S) - 0.5) * 5;
-  if (d > 213 && d < 280 && rnd(S) < 0.025) {
+  if (d > CL.typh[1] && d < CL.typh[2] && rnd(S) < CL.typh[0]) {
     S.weather = 'typhoon'; S.outage = 3 + Math.floor(rnd(S) * 6);
     addLog(S, `台風で停電！ ${S.outage}時間ほどポンプもエアも止まります。`, 'bad');
   }
@@ -795,9 +811,10 @@ function newDay(S) {
   if (!S.ich && S.tHist.length >= 24) {
     const swing = Math.max(...S.tHist) - Math.min(...S.tHist);
     const weak = S.fish.some(f => !f.dead && f.hp < 85);
-    if ((swing > 3.5 || S.T < 15) && S.fish.some(f => !f.dead) && rnd(S) < (weak ? 0.12 : 0.04)) {
+    if ((swing > 3.5 || S.T < ichColdT(S)) && S.fish.some(f => !f.dead) && rnd(S) < (weak ? 0.12 : 0.04)) {
       S.ich = { on: true, cure: 0 };
-      addLog(S, '金魚の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。', 'bad');
+      const nm = FISH[ichSp(S)].name;
+      addLog(S, ichSp(S) === 'trout' ? `${nm}の体に白い点…白点病です。ニジマスは水温を上げて治せない。水温を10〜16℃で揺らさずに保ち、魚の力で治るのを待つ（2週間ほど）。` : `${nm}の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。`, 'bad');
     }
   }
   const mkey = yearOf(S) * 12 + dt.m;
@@ -871,7 +888,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
-const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 0 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
+const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1000000;
 // 序章→本編の扉。3つそろったら開く
 const DOOR_FEED_DAYS = 14;
@@ -892,7 +909,7 @@ function mainKitCost(S, o) {
   return c;
 }
 function startMain(S, o) {
-  o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true }, o || {});
+  o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true, climate: 'temperate' }, o || {});
   if (isMain(S)) return 'もう本編です。';
   const t = S.t;
   S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
@@ -913,7 +930,7 @@ function startMain(S, o) {
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
   S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 0, act: 0 }; S.feederStock = 0;
-  S.outdoor = true; S.house = !!o.house; S.ac = null;
+  S.outdoor = true; S.house = !!o.house; S.ac = null; S.climate = CLIMATE[o.climate] ? o.climate : 'temperate';
   // 魚
   { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }
   S.fish = S.fish.filter(f => !f.dead);
@@ -1218,6 +1235,7 @@ const SHOP = [
   { id: 'anubias', cat: '機材', name: 'アヌビアス・ナナ（1株）', what: '丸い葉の水草', price: 700, plant: 'anubias', note: '流木や石の上に置ける丈夫な水草。飾りだが、魚の隠れ家にも少しなる。' },
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
+  { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。札幌なら約11℃、東京なら約17℃、那覇なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
   { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },

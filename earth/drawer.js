@@ -182,8 +182,9 @@ addEventListener('load', plantHoverBind);
 const EQL = { hover: null, last: null, t: 0 };
 function eqItems() {
   const T = TANK_RECT, L = [];
-  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `ヒーター ${S.heaterSet}℃${S.heaterOn ? '（加熱中）' : ''}`, step: d => { S.heaterSet = Math.max(15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
+  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `ヒーター ${S.heaterSet}℃${S.heaterOn ? '（加熱中）' : ''}`, step: d => { S.heaterSet = Math.max(isMain(S) ? 2 : 15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
   if (S.eq.fan) L.push({ k: 'fan', r: [T.x + T.w - 120, T.y - 6, 38, 30], label: () => `冷却ファン ${S.fanSet}℃で回る${S.fanOn ? '（運転中）' : ''}`, step: d => { S.fanSet = Math.max(18, Math.min(32, S.fanSet + d)); }, tap: () => { S.fanSet = S.fanSet >= 30 ? 22 : S.fanSet + 1; } });
+  if (S.eq.wellcool && isMain(S)) L.push({ k: 'wellcool', r: [-9999, -9999, 0, 0], label: () => `井戸水クーラー ${S.coolSet || 16}℃を超えたら（地下水約${Math.round(gwT(S))}℃）${S.coolOn ? '・運転中' : ''}`, step: d => { S.coolSet = Math.max(8, Math.min(28, (S.coolSet || 16) + d)); }, tap: () => { S.coolSet = (S.coolSet || 16) >= 24 ? 12 : (S.coolSet || 16) + 2; } });
   if (S.eq.led) L.push({ k: 'led', r: [400, 36, 300, 32], label: () => { if (!S.ledOn) return 'LED 切'; const [a, b] = ledWindow(S); return S.eq.timer ? `LED ${a}〜${b}時（1日${ledHoursPerDay(S)}時間）` : 'LED 点灯（タイマー無し・つけっぱなし）'; },
     tap: () => { if (!S.eq.timer) { S.ledOn = !S.ledOn; return; } const P = [[6, 18], [6, 20], [6, 22]]; if (!S.ledOn) { S.ledOn = true; S.ledFrom = 6; S.ledTo = 18; return; }
       const i = P.findIndex(([a, b]) => a === (S.ledFrom ?? 6) && b === (S.ledTo ?? 20)); if (i < 0 || i === P.length - 1) { S.ledOn = false; return; } [S.ledFrom, S.ledTo] = P[i + 1]; } });

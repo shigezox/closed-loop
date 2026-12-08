@@ -676,7 +676,7 @@ function diagnosis() {
   const m = dateOf(S).m, outMean = CLIMATE[S.climate].mean - CLIMATE[S.climate].amp * Math.cos(2 * Math.PI * (dayOfYear(S) + 30 - 22) / 365);
   const tl = alive.some(f => f.sp === 'tilapia');
   const tcls = (tl && S.T < 20) || S.T < 8 || S.T > 30 ? 'bad' : S.T < 15 || S.T > 27 ? 'warn' : 'good';
-  R('水温', tcls, `${tempRead(S) == null ? '（水温計なし）' : tempRead(S).toFixed(1) + '℃'}・1か月後の外の平均 約${outMean.toFixed(0)}℃` + (outMean < 10 && !S.eq.heater ? '（ヒーターが要りそう）' : outMean > 26 && !S.eq.fan ? '（冷却ファンが要りそう）' : ''), 'temp');
+  R('水温', tcls, `${tempRead(S) == null ? '（水温計なし）' : tempRead(S).toFixed(1) + '℃'}・1か月後の外の平均 約${outMean.toFixed(0)}℃` + (outMean < 10 && !S.eq.heater ? '（ヒーターが要りそう）' : outMean > 26 && !S.eq.fan && !isMain(S) ? '（冷却ファンが要りそう）' : isMain(S) && S.mainFish === 'trout' && outMean > 16 && !S.eq.wellcool ? '（このままだとニジマスには暑くなる）' : ''), 'temp');
   // お金：今月の電気代のペース
   const d = dateOf(S).d, elecDay = S.stats.elecMonth / Math.max(1, d - 1 + hourOf(S) / 24);
   R('お金', S.money < 0 ? 'bad' : S.money < 2000 ? 'warn' : 'good', `電気代 1日約${Math.round(elecDay)}円（月${Math.round(elecDay * 30).toLocaleString()}円ペース）・売上累計 ${yen(S.stats.earned)}・評判${Math.floor(S.rep)}`, 'elec');
@@ -808,7 +808,7 @@ function coachInner() {
   if (tila.length && S.T < 17) return T('ティラピアには寒すぎます。', '熱帯の魚なので、16℃を下回ると食べなくなり、12℃を切ると死にます。ヒーターを24℃以上に。');
   if (S.bullies && alive.some(f => f.sp === 'goldfish')) return T('ティラピアのオスが金魚を追い回しています。', '縄張り意識の強いオスに、金魚がヒレをかじられて弱っていきます。ウィローモスで逃げ場を作るか、オスを売るか、金魚を減らしましょう。');
   if (alive.length >= 30 || fishBiomass(S) / S.vol > 8) return T('過密です。', '魚が多すぎて、バクテリアも酸素も追いつかなくなります。大きい魚を売るか、小さい魚を間引きましょう。');
-  if (S.ich && S.ich.on) return T('白点病が出ています。', `ヒーターを28℃に設定すると白点虫が早く離れて治りやすくなります。治療の進み ${Math.round(S.ich.cure * 100)}%`);
+  if (S.ich && S.ich.on) return T('白点病が出ています。', (typeof ichSp === 'function' && ichSp(S) === 'trout' ? 'ニジマスは加温で治せません。水温を10〜16℃で揺らさずに保つと、2週間ほどで治ります。' : 'ヒーターを28℃に設定すると白点虫が早く離れて治りやすくなります。') + `治療の進み ${Math.round(S.ich.cure * 100)}%`);
   if ((S.cloud || 0) > 0.3) return T('水が白く濁っています。', '有機物（食べ残し・フン）に対して、ろ材に住む菌がまだ育っていないと、水中を漂う細菌が一気に増えて白く濁ります。餌を減らせば数日で澄みます。水換えで一時的に薄まりますが、換えすぎると立ち上げが遅れます。');
   if ((S.green || 0) > 0.5) return T('水が緑色です（アオコ）。', '窓の光が水槽に当たり、硝酸を肥料に植物プランクトンが増えています。昼は酸素を出しますが、夜は酸素を使うので明け方に酸欠になりがち。水槽に光を当てない工夫を。');
   if (hasFeeder(S) && (S.feederStock || 0) <= 0.01 && alive.length) return T('自動給餌器が空です。', '「給餌器に餌を補充」を押してください。アルバイトやロボットがいれば、来たときに補充してくれます。');

@@ -1,5 +1,5 @@
 // ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外1トンへ ----
-const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: true, keepFish: true }, skip: false };
+const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: true, keepFish: true, climate: 'temperate' }, skip: false };
 function doorCss() {
   if (document.getElementById('door-css')) return;
   const st = document.createElement('style'); st.id = 'door-css'; st.textContent = `
@@ -49,10 +49,16 @@ function doorHtml() {
       ${opt('bed', 'nft', 'NFT', '塩ビ管に薄く流す。安くて軽い。停電で根がすぐ乾く。' + DY(MAIN_KIT.bed.nft))}
       ${opt('bed', 'dwc', 'DWC', '発泡板に浮かべる。葉物が速い。エアが止まると根腐れ。' + DY(MAIN_KIT.bed.dwc))}
     </div>
+    <h2>土地</h2>
+    <div class="opts">
+      ${opt('climate', 'cold', '寒い地方（札幌あたり）', '夏も水が冷たい。ニジマス向き。冬は長く、加温と光が足りない')}
+      ${opt('climate', 'temperate', '東京あたり', '四季がはっきり。夏は暑く冬は寒い。ナマズが楽')}
+      ${opt('climate', 'warm', '暖かい地方（那覇あたり）', '冬も暖かい。ティラピア向き。夏は葉物が育ちにくく、台風が多い')}
+    </div>
     <h2>魚</h2>
     <div class="opts two">
       ${opt('fish', 'tilapia', 'ティラピア 30匹', '暖かい水が好き。冬は加温。1匹¥300')}
-      ${opt('fish', 'trout', 'ニジマス 30匹', '冷たい水が好き。夏の暑さに弱い。1匹¥150')}
+      ${opt('fish', 'trout', 'ニジマス 30匹', '冷たい水が好き。夏は井戸水で冷やさないと死ぬ。1匹¥150')}
       ${opt('fish', 'catfish', 'ナマズ 30匹', '丈夫で酸欠に強い。1匹¥200')}
     </div>
     <h2>置き場所</h2>
@@ -67,7 +73,7 @@ function doorHtml() {
       <span class="k">開業資金（貯金を崩す）</span><span class="v">+${DY(MAIN_FUND)}</span>
       <span class="k">設備一式・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
       <span class="k tot">始めたときの手元</span><span class="v tot">${DY(left)}</span>
-    </div><div class="fine" style="margin-top:6px">毎月の小遣い ¥${ALLOWANCE.toLocaleString()} は続く。開業資金はリザルトで「投資の元手」として数える。</div></div>
+    </div><div class="fine" style="margin-top:6px">ここから先は小遣いなし。野菜と魚の売上だけで回す。開業資金はリザルトで「投資の元手」として数える。</div></div>
     <div class="btns"><button data-d="close">あとで</button><button data-d="go" class="pri" ${ready ? '' : 'disabled'}>この設備で始める</button></div>
   </div>`;
 }
