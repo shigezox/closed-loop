@@ -27,8 +27,8 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
     // 銘板
     R(x+0.06*s,y+0.24*s,0.3*s,0.32*s,5); R(x+0.06*s,y+0.24*s,0.3*s,2,6); R(x+0.06*s+2,y+0.24*s+3,1,0.3*s,4);
     // 格子：縦の鉄管9本、横の鉄管5段（影付き）
-    for(let k=0;k<=8;k++){ const gx=x-1+k*(w-2)/8; R(gx,y-2,3,h,4); R(gx,y-2,1,h,6); }
-    for(let k=0;k<5;k++){ const gy=y-3+k*(h-6)/4; R(x-3,gy,w+6,3,4); R(x-3,gy,w+6,1,6); }
+    for(let k=0;k<=8;k++){ const gx=x-1+k*(w-2)/8; R(gx,y-2,2,h,4); R(gx,y-2,1,h,5); }
+    for(let k=0;k<5;k++){ const gy=y-3+k*(h-6)/4; R(x-3,gy,w+6,2,4); R(x-3,gy,w+6,1,5); }
     // 上の口（白いキャップ）
     R(x+w*0.45,y-0.07*s,0.2*s,0.06*s,7); R(x+w*0.45,y-0.07*s,0.2*s,1,31);
     // 下の排水バルブ（黒）と赤いハンドル
