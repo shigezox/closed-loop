@@ -1307,7 +1307,8 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
   S.vol = keep;
-  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ P.rot = 0; P.lastDrain = S.t; P.warned = false;
+  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ
+  P.rot = 0; P.lastDrain = S.t; P.warned = false;
   S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
   addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
   return null;
@@ -6827,7 +6828,8 @@ function holdOff() { S.hold = null; save(); const el = document.getElementById('
 let HOLDT = 0;
 function holdShow(msg) {
   const el = document.getElementById('cd-hold'); if (!el) return;
-  el.textContent = '⚠ ' + msg; // 実時間になったことは速さボタンで分かる el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
+  el.textContent = '⚠ ' + msg; // 5秒だけ出す。実時間になったことは速さボタンでも分かる
+  el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }
 // ---- 留守のあいだの巻き戻し：閉じていた時間ぶん進める。魚は弱っても死なない。問題が出たらそこで巻き戻しをやめて実時間に（最大14日） ----

@@ -46,7 +46,8 @@ function holdOff() { S.hold = null; save(); const el = document.getElementById('
 let HOLDT = 0;
 function holdShow(msg) {
   const el = document.getElementById('cd-hold'); if (!el) return;
-  el.textContent = '⚠ ' + msg; // 実時間になったことは速さボタンで分かる el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
+  el.textContent = '⚠ ' + msg; // 5秒だけ出す。実時間になったことは速さボタンでも分かる
+  el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }
 // ---- 留守のあいだの巻き戻し：閉じていた時間ぶん進める。魚は弱っても死なない。問題が出たらそこで巻き戻しをやめて実時間に（最大14日） ----
