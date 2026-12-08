@@ -1206,7 +1206,7 @@ function newDay(S) {
     }
   }
   const mkey = yearOf(S) * 12 + dt.m;
-  if (dt.d === 1 && S.t > 2170 + 24 * 7 && S.lastAllow !== mkey) {   // 始めた月（4/1開始）は払わず、翌月1日から // 毎月の小遣い（月に1回だけ）：家庭用の段階は趣味なので、本業の給料から月3万円を回す
+  if (!isMain(S) && dt.d === 1 && S.t > 2170 + 24 * 7 && S.lastAllow !== mkey) { // 本編は小遣いなし（2026-12-08）   // 始めた月（4/1開始）は払わず、翌月1日から // 毎月の小遣い（月に1回だけ）：家庭用の段階は趣味なので、本業の給料から月3万円を回す
     S.lastAllow = mkey; const al = ALLOWANCE; S.money += al; ledger(S, 'allow', al); S.stats.allowTotal = (S.stats.allowTotal || 0) + al;
     addLog(S, `${dt.m}月の小遣い ¥${al.toLocaleString()} を趣味の口座に入れました。`, 'good');
   }
