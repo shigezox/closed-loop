@@ -334,7 +334,9 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
       for (let k = -1; k <= 1; k++) { const hh = Math.max(1, h + Math.round((zenHash(i * 5 + k + idx * 3) - 0.5) * 2)); Rc(cx + k, by - hh, 1, hh, k ? Lc(1) : Lc(2)); Rc(cx + k, by - hh - 1, 1, 1, Lc(k === 0 ? 4 : 3)); }
       if (gr > 0.5) { Rc(cx - 2, by - h - 1, 1, 1, Lc(3)); Rc(cx + 2, by - h, 1, 1, Lc(2)); } }
     else if (sp === 'tomato') {
-      const h = Math.min(by - 18, Math.round((6 + Math.min(1, gr) * 58) * v)); // 屋根の下まで（つるは梁で折り返す想定） Rc(cx, by - h - 2, 1, h + 2, ZR.wood[3]); Rc(cx + 1, by - h - 2, 1, h + 2, ZR.wood[1]); // 支柱
+      const h = Math.min(by - 18, Math.round((6 + Math.min(1, gr) * 58) * v)); 
+      // 屋根の下まで（つるは梁で折り返す想定）。支柱
+      Rc(cx, by - h - 2, 1, h + 2, ZR.wood[3]); Rc(cx + 1, by - h - 2, 1, h + 2, ZR.wood[1]); // 支柱
       Rc(cx + 2, by - h, 1, h, Lc(1));
       for (let j = 0; j < h / 4; j++) { const right = j % 2, ly = by - h + j * 4, sw = sway * (1 - j / (h / 4)), L = 4 + (j % 3 === 0 ? 1 : 0); // 複葉：支柱から左右交互に張り出し、先が垂れる
         const lx = right ? cx + 2 + sw : cx - L - 1 + sw; Rc(lx, ly, L, 2, Lc(2)); Rc(lx + (right ? 0 : 1), ly, L - 1, 1, Lc(3)); Rc(right ? lx + L - 1 : lx, ly + 2, 1, 1, Lc(1)); Rc(right ? lx + L : lx - 1, ly + 3, 1, 1, Lc(1)); // 垂れた先
