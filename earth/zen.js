@@ -296,6 +296,9 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
     const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
+    if (p.bolted && (sp === 'lettuce' || sp === 'basil' || sp === 'chard') && i % 2 === 0) { // とう立ち：株の真ん中から花茎がひょろっと伸びる（レタスは黄色、バジルは白、チャードは緑の穂）
+      const sh = Math.round(6 + gr * 8 + zenHash(i + idx * 11) * 4), fc = sp === 'lettuce' ? '#e8d24a' : sp === 'basil' ? '#f1ece4' : '#9fb85a';
+      Rc(cx, by - sh - 6, 1, sh, Lc(2)); Rc(cx + 1, by - sh - 6, 1, Math.round(sh / 2), Lc(1)); Rc(cx - 1, by - sh - 7, 1, 1, fc); Rc(cx + 1, by - sh - 8, 1, 1, fc); Rc(cx, by - sh - 9, 1, 1, fc); }
     if (sp === 'lettuce') { // ロメイン：根元の1点から上へ扇状に葉が開く。葉は先ほど幅広。株ごとに開き方が違う
       const h = Math.max(2, Math.round((2 + gr * 9) * v)), kind = zenHash(i * 3 + idx * 7 + 1), spread = (0.18 + kind * 0.32) * Math.min(1, 0.4 + gr), nL = gr < 0.3 ? 3 : 6;
       const leaf = (a, len, c0, c1, c2) => { const sx = Math.sin(a), cy0 = Math.cos(a); let px = null;
