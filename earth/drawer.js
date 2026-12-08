@@ -193,9 +193,8 @@ function eqItems() {
     L.push({ k: 'ledfrom', r: [-9999, -9999, 0, 0], label: () => `　点灯 ${ledWindow(S)[0]}時`, step: d => { S.ledFrom = hs((S.ledFrom ?? 6) + d); }, tap: () => { S.ledFrom = hs((S.ledFrom ?? 6) + 1); } });
     L.push({ k: 'ledto', r: [-9999, -9999, 0, 0], label: () => `　消灯 ${ledWindow(S)[1]}時`, step: d => { S.ledTo = hs((S.ledTo ?? 20) + d); }, tap: () => { S.ledTo = hs((S.ledTo ?? 20) + 1); } }); }
   if (hasFeeder(S)) L.push({ k: 'feeder', r: [FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12], label: () => { const day = S.feederG * 2, st = S.inv.feed + (S.feederStock || 0); return `給餌器 1日${isMain(S) ? Math.round(day) : gStr(day)}g・在庫${st >= 1000 ? (st / 1000).toFixed(1) + 'kg' : Math.round(st) + 'g'}・あと約${day > 0 ? Math.floor(st / day) : '—'}日`; },
-    step: d => { if (isMain(S)) { // 本編は1日の量を1g単位で。多いときは刻みを大きく（30gまで1g・100gまで5g・300gまで10g・その先50g）
-        const D0 = S.feederG * 2, st = v => v < 30 ? 1 : v < 100 ? 5 : v < 300 ? 10 : 50;
-        const D = d > 0 ? Math.floor(D0 / st(D0)) * st(D0) + st(D0) : Math.ceil(D0 / st(D0 - 0.01)) * st(D0 - 0.01) - st(D0 - 0.01); // 刻みの目盛りにそろえてから1段
+    step: d => { if (isMain(S)) { // 本編は1日の量を1g単位で（押しっぱなしで速く回る）。半端な値はまず整数にそろえる
+        const D0 = S.feederG * 2, D = d > 0 ? Math.floor(D0 + 1e-6) + 1 : Math.ceil(D0 - 1e-6) - 1;
         S.feederG = Math.max(1, Math.min(feederMax(S) * 2, D)) / 2; return; }
       const P = [0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300].filter(v => v <= feederMax(S)); let i = P.findIndex(v => v >= S.feederG - 1e-6); if (i < 0) i = P.length - 1; S.feederG = P[Math.max(0, Math.min(P.length - 1, i + d))]; },
     tap: () => { const P = [0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7, 10, 15, 20, 30].filter(v => v <= feederMax(S)); const i = P.findIndex(v => v > S.feederG + 1e-6); S.feederG = i < 0 ? P[0] : P[i]; } });

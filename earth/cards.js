@@ -37,7 +37,7 @@ body.cards .plots.beds { grid-template-columns: repeat(3, 1fr); } body.cards .pl
 body.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 42px; font-size: 11px; padding: 3px 4px; }
 body.cards .hvall { width: 100%; margin-top: 6px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }
 body.cards .eq .row { display: grid; grid-template-columns: auto 34px 1fr 34px; align-items: center; gap: 6px; background: #1f272b; border: 1px solid #2c363b; border-radius: 10px; padding: 3px 5px 3px 10px; font-size: 13px; }
-body.cards .eq .row button { min-height: 30px; padding: 0; justify-content: center; align-items: center; font-size: 17px; border-radius: 8px; background: #11171a; }
+body.cards .eq .row button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; min-height: 30px; padding: 0; justify-content: center; align-items: center; font-size: 17px; border-radius: 8px; background: #11171a; }
 body.cards .eq .row b { white-space: nowrap; } body.cards .eq .row span { color: #9fd3c7; font: 700 11px var(--f-num, ui-monospace, monospace); text-align: center; }
 body.cards .c-date .w { font-size: 13px; color: #8a969c; }
 body.cards .c-date .m { font: 700 16px var(--f-num, ui-monospace, monospace); text-align: right; } body.cards .c-date .m.neg { color: #ff6b5a; }
@@ -93,7 +93,7 @@ function cardsBuild() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
-    if (b.dataset.step) { const it = eqItems().find(x => x.k === b.dataset.k); if (it && it.step) { it.step(+b.dataset.step); renderAll(true); save(); cardsRender(true); } return; }
+    if (b.dataset.step) { if (e.detail === 0) cardsStep(b.dataset.k, +b.dataset.step); return; } // 指・マウスは押した瞬間（pointerdown）で動かす。キーボードだけここ
     if (b.dataset.hv) { let n = 0; for (let i = 0; i < S.slots; i++) if (S.plants[i] && plantCanH(i)) { act(() => harvest(S, i)); n++; } toast(n ? `${n}株を収穫した` : '収穫どきの株はない'); cardsRender(true); return; }
     if (b.dataset.cd === 'shop') { shopTab = '消耗品'; return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
     if (b.dataset.cd === 'rec') { recView = ''; return curSheet === 'rec' ? closeSheets() : openSheet('rec'); }
@@ -105,6 +105,15 @@ function cardsBuild() {
     // やることの「go」ボタンは従来の data-a 経由（ui.js の委譲が拾う）
   });
 }
+// −／＋：押しっぱなしで繰り返し、だんだん速く（0.4秒後から、1秒に8回→最大40回）。保存は離したとき
+function cardsStep(k, d) { const it = eqItems().find(x => x.k === k); if (!it || !it.step) return false; it.step(d); renderAll(true); cardsRender(true); return true; }
+{ let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; save(); };
+  addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#cards button[data-step]'); if (!b) return; e.preventDefault(); stop();
+    const k = b.dataset.k, d = +b.dataset.step; if (!cardsStep(k, d)) return; rep = { t0: performance.now() };
+    const go = () => { if (!rep) return; cardsStep(k, d); const el = (performance.now() - rep.t0) / 1000; rep.t = setTimeout(go, Math.max(25, 125 - el * 40)); };
+    rep.t = setTimeout(go, 400); });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, stop);
+  addEventListener('contextmenu', e => { if (rep) e.preventDefault(); }); }
 // 付箋の道具をタップ用に（ドラッグなし。水槽の真ん中に落としたことにする）
 function cardsTile(id) { for (const k of ['feed', 'test', 'add', 'scope']) { const t = drawerTiles(k).find(t => t.id === id); if (t) return t; } return null; }
 function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} closeMenu(); fit(); }
