@@ -203,7 +203,8 @@ function zenDraw(time) {
     A(x + 2, y + 2, 3, h - 2, 'rgba(255,255,250,0.22)'); A(x + w - 5, y + 2, 3, h - 2, 'rgba(40,50,60,0.16)'); // 左の光、右の影
     Rc(x + 3, wl, w - 6, 1, WR[4]);
     if (S.eq.air && !out) for (let k = 0; k < 7; k++) Rc(x + 8 + zenHash(k + ti) * (w - 16), wl - ((t * 3 + k) % 2 < 1 ? 1 : 0), 1, 1, '#eef4f2');
-    if (S.eq.heater) { if (S.heaterOn && !out) { lights.push([x + w - 9, wl + 3, 2, 20, '#ff5a3a', 3]); } else Rc(x + w - 9, wl + 3, 2, 20, ZR.steel[1]); }
+    // ヒーター：ヒートポンプ併用のときは、補助の電気ヒーターが入ったときだけ赤く光る
+    if (S.eq.heater) { if ((S.eq.heatpump ? S.backupOn : S.heaterOn) && !out) { lights.push([x + w - 9, wl + 3, 2, 20, '#ff5a3a', 3]); } else Rc(x + w - 9, wl + 3, 2, 20, ZR.steel[1]); }
     // 籠：縁は光る、ところどころ錆
     for (let k = 0; k <= 8; k++) { const gx = Math.round(x - 1 + k * (w - 1) / 8); Rc(gx, y - 1, 1, h, ZR.steel[3]); Rc(gx, y - 1, 1, 2, ZR.steel[4]); if (zenHash(k + ti * 20) > 0.6) Rc(gx, y + h * (0.3 + zenHash(k + 1) * 0.5), 1, 2, '#8a5a3a'); }
     for (let k = 0; k < 5; k++) { const gy = Math.round(y - 1 + k * (h - 3) / 4); Rc(x - 1, gy, w + 2, 1, ZR.steel[3]); Rc(x - 1, gy, w + 2, 1, k === 0 ? ZR.steel[4] : ZR.steel[3]); Rc(x - 1, gy + 1, w + 2, 1, ZR.steel[1]); }

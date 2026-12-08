@@ -365,7 +365,12 @@ function tick(S) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
-  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw / heatCOP(S); } // 本編はIBC1台に1kW。ヒートポンプなら同じ熱を3分の1ほどの電気で
+  const hpOwn = isMain(S) && S.eq.heatpump;
+  if (S.heaterOn && !hpOwn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
+  // ヒートポンプとの併用：ふだんはヒートポンプ（外が0℃を切ると出せる熱が減る）。設定より1.2℃下がったら電気ヒーターも補助で入る
+  if (S.heaterOn && hpOwn) { const o = outdoorT(S), q = 1000 * (S.tanks || 1) * Math.max(0.6, Math.min(1, 1 + Math.min(0, o) * 0.027)); dT += q * 3600 / (4186 * vol); watts += q / heatCOP(S); }
+  if (hpOwn && S.heaterOn && T < S.heaterSet - 1.2) S.backupOn = true; else if (!S.heaterOn || !hpOwn || T > S.heaterSet - 0.3) S.backupOn = false;
+  if (S.backupOn) { const hw = 1000 * (S.tanks || 1); dT += hw * 3600 / (4186 * vol); watts += hw; }
   const fanOn = S.eq.fan && !isMain(S) && !S.outage && T > S.fanSet; // 小さな冷却ファンは練習の水槽用（2トンには効かない）
   // 井戸水の熱交換器（本編）：地下水（その土地の年平均＋1.5℃くらい）を熱交換コイルに通して冷やす。地下水より冷たくはならない
   S.coolOn = false;

@@ -773,7 +773,12 @@ function tick(S) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
-  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw / heatCOP(S); } // 本編はIBC1台に1kW。ヒートポンプなら同じ熱を3分の1ほどの電気で
+  const hpOwn = isMain(S) && S.eq.heatpump;
+  if (S.heaterOn && !hpOwn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
+  // ヒートポンプとの併用：ふだんはヒートポンプ（外が0℃を切ると出せる熱が減る）。設定より1.2℃下がったら電気ヒーターも補助で入る
+  if (S.heaterOn && hpOwn) { const o = outdoorT(S), q = 1000 * (S.tanks || 1) * Math.max(0.6, Math.min(1, 1 + Math.min(0, o) * 0.027)); dT += q * 3600 / (4186 * vol); watts += q / heatCOP(S); }
+  if (hpOwn && S.heaterOn && T < S.heaterSet - 1.2) S.backupOn = true; else if (!S.heaterOn || !hpOwn || T > S.heaterSet - 0.3) S.backupOn = false;
+  if (S.backupOn) { const hw = 1000 * (S.tanks || 1); dT += hw * 3600 / (4186 * vol); watts += hw; }
   const fanOn = S.eq.fan && !isMain(S) && !S.outage && T > S.fanSet; // 小さな冷却ファンは練習の水槽用（2トンには効かない）
   // 井戸水の熱交換器（本編）：地下水（その土地の年平均＋1.5℃くらい）を熱交換コイルに通して冷やす。地下水より冷たくはならない
   S.coolOn = false;
@@ -6184,7 +6189,7 @@ addEventListener('load', plantHoverBind);
 const EQL = { hover: null, last: null, t: 0 };
 function eqItems() {
   const T = TANK_RECT, L = [];
-  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `${isMain(S) && S.eq.heatpump ? '加温' : 'ヒーター'} ${S.heaterSet}℃${S.heaterOn ? (isMain(S) && S.eq.heatpump ? `（運転中・効率${heatCOP(S).toFixed(1)}倍）` : '（加熱中）') : ''}`, step: d => { S.heaterSet = Math.max(isMain(S) ? 2 : 15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
+  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `${isMain(S) && S.eq.heatpump ? '加温' : 'ヒーター'} ${S.heaterSet}℃${S.heaterOn ? (isMain(S) && S.eq.heatpump ? `（ヒートポンプ・効率${heatCOP(S).toFixed(1)}倍${S.backupOn ? '＋電気ヒーター' : ''}）` : '（加熱中）') : ''}`, step: d => { S.heaterSet = Math.max(isMain(S) ? 2 : 15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
   if (S.eq.fan) L.push({ k: 'fan', r: [T.x + T.w - 120, T.y - 6, 38, 30], label: () => `冷却ファン ${S.fanSet}℃で回る${S.fanOn ? '（運転中）' : ''}`, step: d => { S.fanSet = Math.max(18, Math.min(32, S.fanSet + d)); }, tap: () => { S.fanSet = S.fanSet >= 30 ? 22 : S.fanSet + 1; } });
   if (S.eq.wellcool && isMain(S)) L.push({ k: 'wellcool', r: [-9999, -9999, 0, 0], label: () => `井戸水クーラー ${S.coolSet || 16}℃を超えたら（地下水約${Math.round(gwT(S))}℃）${S.coolOn ? '・運転中' : ''}`, step: d => { S.coolSet = Math.max(8, Math.min(28, (S.coolSet || 16) + d)); }, tap: () => { S.coolSet = (S.coolSet || 16) >= 24 ? 12 : (S.coolSet || 16) + 2; } });
   if (S.eq.led) L.push({ k: 'led', r: [400, 36, 300, 32], label: () => { if (!S.ledOn) return 'LED 切'; const [a, b] = ledWindow(S); const nb = isMain(S) ? `・${bedLedN(S)}台${BED_LED_W * bedLedN(S)}W` : ''; return (S.eq.timer ? (a === b ? 'LED つけっぱなし（24h）' : `LED ${a}〜${b}時（${ledHoursPerDay(S)}h）`) : 'LED 点灯（タイマー無し・つけっぱなし）') + nb; },
@@ -7090,7 +7095,8 @@ function zenDraw(time) {
     A(x + 2, y + 2, 3, h - 2, 'rgba(255,255,250,0.22)'); A(x + w - 5, y + 2, 3, h - 2, 'rgba(40,50,60,0.16)'); // 左の光、右の影
     Rc(x + 3, wl, w - 6, 1, WR[4]);
     if (S.eq.air && !out) for (let k = 0; k < 7; k++) Rc(x + 8 + zenHash(k + ti) * (w - 16), wl - ((t * 3 + k) % 2 < 1 ? 1 : 0), 1, 1, '#eef4f2');
-    if (S.eq.heater) { if (S.heaterOn && !out) { lights.push([x + w - 9, wl + 3, 2, 20, '#ff5a3a', 3]); } else Rc(x + w - 9, wl + 3, 2, 20, ZR.steel[1]); }
+    // ヒーター：ヒートポンプ併用のときは、補助の電気ヒーターが入ったときだけ赤く光る
+    if (S.eq.heater) { if ((S.eq.heatpump ? S.backupOn : S.heaterOn) && !out) { lights.push([x + w - 9, wl + 3, 2, 20, '#ff5a3a', 3]); } else Rc(x + w - 9, wl + 3, 2, 20, ZR.steel[1]); }
     // 籠：縁は光る、ところどころ錆
     for (let k = 0; k <= 8; k++) { const gx = Math.round(x - 1 + k * (w - 1) / 8); Rc(gx, y - 1, 1, h, ZR.steel[3]); Rc(gx, y - 1, 1, 2, ZR.steel[4]); if (zenHash(k + ti * 20) > 0.6) Rc(gx, y + h * (0.3 + zenHash(k + 1) * 0.5), 1, 2, '#8a5a3a'); }
     for (let k = 0; k < 5; k++) { const gy = Math.round(y - 1 + k * (h - 3) / 4); Rc(x - 1, gy, w + 2, 1, ZR.steel[3]); Rc(x - 1, gy, w + 2, 1, k === 0 ? ZR.steel[4] : ZR.steel[3]); Rc(x - 1, gy + 1, w + 2, 1, ZR.steel[1]); }
