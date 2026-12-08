@@ -15,7 +15,10 @@ const cfg = JSON.parse(process.argv[2] || '{}');
     const yrs = cfg.years || 12, rows = [];
     let no3max = 0, minDO = 99;
     for (let d = 0; d < yrs * 365; d++) {
-      for (let h = 0; h < 24; h++) { tick(S); if (S.DO != null) minDO = Math.min(minDO, S.DO); }
+      const n0 = S.fish.filter(f => !f.dead).length;
+      for (let h = 0; h < 24; h++) { tick(S); if (S.DO != null) minDO = Math.min(minDO, S.DO);
+        if (cfg.dtrace) { (S._ring = S._ring || []).push([d, h, S.fish.filter(f => !f.dead).length, (S.DO || 0).toFixed(1), S.T.toFixed(1), pH(S).toFixed(2), (S.tan / S.vol).toFixed(2), nh3Free(S).toFixed(3), (S.no2 / S.vol).toFixed(2), Math.round(S.aob), Math.round(S.nob), Math.round(S.nInAvg || 0), S.pumpOk ? 'P' : 'p', S.outage ? 'OUT' : '', pumpRunning(S) ? 'run' : 'stop', airRunning(S) ? 'air' : 'noair', S.feederG, Math.round(S.vol)]); if (S._ring.length > 120) S._ring.shift(); } }
+      if (cfg.dtrace && !S._dumped && n0 - S.fish.filter(f => !f.dead).length >= 5) { S._dumped = true; for (const r of S._ring) if (r[1] % 3 === 0) rows.push(r); }
       // 毎朝：収穫と植え替え（涼しい時期はレタス、暑い時期はバジル）
       for (let i = 0; i < S.slots; i++) {
         const q = S.plants[i];

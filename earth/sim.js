@@ -530,6 +530,9 @@ function tick(S) {
     }
   }
   for (const f of S.fish) if (f.dead && !f.counted) { f.counted = true; S.corpses += f.w; }
+  // 鼻上げ：酸素が足りなくなると、死ぬ前に魚が水面で口をぱくぱくさせる（1日に1回まで知らせる）
+  if (alive.length && !S.safe) { const lo = Math.max(...alive.map(f => fishSp(f).doMin));
+    if (S.DO < lo + 0.4 && S.t - (S.doWarnT ?? -99) >= 24) { S.doWarnT = S.t; addLog(S, `魚が水面で口をぱくぱくしている（鼻上げ）。酸素が足りない（${S.DO.toFixed(1)}mg/L）。餌のあとや夜明け前に下がりやすい。餌を減らす・魚を減らす・エアを強くする。`, 'bad'); } }
 
   // --- 白点病 ---
   if (S.ich && S.ich.on) {
