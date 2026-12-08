@@ -254,6 +254,8 @@ function roomRaw(S) { // 窓辺の部屋（エアコンなし）
   return 0.55 * o + 8 + (sunPPFD(S) / 1700) * 2;
 }
 // 保温カーテン：夜だけ閉じる。外が寒いほど効く（2〜6℃）。昼は開くので光は減らない
+// ヒートポンプ（本編）：外の空気から熱を汲んで水を温める。外が寒いほど効率（COP）が落ちる（7℃で3、−10℃で2、20℃で3.8ほど）
+function heatCOP(S) { return isMain(S) && S.eq.heatpump ? Math.max(1.6, Math.min(4, 3 + (outdoorT(S) - 7) * 0.06)) : 1; }
 function curtainShut(S) { return isMain(S) && S.house && S.eq.curtain && sunPPFD(S) < 5; }
 function curtainGain(S, o) { return curtainShut(S) ? Math.max(0, Math.min(6, 2 + (12 - o) * 0.25)) : 0; }
 function acOn(S) { return !!(S.ac && S.ac.on && !S.outage); }
@@ -363,7 +365,7 @@ function tick(S) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
-  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
+  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw / heatCOP(S); } // 本編はIBC1台に1kW。ヒートポンプなら同じ熱を3分の1ほどの電気で
   const fanOn = S.eq.fan && !isMain(S) && !S.outage && T > S.fanSet; // 小さな冷却ファンは練習の水槽用（2トンには効かない）
   // 井戸水の熱交換器（本編）：地下水（その土地の年平均＋1.5℃くらい）を熱交換コイルに通して冷やす。地下水より冷たくはならない
   S.coolOn = false;
@@ -1264,6 +1266,7 @@ const SHOP = [
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'bedled', cat: '機材', name: '植物育成LED（ベッド1台用・150W）', what: 'ベッド1台の補光', price: 25000, bedled: true, note: 'ベッドの上に吊るす。冬の弱い日差しを補う（約150µmol）。当たるのは付けたベッドだけ。1日12時間で電気代は月¥1,700ほど。タイマーで点ける時間を決める。' },
+  { id: 'heatpump', cat: '機材', name: 'ヒートポンプ式の加温機（熱交換器つき）', what: '水を温める電気が3分の1ほどに', price: 480000, eq: 'heatpump', note: 'ヒーターと同じ熱を、外の空気から汲んで少ない電気で作る。外が寒いほど効率が落ちる（7℃で3倍、−10℃で2倍）。' },
   { id: 'curtain', cat: '機材', name: '保温カーテン（内張り・自動開閉）', what: '夜だけ閉じて熱を逃がさない', price: 80000, eq: 'curtain', note: '夜のハウスが2〜6℃暖かくなり、水も冷めにくい（外が寒いほど効く）。昼は開くので光は減らない。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },

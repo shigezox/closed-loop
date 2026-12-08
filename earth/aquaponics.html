@@ -662,6 +662,8 @@ function roomRaw(S) { // 窓辺の部屋（エアコンなし）
   return 0.55 * o + 8 + (sunPPFD(S) / 1700) * 2;
 }
 // 保温カーテン：夜だけ閉じる。外が寒いほど効く（2〜6℃）。昼は開くので光は減らない
+// ヒートポンプ（本編）：外の空気から熱を汲んで水を温める。外が寒いほど効率（COP）が落ちる（7℃で3、−10℃で2、20℃で3.8ほど）
+function heatCOP(S) { return isMain(S) && S.eq.heatpump ? Math.max(1.6, Math.min(4, 3 + (outdoorT(S) - 7) * 0.06)) : 1; }
 function curtainShut(S) { return isMain(S) && S.house && S.eq.curtain && sunPPFD(S) < 5; }
 function curtainGain(S, o) { return curtainShut(S) ? Math.max(0, Math.min(6, 2 + (12 - o) * 0.25)) : 0; }
 function acOn(S) { return !!(S.ac && S.ac.on && !S.outage); }
@@ -771,7 +773,7 @@ function tick(S) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
-  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
+  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw / heatCOP(S); } // 本編はIBC1台に1kW。ヒートポンプなら同じ熱を3分の1ほどの電気で
   const fanOn = S.eq.fan && !isMain(S) && !S.outage && T > S.fanSet; // 小さな冷却ファンは練習の水槽用（2トンには効かない）
   // 井戸水の熱交換器（本編）：地下水（その土地の年平均＋1.5℃くらい）を熱交換コイルに通して冷やす。地下水より冷たくはならない
   S.coolOn = false;
@@ -1672,6 +1674,7 @@ const SHOP = [
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'bedled', cat: '機材', name: '植物育成LED（ベッド1台用・150W）', what: 'ベッド1台の補光', price: 25000, bedled: true, note: 'ベッドの上に吊るす。冬の弱い日差しを補う（約150µmol）。当たるのは付けたベッドだけ。1日12時間で電気代は月¥1,700ほど。タイマーで点ける時間を決める。' },
+  { id: 'heatpump', cat: '機材', name: 'ヒートポンプ式の加温機（熱交換器つき）', what: '水を温める電気が3分の1ほどに', price: 480000, eq: 'heatpump', note: 'ヒーターと同じ熱を、外の空気から汲んで少ない電気で作る。外が寒いほど効率が落ちる（7℃で3倍、−10℃で2倍）。' },
   { id: 'curtain', cat: '機材', name: '保温カーテン（内張り・自動開閉）', what: '夜だけ閉じて熱を逃がさない', price: 80000, eq: 'curtain', note: '夜のハウスが2〜6℃暖かくなり、水も冷めにくい（外が寒いほど効く）。昼は開くので光は減らない。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
@@ -6181,7 +6184,7 @@ addEventListener('load', plantHoverBind);
 const EQL = { hover: null, last: null, t: 0 };
 function eqItems() {
   const T = TANK_RECT, L = [];
-  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `ヒーター ${S.heaterSet}℃${S.heaterOn ? '（加熱中）' : ''}`, step: d => { S.heaterSet = Math.max(isMain(S) ? 2 : 15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
+  if (S.eq.heater) L.push({ k: 'heater', r: [T.x + 8, T.y + 14, 24, T.h * 0.7], label: () => `${isMain(S) && S.eq.heatpump ? '加温' : 'ヒーター'} ${S.heaterSet}℃${S.heaterOn ? (isMain(S) && S.eq.heatpump ? `（運転中・効率${heatCOP(S).toFixed(1)}倍）` : '（加熱中）') : ''}`, step: d => { S.heaterSet = Math.max(isMain(S) ? 2 : 15, Math.min(32, S.heaterSet + d)); }, tap: () => { S.heaterSet = S.heaterSet >= 30 ? 18 : S.heaterSet + 1; } });
   if (S.eq.fan) L.push({ k: 'fan', r: [T.x + T.w - 120, T.y - 6, 38, 30], label: () => `冷却ファン ${S.fanSet}℃で回る${S.fanOn ? '（運転中）' : ''}`, step: d => { S.fanSet = Math.max(18, Math.min(32, S.fanSet + d)); }, tap: () => { S.fanSet = S.fanSet >= 30 ? 22 : S.fanSet + 1; } });
   if (S.eq.wellcool && isMain(S)) L.push({ k: 'wellcool', r: [-9999, -9999, 0, 0], label: () => `井戸水クーラー ${S.coolSet || 16}℃を超えたら（地下水約${Math.round(gwT(S))}℃）${S.coolOn ? '・運転中' : ''}`, step: d => { S.coolSet = Math.max(8, Math.min(28, (S.coolSet || 16) + d)); }, tap: () => { S.coolSet = (S.coolSet || 16) >= 24 ? 12 : (S.coolSet || 16) + 2; } });
   if (S.eq.led) L.push({ k: 'led', r: [400, 36, 300, 32], label: () => { if (!S.ledOn) return 'LED 切'; const [a, b] = ledWindow(S); const nb = isMain(S) ? `・${bedLedN(S)}台${BED_LED_W * bedLedN(S)}W` : ''; return (S.eq.timer ? (a === b ? 'LED つけっぱなし（24h）' : `LED ${a}〜${b}時（${ledHoursPerDay(S)}h）`) : 'LED 点灯（タイマー無し・つけっぱなし）') + nb; },
@@ -6781,7 +6784,7 @@ const SHOP_NM = {
   ato: ['自動給水バルブ', '減った水を自動で足す'], shade: ['遮光シート', '水槽の苔を減らす'], uv: ['UV殺菌灯', 'アオコと白濁を減らす'],
   vallis: ['水草（細い葉）', '魚の隠れ場所になる'], anubias: ['水草（丸い葉）', '魚の隠れ場所になる'], cover: ['流木', '魚の隠れ家になる'],
   pollinator: ['電動受粉器', 'トマトの実つきを助ける'],
-  wellcool: ['井戸水クーラー', '地下水で冷やす。冷たさは土地しだい'], curtain: ['保温カーテン', '夜だけ閉じて暖房代を減らす'],
+  wellcool: ['井戸水クーラー', '地下水で冷やす。冷たさは土地しだい'], curtain: ['保温カーテン', '夜だけ閉じて暖房代を減らす'], heatpump: ['ヒートポンプ加温機', '水を温める電気が3分の1ほどに'],
   bedled: ['育成LED（ベッド1台）', '150W。冬の光を補う。付けたベッドだけ'],
   feed: ['餌 200g', '浮く餌'], feed2: ['餌 2kg', '浮く餌'], feed10k: ['餌 10kg', '浮く餌・業務用'], feedfe: ['鉄入りの餌 500g', '鉄を少し足せる浮く餌'],
   strip: ['試験紙 25枚', 'pH・KH・亜硝酸・硝酸'], nh3: ['アンモニア試薬', '約20回分'], fetest: ['鉄の試薬', '約20回分'],
@@ -6793,7 +6796,7 @@ const SHOP_NM = {
 };
 const SHOP_OFF = new Set(['feedsink', 'phctl', 'helper', 'robot', 'market', 'restaurant', 'net', 'predator', 'wormbin', 'outdoor', 'feeder', 'pondfeeder']);
 const SHOP_MAIN_OFF = new Set(['lime', 'shell', 'k2co3', 'thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed', 'fan', 'led']);
-const SHOP_PRO_OFF = new Set(['limebig', 'shellbig', 'k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40', 'wellcool', 'curtain', 'bedled']);
+const SHOP_PRO_OFF = new Set(['limebig', 'shellbig', 'k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40', 'wellcool', 'curtain', 'heatpump', 'bedled']);
 function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) return false; return isMain(S) ? !SHOP_MAIN_OFF.has(it.id) : !SHOP_PRO_OFF.has(it.id); }
 SHOP_TABS.length = 0; SHOP_TABS.push(['消耗品', '餌と消耗品'], ['機材', '機材'], ['生き物', '魚']);
 { const _h = shopItemHtml; shopItemHtml = function (it) { const n = SHOP_NM[it.id]; if (!n) return _h(it); return _h({ ...it, what: n[0], name: n[1], fish: false, note: '', needRep: 0 }); }; }
@@ -7131,6 +7134,10 @@ function zenDraw(time) {
     Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
     box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
     box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  // ヒートポンプの室外機：分離層とベッドの間の床。運転中はファンが回り、緑の灯
+  if (S.eq.heatpump) { const x = Math.round(m(L.sep) + m(0.6)) + 1, y = F - 11; box(x, y, 12, 11, ZR.steel); Rc(x + 2, y + 2, 7, 7, ZR.steel[0]);
+    const on = S.heaterOn && !out, ang = on ? t * 9 : 0.3; for (let k = 0; k < 3; k++) { const a = ang + k * 2.1; Rc(x + 5 + Math.round(Math.cos(a) * 2), y + 5 + Math.round(Math.sin(a) * 2), 1, 1, ZR.steel[3]); } Rc(x + 5, y + 5, 1, 1, ZR.steel[4]);
+    if (on) lights.push([x + 10, y + 2, 1, 1, '#8cf06a', 1]); else Rc(x + 10, y + 2, 1, 1, ZR.steel[1]); pipe(x + 6, y - 6, 1, 6); }
   // 保温カーテン：夜は屋根の下に銀色の幕を張る（骨の間でたるむ）。昼は肩にたたんで寄せてある
   if (S.eq.curtain && S.house) { if (curtainShut(S)) { for (let x = 0; x < Wd; x++) { const u = (x % 20) / 20, sag = Math.round(Math.sin(u * Math.PI) * 2); A(x, 15 + sag, 1, 1, 'rgba(196,204,214,0.55)'); A(x, 16 + sag, 1, 1, 'rgba(150,160,175,0.35)'); }
       A(0, 17, 3, F - 17, 'rgba(190,198,210,0.25)'); A(Wd - 3, 17, 3, F - 17, 'rgba(190,198,210,0.25)'); A(0, 17, Wd, F - 17, 'rgba(170,180,200,0.05)'); }

@@ -247,6 +247,10 @@ function zenDraw(time) {
     Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
     box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
     box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  // ヒートポンプの室外機：分離層とベッドの間の床。運転中はファンが回り、緑の灯
+  if (S.eq.heatpump) { const x = Math.round(m(L.sep) + m(0.6)) + 1, y = F - 11; box(x, y, 12, 11, ZR.steel); Rc(x + 2, y + 2, 7, 7, ZR.steel[0]);
+    const on = S.heaterOn && !out, ang = on ? t * 9 : 0.3; for (let k = 0; k < 3; k++) { const a = ang + k * 2.1; Rc(x + 5 + Math.round(Math.cos(a) * 2), y + 5 + Math.round(Math.sin(a) * 2), 1, 1, ZR.steel[3]); } Rc(x + 5, y + 5, 1, 1, ZR.steel[4]);
+    if (on) lights.push([x + 10, y + 2, 1, 1, '#8cf06a', 1]); else Rc(x + 10, y + 2, 1, 1, ZR.steel[1]); pipe(x + 6, y - 6, 1, 6); }
   // 保温カーテン：夜は屋根の下に銀色の幕を張る（骨の間でたるむ）。昼は肩にたたんで寄せてある
   if (S.eq.curtain && S.house) { if (curtainShut(S)) { for (let x = 0; x < Wd; x++) { const u = (x % 20) / 20, sag = Math.round(Math.sin(u * Math.PI) * 2); A(x, 15 + sag, 1, 1, 'rgba(196,204,214,0.55)'); A(x, 16 + sag, 1, 1, 'rgba(150,160,175,0.35)'); }
       A(0, 17, 3, F - 17, 'rgba(190,198,210,0.25)'); A(Wd - 3, 17, 3, F - 17, 'rgba(190,198,210,0.25)'); A(0, 17, Wd, F - 17, 'rgba(170,180,200,0.05)'); }
