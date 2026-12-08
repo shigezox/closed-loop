@@ -23,7 +23,7 @@ function drawerTiles(k) {
   if (k === 'test') {
     T.push({ id: 'strip', ico: 'strip', label: '試験紙', n: `pH・KH・亜硝酸・硝酸・残り${inv.strip}枚`, ok: inv.strip > 0, shop: 'strip', target: 'water', run: () => { SFX.pip(); return testStrip(S) || '試験紙で測りました'; } });
     T.push({ id: 'nh3', ico: 'reagent', label: 'アンモニア試薬', n: `残り${inv.nh3test}回`, ok: inv.nh3test > 0, shop: 'nh3', target: 'water', run: () => { SFX.pip(); return testNH3(S) || 'アンモニアを測りました'; } });
-    if (inv.fetest > 0 || S.feTest) T.push({ id: 'fetest', ico: 'fetest', label: '鉄の試薬', n: `残り${inv.fetest || 0}回`, ok: inv.fetest > 0, shop: 'fetest', target: 'water', run: () => { SFX.pip(); return testFe(S) || '鉄を測りました'; } });
+    if (inv.fetest > 0 || S.feTest) T.push({ id: 'fetest', ico: 'fetest', label: '鉄の試薬', n: `残り${inv.fetest || 0}回`, ok: inv.fetest > 0, shop: 'fetest', target: 'water', run: () => { SFX.pip(); return testFe(S) || `鉄 ${S.feTest.v}mg/L（目安0.5〜2）`; } });
   }
   if (k === 'add') {
     T.push({ id: 'top', ico: 'tap', label: '足し水', n: `${Math.max(0, S.cap - S.vol).toFixed(1)}L 減っている`, ok: S.cap - S.vol >= 0.3, target: 'water', run: () => { SFX.pour(); return topOff(S) || '足し水しました'; } });

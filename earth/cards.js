@@ -183,6 +183,7 @@ function cardsRender(force) {
       ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + ''],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
       ['魚の体重', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
+      ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
       [isMain(S) ? '外気温' : '室温', days(fromH('air')), [-5, 38], v => v < 5 || v > 33, v => v.toFixed(0) + '℃'],
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
