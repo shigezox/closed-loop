@@ -27,14 +27,14 @@ const cfg = JSON.parse(process.argv[2] || '{}');
       }
       if (cfg.tt && d % 10 === 0 && S.plants[0]) { const q = S.plants[0]; rows.push([d, Math.round(q.age), q.g.toFixed(2), q.fruits.length, q.ripe, Math.round(q.hp), cropT(S).toFixed(1), Math.round(q.q)].join(' ')); }
       // 加温：ニジマスは凍らない程度（4℃）だけ。白点病が出たら（ニジマス以外）28℃に上げて治す
-      if (cfg.fish === 'trout') { S.eq.heater = true; S.heaterSet = 4; }
+      if (cfg.fish === 'trout') { S.eq.heater = true; S.heaterSet = cfg.tHeat ?? 4; }
       else if (S.ich && S.ich.on) { S.eq.heater = true; S.heaterSet = 28; }
       else if (S.eq.heater && S.heaterSet === 28) S.heaterSet = MAIN_FISH[cfg.fish || 'tilapia'].heat || 18;
       if (d % 7 === 0) drainSludge(S);
       bsfCollect(S);
       const alive = S.fish.filter(f => !f.dead);
       // 給餌：体重の1.5%（1日2回）
-      const bio = alive.reduce((a, f) => a + f.w, 0); S.feederG = Math.min(feederMax(S), Math.max(1, Math.round(bio * (cfg.feedPct || 0.015) / 2)));
+      const bio = alive.reduce((a, f) => a + f.w, 0); S.feederG = Math.min(feederMax(S), Math.max(1, Math.round(bio * (d < (cfg.ramp || 0) ? (cfg.rampPct || 0.005) : (cfg.feedPct || 0.015)) / 2))); // ramp: 立ち上げの日数だけ餌を控える
       if (S.inv.feed + (S.feederStock || 0) < 3000) buy(S, 'feed10k');
       // 魚：600g を超えたら売り、70匹を切ったら稚魚10匹
       // 魚：600gを超えたら売る。合計が上限（既定35kg）を超えたら大きい順に売って間引く。少なくなったら稚魚

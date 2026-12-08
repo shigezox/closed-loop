@@ -921,7 +921,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
-const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
+const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1000000;
 // 序章→本編の扉。3つそろったら開く
 const DOOR_FEED_DAYS = 14;
@@ -1298,7 +1298,7 @@ const SHOP = [
   { id: 'goldfish5', cat: '生き物', name: '小赤（金魚）5匹', what: '5匹・約5g・オスメス混合', price: 180, fish: 5 },
   { id: 'feed10k', cat: '消耗品', name: '餌 10kg', what: '浮く餌・業務用', price: 6000, inv: ['feed', 10000] },
   { id: 'tilapia10', cat: '生き物', name: 'ティラピア稚魚 10匹', what: '約3g', price: 3000, fish: 10, sp: 'tilapia', w0: 3 },
-  { id: 'trout10', cat: '生き物', name: 'ニジマス稚魚 10匹', what: '約5g', price: 1500, fish: 10, sp: 'trout', w0: 5 },
+  { id: 'trout10', cat: '生き物', name: 'ニジマス稚魚 10匹', what: '約30g', price: 2500, fish: 10, sp: 'trout', w0: 30 },
   { id: 'catfish10', cat: '生き物', name: 'ナマズ稚魚 10匹', what: '約4g', price: 2000, fish: 10, sp: 'catfish', w0: 4 },
   { id: 'tilapia5', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（混合）', what: '5匹・約3g・オスメス混合', price: 1500, fish: 5, sp: 'tilapia', note: '暖かいとどんどん増える。12℃を下回ると死ぬ（ヒーター必須）。' },
   { id: 'tilapiaM', cat: '生き物', name: 'ナイルティラピア稚魚 5匹（オスのみ）', what: '5匹・約3g・オスだけ', price: 2500, fish: 5, sp: 'tilapia', sex: 'm', note: '増えない。オスのほうが大きく育つ。養殖ではこちらが普通。' },
