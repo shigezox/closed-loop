@@ -7385,11 +7385,26 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   const M = ZEN.M, w = 2.4 * M, d = 12, y = Math.round(F - 42 - (back ? 10 : 0));
   if (!back) shadow(x + 4, w - 8, 0.3);
   if (!back) for (const fx of [0.06, 0.5, 0.94]) box(x + w * fx - 1, y + d, 3, F - y - d, ZR.steel, { grad: false });
+  const bt = S.bedType || 'media';
+  if (bt === 'nft') { // NFT：白い四角い管が2段。株は管の穴から立つ。手前の管の口から水が戻る
+    const H = back ? ZR.hdpe.map((c, i) => ZR.hdpe[Math.max(0, i - 1)]) : ZR.hdpe;
+    for (const [dy, dk] of [[-3, 1], [4, 0]]) { box(x + 1, y + dy, w - 2, 4, dk && !back ? H.map((c, i) => H[Math.max(0, i - 1)]) : H); }
+    Rc0(x + 2, y + 9, w - 4, 1, ZR.steel[1]); // 受けの棚
+    if (!back && pumpRunning(S)) Rc0(x + w - 3, y + 6 + (t * 6 | 0) % 3, 1, 1, ZR.water[4]);
+    if (lit) A(x + 1, y - 3, w - 2, 1, `rgba(255,150,245,${lit})`);
+  } else if (bt === 'dwc') { // DWC：黒い水槽に白いいかだ。いかだの縁から水がのぞく
+    box(x, y, w, d, back ? ZR.steel.map((c, i) => ZR.steel[Math.max(0, i - 1)]) : ZR.steel);
+    Rc0(x + 2, y + 2, w - 4, d - 4, back ? ZR.water[0] : ZR.water[1]);
+    Rc(x + 2, y, w - 4, 2, ZR.hdpe[back ? 2 : 3]); Rc(x + 2, y, w - 4, 1, ZR.hdpe[4]); // いかだ
+    if (!back) for (let i = 0; i < 6; i++) Rc0(x + 4 + ((i * 13 + (t * 3 | 0)) % (w - 8)), y + 3 + (i % 3) * 2, 1, 1, ZR.water[3]); // 泡
+    if (lit) A(x + 2, y, w - 4, 1, `rgba(255,150,245,${lit})`);
+  } else {
   box(x, y, w, d, back ? ZR.steel.map((c, i) => ZR.steel[Math.max(0, i - 1)]) : ZR.steel);
   for (let i = 0; i < w - 4; i++) Rc(x + 2 + i, y + 1, 1, 1, ZR.soil[(i * 7 + idx) % 5 < 2 ? 2 : 3]); // 培地の表面
   Rc0(x + 2, y + 2, w - 4, d - 4, back ? ZR.soil[1] : ZR.soil[2]); // 培地の側面（ベッドの横板の中）は光を受けない
   if (lit) { A(x + 2, y + 1, w - 4, 1, `rgba(255,120,240,${lit * 1.2})`); A(x, y, w, 1, `rgba(255,150,245,${lit})`); } // 光を受ける上の面
   if (!back) for (let i = 0; i < 50; i++) Rc0(x + 3 + zenHash(i + idx * 77) * (w - 6), y + 3 + zenHash(i + idx * 77 + 7) * (d - 6), 1, 1, i % 3 ? ZR.soil[3] : ZR.soil[1]);
+  }
   if (!back) box(x + w - 6, y + d, 3, 6, ZR.steel, { grad: false });
   if (!p) return;
   const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35;
