@@ -250,9 +250,12 @@ function outdoorT(S) {
 }
 function roomRaw(S) { // 窓辺の部屋（エアコンなし）
   const o = outdoorT(S);
-  if (isMain(S)) return o + (S.house ? (2.5 + (sunPPFD(S) / 1700) * 12) * Math.max(0.25, Math.min(1, (24 - o) / 10)) : (sunPPFD(S) / 1700) * 1.5); // 暖かい季節はハウスの裾を開けて換気する（外気＋数℃に収まる） // 本編：ハウスは日が当たると温室効果で上がり、夜はほぼ外気。露地は外気そのまま
+  if (isMain(S)) return o + (S.house ? (2.5 + (sunPPFD(S) / 1700) * 12) * Math.max(0.25, Math.min(1, (24 - o) / 10)) + curtainGain(S, o) : (sunPPFD(S) / 1700) * 1.5); // 暖かい季節はハウスの裾を開けて換気する（外気＋数℃に収まる） // 本編：ハウスは日が当たると温室効果で上がり、夜はほぼ外気。露地は外気そのまま
   return 0.55 * o + 8 + (sunPPFD(S) / 1700) * 2;
 }
+// 保温カーテン：夜だけ閉じる。外が寒いほど効く（2〜6℃）。昼は開くので光は減らない
+function curtainShut(S) { return isMain(S) && S.house && S.eq.curtain && sunPPFD(S) < 5; }
+function curtainGain(S, o) { return curtainShut(S) ? Math.max(0, Math.min(6, 2 + (12 - o) * 0.25)) : 0; }
 function acOn(S) { return !!(S.ac && S.ac.on && !S.outage); }
 function roomT(S) { // エアコンを入れると設定温度に近づく（窓辺なので少しずれる）
   const raw = roomRaw(S); if (!acOn(S)) return raw;
@@ -355,7 +358,7 @@ function tick(S) {
   }
   // --- 水温 ---
   const room = roomT(S);
-  let dT = (room - T) * (isMain(S) ? (S.house ? 0.045 : 0.06) : 0.06 * (40 / Math.max(vol, 10))); // 本編はIBC・ベッド・配管の表面と水面から熱が逃げる（2.6トンで半日ほどで外気に寄る）
+  let dT = (room - T) * (isMain(S) ? (S.house ? (curtainShut(S) ? 0.03 : 0.045) : 0.06) : 0.06 * (40 / Math.max(vol, 10))); // 本編はIBC・ベッド・配管の表面と水面から熱が逃げる（2.6トンで半日ほどで外気に寄る）
   if (S.eq.heater && !S.outage) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
@@ -1261,6 +1264,7 @@ const SHOP = [
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'bedled', cat: '機材', name: '植物育成LED（ベッド1台用・150W）', what: 'ベッド1台の補光', price: 25000, bedled: true, note: 'ベッドの上に吊るす。冬の弱い日差しを補う（約150µmol）。当たるのは付けたベッドだけ。1日12時間で電気代は月¥1,700ほど。タイマーで点ける時間を決める。' },
+  { id: 'curtain', cat: '機材', name: '保温カーテン（内張り・自動開閉）', what: '夜だけ閉じて熱を逃がさない', price: 80000, eq: 'curtain', note: '夜のハウスが2〜6℃暖かくなり、水も冷めにくい（外が寒いほど効く）。昼は開くので光は減らない。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
