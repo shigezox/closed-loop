@@ -6317,7 +6317,7 @@ function cardsRender(force) {
     return `<button data-eq="${it.k}"><b>${nm}</b><span>${v}</span></button>`; }).join(''));
 }
 // エアコンは eqItems に無い（deco.js の本体クリック）ので、設備カードから同じ順送りで
-{ const _eq = eqItems; eqItems = function () { const L = _eq(); L.push({ k: 'ac', r: [-9999, -9999, 0, 0], label: () => `エアコン ${S.ac && S.ac.on ? S.ac.set + '℃' : '切'}`, step: d => { const a = acOf(S); if (!a.on) { if (d > 0) { a.on = true; a.set = 18; } return; } if (d < 0 && a.set <= 18) { a.on = false; return; } a.set = Math.max(18, Math.min(30, a.set + d)); }, tap: () => { const a = acOf(S); if (!a.on) { a.on = true; a.set = 18; } else if (a.set >= 30) a.on = false; else a.set = Math.max(18, a.set) + 1; } }); return L; }; }
+{ const _eq = eqItems; eqItems = function () { const L = _eq(); if (!isMain(S)) L.push({ k: 'ac', r: [-9999, -9999, 0, 0], label: () => `エアコン ${S.ac && S.ac.on ? S.ac.set + '℃' : '切'}`, step: d => { const a = acOf(S); if (!a.on) { if (d > 0) { a.on = true; a.set = 18; } return; } if (d < 0 && a.set <= 18) { a.on = false; return; } a.set = Math.max(18, Math.min(30, a.set + d)); }, tap: () => { const a = acOf(S); if (!a.on) { a.on = true; a.set = 18; } else if (a.set >= 30) a.on = false; else a.set = Math.max(18, a.set) + 1; } }); return L; }; }
 setInterval(() => { if (CARDS.on && S) cardsRender(); }, 500);
 addEventListener('resize', () => { const w = cardsWanted(); if (w !== CARDS.on) cardsEnable(w); else if (CARDS.on) fit(); });
 addEventListener('load', () => { if (cardsWanted()) setTimeout(() => cardsEnable(true), 0); });
