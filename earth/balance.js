@@ -11,7 +11,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
     const BAD = {}; const _al = addLog; addLog = function (S2, msg, kind) { if (kind === 'bad' || kind === 'warn') { const k = msg.replace(/[0-9.]+/g, '#').slice(0, 44); BAD[k] = (BAD[k] || 0) + 1; } return _al.apply(this, arguments); };
     S.money = cfg.money0 || 500000; S.fish = []; if (cfg.pol) S.eq.pollinator = true; if (cfg.cool) { buy(S, 'wellcool'); S.coolSet = cfg.cool; }
     startMain(S, Object.assign({ fish: 'tilapia', bed: 'media', house: true, tanks: 2, beds: 6, n: 80, keepFish: false }, cfg));
-    if (cfg.led) { S.money += 1e6; for (let k = 0; k < cfg.led; k++) buy(S, 'bedled'); buy(S, 'timer'); S.ledFrom = 6; S.ledTo = 18; S.money -= 1e6; } // 育成LED（ベッド台数ぶん）と、6〜18時のタイマー
+    if (cfg.led) { S.money += 1e6; for (let k = 0; k < cfg.led; k++) buy(S, 'bedled'); buy(S, 'timer'); S.ledFrom = cfg.lf ?? 6; S.ledTo = cfg.lt ?? 18; S.money -= 1e6; } // 育成LED（ベッド台数ぶん）と、6〜18時のタイマー
     const yrs = cfg.years || 12, rows = [];
     let no3max = 0, minDO = 99;
     for (let d = 0; d < yrs * 365; d++) {

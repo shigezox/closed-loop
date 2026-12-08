@@ -206,7 +206,7 @@ function cardsRender(force) {
     cardsPut('cd-tools', h); }
   // 栽培槽：ひと枠のマス目。収穫どきは緑。空きは＋。本編は「収穫どきを全部採る」
   { let h = '', ready = 0; for (let i = 0; i < S.slots; i++) { const p = S.plants[i]; if (!p) { h += `<button class="empty" data-plot="${i}">＋</button>`; continue; } const P = PLANT[p.sp], can = plantCanH(i), pct = Math.min(100, Math.floor(p.g * 100)); if (can) ready++;
-      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}${p.n > 1 ? '×' + p.n : ''}<small>${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
+      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}${p.n > 1 ? '×' + p.n : ''}<small>${p.bolted ? 'とう立ち・' : ''}${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
     cardsPut('cd-plots', `<div class="plots${isMain(S) ? ' beds' : S.slots > 12 ? ' p6' : ''}">${h}</div>` + (isMain(S) ? `<button class="hvall" data-hv="1" ${ready ? '' : 'disabled'}>収穫どきを全部採る${ready ? `（${ready}株）` : ''}</button>` : '')); }
   cardsPut('cd-eq', eqItems().filter(it => !['bag', 'worm', 'robot'].includes(it.k)).map(it => { const s = it.label(); const i = s.indexOf(' '), nm = i > 0 ? s.slice(0, i) : s, v = i > 0 ? s.slice(i + 1) : '';
     if (it.step) return `<div class="row"><b>${nm}</b><button data-k="${it.k}" data-step="-1">−</button><span>${v}</span><button data-k="${it.k}" data-step="1">＋</button></div>`;

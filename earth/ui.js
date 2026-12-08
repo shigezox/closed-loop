@@ -892,7 +892,7 @@ function slots() {
     const flags = [];
     if (p.pest > 0.12) flags.push('アブラムシ');
     if (p.yellow > 0.35) flags.push('葉が黄色');
-    if (P.bolt && p.g > 1.25) flags.push('とう立ち');
+    if (p.bolted || (P.bolt && p.g > 1.25)) flags.push('とう立ち');
     if (cropT(S) > P.tMax || cropT(S) < P.tMin) flags.push(cropT(S) > P.tMax ? '暑すぎ' : '寒すぎ');
     if (p.hp < 60) flags.push('弱っている');
     const canH = P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 0.6);
