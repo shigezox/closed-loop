@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><body>
+<canvas id="a" width="480" height="270"></canvas><canvas id="c" width="480" height="270"></canvas><canvas id="b" width="480" height="270"></canvas>
+<script>
+const P = ['#0e1316','#1a2328','#26343b','#3a4b53','#56676e','#7d8c92','#a9b5b9','#dfe6e8','#12303a','#1d4a57','#2c6b78','#4f97a0','#241a14','#3d2b1f','#5c4330','#86684a','#1f3a24','#2f5a31','#4f8a3f','#8cbf5a','#6f7570','#a8a796','#c9783a','#c99a7a','#8e6650','#3b4a6b','#5d6f96','#2a3a46','#445866','#d9533f','#d8b552','#f2f4f5'];
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+// 全景：寸法はメートルで書き、1m=60ドット（横8m）。床は y=250
+function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60, F=250;
+  const R=(x,y,w,h,c)=>{g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+  const M=(xm,hm,wm,tm,c)=>R(xm*s, F-(hm+tm)*s, wm*s, tm*s, c); // 左端x・床からの下端高さ・幅・厚み（m）
+  R(0,0,480,270,27); for(let y=0;y<90;y+=2) R(0,y,480,1,y<45?1:27); R(0,0,480,10,1);
+  for(let x=8;x<480;x+=93){ R(x,8,3,242,3); R(x,8,1,242,4); } R(0,14,480,3,3); R(0,14,480,1,4); R(0,60,480,1,28);
+  R(0,F,480,20,13); R(0,F,480,2,14); for(let i=0;i<90;i++) R(hash(i)*480,F+4+hash(i+9)*14,2,1,i%3?12:14);
+  // 人 170cm
+  { const x=0.25*s, y=F-1.7*s, u=1.7*s/68; const r=(a,b,c,d,col)=>R(x+a*u,y+b*u,c*u,d*u,col);
+    r(3,0,8,9,23); r(3,0,8,3,1); r(9.5,4,1,1,0); r(1,10,12,25,25); r(1,10,3,25,26); r(11,12,4,18,25); r(13,29,3,3,23);
+    r(2,35,5,31,2); r(8,35,5,31,3); r(1,65,7,3,0); r(8,65,7,3,0); }
+  // 魚タンク（T.d 直径, T.h 高さ）
+  const tx=0.75; { const w=T.d*s, h=T.h*s, x=tx*s, y=F-h; R(x,y,w,h,5); R(x+2,y,w-4,h,4); R(x,y,w,3,6);
+    R(x+3,y+0.1*s,w-6,h-0.1*s-3,9); R(x+3,y+0.1*s,w-6,3,11); R(x+3,y+h-0.12*s,w-6,0.1*s,8);
+    for(let i=0;i<T.n;i++){ const fx=x+6+hash(i+1)*(w-18), fy=y+0.18*s+hash(i+2)*(h-0.35*s); R(fx,fy,4,2,20); R(fx+(i%2?4:-1),fy,1,2,21); }
+    R(x+w/2-1,y-0.25*s,3,0.3*s,6); R(x+w/2-8,y-0.25*s,10,3,6); R(x+w*0.25,y-0.4*s,0.25*s,0.18*s,5); }
+  // 分離層 Φ0.6・円筒0.5・コーン0.35・架台0.25
+  const sx=tx+T.d+0.25; { const x=sx*s, w=0.6*s, base=F-0.25*s, cy=base-0.35*s-0.5*s; R(x,cy,w,0.5*s,5); R(x+2,cy+3,w-4,0.5*s-3,9); R(x,cy,w,3,6);
+    const n=0.35*s; for(let k=0;k<n;k++){ const hw=Math.round(w/2-k*(w/2-2)/n); R(x+w/2-hw,cy+0.5*s+k,hw*2,1,5); if(hw>2) R(x+w/2-hw+2,cy+0.5*s+k,hw*2-4,1,k>n*0.5?13:9); }
+    R(x+3,cy+0.5*s,2,0.6*s,3); R(x+w-5,cy+0.5*s,2,0.6*s,3); R(x+w/2-2,base,4,0.25*s,4);
+    R(tx*s+T.d*s,cy+10,0.25*s,4,5); R(tx*s+T.d*s,cy+10,0.25*s,1,6); }
+  // 栽培ベッド 2.4m 深さ0.3 台0.75、下にサンプ
+  const bx=sx+0.85; { const x=bx*s, w=2.4*s, y=F-1.05*s; R(sx*s+0.6*s,y+10,0.25*s,3,5);
+    R(x,y,w,0.3*s,4); R(x,y,w,3,6); R(x+3,y+3,w-6,0.3*s-7,15); for(let i=0;i<90;i++) R(x+4+hash(i+40)*(w-8),y+4+hash(i+60)*(0.3*s-10),1,1,14);
+    for(let i=0;i<14;i++){ const px=x+8+i*(w-16)/14, hh=8+(i%3)*4; R(px,y-hh,7,hh,i%4==3?18:17); R(px+1,y-hh,5,2,19); R(px+3,y-hh-3,1,3,18); }
+    for(const fx of [0.06,0.5,0.94]) R(x+w*fx-2,y+0.3*s,4,0.75*s,3);
+    R(x+0.35*s,F-0.55*s,1.0*s,0.55*s,4); R(x+0.35*s+2,F-0.5*s,1.0*s-4,0.5*s,9); R(x+0.35*s+2,F-0.5*s,1.0*s-4,3,10);
+    R(x+1.2*s,F-0.3*s,0.12*s,0.25*s,2); R(x+1.22*s,F-0.27*s,0.08*s,0.1*s,29);
+    R(x+1.25*s,F-1.25*s+3,3,0.97*s,6); R(tx*s+T.d*s*0.6,F-1.25*s,(x+1.25*s)-(tx*s+T.d*s*0.6),3,6); R(tx*s+T.d*s*0.6,F-1.25*s,3,(1.25-T.h)*s,6); }
+  // ミズアブの箱 0.6×0.4、制御盤
+  { const x=(bx+2.6)*s; R(x,F-0.4*s,0.6*s,0.4*s,14); R(x+2,F-0.4*s+2,0.6*s-4,0.1*s,13); for(let i=0;i<8;i++) R(x+5+i*4,F-0.4*s+5,3,1,21); }
+  { const x=7.4*s; R(x,F-1.6*s,0.45*s,0.6*s,3); R(x+3,F-1.55*s,0.45*s-6,0.2*s,1); R(x+6,F-1.5*s,4,3,18); R(x+14,F-1.5*s,4,3,29); }
+  R(6,262,s,1,7); R(6,259,1,4,7); R(6+s,259,1,4,7);
+}
+full('a', { d: 1.0, h: 0.8, n: 30 });   // 500L（実寸：Φ1.0×高さ0.8、水は0.64まで）
+full('c', { d: 1.3, h: 0.95, n: 30 });  // 1トン（Φ1.3×高さ0.95）
+// アップ：分離層 1ドット≒4mm
+{ const g=document.getElementById('b').getContext('2d'), R=(x,y,w,h,c)=>{g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}; const cx=240;
+  R(0,0,480,270,27); for(let y=0;y<270;y+=3) R(0,y,480,1,2); R(0,250,480,20,13); R(0,250,480,1,14);
+  R(0,50,46,200,4); R(0,50,46,4,6); R(3,58,40,190,9); R(3,58,40,4,11);
+  R(430,40,50,30,4); R(430,40,50,3,6); R(433,46,47,16,15);
+  const top=30, cyl=125, w=150, cone=75; R(cx-w/2,top,w,cyl,5); R(cx-w/2,top,4,cyl,6); R(cx+w/2-4,top,4,cyl,4); R(cx-w/2,top,w,4,7);
+  for(let k=0;k<cone;k++){ const hw=Math.round(75-k*72/cone); R(cx-hw,top+cyl+k,hw*2,1,5); R(cx-hw,top+cyl+k,3,1,6); }
+  const inW=y=>y<top+cyl?70:Math.max(1,Math.round(75-(y-top-cyl)*72/cone)-4);
+  for(let y=top+8;y<top+cyl+cone-2;y++){ const iw=inW(y); R(cx-iw,y,iw*2,1,y<top+45?10:9); }
+  R(cx-70,top+8,140,1,11); for(let i=0;i<14;i++) R(cx-62+i*10,top+8,5,1,7);
+  const mud=top+cyl+28; for(let y=mud;y<top+cyl+cone-2;y++){ const iw=inW(y); R(cx-iw,y,iw*2,1,y<mud+5?15:y<mud+22?14:13); }
+  for(let i=0;i<70;i++){ const y=mud+3+hash(i+5)*40, iw=inW(y); R(cx-iw+hash(i+8)*iw*2,y,2,1,i%3?12:15); }
+  for(let i=0;i<34;i++){ const y=top+60+hash(i+30)*(mud-top-62), x=cx-30+hash(i+31)*60; R(x,y,i%4?2:3,i%4?1:2,i%3?14:15); }
+  R(0,top-18,cx+5,10,5); R(0,top-18,cx+5,3,6); R(cx-5,top-18,10,98,5); R(cx-5,top-18,3,98,6); R(cx-22,top+80,44,4,4);
+  R(cx+w/2,top+12,115,9,5); R(cx+w/2,top+12,115,3,6); R(cx+w/2+104,top+12,9,40,5);
+  R(cx-5,top+cyl+cone,10,12,4); R(cx+5,top+cyl+cone+3,22,5,29); R(cx-3,top+cyl+cone+12,6,9,3);
+  R(cx-75,top+cyl,6,95,3); R(cx+69,top+cyl,6,95,3); R(cx-85,246,170,4,3);
+  for(let i=0;i<7;i++) R(cx-50+i*15,top+28+(i%3)*12,1,1,7);
+}
+</script>

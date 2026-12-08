@@ -1265,8 +1265,8 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん）。`, 'good');
   return null;
 }
-// ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
+// ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
+const MAIN_KIT = { tank: 70000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 0 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1000000;
 // 序章→本編の扉。3つそろったら開く
@@ -1295,9 +1295,9 @@ function startMain(S, o) {
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia;
   let cost = mainKitCost(S, o) - F.n * F.price - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
-  // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
+  // 水まわり：魚タンク1トン（常に満水）＋サンプ300L。濃度は全体で持つ
   const oldVol = S.vol;
-  S.tankL = 500; S.sump = { cap: 200 }; S.cap = 700; S.tank = 'out500';
+  S.tankL = 1000; S.sump = { cap: 300 }; S.cap = 1300; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
   const add = S.cap - oldVol; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
@@ -1317,7 +1317,7 @@ function startMain(S, o) {
   S.money -= n * price; ledger(S, 'life', -n * price);
   S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
-  addLog(S, `庭に500Lの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
+  addLog(S, `庭に1トンの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
   addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
   return null;
 }
@@ -2467,7 +2467,7 @@ function shopPane() {
 function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}・小遣い 毎月¥${ALLOWANCE.toLocaleString()}</span></button>
-    ${isMain(S) ? '' : `<button data-a="door"><b>本編への扉</b><span>${doorReady(S) ? '開いている。屋外500Lへ' : doorConds(S).filter(c => c.ok).length + '/3 そろった'}</span></button>`}
+    ${isMain(S) ? '' : `<button data-a="door"><b>本編への扉</b><span>${doorReady(S) ? '開いている。屋外1トンへ' : doorConds(S).filter(c => c.ok).length + '/3 そろった'}</span></button>`}
     <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
@@ -6455,7 +6455,7 @@ EXTRA_A.result = () => resultOpen(!!S.goalDone);
 document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="result"]'); if (b) resultOpen(!!S.goalDone); });
 setInterval(() => { if (typeof S === 'object' && S && S.resultShow && !RESULT.open) { S.resultShow = false; save(); resultOpen(true); } }, 800);
 
-// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外500Lへ ----
+// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外1トンへ ----
 const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: false, keepFish: true }, skip: false };
 function doorCss() {
   if (document.getElementById('door-css')) return;
@@ -6496,7 +6496,7 @@ function doorHtml() {
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の500Lタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
+    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の1トンタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
     <h2>扉の条件</h2>
     <div class="box">${conds.map(c => `<div class="cond ${c.ok ? 'ok' : ''}"><i>${c.ok ? '✓' : ''}</i><div><b>${c.t}</b><small>${c.why}</small></div></div>`).join('')}</div>
     ${ready ? '' : `<div class="fine">そろうと自動で開きます。${DOOR.skip ? '' : '慣れている人は <button data-d="skip">序章を飛ばす</button>'}</div>`}
@@ -6517,7 +6517,7 @@ function doorHtml() {
       ${opt('house', 'false', '軒下（露地）', '安い。冬の加温代が重い。雨と鳥が来る')}
       ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。日較差が縮み、冬の加温代が半分')}
     </div>
-    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '500Lに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
+    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
     <div class="box"><div class="sum">
       <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>

@@ -1,4 +1,4 @@
-// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外500Lへ ----
+// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外1トンへ ----
 const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: false, keepFish: true }, skip: false };
 function doorCss() {
   if (document.getElementById('door-css')) return;
@@ -39,7 +39,7 @@ function doorHtml() {
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の500Lタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
+    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の1トンタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
     <h2>扉の条件</h2>
     <div class="box">${conds.map(c => `<div class="cond ${c.ok ? 'ok' : ''}"><i>${c.ok ? '✓' : ''}</i><div><b>${c.t}</b><small>${c.why}</small></div></div>`).join('')}</div>
     ${ready ? '' : `<div class="fine">そろうと自動で開きます。${DOOR.skip ? '' : '慣れている人は <button data-d="skip">序章を飛ばす</button>'}</div>`}
@@ -60,7 +60,7 @@ function doorHtml() {
       ${opt('house', 'false', '軒下（露地）', '安い。冬の加温代が重い。雨と鳥が来る')}
       ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。日較差が縮み、冬の加温代が半分')}
     </div>
-    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '500Lに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
+    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
     <div class="box"><div class="sum">
       <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>

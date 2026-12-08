@@ -858,8 +858,8 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん）。`, 'good');
   return null;
 }
-// ---- 本編の開始：屋外500Lタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 50000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
+// ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
+const MAIN_KIT = { tank: 70000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 150, w0: 5, heat: 0 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1000000;
 // 序章→本編の扉。3つそろったら開く
@@ -888,9 +888,9 @@ function startMain(S, o) {
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia;
   let cost = mainKitCost(S, o) - F.n * F.price - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
-  // 水まわり：魚タンク500L（常に満水）＋サンプ200L。濃度は全体で持つ
+  // 水まわり：魚タンク1トン（常に満水）＋サンプ300L。濃度は全体で持つ
   const oldVol = S.vol;
-  S.tankL = 500; S.sump = { cap: 200 }; S.cap = 700; S.tank = 'out500';
+  S.tankL = 1000; S.sump = { cap: 300 }; S.cap = 1300; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
   const add = S.cap - oldVol; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
@@ -910,7 +910,7 @@ function startMain(S, o) {
   S.money -= n * price; ledger(S, 'life', -n * price);
   S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
-  addLog(S, `庭に500Lの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
+  addLog(S, `庭に1トンの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
   addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
   return null;
 }
