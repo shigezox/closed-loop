@@ -51,9 +51,9 @@ function doorHtml() {
     </div>
     <h2>土地</h2>
     <div class="opts">
-      ${opt('climate', 'cold', '雪国', '夏も水が冷たい。ニジマス向き。冬は長く、加温と光が足りない')}
-      ${opt('climate', 'temperate', '平野', '四季がはっきり。夏は暑く冬は寒い。ナマズが楽')}
-      ${opt('climate', 'warm', '南の島', '冬も暖かい。ティラピア向き。夏は葉物が育ちにくく、台風が多い')}
+      ${opt('climate', 'cold', '寒冷地', '夏も水が冷たい。ニジマス向き。冬は長く、加温と光が足りない')}
+      ${opt('climate', 'temperate', '温暖地', '四季がはっきり。夏は暑く冬は寒い。ナマズが楽')}
+      ${opt('climate', 'warm', '亜熱帯', '冬も暖かい。ティラピア向き。夏は葉物が育ちにくく、台風が多い')}
     </div>
     <h2>魚</h2>
     <div class="opts two">

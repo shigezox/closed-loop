@@ -26,7 +26,7 @@ function ichColdT(S) { return ICH_COLD[ichSp(S)] || 15; } // 白点病が出や�
 function isFood(f) { return !!FISH[f.sp || 'goldfish'].food; }
 const FISH_INFO = {
   goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬ。ハウスの中は雪国でも夏に25℃を超えるので、井戸水で冷やすか、夏前に売り切る。白点病は加温で治せない。' },
+  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬ。ハウスの中は寒冷地でも夏に25℃を超えるので、井戸水で冷やすか、夏前に売り切る。白点病は加温で治せない。' },
   catfish: { ph: [6.5, 7.0, 8.0, 8.5], temp: '22〜28℃（2〜34℃）', growth: 'ふつう（暖かいと半年で約400g）', sell: '400g以上・食用 1gあたり約1.1円', breed: '水槽では殖えない', note: '酸欠と汚れに強く、失敗しにくい。売値は中くらい。' },
   tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
@@ -69,9 +69,9 @@ function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
 const CLIMATE = {
   // 本編の扉で3つから選ぶ（2026-12-08）。平年値（気象庁）から：年平均・1月と8月の差の半分・1日の上下・夏の日差し。
   // tsuyu: 長雨の時期（年のはじめから数えた日）、typh: 台風の来やすさと時期、snow: 冬の曇りがちな度合い
-  cold: { name: '雪国（夏も涼しく、冬は長い）', short: '雪国', mean: 9.2, amp: 12.7, daily: 3.8, sunPeak: 1650, tsuyu: null, typh: [0.008, 225, 270], snow: 0.25 },
-  temperate: { name: '平野（四季あり・水は豊富）', short: '平野', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700, tsuyu: [158, 200], typh: [0.025, 213, 280], snow: 0 },
-  warm: { name: '南の島（冬も暖かい・台風が多い）', short: '南の島', mean: 23.3, amp: 6.0, daily: 3.0, sunPeak: 1850, tsuyu: [130, 172], typh: [0.05, 170, 290], snow: 0 },
+  cold: { name: '寒冷地（夏も涼しく、冬は長い）', short: '寒冷地', mean: 9.2, amp: 12.7, daily: 3.8, sunPeak: 1650, tsuyu: null, typh: [0.008, 225, 270], snow: 0.25 },
+  temperate: { name: '温暖地（四季あり・水は豊富）', short: '温暖地', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700, tsuyu: [158, 200], typh: [0.025, 213, 280], snow: 0 },
+  warm: { name: '亜熱帯（冬も暖かい・台風が多い）', short: '亜熱帯', mean: 23.3, amp: 6.0, daily: 3.0, sunPeak: 1850, tsuyu: [130, 172], typh: [0.05, 170, 290], snow: 0 },
 };
 
 function newGame() {
@@ -806,7 +806,7 @@ function newDay(S) {
   const r = rnd(S);
   const CL = CLIMATE[S.climate] || CLIMATE.temperate;
   const winter = d < 60 || d > 330;
-  const rainy = (CL.tsuyu && d > CL.tsuyu[0] && d < CL.tsuyu[1]) ? 0.55 : 0.25 + (winter ? CL.snow : 0); // 長雨・雪国の冬の曇り
+  const rainy = (CL.tsuyu && d > CL.tsuyu[0] && d < CL.tsuyu[1]) ? 0.55 : 0.25 + (winter ? CL.snow : 0); // 長雨・寒冷地の冬の曇り
   S.weather = r < rainy * 0.5 ? 'rain' : r < rainy ? 'cloudy' : (r < rainy + 0.2 ? 'cloudy' : 'sunny');
   S.wNoise = (rnd(S) - 0.5) * 5;
   if (d > CL.typh[1] && d < CL.typh[2] && rnd(S) < CL.typh[0]) {
@@ -1243,7 +1243,7 @@ const SHOP = [
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
   { id: 'bedled', cat: '機材', name: '植物育成LED（ベッド1台用・150W）', what: 'ベッド1台の補光', price: 25000, bedled: true, note: 'ベッドの上に吊るす。冬の弱い日差しを補う（約150µmol）。当たるのは付けたベッドだけ。1日12時間で電気代は月¥1,700ほど。タイマーで点ける時間を決める。' },
-  { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。雪国なら約11℃、平野なら約17℃、南の島なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
+  { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
   { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
