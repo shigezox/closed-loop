@@ -947,7 +947,7 @@ function openPicker(i) {
       <dt>好きなpH</dt><dd>${P.ph[1]}〜${P.ph[2]}（${P.ph[0]}〜${P.ph[3]}）${phMini(P.ph)}${pf != null ? ' 今のpH ' + fit(pf) : ''}</dd>
       <dt>光</dt><dd>1日 ${P.dli} mol ほど${P.dli >= 18 ? '（たくさん要る）' : P.dli <= 11 ? '（少なくてよい）' : ''}</dd></dl>
       <div class="w">${P.note}</div>
-      <button class="btn primary" data-a="plantSp" data-id="${k}" data-i="${i}" ${S.money < P.seed ? 'disabled' : ''}>苗を植える ¥${P.seed}</button></div>`;
+      <button class="btn primary" data-a="plantSp" data-id="${k}" data-i="${i}" ${S.money < seedCost(S, k) ? 'disabled' : ''}>${plantNOf(S, k) > 1 ? `ベッドに${plantNOf(S, k)}株植える` : '苗を植える'} ¥${seedCost(S, k).toLocaleString()}</button></div>`;
   }).join('');
   const c = $('picker');
   c.innerHTML = `<div class="pk-head"><b>何を植えますか？</b><span>今の水温 ${tempRead(S) == null ? '？（水温計なし）' : tempRead(S).toFixed(1) + '℃'}・pH ${ph != null ? ph.toFixed(1) : '？（測ると相性が出ます）'}</span><button class="btn" data-a="pickclose">閉じる</button></div><div class="pk-list">${cards}</div>`;

@@ -1,5 +1,5 @@
 // ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外1トンへ ----
-const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: false, keepFish: true }, skip: false };
+const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: true, keepFish: true }, skip: false };
 function doorCss() {
   if (document.getElementById('door-css')) return;
   const st = document.createElement('style'); st.id = 'door-css'; st.textContent = `
@@ -57,8 +57,8 @@ function doorHtml() {
     </div>
     <h2>置き場所</h2>
     <div class="opts two">
-      ${opt('house', 'false', '軒下（露地）', '安い。冬の加温代が重い。雨と鳥が来る')}
-      ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。日較差が縮み、冬の加温代が半分')}
+      ${opt('house', 'false', '軒下（露地）', '安い。冬は外気そのまま。ティラピアは冬を越せない')}
+      ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。昼は日差しで暖まる。冬の加温がずっと楽')}
     </div>
     ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
@@ -78,7 +78,8 @@ function doorOpen() {
       if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; DOOR.sel[k] = v === 'true' ? true : v === 'false' ? false : v; el.innerHTML = doorHtml(); return; }
       if (b.dataset.d === 'skip') { DOOR.skip = true; el.innerHTML = doorHtml(); return; }
       if (b.dataset.d === 'close') return doorClose();
-      if (b.dataset.d === 'go') { const r = startMain(S, DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('tank'); renderAll(true); toast('本編が始まった。分離層の排泥を忘れずに。'); if (typeof showTip === 'function') showTip('bigtank'); }
+      if (b.dataset.d === 'go') { const MX = /[?&]max\b/.test(location.search); if (MX) S.money += 600000; // 試験用：URLに ?max を付けると最大形（IBC2台・ベッド6台・80匹）で始まる
+        const r = startMain(S, MX ? Object.assign({}, DOOR.sel, { tanks: 2, beds: 6, n: 80 }) : DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('tank'); renderAll(true); toast('本編が始まった。分離層の排泥を忘れずに。'); if (typeof showTip === 'function') showTip('bigtank'); }
     }); }
   el.innerHTML = doorHtml(); el.hidden = false; el.scrollTop = 0; DOOR.open = true;
 }

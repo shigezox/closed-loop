@@ -28,6 +28,7 @@ body.cards .c-bars .r { display: grid; grid-template-columns: 5.2em 1fr 4.2em; a
 body.cards .c-bars .r b { font-weight: 600; color: #aab4b9; align-self: center; } body.cards .c-bars .r span { font: 600 12px var(--f-num, ui-monospace, monospace); text-align: right; align-self: center; }
 body.cards .c-bars .bs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; height: 100%; align-items: end; background: #11171a; border-radius: 4px; padding: 2px 3px; }
 body.cards .c-bars .bs i { display: block; background: #5f9ea0; border-radius: 2px 2px 0 0; } body.cards .c-bars .bs i.bad { background: #ff6b5a; } body.cards .c-bars .bs i.z { height: 0; }
+body.cards .plots.beds { grid-template-columns: repeat(3, 1fr); } body.cards .plots.beds button { min-height: 70px; font-size: 13px; }
 body.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 52px; font-size: 11px; padding: 4px; }
 body.cards .hvall { width: 100%; margin-top: 8px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }
 body.cards .eq .row { display: grid; grid-template-columns: auto 44px 1fr 44px; align-items: center; gap: 8px; background: #1f272b; border: 1px solid #2c363b; border-radius: 12px; padding: 6px 8px 6px 12px; }
@@ -164,8 +165,8 @@ function cardsRender(force) {
     cardsPut('cd-tools', h); }
   // 栽培槽：ひと枠のマス目。収穫どきは緑。空きは＋。本編は「収穫どきを全部採る」
   { let h = '', ready = 0; for (let i = 0; i < S.slots; i++) { const p = S.plants[i]; if (!p) { h += `<button class="empty" data-plot="${i}">＋</button>`; continue; } const P = PLANT[p.sp], can = plantCanH(i), pct = Math.min(100, Math.floor(p.g * 100)); if (can) ready++;
-      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}<small>${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
-    cardsPut('cd-plots', `<div class="plots${S.slots > 12 ? ' p6' : ''}">${h}</div>` + (isMain(S) ? `<button class="hvall" data-hv="1" ${ready ? '' : 'disabled'}>収穫どきを全部採る${ready ? `（${ready}株）` : ''}</button>` : '')); }
+      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}${p.n > 1 ? '×' + p.n : ''}<small>${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
+    cardsPut('cd-plots', `<div class="plots${isMain(S) ? ' beds' : S.slots > 12 ? ' p6' : ''}">${h}</div>` + (isMain(S) ? `<button class="hvall" data-hv="1" ${ready ? '' : 'disabled'}>収穫どきを全部採る${ready ? `（${ready}株）` : ''}</button>` : '')); }
   cardsPut('cd-eq', eqItems().filter(it => !['bag', 'worm', 'robot'].includes(it.k)).map(it => { const s = it.label(); const i = s.indexOf(' '), nm = i > 0 ? s.slice(0, i) : s, v = i > 0 ? s.slice(i + 1) : '';
     if (it.step) return `<div class="row"><b>${nm}</b><button data-k="${it.k}" data-step="-1">−</button><span>${v}</span><button data-k="${it.k}" data-step="1">＋</button></div>`;
     return `<button data-eq="${it.k}"><b>${nm}</b><span>${v}</span></button>`; }).join(''));

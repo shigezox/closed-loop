@@ -49,6 +49,10 @@ const PLANT = {
     nNeed: 360, kNeed: 180, feNeed: 2, price: 110, seed: 70, life: 180, regrow: 0.4,
     note: '川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。' },
 };
+// 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
+const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8 };
+function plantNOf(S, sp) { return isMain(S) ? (BED_N[sp] || 1) : 1; }
+function seedCost(S, sp) { return PLANT[sp].seed * plantNOf(S, sp); }
 function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
   const [lo, a, b, hi] = P.ph;
   if (ph >= a && ph <= b) return 1;
@@ -236,6 +240,7 @@ function outdoorT(S) {
 }
 function roomRaw(S) { // 窓辺の部屋（エアコンなし）
   const o = outdoorT(S);
+  if (isMain(S)) return o + (S.house ? (2.5 + (sunPPFD(S) / 1700) * 12) * Math.max(0.25, Math.min(1, (24 - o) / 10)) : (sunPPFD(S) / 1700) * 1.5); // 暖かい季節はハウスの裾を開けて換気する（外気＋数℃に収まる） // 本編：ハウスは日が当たると温室効果で上がり、夜はほぼ外気。露地は外気そのまま
   return 0.55 * o + 8 + (sunPPFD(S) / 1700) * 2;
 }
 function acOn(S) { return !!(S.ac && S.ac.on && !S.outage); }
@@ -253,7 +258,7 @@ function sunPPFD(S) { // 屋外の光（μmol/m²/s）
   const cloud = { sunny: 1, cloudy: 0.45, rain: 0.22, typhoon: 0.12 }[S.weather];
   return peak * Math.sin(Math.PI * (h - rise) / L) * cloud;
 }
-function windowPPFD(S) { return sunPPFD(S) * 0.28; } // 南向きの窓越し
+function windowPPFD(S) { return sunPPFD(S) * (isMain(S) ? (S.house ? 0.75 : 0.95) : 0.28); } // 練習は南向きの窓越し。本編はハウスのフィルム越し（約75%）か露地
 function ledWindow(S) { return S.eq.timer ? [S.ledFrom ?? 6, S.ledTo ?? 20] : [0, 24]; } // タイマー無しは常時点灯
 function ledActive(S) { const h = hourOf(S), [a, b] = ledWindow(S); return S.eq.led && S.ledOn && !S.outage && (a < b ? (h >= a && h < b) : (h >= a || h < b)); }
 function ledHoursPerDay(S) { const [a, b] = ledWindow(S); return a < b ? b - a : 24 - a + b; }
@@ -294,9 +299,9 @@ function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌
 // エアポンプの機種：吐出量(L/分)と消費電力(W)。数字は目安
 const AIR_MODELS = { sspp3: { name: '水作 水心 SSPP-3S', lpm: 1.5, w: 3.5 }, sspp7: { name: '水作 水心 SSPP-7S', lpm: 3.5, w: 6 }, lp40: { name: '安永 LP-40A', lpm: 40, w: 32 } };
 function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
-function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) : 0; }
+function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
-function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol)); } // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
+function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol) * (isMain(S) ? 2.2 : 1)); } // 本編のIBCは深さ約0.9m（水槽の約2倍）。泡が長く水の中を通るぶん溶け込む // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
 function fishBiomass(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 
 function addLog(S, msg, kind) {
@@ -319,7 +324,7 @@ function tick(S) {
   let watts = 0;
   if (!S.outage) {
     if (S.eq.pump && S.pumpOk) watts += 7 * (0.3 + 0.7 * (S.pumpPower || 1));
-    if (S.eq.air) watts += airModel(S).w * (0.6 + 0.4 * (S.airPower || 1));
+    if (S.eq.air) watts += airModel(S).w * (0.6 + 0.4 * (S.airPower || 1)) * (isMain(S) ? (S.tanks || 1) : 1);
     if (ledActive(S)) watts += 100;
     if (hasFeeder(S)) watts += 0.1;
     if (S.eq.phctl) watts += 3;
@@ -328,12 +333,12 @@ function tick(S) {
   }
   // --- 水温 ---
   const room = roomT(S);
-  let dT = (room - T) * 0.06 * (40 / Math.max(vol, 10));
+  let dT = (room - T) * (isMain(S) ? (S.house ? 0.045 : 0.06) : 0.06 * (40 / Math.max(vol, 10))); // 本編はIBC・ベッド・配管の表面と水面から熱が逃げる（2.6トンで半日ほどで外気に寄る）
   if (S.eq.heater && !S.outage) {
     if (T < S.heaterSet - 0.4) S.heaterOn = true;
     if (T > S.heaterSet + 0.2) S.heaterOn = false;
   } else S.heaterOn = false;
-  if (S.heaterOn) { dT += 80 * 3600 / (4186 * vol); watts += 80; }
+  if (S.heaterOn) { const hw = isMain(S) ? 1000 * (S.tanks || 1) : 80; dT += hw * 3600 / (4186 * vol); watts += hw; } // 本編はIBC1台に1kW
   const fanOn = S.eq.fan && !S.outage && T > S.fanSet;
   if (fanOn) { dT -= 0.45; watts += 3; }
   if (circRun(S)) watts += 18;
@@ -513,7 +518,7 @@ function tick(S) {
   const fFe = Math.min(1, feEff / 0.4); // 溶けている鉄 0.4mg/L で十分、0.2mg/L を切ると黄化が始まる（アクアポニックスの実測域）
   const fN = Math.min(1, (no3 + C.tan(S) * N_TO_NO3 * 0.5) / 12);
   const fK = Math.min(1, C.k(S) / 40);
-  const nPlants = S.plants.filter(Boolean).length;
+  const nTot = Math.max(1, S.plants.reduce((a, p) => a + (p ? (p.n || 1) : 0), 0)); // 株数の合計（ベッド単位なら株数ぶん）
   for (let i = 0; i < S.plants.length; i++) {
     const p = S.plants[i]; if (!p) continue;
     const P = PLANT[p.sp];
@@ -532,14 +537,14 @@ function tick(S) {
     if (P.type === 'fruit' && p.g >= 1) rate *= 0.4;
     if (P.type === 'cut' && p.g >= 1.3) rate *= 0.2;
     // 栄養の取り合い
-    const needN = rate * P.nNeed;
-    const share = S.no3 / Math.max(1, nPlants);
+    const pn = p.n || 1, needN = rate * P.nNeed * pn;
+    const share = S.no3 * pn / nTot;
     if (needN > share) rate *= share / needN;
-    const fromTan = Math.min(S.tan / Math.max(1, nPlants), rate * P.nNeed * 0.3);
+    const fromTan = Math.min(S.tan * pn / nTot, rate * P.nNeed * 0.3 * pn);
     S.tan -= fromTan;
-    S.no3 = Math.max(0, S.no3 - (rate * P.nNeed - fromTan));
-    S.k = Math.max(0, S.k - rate * P.kNeed);
-    S.fe = Math.max(0, S.fe - rate * P.feNeed);
+    S.no3 = Math.max(0, S.no3 - (rate * P.nNeed * pn - fromTan));
+    S.k = Math.max(0, S.k - rate * P.kNeed * pn);
+    S.fe = Math.max(0, S.fe - rate * P.feNeed * pn);
     if (P.type !== 'fruit' || p.g < 1) p.g += rate;
     // 品質
     // 鉄欠乏の黄化：鉄は植物の中で動かないので、いったん強く黄化した古い葉は根から鉄を吸っても元の緑には戻りにくい。
@@ -735,7 +740,7 @@ function tomatoFruit(S, p, tf, fK, mol) {
   }
   for (let j = p.fruits.length - 1; j >= 0; j--) {
     const dev = Math.max(0, plantTempF(PLANT[p.sp], cropT(S))) / (45 * 24);
-    const nNeed = 90 * dev, kNeed = 160 * dev; // 実1個（約60g）に窒素約90mg・カリウム約160mg
+    const nNeed = 90 * dev * (p.n || 1), kNeed = 160 * dev * (p.n || 1); // 実1個（約60g）に窒素約90mg・カリウム約160mg（ベッド単位なら株数ぶん）
     const ok = S.no3 > nNeed && S.k > kNeed ? 1 : 0.3;
     S.no3 = Math.max(0, S.no3 - nNeed); S.k = Math.max(0, S.k - kNeed);
     p.fruits[j] += dev * ok;
@@ -873,10 +878,11 @@ function doorConds(S) {
 }
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
-  let c = MAIN_KIT.tank + MAIN_KIT.sep + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] + MAIN_KIT.pump + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
+  const NT = o.tanks || 1, NB = o.beds || 1;
+  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
-  const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += F.n * F.price + 6000;
+  const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
   return c;
 }
 function startMain(S, o) {
@@ -886,16 +892,17 @@ function startMain(S, o) {
   S.stage = 'main'; S.mainT0 = t; S.t0 = t; S.years = []; S.yr = null; S.goalDone = false; // 12年の時計を本編から
   S.money += MAIN_FUND; ledger(S, 'fund', MAIN_FUND); S.stats.fund = (S.stats.fund || 0) + MAIN_FUND;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia;
-  let cost = mainKitCost(S, o) - F.n * F.price - 6000;
+  let cost = mainKitCost(S, o) - (o.n || F.n) * F.price - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
   // 水まわり：魚タンク1トン（常に満水）＋サンプ300L。濃度は全体で持つ
   const oldVol = S.vol;
-  S.tankL = 1000; S.sump = { cap: 300 }; S.cap = 1300; S.tank = 'out500';
+  const NT = o.tanks || 1, NB = o.beds || 1; S.tanks = NT; // 段階：①IBC1台・ベッド1台 ②ベッド2台 ③IBC2台・ベッド6台
+  S.tankL = 1000 * NT; S.sump = { cap: 300 * NT }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
   const add = S.cap - oldVol; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
-  S.bedType = o.bed; S.bedL = 200; S.bedExp = 0; S.slots = 24; S.plants = S.plants.filter(Boolean).slice(0, 24); while (S.plants.length < 24) S.plants.push(null);
+  S.bedType = o.bed; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
@@ -904,13 +911,13 @@ function startMain(S, o) {
   // 魚
   { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }
   S.fish = S.fish.filter(f => !f.dead);
-  const n = F.n, price = F.price;
+  const n = o.n || F.n, price = F.price;
   for (let i = 0; i < n; i++) S.fish.push(mkFish(F.w0 * (0.8 + 0.4 * rnd(S)), o.fish));
   S.feederG = Math.round(n * F.w0 * 0.04 / 2 * 10) / 10; // 1回の量（1日2回）。最初は体重の4%
   S.money -= n * price; ledger(S, 'life', -n * price);
   S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
-  addLog(S, `庭に1トンの魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}2m²を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
+  addLog(S, `庭にIBC1トン${NT > 1 ? '×' + NT : ''}の魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}${NB}台（${(NB * 2.4).toFixed(1)}m²）を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
   addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
   return null;
 }
@@ -991,13 +998,15 @@ function waterChange(S) {
   return r || null;
 }
 function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム+565mg
-  if (S.inv.k2co3 < 1) return '炭酸カリウムがありません。';
-  S.inv.k2co3 -= 1; S.kh += 40; S.k += 565; // 1gでKH 40°dH·L（40Lなら+1）
+  const g = potashG(S); if (S.inv.k2co3 < g) return '炭酸カリウムがありません。';
+  S.inv.k2co3 -= g; S.kh += 40 * g; S.k += 565 * g; // 1gでKH 40°dH·L（40Lなら+1）。本編は1回30g
   return null;
 }
+function potashG(S) { return isMain(S) ? 30 : 1; } // 1回の量：本編は水が多いのでひとすくい
+function ironG(S) { return isMain(S) ? 5 : 0.4; }
 function doseIron(S) { // 鉄キレート（Fe-DTPA 11%）0.4g ≒ 44mg Fe
-  if (S.inv.fe < 0.4) return '鉄キレートがありません。';
-  S.inv.fe -= 0.4; S.fe += 44;
+  const g = ironG(S); if (S.inv.fe < g) return '鉄キレートがありません。';
+  S.inv.fe -= g; S.fe += 110 * g;
   return null;
 }
 function doseStarter(S) {
@@ -1026,27 +1035,28 @@ function salePrice(S, p, gOverride) {
   if (P.type === 'fruit') yen = Math.round(Math.max(1, p.ripe) * P.price * priceMul(S, p.sp) * (0.4 + 0.6 * p.q / 100));
   else yen = Math.round(P.price * priceMul(S, p.sp) * Math.min(1.15, gOverride != null ? gOverride : p.g) * (0.4 + 0.6 * p.q / 100) * (1 - 0.35 * Math.min(1, p.yellow || 0))); // 黄色い葉は出荷時にむしって捨てる分、目方と見た目で安くなる
   if (S.channel === 'restaurant' && p.q < 80) yen = Math.round(yen / 3.2 * 1.8 * 0.85);
-  return yen;
+  return yen * (p.n || 1);
 }
 function harvest(S, i) {
   const p = S.plants[i]; if (!p) return;
   const P = PLANT[p.sp];
   if (S.eq.wormbin) S.wormFood = (S.wormFood || 0) + (P.type === 'fruit' ? 10 : 35); // 外葉や根はコンポストへ
-  if (S.bsf) S.bsf.food += P.type === 'fruit' ? 10 : 60; // 外葉や根はミズアブの箱へ
+  const pn = p.n || 1;
+  if (S.bsf) S.bsf.food += (P.type === 'fruit' ? 10 : 60) * (pn > 1 ? pn * 0.5 : 1); // 外葉や根はミズアブの箱へ
   if (P.type === 'head' || P.type === 'cut') {
     if (p.g < (P.type === 'cut' ? 0.9 : 0.6)) return 'まだ小さすぎます。';
     const size = Math.min(1.15, p.g);
-    const yen = Math.round(P.price * priceMul(S, p.sp) * size * (0.4 + 0.6 * p.q / 100));
+    const yen = Math.round(P.price * priceMul(S, p.sp) * size * (0.4 + 0.6 * p.q / 100)) * pn;
     sell(S, yen, p.q);
-    S.stats.harvested++; S.stats[p.sp] = (S.stats[p.sp] || 0) + 1;
+    S.stats.harvested += pn; S.stats[p.sp] = (S.stats[p.sp] || 0) + pn;
     if (P.type === 'cut') { p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${Math.round(p.q)}）。また伸びてきます。`, 'good'); }
     else { addLog(S, `${P.short}を収穫して ¥${yen} で売りました（品質${Math.round(p.q)}）。`, 'good'); S.plants[i] = null; }
   } else {
     if (p.ripe <= 0) return '熟した実がありません。';
-    const yen = Math.round(p.ripe * P.price * priceMul(S, p.sp) * (0.4 + 0.6 * p.q / 100));
+    const yen = Math.round(p.ripe * P.price * priceMul(S, p.sp) * (0.4 + 0.6 * p.q / 100)) * pn;
     sell(S, yen, p.q);
-    S.stats.harvested += p.ripe; S.stats.tomato = (S.stats.tomato || 0) + p.ripe;
-    addLog(S, `${P.short}を${p.ripe}個収穫して ¥${yen} で売りました。`, 'good');
+    S.stats.harvested += p.ripe * pn; S.stats.tomato = (S.stats.tomato || 0) + p.ripe * pn;
+    addLog(S, `${P.short}を${p.ripe * pn}個収穫して ¥${yen} で売りました。`, 'good');
     p.ripe = 0; p.ripeAge = 0;
   }
   return null;
@@ -1065,9 +1075,10 @@ function spreadCastings(S) { // 堆肥をベッドにまく：50gで カリウ�
 }
 function plant(S, i, sp) {
   const P = PLANT[sp];
-  if (S.money < P.seed) return 'お金が足りません。';
-  S.money -= P.seed; ledger(S, 'seed', -P.seed);
-  S.plants[i] = mkPlant(sp);
+  const n = plantNOf(S, sp), cost = P.seed * n;
+  if (S.money < cost) return 'お金が足りません。';
+  S.money -= cost; ledger(S, 'seed', -cost);
+  S.plants[i] = mkPlant(sp); if (n > 1) S.plants[i].n = n;
   if (rnd(S) < 0.07) { S.plants[i].pest = 0.03; S.plants[i].carried = true; addLog(S, `買ってきた${P.short}の苗にアブラムシが付いていました。植える前によく見るのが基本です。`, 'warn'); } // 持ち込み（園芸店の苗はたまに付いている）
   return null;
 }
@@ -1202,6 +1213,7 @@ const SHOP = [
   { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: 'セラ 鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
+  { id: 'k2co3big', cat: '消耗品', name: '炭酸カリウム 5kg', what: 'pH・KHを上げる', price: 5000, inv: ['k2co3', 5000] },
   { id: 'k2co3', cat: '消耗品', name: '炭酸カリウム 500g', what: 'pH・KHを上げる', price: 1200, inv: ['k2co3', 500], note: '1回1gで KH+1。カリウムも入るのでトマトに効く。' },
   { id: 'fe', cat: '消耗品', name: '鉄キレート Fe-DTPA 11% 100g', what: '鉄分', price: 1650, inv: ['fe', 100], note: '葉が黄色くなったら。1回0.4g。' },
   { id: 'feedfe', cat: '消耗品', name: '鉄・ミネラル強化 配合飼料 500g', what: '鉄入りの餌 500g', price: 2200, inv: ['feed', 500], feedFe: 500, note: '魚が食べるたびに鉄が水に入る。ふつうの餌と混ざって使われる。1gあたり4.4円。' },
