@@ -231,7 +231,7 @@ function zenDraw(time) {
     box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
-  for (const B of bedsSorted) { const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; } // LEDの下の株は夜でも色が見える
+  for (const B of bedsSorted) { const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; ZEN.lit = lit ? Math.round((0.14 + 0.26 * n0) * 20) / 20 : 0; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; ZEN.lit = 0; } // LEDの下の株は夜でも色が見える
   // 育成LED：ベッドの上1.2mほどに吊るした細長い灯具。点いているときは下へ淡い光の帯と、夜はにじみ
   for (const B of L.beds) { if (!(S.bedLed && S.bedLed[B.i])) continue;
     const bx = Math.round(m(B.x)), by = Math.round(F - 42 - (B.back ? 10 : 0)), ly = by - 50 - (B.back ? 2 : 0), lw = Math.round(m(2.2)), lx = bx + Math.round(m(0.1)), on = bedLedOn(S, B.i);
@@ -247,6 +247,13 @@ function zenDraw(time) {
     Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
     box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
     box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  // 育成LEDの照り返し：右のベッドの光が、タンクと分離層の右側の面にうっすら回る
+  { const nLit = L.beds.filter(B => bedLedOn(S, B.i)).length;
+    if (nLit) { const a = (0.08 + 0.3 * ZG.n) * Math.min(1, 0.5 + nLit / 4), col = k => `rgba(225,90,255,${(a * k).toFixed(3)})`;
+      L.tanks.forEach((tx0, ti) => { const x = Math.round(m(tx0)), w = m(1.2), h = Math.round(m(1.02)), y = F - 6 - h, k = ti === L.NT - 1 ? 1 : 0.45;
+        A(x + w - 1, y - 1, 2, h + 1, col(k)); for (let j = 1; j <= 6; j++) A(x + w - 1 - j * 2, y - 1, 2, h + 1, col(k * 0.32 * (1 - j / 7))); A(x - 1, y - 1, w + 2, 1, col(k * 0.6)); }); // 籠の右の縁と、上の枠
+      { const x = Math.round(m(L.sep)), w = m(0.6), cy = F - 44;
+        for (let j = 0; j < 34; j++) { const hw = j < 20 ? w / 2 : Math.round(w / 2 - (j - 20) * (w / 2 - 2) / 14), ex = x + w / 2 + hw; A(ex - 2, cy + j, 2, 1, col(1)); A(ex - 6, cy + j, 4, 1, col(0.3)); } } } }
   ZG.d = 0; // ここから先はハウスの骨と外（屋根の雪）
   // 10) ハウスのフィルム：骨と、フィルムの白いかすみ。寒い朝は内側に結露の粒
   for (let x = 6; x < Wd; x += 20) { A(x, 10, 1, F - 10, `rgba(205,214,216,${0.2 - ZG.n * 0.1})`); }
@@ -272,13 +279,15 @@ function zenDraw(time) {
   if (nm) nm.textContent = `${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　外 ${outT.toFixed(0)}℃${out ? '　停電中' : ''}`; // 土地と外気温だけ（水温は計器カード）
 }
 // ベッド1台（2.4m）。作物は横から見える株だけ描く（実際の株数は BED_N）。葉は暗・中・明の3段＋光の1ドット
-function zenBed(g, Rc, A, box, shadow, x, F, back, p, idx, t) {
+function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
+  const lit = ZEN.lit || 0, Rc = lit ? (x, y, w, h, c) => Rc0(x, y, w, h, c && c[0] === '#' ? zenMix(c, '#ff6ef0', Math.round(lit * 14) / 20) : c) : Rc0; // 育成LEDの下：培地と葉に赤紫の光がうっすら乗る
   const M = ZEN.M, w = 2.4 * M, d = 12, y = Math.round(F - 42 - (back ? 10 : 0));
   if (!back) shadow(x + 4, w - 8, 0.3);
   if (!back) for (const fx of [0.06, 0.5, 0.94]) box(x + w * fx - 1, y + d, 3, F - y - d, ZR.steel, { grad: false });
   box(x, y, w, d, back ? ZR.steel.map((c, i) => ZR.steel[Math.max(0, i - 1)]) : ZR.steel);
   for (let i = 0; i < w - 4; i++) Rc(x + 2 + i, y + 1, 1, 1, ZR.soil[(i * 7 + idx) % 5 < 2 ? 2 : 3]); // 培地の表面
   Rc(x + 2, y + 2, w - 4, d - 4, back ? ZR.soil[1] : ZR.soil[2]);
+  if (lit) { A(x + 2, y + 1, w - 4, 1, `rgba(255,120,240,${lit * 1.2})`); A(x, y, w, 1, `rgba(255,150,245,${lit})`); } // 光を受ける上の面
   if (!back) for (let i = 0; i < 50; i++) Rc(x + 3 + zenHash(i + idx * 77) * (w - 6), y + 3 + zenHash(i + idx * 77 + 7) * (d - 6), 1, 1, i % 3 ? ZR.soil[3] : ZR.soil[1]);
   if (!back) box(x + w - 6, y + d, 3, 6, ZR.steel, { grad: false });
   if (!p) return;
