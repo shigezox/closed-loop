@@ -9,7 +9,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
   const out = await p.evaluate(async (cfg) => {
     holdOn = () => {}; // 自動なので止めない
     const BAD = {}; const _al = addLog; addLog = function (S2, msg, kind) { if (kind === 'bad' || kind === 'warn') { const k = msg.replace(/[0-9.]+/g, '#').slice(0, 44); BAD[k] = (BAD[k] || 0) + 1; } return _al.apply(this, arguments); };
-    S.money = cfg.money0 || 500000; S.fish = [];
+    S.money = cfg.money0 || 500000; S.fish = []; if (cfg.pol) S.eq.pollinator = true;
     startMain(S, Object.assign({ fish: 'tilapia', bed: 'media', house: true, tanks: 2, beds: 6, n: 80, keepFish: false }, cfg));
     const yrs = cfg.years || 12, rows = [];
     let no3max = 0, minDO = 99;
@@ -19,7 +19,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
       for (let i = 0; i < S.slots; i++) {
         const q = S.plants[i];
         if (q && plantCanH(i)) harvest(S, i);
-        if (!S.plants[i]) plant(S, i, cropT(S) > 23 ? 'basil' : 'lettuce');
+        if (!S.plants[i]) plant(S, i, (cfg.mix && cfg.mix[i]) || (cropT(S) > 23 ? 'basil' : 'lettuce'));
       }
       if (d % 7 === 0) drainSludge(S);
       bsfCollect(S);
@@ -42,7 +42,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
       if (d % 7 === 3) { if (S.inv.fe < 10) buy(S, 'fe'); doseIron(S); }
       no3max = Math.max(no3max, no3cNow(S));
       if (cfg.trace && d % 15 === 0 && d < 420) rows.push([d, alive.length, Math.round(bio), (S.DO||0).toFixed(1), S.T.toFixed(1), pH(S).toFixed(2), (S.tan / S.vol).toFixed(2), nh3Free(S).toFixed(3), (S.no2 / S.vol).toFixed(2), Math.round(S.aob), Math.round(S.bedL*10), Math.round(S.nInAvg||0), S.feederG, Math.round(S.inv.feed), (S.food||0).toFixed(0), (S.wFood||0).toFixed(0), S.plants.map(q=>q?q.sp[0]+Math.round(q.g*100):'-').join(',')].join(' '));
-      if (d % 365 === 364) { rows.push({ y: (d + 1) / 365, money: Math.round(S.money), fish: S.fish.filter(f => !f.dead).length, no3: Math.round(no3cNow(S)), no3max: Math.round(no3max), minDO: +minDO.toFixed(1), kh: +(S.kh / S.vol).toFixed(1), ca: Math.round(C.ca(S)), k: Math.round(C.k(S)), ph: +pH(S).toFixed(2), bio: Math.round(S.fish.reduce((a, f) => a + (f.dead ? 0 : f.w), 0)) }); no3max = 0; minDO = 99; }
+      if (d % 365 === 364) { rows.push({ y: (d + 1) / 365, tomato: S.stats.tomato || 0, chard: S.stats.chard || 0, money: Math.round(S.money), fish: S.fish.filter(f => !f.dead).length, no3: Math.round(no3cNow(S)), no3max: Math.round(no3max), minDO: +minDO.toFixed(1), kh: +(S.kh / S.vol).toFixed(1), ca: Math.round(C.ca(S)), k: Math.round(C.k(S)), ph: +pH(S).toFixed(2), bio: Math.round(S.fish.reduce((a, f) => a + (f.dead ? 0 : f.w), 0)) }); no3max = 0; minDO = 99; }
     }
     const bad = BAD;
     return { bad, rows, years: (S.years || []).map(y => ({ y: y.y, sales: y.sales, veg: y.veg, fish: y.fishYen, run: y.run, elec: y.elec, invest: y.invest, deaths: y.deaths, bad: y.badDays, harvested: y.harvested })), led: S.led };

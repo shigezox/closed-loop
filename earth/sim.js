@@ -31,22 +31,24 @@ const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以�
 
 // nNeed: 育ちきるまでに吸う窒素(mg)。レタス1株（約300g）≒600mg など実物の含有量から
 // type: head＝1回で丸ごと収穫 / cut＝摘んでもまた伸びる / fruit＝実を何度も収穫
-// ph: [我慢の下, 好きの下, 好きの上, 我慢の上]  seed: 苗代  price: 1回の収穫の基本売値
+// ph: [我慢の下, 好きの下, 好きの上, 我慢の上]  seed: 苗代  price: 1回の収穫の基本売値（直売所の値段。2026-12 見直し：
+//   レタス1株170・トマト中玉1個55（スーパーの中玉が1kg約1300円の2〜3割引）・バジル1回の摘み取り≒1袋30g 120・
+//   チャード1回の外葉かき≒半束 120・クレソン1回≒1束 130）
 const PLANT = {
   lettuce: { name: 'ロメインレタス', short: 'レタス', type: 'head', dli: 14, days: 38, tOpt: [15, 22], tMin: 4, tMax: 30, ph: [5.5, 5.8, 6.8, 7.4],
-    nNeed: 600, kNeed: 240, feNeed: 3, price: 150, seed: 80, bolt: 25,
+    nNeed: 600, kNeed: 240, feNeed: 3, price: 170, seed: 80, bolt: 25,
     note: '涼しい季節向き。25℃を超えるととう立ちして苦くなる。一株丸ごと収穫。' },
   tomato: { name: '中玉トマト', short: 'トマト', type: 'fruit', dli: 20, days: 50, tOpt: [20, 28], tMin: 10, tMax: 34, ph: [5.3, 5.5, 6.5, 7.2],
-    nNeed: 900, kNeed: 500, feNeed: 6, price: 35, seed: 250, life: 210,
+    nNeed: 900, kNeed: 500, feNeed: 6, price: 55, seed: 250, life: 210,
     note: '光と栄養（特にカリウム）を大量に使う。室内では受粉が必要。半年ほど実を採り続けられる。' },
   basil: { name: 'スイートバジル', short: 'バジル', type: 'cut', dli: 16, days: 30, tOpt: [22, 30], tMin: 10, tMax: 35, ph: [5.3, 5.5, 6.5, 7.3],
     nNeed: 350, kNeed: 200, feNeed: 2, price: 120, seed: 100, life: 150, regrow: 0.45,
     note: '暑さに強く、寒さに弱い（10℃以下で傷む）。摘むとまた伸びる。ティラピアと水温が合う。' },
   chard: { name: 'スイスチャード', short: 'チャード', type: 'cut', dli: 14, days: 40, tOpt: [12, 26], tMin: 3, tMax: 32, ph: [5.8, 6.2, 7.2, 8.0],
-    nNeed: 520, kNeed: 320, feNeed: 2.5, price: 130, seed: 90, life: 200, regrow: 0.5,
+    nNeed: 520, kNeed: 320, feNeed: 2.5, price: 120, seed: 90, life: 200, regrow: 0.5,
     note: '赤や黄色の茎がきれい。暑さ寒さにもpH7以上にも強い、アクアポニックス向きの葉物。外葉をかいて何度も収穫。' },
   cress: { name: 'クレソン', short: 'クレソン', type: 'cut', dli: 10, days: 28, tOpt: [12, 20], tMin: 2, tMax: 27, ph: [6.0, 6.5, 7.5, 8.2],
-    nNeed: 360, kNeed: 180, feNeed: 2, price: 110, seed: 70, life: 180, regrow: 0.4,
+    nNeed: 360, kNeed: 180, feNeed: 2, price: 130, seed: 70, life: 180, regrow: 0.4,
     note: '川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。' },
 };
 // 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
@@ -1148,7 +1150,7 @@ const CHANNELS = {
 };
 function priceMul(S, sp) {
   const ch = CHANNELS[S.channel];
-  if (isMain(S)) return (1 - ch.fee) * (1 + S.rep / 400); // 本編：直売所の値段（レタス1株150円が基本）から手数料15%。評判は最大で＋25%
+  if (isMain(S)) return (1 - ch.fee) * (1 + S.rep / 400); // 本編：直売所の値段（レタス1株170円が基本。2026-12 相場に合わせた）から手数料15%。評判は最大で＋25%
   return ch.mul * (1 - ch.fee) * (1 + S.rep / 100);
 }
 function sell(S, yen, q) {
