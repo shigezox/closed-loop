@@ -109,6 +109,14 @@ function zenBg(Wd, F, cl, snowy, day, dusk) {
   R(0, hz, Wd, 1, zenMix(gr0, '#ffffff', 0.2));
   return c;
 }
+// 細かい網点や丸みは毎コマ描くと重いので、形と光の具合ごとに小さな絵にして取っておく（光が変わると描き直す）
+const ZC = new Map();
+function zenSprite(key, w, h, draw) {
+  key += '|' + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2); let c = ZC.get(key);
+  if (!c) { if (ZC.size > 400) ZC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const gg = c.getContext('2d');
+    draw((x, y, ww, hh, col) => { gg.fillStyle = zenC(col); gg.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh))); }, gg); ZC.set(key, c); }
+  return c;
+}
 // ---- 描く ----
 function zenDraw(time) {
   const g = ZEN.og, M = ZEN.M, Wd = ZEN.W, Hd = ZEN.H, F = 112, t = time * 0.001;
@@ -118,7 +126,7 @@ function zenDraw(time) {
   const mo = dateOf(S).m, winter = mo === 12 || mo <= 3, snowy = cl === 'cold' && winter && outT < 3;
   const wet = S.weather === 'rain' || S.weather === 'typhoon', run = pumpRunning(S), out = S.outage > 0, sunny = S.weather === 'sunny';
   const dusk = day > 0 && day < 0.7 ? Math.max(0, 1 - day / 0.7) * (hr > 12 ? 1 : 0.6) : 0;
-  ZG.n = Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)); ZG.w = dusk; ZG.d = 0;
+  ZG.n = Math.round(Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)) * 20) / 20; ZG.w = Math.round(dusk * 20) / 20; ZG.d = 0; // 光の段階は1/20刻み（取っておいた絵を使い回せるように）
   if (Object.keys(ZG.memo).length > 4000) ZG.memo = {};
   const C = zenC, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   const Rc = (x, y, w, h, col) => R(x, y, w, h, C(col)); // 光で置き換えた色で塗る
@@ -126,9 +134,10 @@ function zenDraw(time) {
   // 素材の箱：上の縁に光、右と下に影、中は2段の色を網点で混ぜる
   const box = (x, y, w, h, r, opt = {}) => {
     x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-    Rc(x, y, w, h, r[2]);
-    if (opt.grad !== false) for (let j = Math.floor(h * 0.55); j < h; j++) for (let i = 0; i < w; i++) if (zenDith(x + i, y + j) < (j - h * 0.55) / (h * 0.45) * 0.9) Rc(x + i, y + j, 1, 1, r[1]);
-    Rc(x, y, w, 1, r[4]); Rc(x, y + 1, 1, h - 1, r[3]); Rc(x + w - 1, y + 1, 1, h - 1, r[1]); Rc(x, y + h - 1, w, 1, r[0]);
+    g.drawImage(zenSprite('box' + w + 'x' + h + r[2] + (opt.grad !== false), w, h, P => {
+      P(0, 0, w, h, r[2]);
+      if (opt.grad !== false) for (let j = Math.floor(h * 0.55); j < h; j++) for (let i = 0; i < w; i++) if (zenDith(i, j) < (j - h * 0.55) / (h * 0.45) * 0.9) P(i, j, 1, 1, r[1]);
+      P(0, 0, w, 1, r[4]); P(0, 1, 1, h - 1, r[3]); P(w - 1, 1, 1, h - 1, r[1]); P(0, h - 1, w, 1, r[0]); }), x, y);
   };
   const shadow = (x, w, a = 0.35) => { for (let j = 0; j < 4; j++) A(x - 3 + j, F + j, w + 6 - j * 2, 1, `rgba(8,6,10,${a * (1 - j * 0.22)})`); };
   // 1) 空と遠景（取っておいた絵）
@@ -144,8 +153,9 @@ function zenDraw(time) {
   A(0, 10, Wd, F - 10, `rgba(232,238,240,${0.16 * (1 - ZG.n)})`);
   ZG.d = 0.26 * (1 - ZG.n * 0.6) * (sunny ? 1 : 0.7);
   // 2) ハウスの中：床（奥が明るく手前が暗い、網点でつなぐ）
-  for (let y = F; y < Hd; y++) { const f = (y - F) / (Hd - F) * 3, b = Math.floor(f), fr = f - b; const c0 = C(ZR.floor[3 - Math.min(3, b)]), c1 = C(ZR.floor[3 - Math.min(3, b + 1)]); for (let x = 0; x < Wd; x += 1) { g.fillStyle = zenDith(x, y) < fr ? c1 : c0; g.fillRect(x, y, 1, 1); } }
-  for (let i = 0; i < Wd / 3; i++) { const x = zenHash(i + 500) * Wd, y = F + 2 + zenHash(i + 600) * 10; Rc(x, y, 1 + (i % 3 === 0), 1, i % 4 ? ZR.floor[1] : ZR.floor[4]); }
+  g.drawImage(zenSprite('floor' + Wd, Wd, Hd - F, P => {
+    for (let y = 0; y < Hd - F; y++) { const f = y / (Hd - F) * 3, b = Math.floor(f), fr = f - b; const c0 = ZR.floor[3 - Math.min(3, b)], c1 = ZR.floor[3 - Math.min(3, b + 1)]; for (let x = 0; x < Wd; x++) P(x, y, 1, 1, zenDith(x, y) < fr ? c1 : c0); }
+    for (let i = 0; i < Wd / 3; i++) P(zenHash(i + 500) * Wd, 2 + zenHash(i + 600) * 10, 1 + (i % 3 === 0), 1, i % 4 ? ZR.floor[1] : ZR.floor[4]); }), 0, F);
   // 骨の影が床に斜めに落ちる（晴れた昼）
   if (sunny && day > 0.4) for (let x = 6; x < Wd + 20; x += 20) for (let j = 0; j < Hd - F; j++) A(x + j * 0.8 - 10, F + j, 1, 1, 'rgba(10,8,14,0.22)');
   const mx = m(L.mach);
@@ -172,7 +182,7 @@ function zenDraw(time) {
     box(x - 1, F - pal, w + 2, 2, ZR.wood); for (const fx of [0, 0.44, 0.88]) box(x + w * fx, F - pal + 2, 6, pal - 2, ZR.wood, { grad: false });
     const fill = Math.max(0.3, Math.min(1, S.vol / S.cap)), wl = Math.round(y + 6 + (1 - fill) * (h - 10));
     // 水：上が明るく、深いほど暗い（網点で4段）
-    for (let j = wl; j < F - pal - 2; j++) { const f = (j - wl) / (F - pal - 2 - wl) * 3, b = Math.floor(f), fr = f - b; const c0 = C(WR[3 - Math.min(3, b)]), c1 = C(WR[3 - Math.min(3, b + 1)]); for (let i = x + 3; i < x + w - 3; i++) { g.fillStyle = zenDith(i, j) < fr ? c1 : c0; g.fillRect(i, j, 1, 1); } }
+    { const ww = Math.round(w - 6), hh = F - pal - 2 - wl; g.drawImage(zenSprite('water' + ww + 'x' + hh + WR[0], ww, hh, P => { for (let j = 0; j < hh; j++) { const f = j / hh * 3, b = Math.floor(f), fr = f - b; const c0 = WR[3 - Math.min(3, b)], c1 = WR[3 - Math.min(3, b + 1)]; for (let i = 0; i < ww; i++) P(i, j, 1, 1, zenDith(i, j) < fr ? c1 : c0); } }), x + 3, wl); }
     // 水の中のゆらめき（光の筋）
     if (day > 0.3) for (let k = 0; k < 5; k++) { const yy = wl + 3 + ((k * 7 + t * 2) % (F - pal - wl - 8)); A(x + 6 + ((k * 13 + t * 5) % (w - 16)), yy, 4 + k % 3, 1, 'rgba(160,220,220,0.18)'); }
     const n = Math.min(28, Math.max(0, perTank - (ti === L.NT - 1 ? perTank * L.NT - alive.length : 0)));
@@ -202,9 +212,10 @@ function zenDraw(time) {
   // 6) 分離層：灰色の樹脂の円筒＋コーン。側面に丸みの光
   { const x = Math.round(m(L.sep)), w = m(0.6), base = F - 10, cy = base - 34;
     shadow(x + 4, w - 8, 0.3);
-    const cyl = (yy, hw) => { for (let i = -hw; i < hw; i++) { const u = (i + hw) / (hw * 2), r = u < 0.15 ? 4 : u < 0.35 ? 3 : u < 0.75 ? 2 : u < 0.9 ? 1 : 0; Rc(x + w / 2 + i, yy, 1, 1, ZR.steel[r]); } };
-    for (let j = 0; j < 20; j++) cyl(cy + j, w / 2);
-    const n = 14; for (let k = 0; k < n; k++) cyl(cy + 20 + k, Math.round(w / 2 - k * (w / 2 - 2) / n));
+    g.drawImage(zenSprite('sep' + w, w, 34, P => {
+      const cyl = (yy, hw) => { for (let i = -hw; i < hw; i++) { const u = (i + hw) / (hw * 2), r = u < 0.15 ? 4 : u < 0.35 ? 3 : u < 0.75 ? 2 : u < 0.9 ? 1 : 0; P(w / 2 + i, yy, 1, 1, ZR.steel[r]); } };
+      for (let j = 0; j < 20; j++) cyl(j, w / 2);
+      const n = 14; for (let k = 0; k < n; k++) cyl(20 + k, Math.round(w / 2 - k * (w / 2 - 2) / n)); }), x, cy);
     // 中身は見えない（不透明）が、ヘドロの量は横の覗き窓で読む
     const P = S.sep || { solids: 0, rot: 0 }, lvl = Math.min(1.2, P.solids / SEP_CAP_G);
     Rc(x + w / 2 - 2, cy + 4, 4, 26, ZR.water[1]); const mh = Math.round(lvl * 22); Rc(x + w / 2 - 2, cy + 30 - mh, 4, mh, P.rot > 0.45 ? ZR.mud[0] : P.rot > 0.2 ? ZR.mud[2] : ZR.mud[3]); Rc(x + w / 2 - 2, cy + 4, 1, 26, ZR.water[3]);
