@@ -7159,9 +7159,16 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
     const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
-    if (sp === 'lettuce') { const h = Math.max(2, Math.round((2 + gr * 8) * v)), wd = Math.max(2, Math.round(2 + gr * 4));
-      Rc(cx - wd / 2, by - h + 1, wd, h - 1, Lc(2)); Rc(cx - wd / 2 + 1, by - h, Math.max(1, wd - 2), 1, Lc(3)); Rc(cx - wd / 2 + 1, by - h + 1, Math.max(1, wd - 2), Math.max(1, h - 4), Lc(3));
-      Rc(cx - wd / 2 + 1, by - h + 1, 1, Math.max(1, h - 5), Lc(4)); Rc(cx + wd / 2 - 1, by - h + 2, 1, h - 2, Lc(1)); Rc(cx - wd / 2, by - 2, wd, 2, Lc(1)); }
+    if (sp === 'lettuce') { // ロメイン：株ごとに形を変える（先細り・寸胴・外葉が開く）。下はすぼまり、中ほどがふくらむ
+      const h = Math.max(2, Math.round((2 + gr * 9) * v)), W0 = 2 + gr * 4.5, kind = zenHash(i * 3 + idx * 7 + 1), top = kind < 0.4 ? 0.7 : kind < 0.75 ? 1.05 : 0.85;
+      for (let j = 0; j < h; j++) { const u = j / Math.max(1, h - 1), prof = (0.6 + 0.45 * Math.sin(Math.PI * u * 0.85)) * (1 - (1 - top) * Math.max(0, (u - 0.55) / 0.45));
+        const ww = Math.max(1, Math.round(W0 * prof) - (j === h - 1 && W0 * prof > 3 ? 1 : 0)), yy = by - 1 - j, xx = Math.round(cx - ww / 2 + (u > 0.5 ? sway * (u - 0.5) * 2 : 0));
+        Rc(xx, yy, ww, 1, Lc(u > 0.75 ? 3 : 2)); if (ww > 2) { Rc(xx, yy, 1, 1, Lc(u > 0.4 ? 4 : 3)); Rc(xx + ww - 1, yy, 1, 1, Lc(1)); }
+        if (ww > 4 && u < 0.7) Rc(Math.round(cx), yy, 1, 1, j % 3 ? Lc(3) : Lc(4)); } // 白っぽい中肋
+      if (gr > 0.35) { const sp2 = Math.round(1 + gr * 2), lh = Math.max(1, Math.round(h * 0.28)); // 外葉：左右に開いて垂れる
+        if (kind > 0.25) for (let k = 0; k < sp2; k++) Rc(Math.round(cx - W0 / 2 - 1 - k), by - 2 - Math.round(lh * (1 - k / sp2)), 2, 1, Lc(k === sp2 - 1 ? 3 : 2));
+        if (kind < 0.85) for (let k = 0; k < sp2; k++) Rc(Math.round(cx + W0 / 2 - 1 + k), by - 2 - Math.round(lh * 0.8 * (1 - k / sp2)), 2, 1, Lc(k === sp2 - 1 ? 2 : 1)); }
+      Rc(cx - W0 / 2, by - 1, W0, 1, Lc(0)); }
     else if (sp === 'basil') { const h = Math.max(2, Math.round((2 + gr * 10) * v)), wd = Math.max(2, Math.round(2 + gr * 5)); Rc(cx, by - h, 1, h, Lc(1));
       for (let j = 0; j < Math.max(1, h / 3); j++) { const yy = by - h + j * 3; Rc(cx - wd / 2 + sway, yy, wd, 2, Lc(2)); Rc(cx - wd / 2 + sway, yy, Math.max(1, wd - 1), 1, Lc(j === 0 ? 4 : 3)); Rc(cx + wd / 2 - 1 + sway, yy + 1, 1, 1, Lc(0)); } }
     else if (sp === 'chard') { const h = Math.max(3, Math.round((3 + gr * 14) * v)), st = i % 3 === 0 ? ZR.gold : ZR.red;
