@@ -41,6 +41,7 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
       for(const fx of [0.02,0.5,0.96]) { R(x+w*fx,y+0.06*s,3,h-0.06*s,13); } // 押さえの縦桟
       for(let k=0;k<=8;k++) R(x-1+k*(w-2)/8,y-2,2,0.08*s,4);
     }
+    if (!T.cover || T.cover === 'none') { R(x+0.22*s,y+h-0.1*s,0.14*s,0.08*s,0); R(x+0.36*s,y+h-0.09*s,0.04*s,0.06*s,1); R(x+0.33*s,y+h-0.13*s,0.07*s,0.03*s,29); } // 排水バルブと赤いハンドル
   } else { const w=T.d*s, h=T.h*s, x=tx*s, y=F-h; R(x,y,w,h,5); R(x+2,y,w-4,h,4); R(x,y,w,3,6);
     R(x+3,y+0.1*s,w-6,h-0.1*s-3,9); R(x+3,y+0.1*s,w-6,3,11); R(x+3,y+h-0.12*s,w-6,0.1*s,8);
     for(let i=0;i<T.n;i++){ const fx=x+6+hash(i+1)*(w-18), fy=y+0.18*s+hash(i+2)*(h-0.35*s); R(fx,fy,4,2,20); R(fx+(i%2?4:-1),fy,1,2,21); }
@@ -63,7 +64,7 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
   { const x=7.4*s; R(x,F-1.6*s,0.45*s,0.6*s,3); R(x+3,F-1.55*s,0.45*s-6,0.2*s,1); R(x+6,F-1.5*s,4,3,18); R(x+14,F-1.5*s,4,3,29); }
   R(6,262,s,1,7); R(6,259,1,4,7); R(6+s,259,1,4,7);
 }
-full('a', { d: 1.2, h: 1.16, n: 30, ibc: true, cover: 'sheet' }); full('c', { d: 1.2, h: 1.16, n: 30, ibc: true, cover: 'board' });  // 1トン（Φ1.3×高さ0.95）
+full('a', { d: 1.2, h: 1.16, n: 30, ibc: true, cover: 'none' }); full('c', { d: 1.2, h: 1.16, n: 30, ibc: true, cover: 'board' });  // 1トン（Φ1.3×高さ0.95）
 // アップ：分離層 1ドット≒4mm
 { const g=document.getElementById('b').getContext('2d'), R=(x,y,w,h,c)=>{g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}; const cx=240;
   R(0,0,480,270,27); for(let y=0;y<270;y+=3) R(0,y,480,1,2); R(0,250,480,20,13); R(0,250,480,1,14);
