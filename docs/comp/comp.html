@@ -15,7 +15,25 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
     r(3,0,8,9,23); r(3,0,8,3,1); r(9.5,4,1,1,0); r(1,10,12,25,25); r(1,10,3,25,26); r(11,12,4,18,25); r(13,29,3,3,23);
     r(2,35,5,31,2); r(8,35,5,31,3); r(1,65,7,3,0); r(8,65,7,3,0); }
   // 魚タンク（T.d 直径, T.h 高さ）
-  const tx=0.75; { const w=T.d*s, h=T.h*s, x=tx*s, y=F-h; R(x,y,w,h,5); R(x+2,y,w-4,h,4); R(x,y,w,3,6);
+  const tx=0.75;
+  if (T.ibc) { // IBCタンク（1.2×1.0×高1.16m）。白い樹脂の胴・鉄の格子・金属パレット・黒い角当て・下に赤ハンドルのバルブ
+    const x=tx*s, w=1.2*s, pal=0.14*s, h=1.02*s, y=F-pal-h;
+    // パレット（銀）と足
+    R(x-3,F-pal,w+6,5,6); R(x-3,F-pal+5,w+6,2,5); for(const fx of [0,0.44,0.88]) { R(x+w*fx,F-pal+7,0.14*s,pal-7,5); R(x+w*fx,F-pal+7,0.14*s,2,6); }
+    // 胴：白、角は丸く。水位の下はわずかに灰青
+    R(x+2,y+2,w-4,h-2,7); R(x,y+5,2,h-8,6); R(x+w-2,y+5,2,h-8,6);
+    const wl=y+0.16*s; R(x+3,wl,w-6,h-0.16*s-3,6); R(x+3,wl,w-6,1,7);
+    R(x+3,y+h-0.12*s,0.2*s,0.12*s,0); R(x+w*0.55,y+h-0.12*s,0.2*s,0.12*s,0); // 黒い角当て
+    // 銘板
+    R(x+0.06*s,y+0.24*s,0.3*s,0.32*s,5); R(x+0.06*s,y+0.24*s,0.3*s,2,6); R(x+0.06*s+2,y+0.24*s+3,1,0.3*s,4);
+    // 格子：縦の鉄管9本、横の鉄管5段（影付き）
+    for(let k=0;k<=8;k++){ const gx=x-1+k*(w-2)/8; R(gx,y-2,3,h,4); R(gx,y-2,1,h,6); }
+    for(let k=0;k<5;k++){ const gy=y-3+k*(h-6)/4; R(x-3,gy,w+6,3,4); R(x-3,gy,w+6,1,6); }
+    // 上の口（白いキャップ）
+    R(x+w*0.45,y-0.07*s,0.2*s,0.06*s,7); R(x+w*0.45,y-0.07*s,0.2*s,1,31);
+    // 下の排水バルブ（黒）と赤いハンドル
+    R(x+0.22*s,y+h-0.1*s,0.14*s,0.08*s,0); R(x+0.36*s,y+h-0.09*s,0.04*s,0.06*s,1); R(x+0.33*s,y+h-0.13*s,0.07*s,0.03*s,29);
+  } else { const w=T.d*s, h=T.h*s, x=tx*s, y=F-h; R(x,y,w,h,5); R(x+2,y,w-4,h,4); R(x,y,w,3,6);
     R(x+3,y+0.1*s,w-6,h-0.1*s-3,9); R(x+3,y+0.1*s,w-6,3,11); R(x+3,y+h-0.12*s,w-6,0.1*s,8);
     for(let i=0;i<T.n;i++){ const fx=x+6+hash(i+1)*(w-18), fy=y+0.18*s+hash(i+2)*(h-0.35*s); R(fx,fy,4,2,20); R(fx+(i%2?4:-1),fy,1,2,21); }
     R(x+w/2-1,y-0.25*s,3,0.3*s,6); R(x+w/2-8,y-0.25*s,10,3,6); R(x+w*0.25,y-0.4*s,0.25*s,0.18*s,5); }
@@ -29,7 +47,7 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
     R(x,y,w,0.3*s,4); R(x,y,w,3,6); R(x+3,y+3,w-6,0.3*s-7,15); for(let i=0;i<90;i++) R(x+4+hash(i+40)*(w-8),y+4+hash(i+60)*(0.3*s-10),1,1,14);
     for(let i=0;i<14;i++){ const px=x+8+i*(w-16)/14, hh=8+(i%3)*4; R(px,y-hh,7,hh,i%4==3?18:17); R(px+1,y-hh,5,2,19); R(px+3,y-hh-3,1,3,18); }
     for(const fx of [0.06,0.5,0.94]) R(x+w*fx-2,y+0.3*s,4,0.75*s,3);
-    R(x+0.35*s,F-0.55*s,1.0*s,0.55*s,4); R(x+0.35*s+2,F-0.5*s,1.0*s-4,0.5*s,9); R(x+0.35*s+2,F-0.5*s,1.0*s-4,3,10);
+    R(x+0.3*s,F-0.6*s,1.1*s,0.6*s,4); R(x+0.3*s+2,F-0.55*s,1.1*s-4,0.55*s,9); R(x+0.3*s+2,F-0.55*s,1.1*s-4,3,10);
     R(x+1.2*s,F-0.3*s,0.12*s,0.25*s,2); R(x+1.22*s,F-0.27*s,0.08*s,0.1*s,29);
     R(x+1.25*s,F-1.25*s+3,3,0.97*s,6); R(tx*s+T.d*s*0.6,F-1.25*s,(x+1.25*s)-(tx*s+T.d*s*0.6),3,6); R(tx*s+T.d*s*0.6,F-1.25*s,3,(1.25-T.h)*s,6); }
   // ミズアブの箱 0.6×0.4、制御盤
@@ -38,7 +56,7 @@ function full(id, T){ const g=document.getElementById(id).getContext('2d'), s=60
   R(6,262,s,1,7); R(6,259,1,4,7); R(6+s,259,1,4,7);
 }
 full('a', { d: 1.0, h: 0.8, n: 30 });   // 500L（実寸：Φ1.0×高さ0.8、水は0.64まで）
-full('c', { d: 1.3, h: 0.95, n: 30 });  // 1トン（Φ1.3×高さ0.95）
+full('c', { d: 1.2, h: 1.16, n: 30, ibc: true });  // 1トン（Φ1.3×高さ0.95）
 // アップ：分離層 1ドット≒4mm
 { const g=document.getElementById('b').getContext('2d'), R=(x,y,w,h,c)=>{g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}; const cx=240;
   R(0,0,480,270,27); for(let y=0;y<270;y+=3) R(0,y,480,1,2); R(0,250,480,20,13); R(0,250,480,1,14);
