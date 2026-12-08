@@ -24,11 +24,11 @@ body.cards .c-date .e { font: 600 12px var(--f-num, ui-monospace, monospace); co
 body.cards .c-date .sp { display: flex; gap: 4px; } body.cards .c-date .sp button { background: #1f272b; border: 1px solid #2c363b; color: #c9d0d3; border-radius: 8px; padding: 4px 10px; font: 700 12px var(--f-num, ui-monospace, monospace); }
 body.cards .c-date .sp button[aria-pressed="true"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; } body.cards .c-date .sp button.hold { background: #4a2a24; border-color: #7a3a2e; color: #ffd9cf; }
 body.cards .c-hold { position: sticky; top: 0; z-index: 15; flex: none; background: #3a2420; border: 1px solid #7a3a2e; color: #ffe3da; border-radius: 10px; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.cards .c-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 10px; }
-body.cards .c-bars .v { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 4px; font-size: 10.5px; min-width: 0; }
-body.cards .c-bars .v b { font-weight: 600; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .c-bars .v span { font: 700 11px var(--f-num, ui-monospace, monospace); color: #dfe5e7; white-space: nowrap; }
+body.cards .c-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 8px; }
+body.cards .c-bars .v { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 2px; font-size: 10px; min-width: 0; }
+body.cards .c-bars .v b { font-weight: 600; color: #8a969c; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .c-bars .v span { font: 700 11px var(--f-num, ui-monospace, monospace); color: #dfe5e7; white-space: nowrap; }
 body.cards .c-bars .v i { grid-column: 1 / -1; display: block; height: 3px; margin-top: 3px; background: #262f33; border-radius: 2px; overflow: hidden; } body.cards .c-bars .v u { display: block; height: 100%; background: #5f9ea0; }
-body.cards .c-bars .v.bad span { color: #ff8a7a; } body.cards .c-bars .v.bad u { background: #ff6b5a; }
+body.cards .c-bars .v span small { font-size: 8.5px; font-weight: 600; margin-left: 1px; color: #8a969c; } body.cards .c-bars .v.bad span { color: #ff8a7a; } body.cards .c-bars .v.bad u { background: #ff6b5a; }
 body.cards .c-date .tb { grid-column: 1 / -1; display: flex; gap: 3px; align-items: center; height: 14px; cursor: pointer; }
 body.cards .c-date .tb em { font: 700 9px var(--f-num, ui-monospace, monospace); color: #6f7b80; font-style: normal; width: 2.2em; flex: none; }
 body.cards .c-date .tb i { flex: 1; height: 6px; background: #232b2f; border-radius: 2px; overflow: hidden; position: relative; } body.cards .c-date .tb i u { position: absolute; left: 0; top: 0; bottom: 0; background: #9fd3c7; } body.cards .c-date .tb i.now { background: #2c363b; }
@@ -174,25 +174,28 @@ function cardsRender(force) {
     const tl = (S.testLog || []).filter(r => S.t - r.t < 168), nl = (S.nh3Log || []).filter(r => S.t - r.t < 168);
     const fromH = k => (Hh[k] || []).map((v, i) => [n - 1 - i, v]), fromL = (log, k) => log.map(r => [S.t - r.t, r[k]]);
     const days = pts => { const a = Array.from({ length: 7 }, () => []); for (const [ago, v] of pts) { if (v == null || isNaN(v)) continue; const d = Math.floor(ago / 24); if (d >= 0 && d < 7) a[6 - d].push(+v); } return a.map(x => x.length ? x.reduce((p, q) => p + q, 0) / x.length : null); };
-    const alive = S.fish.filter(f => !f.dead), need = S.nInAvg || 0, bact = Math.min(S.aob, S.nob) / Math.max(1, need); // 魚の元気＝平均の調子、硝化菌＝餌の量に対して菌が足りているか（1.1以上で十分）
+    const alive = S.fish.filter(f => !f.dead); S.fishPeak = Math.max(S.fishPeak || 0, alive.length);
+    const need = S.nInAvg || 0, bact = Math.min(S.aob, S.nob) / Math.max(1, need); // 魚の元気＝平均の調子、硝化菌＝餌の量に対して菌が足りているか（1.1以上で十分）
     const light = isMain(S) ? Math.max(0, ...Array.from({ length: S.slots || 1 }, (_, i) => bedPPFD(S, i))) : totalPPFD(S); // 光＝ベッドに当たる明るさ（µmol）。本編はいちばん明るいベッド
     const fw = days(fromH('fw')), fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
     const rows = [
       [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
       ['pH', days(hasPhMeter(S) ? fromH('ph') : fromL(tl, 'ph')), [5.5, 8.5], v => v < 6.2 || v > 8, v => v.toFixed(1)],
-      ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(2)],
-      ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1)],
-      ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + ''],
+      ['NH₃', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(v < 1 ? 2 : 1) + 'mg'],
+      ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg'],
+      ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + 'mg'],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
       ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
+      ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['魚の体重', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
-      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 1.1 ? '十分' : '育成中'],
-      ['光', [light], [0, 800], () => false, v => Math.round(v) + ''],
+      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
+      ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（30gから集められる）
+      ['光', [light], [0, 800], () => false, v => Math.round(v) + 'µmol'],
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
-      return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last)}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
+      return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
   // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
   { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'lime', 'potash', 'iron', 'starter'];
     const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
