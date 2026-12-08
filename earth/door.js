@@ -85,7 +85,7 @@ function doorOpen() {
       if (b.dataset.d === 'skip') { DOOR.skip = true; el.innerHTML = doorHtml(); return; }
       if (b.dataset.d === 'close') return doorClose();
       if (b.dataset.d === 'go') { const MX = /[?&]max\b/.test(location.search); if (MX) S.money += 600000; // 試験用：URLに ?max を付けると最大形（IBC2台・ベッド6台・80匹）で始まる
-        const r = startMain(S, MX ? Object.assign({}, DOOR.sel, { tanks: 2, beds: 6, n: 80 }) : DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('tank'); renderAll(true); toast('本編が始まった。分離層の排泥を忘れずに。'); if (typeof showTip === 'function') showTip('bigtank'); }
+        const r = startMain(S, MX ? Object.assign({}, DOOR.sel, { tanks: 2, beds: 6, n: 80 }) : DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('zen'); renderAll(true); toast('本編が始まった。分離層の排泥を忘れずに。'); if (typeof showTip === 'function') showTip('bigtank'); }
     }); }
   el.innerHTML = doorHtml(); el.hidden = false; el.scrollTop = 0; DOOR.open = true;
 }
