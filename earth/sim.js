@@ -272,7 +272,12 @@ function windowPPFD(S) { return sunPPFD(S) * (isMain(S) ? (S.house ? 0.75 : 0.95
 function ledWindow(S) { return S.eq.timer ? [S.ledFrom ?? 6, S.ledTo ?? 20] : [0, 24]; } // タイマー無しは常時点灯
 function ledActive(S) { const h = hourOf(S), [a, b] = ledWindow(S); return S.eq.led && S.ledOn && !S.outage && (a < b ? (h >= a && h < b) : (h >= a || h < b)); }
 function ledHoursPerDay(S) { const [a, b] = ledWindow(S); return a < b ? b - a : 24 - a + b; }
-function ledPPFD(S) { return ledActive(S) ? 320 : 0; }
+function ledPPFD(S) { return ledActive(S) ? (isMain(S) ? 0 : 320) : 0; } // 本編はベッドごと（bedLedPPFD）
+// 本編の補光：ベッド1台（2.4m²）に150Wの育成LED。当たるのは付けたベッドだけ（約150µmol）。2026-12-08
+const BED_LED_W = 150, BED_LED_PPFD = 150;
+function bedLedOn(S, i) { return isMain(S) && !!(S.bedLed && S.bedLed[i]) && ledActive(S); }
+function bedLedN(S) { return (S.bedLed || []).filter(Boolean).length; }
+function bedPPFD(S, i) { return windowPPFD(S) + (isMain(S) ? (bedLedOn(S, i) ? BED_LED_PPFD : 0) : ledPPFD(S)); }
 function totalPPFD(S) { return windowPPFD(S) + ledPPFD(S); }
 
 // ---- 水質の計算値 ----
@@ -335,7 +340,7 @@ function tick(S) {
   if (!S.outage) {
     if (S.eq.pump && S.pumpOk) watts += 7 * (0.3 + 0.7 * (S.pumpPower || 1));
     if (S.eq.air) watts += airModel(S).w * (0.6 + 0.4 * (S.airPower || 1)) * (isMain(S) ? (S.tanks || 1) : 1);
-    if (ledActive(S)) watts += 100;
+    if (ledActive(S)) watts += isMain(S) ? BED_LED_W * bedLedN(S) : 100;
     if (hasFeeder(S)) watts += 0.1;
     if (S.eq.phctl) watts += 3;
     if (uvRun(S)) watts += 9;
@@ -541,7 +546,8 @@ function tick(S) {
     const P = PLANT[p.sp];
     p.age += 1 / 24;
     const Tc = cropT(S), tf = plantTempF(P, Tc);
-    const effMol = Math.min(mol, P.dli / 10 * 1.4);
+    const molI = isMain(S) ? bedPPFD(S, i) * 3600 / 1e6 : mol;
+    const effMol = Math.min(molI, P.dli / 10 * 1.4);
     const water = pump ? Math.min(1, pf / 0.3) : 0; // 30%を切ると根に届く水が細る
     p.cause = p.cause || {}; for (const k in p.cause) p.cause[k] *= 0.98; // 枯れた原因：古い出来事ほど薄れる（前は乾きだけが薄れず、数時間の停電がずっと最大の原因に残っていた）
     // 水が止まっても、ハイドロコーンが水を抱えているので最初の6時間は傷まない。その先は1時間ごとに弱る
@@ -550,7 +556,7 @@ function tick(S) {
     const fFeP = p.foliar > 0 ? Math.max(fFe, 0.95) : fFe; if (p.foliar > 0) p.foliar--;
     const wind = circRun(S) ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
     let rate = effMol / (P.dli * P.days) * Math.min(tf, fN) * (0.35 + 0.65 * fFeP) * plantPhF(P, ph) * (1 - p.pest * 0.7) * (p.hp / 100) * water * (1 + 0.1 * wind);
-    if (P.type === 'fruit' && S.eq.led && S.ledOn && ledHoursPerDay(S) >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
+    if (P.type === 'fruit' && S.eq.led && S.ledOn && (!isMain(S) || (S.bedLed && S.bedLed[i])) && ledHoursPerDay(S) >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
     if (P.type === 'fruit' && p.g >= 1) rate *= 0.4;
     if (P.type === 'cut' && p.g >= 1.3) rate *= 0.2;
     // 栄養の取り合い
@@ -584,7 +590,7 @@ function tick(S) {
     if (Tc > P.tMax) { p.q -= 0.05; p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
     if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) + 0.03; }
     if (p.pest > 0.3) { p.q -= 0.05; p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) + p.pest * 0.06; }
-    if (P.type === 'fruit') tomatoFruit(S, p, tf, fK, mol);
+    if (P.type === 'fruit') tomatoFruit(S, p, tf, fK, molI);
     if (P.life && p.age > P.life) { p.hp -= 0.08; p.cause.age = (p.cause.age || 0) + 0.08; }
     p.q = Math.max(0, Math.min(100, p.q)); p.hp = Math.min(100, p.hp + (p.hp < 100 && rate > 0 ? 0.02 : 0));
     // 害虫（アブラムシ）
@@ -925,6 +931,7 @@ function startMain(S, o) {
   const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
+  S.bedLed = Array(NB).fill(false); S.eq.led = false;
   S.bedType = o.bed; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
@@ -1235,6 +1242,7 @@ const SHOP = [
   { id: 'anubias', cat: '機材', name: 'アヌビアス・ナナ（1株）', what: '丸い葉の水草', price: 700, plant: 'anubias', note: '流木や石の上に置ける丈夫な水草。飾りだが、魚の隠れ家にも少しなる。' },
   { id: 'cover', cat: '機材', name: 'ウィローモス付き流木（1本）', what: '隠れ家になる流木と水草', price: 1200, cover: 1, note: '1本ずつ増やせる（3本まで）。稚魚が食べられにくくなり、追い回される金魚の逃げ場にもなる。本数が多いほど効く。' },
   { id: 'net', cat: '機材', name: '防虫ネット（目合い0.6mm）', what: '虫よけ', price: 980, eq: 'net', note: 'アブラムシが付く確率を大きく下げる。' },
+  { id: 'bedled', cat: '機材', name: '植物育成LED（ベッド1台用・150W）', what: 'ベッド1台の補光', price: 25000, bedled: true, note: 'ベッドの上に吊るす。冬の弱い日差しを補う（約150µmol）。当たるのは付けたベッドだけ。1日12時間で電気代は月¥1,700ほど。タイマーで点ける時間を決める。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。札幌なら約11℃、東京なら約17℃、那覇なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
   { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
@@ -1285,6 +1293,7 @@ function buy(S, id) {
   if (it.plant && plantN(S)[it.plant] >= 4) return 'これ以上は植える場所がありません（4つまで）。';
   if (it.cover && coverN(S) >= 3) return '流木はもう3本入っています。これ以上は泳ぐ場所が減ります。';
   if (it.shell && (S.shell || 0) + it.shell > shellMax(S) * 1000 + 999) return `カキ殻はもう${shellMax(S)}袋入っています（この水槽の目安）。溶けて減ったら足しましょう。`;
+  if (it.bedled && bedLedN(S) >= (S.slots || 1)) return 'どのベッドにももうLEDが付いています。';
   if (it.bed && S.bedExp >= maxBedExp(S)) return 'これ以上ベッドを置けません。大きい水槽にすると増やせます。';
   if (it.tank && S.cap >= it.tank) return 'もう引越し済みです。';
   if (it.channel && S.channels[it.channel]) { S.channel = it.channel; return null; }
@@ -1305,6 +1314,7 @@ function buy(S, id) {
   if (it.cover) { S.coverN = coverN(S) + 1; S.eq.cover = true; }
   if (it.plant) plantN(S)[it.plant]++;
   if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp && it.sp !== 'goldfish' ? mkFish((it.w0 || 3) * (0.8 + 0.4 * rnd(S)), it.sp, it.sex) : mkFish(4.5 + rnd(S) * 1.5));
+  if (it.bedled) { S.bedLed = S.bedLed || Array(S.slots).fill(false); const k = S.bedLed.findIndex(v => !v); S.bedLed[k < 0 ? S.bedLed.length : k] = true; S.eq.led = true; }
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
   if (it.channel) { S.channels[it.channel] = true; S.channel = it.channel; }

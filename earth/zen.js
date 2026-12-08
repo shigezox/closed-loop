@@ -230,7 +230,14 @@ function zenDraw(time) {
     box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
-  for (const B of bedsSorted) zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t);
+  for (const B of bedsSorted) { const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; } // LEDの下の株は夜でも色が見える
+  // 育成LED：ベッドの上1.2mほどに吊るした細長い灯具。点いているときは下へ淡い光の帯と、夜はにじみ
+  for (const B of L.beds) { if (!(S.bedLed && S.bedLed[B.i])) continue;
+    const bx = Math.round(m(B.x)), by = Math.round(F - 42 - (B.back ? 10 : 0)), ly = by - 50 - (B.back ? 2 : 0), lw = Math.round(m(2.2)), lx = bx + Math.round(m(0.1)), on = bedLedOn(S, B.i);
+    A(lx + 6, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); A(lx + lw - 7, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); // 吊りワイヤー
+    if (on) { for (let j = 1; j < by - ly; j++) A(lx + 2, ly + j, lw - 4, 1, `rgba(255,170,220,${(0.03 + 0.05 * ZG.n) * (1 - j / (by - ly) * 0.5)})`);
+      lights.push([lx, ly + 2, lw, 1, '#ffe0f0', 2]); }
+    box(lx, ly, lw, 3, ZR.steel, { grad: false }); }
   // 9) 人（大きさの目安・昼だけ）。光の側に1ドットの縁
   if (day > 0.15 && !wet) { const x = Math.round(mx + 2), y = F - 68; shadow(x + 1, 14, 0.35);
     Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
