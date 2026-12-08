@@ -675,7 +675,7 @@ function totalPPFD(S) { return windowPPFD(S) + ledPPFD(S); }
 // ---- 水質の計算値 ----
 const C = {
   tan: S => S.tan / S.vol, no2: S => S.no2 / S.vol, no3: S => S.no3 / S.vol,
-  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol,
+  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol, ca: S => caOf(S) / S.vol,
 };
 function pH(S) {
   const kh = C.kh(S);
@@ -764,7 +764,7 @@ function tick(S) {
   S.atoFlow = false;
   if (S.eq.ato && S.vol < S.cap * 0.97) {
     const add = S.cap - S.vol;
-    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3;
+    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.ca = caOf(S) + add * 12;
     S.T += (15 - S.T) * add / S.vol * 0.6;
     S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25; // 上下水道 約250円/m³
     S.atoFlow = true;
@@ -834,6 +834,7 @@ function tick(S) {
   S.corpses -= cdec; S.tan += cdec * 28;
   let o2demand = respO2 + decay * 900 + cdec * 250 + (S.sepO2 || 0);
   // 1日あたりの窒素の流入（菌がこなすべき量）のならし値
+  S.ca = caOf(S) + eaten * 3; // 餌のカルシウムは大半が骨に残り、溶けて出るのは少し
   S.nInAvg = (S.nInAvg || 0) * 0.98 + (eaten * 32 + decay * 48 + cdec * 28) * 24 * 0.02;
 
   // --- 硝化菌（アンモニア→亜硝酸→硝酸） ---
@@ -855,7 +856,7 @@ function tick(S) {
   // カキ殻：pHが7を切ると炭酸カルシウムが少しずつ溶けてKHを補う（1 dKH·L ≒ 炭酸カルシウム17.8mg）
   if (S.shell > 0) {
     const add = Math.min(S.shell * 1000 / 17.8, 2.6 * Math.max(0, 7.05 - pH(S)) * Math.sqrt(S.shell / 1000) * (S.vol / 40));
-    S.kh += add; S.shell = Math.max(0, S.shell - add * 17.8 / 1000);
+    S.kh += add; S.ca = caOf(S) + add * 17.8 * 0.4; S.shell = Math.max(0, S.shell - add * 17.8 / 1000);
     if (S.shell <= 0) addLog(S, 'カキ殻が溶けきりました。新しいカキ殻を入れましょう。', 'warn');
   }
   // pHコントローラー：設定値を切ったら、炭酸カリウムを少しずつ自動で入れる
@@ -952,6 +953,9 @@ function tick(S) {
     S.no3 = Math.max(0, S.no3 - (rate * P.nNeed * pn - fromTan));
     S.k = Math.max(0, S.k - rate * P.kNeed * pn);
     S.fe = Math.max(0, S.fe - rate * P.feNeed * pn);
+    S.ca = Math.max(0, caOf(S) - rate * P.nNeed * 0.25 * pn); // カルシウムは窒素の4分の1ほど吸う
+    const fCa = Math.min(1, C.ca(S) / 20); p.caLow = fCa < 0.5;
+    if (fCa < 0.5 && p.g > 0.3) { p.q -= 0.03 * (1 - fCa * 2); if (!S.caWarned) { S.caWarned = true; addLog(S, P.type === 'fruit' ? `カルシウムが足りず、${P.short}の実の尻が黒く腐り始めた（尻腐れ）。消石灰か牡蠣殻で補う。` : `カルシウムが足りず、${P.short}の葉先が茶色く焼けてきた（チップバーン）。消石灰か牡蠣殻で補う。`, 'warn'); } } else if (fCa > 0.8) S.caWarned = false;
     if (P.type !== 'fruit' || p.g < 1) p.g += rate;
     // 品質
     // 鉄欠乏の黄化：鉄は植物の中で動かないので、いったん強く黄化した古い葉は根から鉄を吸っても元の緑には戻りにくい。
@@ -1306,7 +1310,7 @@ function startMain(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1; S.tanks = NT; // 段階：①IBC1台・ベッド1台 ②ベッド2台 ③IBC2台・ベッド6台
   S.tankL = 1000 * NT; S.sump = { cap: 300 * NT }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
-  const add = S.cap - oldVol; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
+  const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedType = o.bed; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
@@ -1369,7 +1373,7 @@ function testFe(S) {
 function tapWater(S, L) {
   const chlorine = S.inv.dechlor <= 0;
   if (!chlorine) S.inv.dechlor--;
-  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; // 水道水にもわずかに鉄（0.05mg/L）
+  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; S.ca = caOf(S) + L * 12; // 水道水のカルシウム 約12mg/L // 水道水にもわずかに鉄（0.05mg/L）
   S.T += (15 - S.T) * L / S.vol * 0.6;
   if (chlorine) {
     S.aob *= 0.8; S.nob *= 0.8;
@@ -1396,7 +1400,7 @@ function vacuumGravel(S) { // プロホースで底のフンを吸い出す：�
 }
 function waterChange(S) {
   const L = S.vol * 0.25;
-  for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= 0.75;
+  S.ca = caOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'ca']) S[k] *= 0.75;
   S.rust = (S.rust || 0) * 0.6;
   S.cloud = (S.cloud || 0) * 0.7; S.green = (S.green || 0) * 0.75;
   S.food *= 0.5; S.waste = (S.waste || 0) * 0.5; S.wFood = (S.wFood || 0) * 0.5; S.wPoop = (S.wPoop || 0) * 0.5; S.vol -= L;
@@ -1408,6 +1412,12 @@ function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム
   const g = potashG(S); if (S.inv.k2co3 < g) return '炭酸カリウムがありません。';
   S.inv.k2co3 -= g; S.kh += 40 * g; S.k += 565 * g; // 1gでKH 40°dH·L（40Lなら+1）。本編は1回30g
   return null;
+}
+function caOf(S) { return S.ca != null ? S.ca : (S.ca = S.vol * 12); } // カルシウム(mg)。最初は水道水ぶん
+function limeG(S) { return isMain(S) ? 15 : 0.5; }
+function doseLime(S) { // 消石灰（水酸化カルシウム）1g ≒ KH 76°dH·L、カルシウム540mg。効きが強いので少しずつ
+  const g = limeG(S); if ((S.inv.lime || 0) < g) return '消石灰がありません。';
+  S.inv.lime -= g; S.kh += 76 * g; S.ca = caOf(S) + 540 * g; return null;
 }
 function potashG(S) { return isMain(S) ? 30 : 1; } // 1回の量：本編は水が多いのでひとすくい
 function ironG(S) { return isMain(S) ? 5 : 0.4; }
@@ -1545,6 +1555,7 @@ const CHANNELS = {
 };
 function priceMul(S, sp) {
   const ch = CHANNELS[S.channel];
+  if (isMain(S)) return (1 - ch.fee) * (1 + S.rep / 400); // 本編：直売所の値段（レタス1株150円が基本）から手数料15%。評判は最大で＋25%
   return ch.mul * (1 - ch.fee) * (1 + S.rep / 100);
 }
 function sell(S, yen, q) {
@@ -1620,6 +1631,9 @@ const SHOP = [
   { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: 'セラ 鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
+  { id: 'lime', cat: '消耗品', name: '消石灰 2kg', what: 'pH・KHとカルシウム', price: 600, inv: ['lime', 2000] },
+  { id: 'limebig', cat: '消耗品', name: '消石灰 20kg', what: 'pH・KHとカルシウム', price: 1800, inv: ['lime', 20000] },
+  { id: 'shellbig', cat: '消耗品', name: 'カキ殻 10kg', what: '入れっぱなしでpHを支える', price: 3000, shell: 10000 },
   { id: 'k2co3big', cat: '消耗品', name: '炭酸カリウム 5kg', what: 'pH・KHを上げる', price: 5000, inv: ['k2co3', 5000] },
   { id: 'k2co3', cat: '消耗品', name: '炭酸カリウム 500g', what: 'pH・KHを上げる', price: 1200, inv: ['k2co3', 500], note: '1回1gで KH+1。カリウムも入るのでトマトに効く。' },
   { id: 'fe', cat: '消耗品', name: '鉄キレート Fe-DTPA 11% 100g', what: '鉄分', price: 1650, inv: ['fe', 100], note: '葉が黄色くなったら。1回0.4g。' },
@@ -1657,7 +1671,7 @@ function buy(S, id) {
   if (it.stone && airStones(S) >= 3) return 'エアストーンは3個までです（それ以上はポンプの空気が足りません）。';
   if (it.plant && plantN(S)[it.plant] >= 4) return 'これ以上は植える場所がありません（4つまで）。';
   if (it.cover && coverN(S) >= 3) return '流木はもう3本入っています。これ以上は泳ぐ場所が減ります。';
-  if (it.shell && (S.shell || 0) > (shellMax(S) - 1) * 1000) return `カキ殻はもう${shellMax(S)}袋入っています（この水槽の目安）。溶けて減ったら足しましょう。`;
+  if (it.shell && (S.shell || 0) + it.shell > shellMax(S) * 1000 + 999) return `カキ殻はもう${shellMax(S)}袋入っています（この水槽の目安）。溶けて減ったら足しましょう。`;
   if (it.bed && S.bedExp >= maxBedExp(S)) return 'これ以上ベッドを置けません。大きい水槽にすると増やせます。';
   if (it.tank && S.cap >= it.tank) return 'もう引越し済みです。';
   if (it.channel && S.channels[it.channel]) { S.channel = it.channel; return null; }
@@ -1795,6 +1809,8 @@ const TIPS = [
   { id: 'mixing', cat: '魚', t: '混泳（ちがう魚を一緒に飼う）',
     b: 'ティラピアは雑食で、大人の金魚を狩ることはまずありません。でも口に入る稚魚や卵は食べますし、繁殖期のオスは縄張りを作って近づく魚を追い払い、ヒレをかじります。追い回された魚はストレスで弱り、病気にかかりやすくなります。好きな水温も金魚とティラピアでは違うので、本当はあまり一緒に飼わない組み合わせです。',
     game: '100g以上のティラピアのオスがいると、金魚の体調が少しずつ下がり、尾びれが欠けていきます。過密なほどひどくなります。30g以上の魚がいると、2g未満の稚魚が毎日食べられます。' },
+  { id: 'kh', cat: '水のしくみ', t: 'KHを支える（消石灰・炭酸カリウム・牡蠣殻）',
+    b: '硝化菌がアンモニアを硝酸に変えるたびに酸が出て、KHが減り続けます。尽きるとpHが落ちて菌が止まり、魚が死にます。実物でもアルカリの粉は餌と同じ消耗品です。消石灰（カルシウム）と炭酸カリウム（カリウム）を交互に入れると、KHを支えながら植物に足りないカルシウムとカリウムも補えます。牡蠣殻は入れっぱなしで、pHが7を切ると溶けて効きます。手間はいらないぶん、pHは7前後までしか上がらず、カリウムは入りません。目安はKH 2〜4、pH 6.8〜7.2。'},
   { id: 'bsf', cat: '作物', t: 'アメリカミズアブ（BSF）',
     b: '本編の箱にいる幼虫。野菜くずと分離層のヘドロを食べて育ち、集めると魚の餌になります（乾かして約3割）。外が15℃を下回る冬は食べなくなります。ゲームでは羽化しない作り話のミズアブです。本物は羽化した成虫が卵を産みに来る場所（暗い隙間・段ボール）を用意しないと続きません。'},
   { id: 'compost', cat: '作物', t: 'ミミズコンポスト',
@@ -5959,6 +5975,7 @@ function drawerTiles(k) {
     if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: 'プロホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
     if (typeof isMain === 'function' && isMain(S) && S.sep) T.push({ id: 'drain', ico: 'bucket', label: '分離層の排泥', n: `ヘドロ ${Math.round(S.sep.solids)}g・${S.sep.rot > 0.3 ? '腐りかけ' : Math.floor((S.t - S.sep.lastDrain) / 24) + '日前に排泥'}`, ok: S.sep.solids >= 20 || S.sep.rot >= 0.1, target: 'any', run: () => { SFX.pour(); return drainSludge(S) || '排泥しました'; } });
     T.push({ id: 'potash', ico: 'powder', label: `炭酸カリウム ${potashG(S)}g`, n: `KH+${(40 * potashG(S) / S.vol).toFixed(2)}・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= potashG(S), shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || `炭酸カリウムを${potashG(S)}g入れました`; } });
+    T.push({ id: 'lime', ico: 'powder', label: `消石灰 ${limeG(S)}g`, n: `KH+${(76 * limeG(S) / S.vol).toFixed(2)}・Ca・残り${Math.round(inv.lime || 0)}g`, ok: (inv.lime || 0) >= limeG(S), shop: isMain(S) ? 'limebig' : 'lime', target: 'water', run: () => { SFX.pinch(); return doseLime(S) || `消石灰を${limeG(S)}g入れました`; } });
     T.push({ id: 'iron', ico: 'iron', label: `鉄キレート ${ironG(S)}g`, n: `残り${(inv.fe || 0).toFixed(1)}g`, ok: inv.fe >= ironG(S), shop: 'fe', target: 'water', run: () => { SFX.pinch(); return doseIron(S) || `鉄キレートを${ironG(S)}g入れました`; } });
     if (S.bsf) T.push({ id: 'bsf', ico: 'feed', label: 'ミズアブの幼虫を集める', n: `幼虫 ${Math.round(S.bsf.larvae)}g・${S.bsf.act > 0 ? '食べている' : '冬は止まる'}`, ok: S.bsf.larvae >= 30, target: 'any', run: () => bsfCollect(S) || '幼虫を集めて餌にしました' });
     T.push({ id: 'starter', ico: 'starter', label: '硝化菌スターター', n: `残り${inv.starter || 0}本`, ok: inv.starter > 0, shop: 'starter', target: 'water', run: () => { SFX.pinch(); return doseStarter(S) || '硝化菌スターターを入れました'; } });
@@ -6303,7 +6320,7 @@ function cardsRender(force) {
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="r"><b>${nm}</b><div class="bs">${a.map(v => v == null ? '<i class="z"></i>' : `<i class="${bad(v) ? 'bad' : ''}" style="height:${Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)).toFixed(0)}%"></i>`).join('')}</div><span>${last == null ? '—' : fmt(last)}</span></div>`; }).join('')); }
   // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
-  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'potash', 'iron', 'starter'];
+  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'lime', 'potash', 'iron', 'starter'];
     const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
     let h = all.map(t => `<button data-tile="${t.id}" class="${t.ok ? '' : 'no'}">${t.label}<small>${t.n}${!t.ok && t.shop ? '・お店へ' : ''}</small></button>`).join('');
     if (S.eq.scope) h += S.scopeAt != null ? `<button data-scope="off">顕微鏡をしまう<small>培地の粒をのぞいている</small></button>` : `<button data-scope="on">顕微鏡を置く<small>培地の粒の表面をのぞく</small></button>`;
@@ -6656,15 +6673,15 @@ const SHOP_NM = {
   pollinator: ['電動受粉器', 'トマトの実つきを助ける'],
   feed: ['餌 200g', '浮く餌'], feed2: ['餌 2kg', '浮く餌'], feed10k: ['餌 10kg', '浮く餌・業務用'], feedfe: ['鉄入りの餌 500g', '鉄を少し足せる浮く餌'],
   strip: ['試験紙 25枚', 'pH・KH・亜硝酸・硝酸'], nh3: ['アンモニア試薬', '約20回分'], fetest: ['鉄の試薬', '約20回分'],
-  k2co3: ['炭酸カリウム 500g', 'pHとKHを上げる'], k2co3big: ['炭酸カリウム 5kg', 'pHとKHを上げる・本編向け'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
+  k2co3: ['炭酸カリウム 500g', 'pHとKHを上げる'], k2co3big: ['炭酸カリウム 5kg', 'pHとKHを上げる・本編向け'], lime: ['消石灰 2kg', 'KHとカルシウム。効きが強い'], limebig: ['消石灰 20kg', 'KHとカルシウム。本編向け'], shellbig: ['牡蠣殻 10kg', '入れておくとpHが下がりにくい'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
   nails: ['鉄釘', '沈めると少しずつ鉄が出る'], dechlor: ['カルキ抜き', '水換えに使う。30回分'], starter: ['バクテリアの素', '立ち上げを早める'],
   goldfish: ['金魚 1匹', '約5g'], goldfish5: ['金魚 5匹', 'オスメス混合・約5g'], tilapia5: ['ティラピア稚魚 5匹', 'オスメス混合・約3g'], tilapiaM: ['ティラピア稚魚 5匹', 'オスだけ・増えない'],
   tilapia10: ['ティラピア稚魚 10匹', '約3g。暖かい水が好き'], trout10: ['ニジマス稚魚 10匹', '約5g。冷たい水が好き'], catfish10: ['ナマズ稚魚 10匹', '約4g。丈夫'],
   bed: ['栽培ベッド増設', '苗4株ぶん増える'], tank120: ['120cm水槽', '約240Lに引越し'],
 };
 const SHOP_OFF = new Set(['feedsink', 'phctl', 'helper', 'robot', 'market', 'restaurant', 'net', 'predator', 'wormbin', 'outdoor', 'feeder', 'pondfeeder']);
-const SHOP_MAIN_OFF = new Set(['thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed']);
-const SHOP_PRO_OFF = new Set(['k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40']);
+const SHOP_MAIN_OFF = new Set(['lime', 'shell', 'k2co3', 'thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed']);
+const SHOP_PRO_OFF = new Set(['limebig', 'shellbig', 'k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40']);
 function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) return false; return isMain(S) ? !SHOP_MAIN_OFF.has(it.id) : !SHOP_PRO_OFF.has(it.id); }
 SHOP_TABS.length = 0; SHOP_TABS.push(['消耗品', '餌と消耗品'], ['機材', '機材'], ['生き物', '魚']);
 { const _h = shopItemHtml; shopItemHtml = function (it) { const n = SHOP_NM[it.id]; if (!n) return _h(it); return _h({ ...it, what: n[0], name: n[1], fish: false, note: '', needRep: 0 }); }; }

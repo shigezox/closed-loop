@@ -35,11 +35,14 @@ const cfg = JSON.parse(process.argv[2] || '{}');
       // 硝酸が溜まりすぎたら水換え
       if (no3cNow(S) > 150) waterChange(S);
       // KH：4を切ったら炭酸カリウムで5くらいまで。鉄は週1回
-      if (S.kh / S.vol < 4) { if (S.inv.k2co3 < 300) buy(S, 'k2co3big'); let k = 0; while (S.kh / S.vol < 5 && k++ < 20) dosePotash(S); }
+      // KHの支え方：alt＝消石灰と炭酸カリウムを交互（既定）／k＝炭酸カリウムだけ／shell＝牡蠣殻だけ
+      const kmode = cfg.kh || 'alt';
+      if (kmode === 'shell') { if ((S.shell || 0) < 20000) buy(S, 'shellbig'); }
+      else if (S.kh / S.vol < (cfg.khLo || 2)) { if (S.inv.k2co3 < 300) buy(S, 'k2co3big'); if ((S.inv.lime || 0) < 300) buy(S, 'limebig'); let k = 0; while (S.kh / S.vol < (cfg.khHi || 3) && k++ < 20) { if (kmode === 'alt' && (S.limeTurn = !S.limeTurn)) doseLime(S); else dosePotash(S); } }
       if (d % 7 === 3) { if (S.inv.fe < 10) buy(S, 'fe'); doseIron(S); }
       no3max = Math.max(no3max, no3cNow(S));
       if (cfg.trace && d % 15 === 0 && d < 420) rows.push([d, alive.length, Math.round(bio), (S.DO||0).toFixed(1), S.T.toFixed(1), pH(S).toFixed(2), (S.tan / S.vol).toFixed(2), nh3Free(S).toFixed(3), (S.no2 / S.vol).toFixed(2), Math.round(S.aob), Math.round(S.bedL*10), Math.round(S.nInAvg||0), S.feederG, Math.round(S.inv.feed), (S.food||0).toFixed(0), (S.wFood||0).toFixed(0), S.plants.map(q=>q?q.sp[0]+Math.round(q.g*100):'-').join(',')].join(' '));
-      if (d % 365 === 364) { rows.push({ y: (d + 1) / 365, money: Math.round(S.money), fish: S.fish.filter(f => !f.dead).length, no3: Math.round(no3cNow(S)), no3max: Math.round(no3max), minDO: +minDO.toFixed(1), kh: +(S.kh / S.vol).toFixed(1), ph: +pH(S).toFixed(2), bio: Math.round(S.fish.reduce((a, f) => a + (f.dead ? 0 : f.w), 0)) }); no3max = 0; minDO = 99; }
+      if (d % 365 === 364) { rows.push({ y: (d + 1) / 365, money: Math.round(S.money), fish: S.fish.filter(f => !f.dead).length, no3: Math.round(no3cNow(S)), no3max: Math.round(no3max), minDO: +minDO.toFixed(1), kh: +(S.kh / S.vol).toFixed(1), ca: Math.round(C.ca(S)), k: Math.round(C.k(S)), ph: +pH(S).toFixed(2), bio: Math.round(S.fish.reduce((a, f) => a + (f.dead ? 0 : f.w), 0)) }); no3max = 0; minDO = 99; }
     }
     const bad = BAD;
     return { bad, rows, years: (S.years || []).map(y => ({ y: y.y, sales: y.sales, veg: y.veg, fish: y.fishYen, run: y.run, elec: y.elec, invest: y.invest, deaths: y.deaths, bad: y.badDays, harvested: y.harvested })), led: S.led };

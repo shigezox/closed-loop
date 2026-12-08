@@ -158,7 +158,7 @@ function cardsRender(force) {
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="r"><b>${nm}</b><div class="bs">${a.map(v => v == null ? '<i class="z"></i>' : `<i class="${bad(v) ? 'bad' : ''}" style="height:${Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)).toFixed(0)}%"></i>`).join('')}</div><span>${last == null ? '—' : fmt(last)}</span></div>`; }).join('')); }
   // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
-  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'potash', 'iron', 'starter'];
+  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'lime', 'potash', 'iron', 'starter'];
     const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
     let h = all.map(t => `<button data-tile="${t.id}" class="${t.ok ? '' : 'no'}">${t.label}<small>${t.n}${!t.ok && t.shop ? '・お店へ' : ''}</small></button>`).join('');
     if (S.eq.scope) h += S.scopeAt != null ? `<button data-scope="off">顕微鏡をしまう<small>培地の粒をのぞいている</small></button>` : `<button data-scope="on">顕微鏡を置く<small>培地の粒の表面をのぞく</small></button>`;
