@@ -82,7 +82,7 @@ function cardsBuild() {
 <section class="card"><div class="acts" id="cd-tools"></div></section>
 <section class="card"><h3>栽培槽</h3><div id="cd-plots"></div></section>
 <section class="card"><h3>設備</h3><div class="eq" id="cd-eq"></div></section>
-<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉</button></section>`;
+<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉（練習を飛ばすのもここ）</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
   vis.querySelector('.nav.l').onclick = e => { e.stopPropagation(); cardsCam(-1); }; vis.querySelector('.nav.r').onclick = e => { e.stopPropagation(); cardsCam(1); };
