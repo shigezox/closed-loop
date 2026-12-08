@@ -1,5 +1,5 @@
 // ===== 本編の全景 — ドット絵（2026-12-08）。カンプ docs/comp/全景_最大_IBC2台_10坪.png を本番に =====
-// 真横から見たパイプハウス。1m＝40ドット・32色。並びは左から IBC（1〜2台）→分離層→ベッド（1・2・6台）→機械まわり。
+// 真横から見たパイプハウス。1m＝40ドット。色は素材ごとの5段の階段（影は青紫、光は暖色へずらす）＋網点。夜は色そのものを夜の色へ置き換える。並びは左から IBC（1〜2台）→分離層→ベッド（1・2・6台）→機械まわり。
 // 状態（時刻・天気・土地・水位・魚・株の育ち・実・ヘドロ・ポンプ・ヒーター・停電）はすべて毎フレーム数式で描く
 const ZEN = { cv: null, g: null, off: null, og: null, W: 400, H: 124, M: 40, key: '' };
 const ZP = ['#0e1316', '#1a2328', '#26343b', '#3a4b53', '#56676e', '#7d8c92', '#a9b5b9', '#dfe6e8', '#12303a', '#1d4a57', '#2c6b78', '#4f97a0', '#241a14', '#3d2b1f', '#5c4330', '#86684a',
@@ -41,137 +41,238 @@ CARD_CAMS.unshift({ id: 'zen', name: '全景', px: true, hide: () => !isMain(S),
   const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.margin = cw < vw ? '0 auto' : '0'; ZEN.wrap.style.marginTop = Math.max(0, Math.round((maxH - ch) / 2)) + 'px'; vis.style.height = maxH + 'px';
 }; }
 // ---- 描く ----
+// ---- 色（2026-12-08 二版）：32色の縛りを外し、素材ごとに5段の色の階段を持つ。影は青紫へ、光は暖かい側へ色相をずらす ----
+// 夜・夕方は「暗い膜をかぶせる」のではなく、描く色そのものを夜の色へ置き換える（zenC）。光る物（ランプ・窓・ヒーター）だけは置き換えない
+const ZR = {
+  steel: ['#262f3a', '#3f4b57', '#65727c', '#93a0a6', '#c6d0d2'],
+  hdpe: ['#74848e', '#9fadb3', '#c3cecf', '#dfe6e3', '#f5f6ef'],
+  water: ['#0b2431', '#123a49', '#1b5262', '#2a6f7b', '#58a0a2'],
+  algae: ['#12301f', '#1d4a2a', '#2f6634', '#4f8a3f', '#86b35a'],
+  soil: ['#241815', '#3c2a24', '#574032', '#7a5d45', '#a3855f'],
+  wood: ['#2e2019', '#4a3326', '#6b4c35', '#8f6c4b', '#b8926a'],
+  leaf: ['#13291f', '#1f452b', '#336833', '#56913e', '#97c45a'],
+  leafY: ['#3e3a1c', '#6b6026', '#9c8c34', '#c9b54a', '#e8d882'],
+  floor: ['#1e1716', '#2c2220', '#3b2e29', '#4d3d33', '#62503f'],
+  red: ['#5a1f24', '#8f3029', '#c9473a', '#e9694b', '#f79a72'],
+  gold: ['#6e5422', '#a07c2e', '#cfa646', '#e9c96a', '#f6e4a2'],
+  skin: ['#6a4538', '#94644f', '#c08b6c', '#d9a989', '#ecc9aa'],
+  denim: ['#1f2740', '#2e3a5c', '#44557d', '#62749c', '#8a9bbd'],
+  mud: ['#120f0c', '#241a14', '#3d2b1f', '#5c4330', '#86684a'],
+};
+const ZG = { n: 0, w: 0, memo: {} }; // 今の光（n: 夜らしさ 0〜1、w: 夕方の暖かさ 0〜1）
+function zenRgb(h) { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+function zenMix(a, b, t) { const A = zenRgb(a), B = zenRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function zenC(h) { // 光の当たり方で色を置き換える
+  const k = h + ZG.n.toFixed(2) + ZG.w.toFixed(2); const m = ZG.memo[k]; if (m) return m;
+  let [r, g, b] = zenRgb(h);
+  if (ZG.w > 0) { r = r * (1 + 0.12 * ZG.w); g = g * (1 - 0.02 * ZG.w); b = b * (1 - 0.14 * ZG.w); }
+  if (ZG.n > 0) { const l = 0.3 * r + 0.59 * g + 0.11 * b, n = ZG.n; r = r + (l * 0.32 + 8 - r) * n; g = g + (l * 0.38 + 12 - g) * n; b = b + (l * 0.58 + 34 - b) * n; }
+  const out = `rgb(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))})`;
+  return (ZG.memo[k] = out);
+}
+const ZB4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // ディザ（4×4の網点）
+function zenDith(x, y) { return (ZB4[(y & 3) * 4 + (x & 3)] + 0.5) / 16; }
+// 空と遠景は重いので、時刻・天気・季節が変わったときだけ描き直して取っておく
+const ZBG = { cv: null, key: '' };
+function zenBg(Wd, F, cl, snowy, day, dusk) {
+  const key = [Wd, cl, S.weather, snowy, Math.round(day * 8), Math.round(dusk * 6), ZG.n.toFixed(1)].join('|');
+  if (ZBG.cv && ZBG.key === key && ZBG.cv.width === Wd) return ZBG.cv;
+  if (!ZBG.cv) ZBG.cv = document.createElement('canvas'); const c = ZBG.cv; c.width = Wd; c.height = F; const g = c.getContext('2d'); ZBG.key = key;
+  const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const wet = S.weather === 'rain' || S.weather === 'typhoon', cloudy = S.weather !== 'sunny';
+  // 空：上と地平の色を、昼・夕方・夜・曇りで決めて、網点でなめらかにつなぐ
+  let top = '#2a6c8a', hor = '#a9d0d4';
+  if (cloudy) { top = wet ? '#4a565e' : '#62747c'; hor = wet ? '#8a969a' : '#b4c0c2'; }
+  if (dusk > 0) { top = zenMix(top, '#3d3a6e', dusk); hor = zenMix(hor, '#e39a66', dusk * (cloudy ? 0.4 : 1)); }
+  if (day < 0.15) { const n = 1 - day / 0.15; top = zenMix(top, '#070b1a', n); hor = zenMix(hor, '#1c2944', n); }
+  const hz = 86, steps = 10;
+  for (let y = 0; y < hz; y++) { const tt = y / hz * steps, b = Math.floor(tt), f = tt - b;
+    const c0 = zenMix(top, hor, Math.min(1, b / steps)), c1 = zenMix(top, hor, Math.min(1, (b + 1) / steps));
+    for (let x = 0; x < Wd; x++) px(x, y, zenDith(x, y) < f ? c1 : c0); }
+  // 星と月（夜・晴れ）
+  if (day < 0.1 && !cloudy) { for (let k = 0; k < Wd / 6; k++) { const x = zenHash(k + 700) * Wd | 0, y = zenHash(k + 800) * 60 | 0; px(x, y, k % 5 ? '#6f7da0' : '#dfe6f4'); } R(Wd * 0.8, 14, 5, 5, '#e9e6cf'); R(Wd * 0.8 + 1, 13, 3, 7, '#e9e6cf'); R(Wd * 0.8 + 3, 14, 2, 3, '#c9c5aa'); }
+  // 遠い山（空の色に溶ける）→ 中くらいの層（土地の景色）→ 手前の生け垣、の3層。遠いほど空の色に寄せる（空気遠近）
+  const far = zenMix(zenMix(cl === 'warm' ? '#3f6b5a' : '#3d5560', '#0b1224', ZG.n * 0.7), hor, 0.62);
+  for (let x = 0; x < Wd; x++) { const h = 10 + Math.sin(x * 0.021 + 1) * 5 + Math.sin(x * 0.057) * 3 + (cl === 'cold' ? 8 : 0); R(x, hz - h, 1, h, far); if (snowy && cl === 'cold') R(x, hz - h, 1, Math.max(1, h * 0.35), zenMix('#e8eef2', hor, 0.4)); }
+  const midC = zenMix(zenMix(cl === 'cold' ? '#1f3a2c' : cl === 'warm' ? '#2c5a34' : '#3a4a58', '#0b1224', ZG.n * 0.75), hor, 0.35), midL = zenMix(midC, hor, 0.25);
+  if (cl === 'cold') { for (let k = 0; k < Wd / 7; k++) { const x = k * 7 + zenHash(k) * 4, h = 9 + zenHash(k + 3) * 11; for (let j = 0; j < h; j++) { const hw = (h - j) * 0.32; R(x - hw, hz - j, hw * 2 + 1, 1, j % 3 === 0 && snowy ? zenMix('#e8eef2', hor, 0.3) : (j > h * 0.6 ? midL : midC)); } } }
+  else if (cl === 'warm') { for (let k = 0; k < Wd / 38; k++) { const x = k * 38 + zenHash(k + 7) * 16, h = 16 + zenHash(k + 9) * 10; R(x, hz - h, 2, h, midC); R(x + 1, hz - h, 1, h, midL); for (let a = -3; a <= 3; a++) { R(x + a * 3 - 2, hz - h - 2 + Math.abs(a) * 1.2, 6, 2, Math.abs(a) < 2 ? midL : midC); } }
+    for (let x = 0; x < Wd; x++) R(x, hz - 3 - (zenHash(x + 40) > 0.7 ? 1 : 0), 1, 3, midC); }
+  else { for (let k = 0; k < Wd / 26; k++) { const x = k * 26 + zenHash(k + 20) * 8, w = 16 + zenHash(k + 21) * 8, h = 7 + zenHash(k + 22) * 7; R(x, hz - h, w, h, midC); R(x, hz - h, 2, h, midL);
+      for (let j = 0; j < 5; j++) R(x - 2 + j, hz - h - 5 + j, w + 4 - j * 2, 1, j === 0 ? midL : zenMix(midC, '#000000', 0.15));
+      for (let q = 0; q < 2; q++) { const wx = x + 4 + q * (w - 10), wy = hz - h + 3; const lit = day < 0.3 && zenHash(k * 3 + q + 40) > 0.35; R(wx, wy, 3, 2, lit ? '#f2c66a' : zenMix(midC, '#000000', 0.3)); if (lit) { g.fillStyle = 'rgba(242,198,106,0.18)'; g.fillRect(wx - 1, wy - 1, 5, 4); } } } }
+  // 地面（外）：奥から手前へ少し暗く
+  const nite = c => zenMix(c, zenMix('#0b1224', '#2a3550', snowy ? 0.8 : 0.2), ZG.n * 0.8), gr0 = nite(snowy ? '#dfe7ea' : cl === 'warm' ? '#6d9a46' : '#5b8a44'), gr1 = nite(snowy ? '#b9c6cc' : cl === 'warm' ? '#3e6a2e' : '#335f30');
+  for (let y = hz; y < F; y++) { const f = (y - hz) / (F - hz) * 4, b = Math.floor(f), fr = f - b; for (let x = 0; x < Wd; x++) px(x, y, zenMix(gr0, gr1, Math.min(1, (b + (zenDith(x, y) < fr ? 1 : 0)) / 4))); }
+  R(0, hz, Wd, 1, zenMix(gr0, '#ffffff', 0.2));
+  return c;
+}
+// ---- 描く ----
 function zenDraw(time) {
   const g = ZEN.og, M = ZEN.M, Wd = ZEN.W, Hd = ZEN.H, F = 112, t = time * 0.001;
   const L = ZEN.L || zenLayout();
-  const R = (x, y, w, h, c) => { g.fillStyle = typeof c === 'number' ? ZP[c] : c; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   const m = v => v * M;
-  const sun = sunPPFD(S), day = Math.min(1, sun / 300), outT = outdoorT(S), cl = S.climate || 'temperate';
+  const sun = sunPPFD(S), day = Math.min(1, sun / 300), outT = outdoorT(S), cl = S.climate || 'temperate', hr = hourOf(S);
   const mo = dateOf(S).m, winter = mo === 12 || mo <= 3, snowy = cl === 'cold' && winter && outT < 3;
-  const wet = S.weather === 'rain' || S.weather === 'typhoon', run = pumpRunning(S), out = S.outage > 0;
-  // 空と外の景色（フィルム越しに見える）
-  const sky = S.weather === 'sunny' ? (day > 0.2 ? 9 : 1) : wet ? 2 : (day > 0.2 ? 3 : 1);
-  R(0, 0, Wd, F, sky); for (let y = 0; y < 50; y += 2) R(0, y, Wd, 1, day > 0.2 ? (S.weather === 'sunny' ? 10 : 4) : 0);
-  if (S.weather === 'sunny' && day > 0.2) R(0, 0, Wd, 24, 10);
-  const hz = 86; // 遠くの地平
-  if (cl === 'cold') { for (let k = 0; k < Wd / 9; k++) { const x = k * 9 + zenHash(k) * 5, h = 10 + zenHash(k + 3) * 12; for (let j = 0; j < h; j++) R(x + 4 - j * 0.28, hz - j, 1 + j * 0.56, 1, snowy && j % 4 === 0 ? 6 : 16); } }
-  else if (cl === 'warm') { for (let k = 0; k < Wd / 46; k++) { const x = k * 46 + zenHash(k + 7) * 20, h = 18 + zenHash(k + 9) * 10; R(x, hz - h, 2, h, 13); for (let a = -2; a <= 2; a++) R(x + a * 3 - 3, hz - h - 1 + Math.abs(a), 7, 2, 17); } R(0, hz - 4, Wd, 4, 17); }
-  else { for (let k = 0; k < Wd / 30; k++) { const x = k * 30 + zenHash(k + 20) * 8, w = 18 + zenHash(k + 21) * 8, h = 8 + zenHash(k + 22) * 8; R(x, hz - h, w, h, 28); for (let j = 0; j < 5; j++) R(x - 2 + j, hz - h - 5 + j, w + 4 - j * 2, 1, 27); if (day < 0.3 && zenHash(k + 40) > 0.5) R(x + w / 2, hz - h + 3, 2, 2, 30); } }
-  R(0, hz, Wd, F - hz, snowy ? 7 : cl === 'warm' ? 18 : 17); R(0, hz, Wd, 1, snowy ? 31 : 19);
-  // 雨・雪（外だけ）
-  if (wet) for (let k = 0; k < 70; k++) { const x = (zenHash(k) * Wd + t * 40) % Wd, y = (zenHash(k + 100) * F + t * 140) % F; R(x, y, 1, 3, 5); }
-  if (snowy && S.weather !== 'sunny') for (let k = 0; k < 60; k++) { const x = (zenHash(k + 200) * Wd + Math.sin(t + k) * 4) % Wd, y = (zenHash(k + 300) * F + t * 12) % F; R(x, y, 1, 1, 31); }
-  // ハウス：フィルムと骨（アーチを横から見ると、縦の骨が並ぶ）
-  const hx0 = 0, hx1 = Wd - 1, top = 10;
-  g.fillStyle = 'rgba(223,230,232,0.16)'; g.fillRect(hx0, top, hx1 - hx0, F - top);
-  for (let x = hx0 + 6; x < hx1; x += 20) { R(x, top, 1, F - top, 4); }
-  R(hx0, top, hx1 - hx0, 2, 5); R(hx0, top + 2, hx1 - hx0, 1, 3); R(hx0, 40, hx1 - hx0, 1, 4); R(hx0, 72, hx1 - hx0, 1, 4);
-  if (snowy) for (let x = 0; x < Wd; x += 2) R(x, top - 2 - (zenHash(x) > 0.6 ? 1 : 0), 2, 2, 31);
-  R(hx0, top, 2, F - top, 5); R(hx1 - 1, top, 2, F - top, 5);
-  // 床
-  R(0, F, Wd, Hd - F, 13); R(0, F, Wd, 1, 14); for (let i = 0; i < Wd / 4; i++) R(zenHash(i + 500) * Wd, F + 3 + zenHash(i + 600) * 9, 2, 1, i % 3 ? 12 : 14);
-  // ---- 機械まわり（右端）：ブロワー・制御盤・ミズアブの箱・井戸 ----
+  const wet = S.weather === 'rain' || S.weather === 'typhoon', run = pumpRunning(S), out = S.outage > 0, sunny = S.weather === 'sunny';
+  const dusk = day > 0 && day < 0.7 ? Math.max(0, 1 - day / 0.7) * (hr > 12 ? 1 : 0.6) : 0;
+  ZG.n = Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)); ZG.w = dusk;
+  if (Object.keys(ZG.memo).length > 4000) ZG.memo = {};
+  const C = zenC, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const Rc = (x, y, w, h, col) => R(x, y, w, h, C(col)); // 光で置き換えた色で塗る
+  const A = (x, y, w, h, rgba) => { g.fillStyle = rgba; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  // 素材の箱：上の縁に光、右と下に影、中は2段の色を網点で混ぜる
+  const box = (x, y, w, h, r, opt = {}) => {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    Rc(x, y, w, h, r[2]);
+    if (opt.grad !== false) for (let j = Math.floor(h * 0.55); j < h; j++) for (let i = 0; i < w; i++) if (zenDith(x + i, y + j) < (j - h * 0.55) / (h * 0.45) * 0.9) Rc(x + i, y + j, 1, 1, r[1]);
+    Rc(x, y, w, 1, r[4]); Rc(x, y + 1, 1, h - 1, r[3]); Rc(x + w - 1, y + 1, 1, h - 1, r[1]); Rc(x, y + h - 1, w, 1, r[0]);
+  };
+  const shadow = (x, w, a = 0.35) => { for (let j = 0; j < 4; j++) A(x - 3 + j, F + j, w + 6 - j * 2, 1, `rgba(8,6,10,${a * (1 - j * 0.22)})`); };
+  // 1) 空と遠景（取っておいた絵）
+  g.drawImage(zenBg(Wd, F, cl, snowy, day, dusk), 0, 0);
+  // 雲（ゆっくり流れる。上側に光、下側に影）
+  if (S.weather !== 'typhoon') { const nc = sunny ? 3 : 7; for (let k = 0; k < nc; k++) { const w = 30 + zenHash(k + 60) * 40, x = ((zenHash(k + 61) * (Wd + 80) + t * (1 + zenHash(k + 62))) % (Wd + 80)) - 60, y = 14 + zenHash(k + 63) * 30;
+      const cTop = C(sunny ? '#f2f4f0' : '#b9c2c4'), cMid = C(sunny ? '#d4dde0' : '#8f9a9e'), cBot = C(sunny ? '#a9bcc4' : '#6c787d');
+      for (let j = 0; j < 9; j++) { const hw = w / 2 * Math.sqrt(1 - Math.pow((j - 4.5) / 5, 2)) * (0.8 + 0.2 * Math.sin(j + k)); R(x + w / 2 - hw + (j % 2), y + j, hw * 2, 1, j < 3 ? cTop : j < 6 ? cMid : cBot); } } }
+  // 雨・雪（外）
+  if (wet) for (let k = 0; k < 90; k++) { const x = (zenHash(k) * Wd + t * 40) % Wd, y = (zenHash(k + 100) * F + t * 150) % F; A(x, y, 1, 3, 'rgba(190,205,215,0.45)'); }
+  if (snowy && !sunny) for (let k = 0; k < 70; k++) { const x = (zenHash(k + 200) * Wd + Math.sin(t + k) * 4) % Wd, y = (zenHash(k + 300) * F + t * 12) % F; A(x, y, 1, 1, 'rgba(240,244,248,0.85)'); }
+  // 2) ハウスの中：床（奥が明るく手前が暗い、網点でつなぐ）
+  for (let y = F; y < Hd; y++) { const f = (y - F) / (Hd - F) * 3, b = Math.floor(f), fr = f - b; const c0 = C(ZR.floor[3 - Math.min(3, b)]), c1 = C(ZR.floor[3 - Math.min(3, b + 1)]); for (let x = 0; x < Wd; x += 1) { g.fillStyle = zenDith(x, y) < fr ? c1 : c0; g.fillRect(x, y, 1, 1); } }
+  for (let i = 0; i < Wd / 3; i++) { const x = zenHash(i + 500) * Wd, y = F + 2 + zenHash(i + 600) * 10; Rc(x, y, 1 + (i % 3 === 0), 1, i % 4 ? ZR.floor[1] : ZR.floor[4]); }
+  // 骨の影が床に斜めに落ちる（晴れた昼）
+  if (sunny && day > 0.4) for (let x = 6; x < Wd + 20; x += 20) for (let j = 0; j < Hd - F; j++) A(x + j * 0.8 - 10, F + j, 1, 1, 'rgba(10,8,14,0.22)');
   const mx = m(L.mach);
-  for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; R(bx, F - 11, 11, 11, 5); R(bx, F - 11, 11, 1, 6); R(bx + 3, F - 7, 6, 1, 2); }
-  const px = mx + 22, py = F - 64; R(px, py, 20, 26, 3); R(px + 1, py + 1, 18, 8, 1); R(px + 9, py + 26, 2, F - py - 26 - 11, 2);
-  const led = (k, on, c) => R(px + 3 + k * 5, py + 4, 2, 2, on ? c : 2);
-  led(0, run, 19); led(1, S.heaterOn && !out, 29); led(2, S.coolOn && !out, 11);
-  if (S.bsf) { const bx = mx + 2; R(bx, F - 14, 18, 14, 14); R(bx + 1, F - 13, 16, 3, 13); for (let i = 0; i < 4; i++) R(bx + 3 + i * 4, F - 9, 2, 1, 21); }
-  if (S.eq.wellcool) { const wx = m(L.tanks[0]) - 12; R(wx, F - 20, 4, 20, 4); R(wx - 2, F - 22, 8, 3, 5); R(wx + 4, F - 18, m(0.12) + 12, 2, 11); }
-  // ---- 戻り管（サンプのポンプ→各IBCの上）と、分離層→ベッドの管 ----
-  const pipeY = F - 56;
+  // 3) 機械まわり
+  for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
+  const px = mx + 22, py = F - 64; box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]);
+  const lights = []; // 光る物は最後に、置き換えない色とにじみで
+  const led = (k, on, col) => { if (on) lights.push([px + 4 + k * 5, py + 5, 2, 2, col, 3]); else Rc(px + 4 + k * 5, py + 5, 2, 2, ZR.steel[1]); };
+  led(0, run, '#8cf06a'); led(1, S.heaterOn && !out, '#ff6a4a'); led(2, S.coolOn && !out, '#6ad4ff');
+  if (S.bsf) { const bx = mx + 2; shadow(bx, 18, 0.3); box(bx, F - 14, 18, 14, ZR.wood); Rc(bx + 2, F - 12, 14, 3, ZR.mud[1]); for (let i = 0; i < 4; i++) Rc(bx + 3 + i * 4, F - 8, 2, 1, ZR.wood[1]); }
+  if (S.eq.wellcool) { const wx = m(L.tanks[0]) - 12; box(wx, F - 20, 4, 20, ZR.steel); box(wx - 2, F - 22, 8, 3, ZR.steel); Rc(wx + 4, F - 18, m(0.12) + 12, 2, ZR.water[3]); Rc(wx + 4, F - 18, m(0.12) + 12, 1, ZR.water[4]); }
+  // 4) 管（上に光る線）
+  const pipeY = F - 56, pipe = (x, y, w, h) => { Rc(x, y, w, h, ZR.steel[3]); if (w > h) Rc(x, y, w, 1, ZR.steel[4]); else Rc(x, y, 1, h, ZR.steel[4]); };
   const lastSump = m(L.sumps[L.sumps.length - 1]) + 20;
-  R(m(L.tanks[0]) + m(0.6), pipeY, lastSump - (m(L.tanks[0]) + m(0.6)), 2, 6);
-  for (const s of L.sumps) R(m(s) + 20, pipeY, 2, F - pipeY - 22, 6);
-  // ---- IBC ----
+  pipe(m(L.tanks[0]) + m(0.6), pipeY, lastSump - (m(L.tanks[0]) + m(0.6)), 2);
+  for (const s of L.sumps) pipe(m(s) + 20, pipeY, 2, F - pipeY - 22);
+  // 5) IBC：半透明の白い樹脂。水の深さで色が変わり、魚が影として透ける。籠は鉄（光る縁と錆）
   const fishSp = S.mainFish || 'tilapia', alive = S.fish.filter(f => !f.dead), perTank = Math.ceil(alive.length / L.NT);
-  const fishCol = fishSp === 'trout' ? [6, 23] : fishSp === 'catfish' ? [13, 14] : [4, 5];
-  const coldSlow = Math.max(0.15, Math.min(1, (S.T - 4) / 18));
+  const FC = fishSp === 'trout' ? ['#6f7a80', '#a9b2b4', '#c98a84'] : fishSp === 'catfish' ? ['#2c231d', '#4a3a2e', '#5e4a3a'] : ['#3f4a52', '#6a7880', '#8a969c'];
+  const coldSlow = Math.max(0.15, Math.min(1, (S.T - 4) / 18)), WR = S.green > 0.3 ? ZR.algae : ZR.water;
   L.tanks.forEach((tx0, ti) => {
-    const x = m(tx0), w = m(1.2), pal = 6, h = m(1.02), y = F - pal - h;
-    R(x - 1, F - pal, w + 2, 2, 6); for (const fx of [0, 0.44, 0.88]) R(x + w * fx, F - pal + 2, 6, pal - 2, 5);
-    // 水（中の魚が透けて見える）
-    const fill = Math.max(0.3, Math.min(1, S.vol / S.cap)), wl = y + 6 + (1 - fill) * (h - 10);
-    R(x + 2, y + 2, w - 4, h - 2, 7); R(x + 3, wl, w - 6, F - pal - wl - 2, S.green > 0.3 ? 17 : 9);
+    const x = Math.round(m(tx0)), w = m(1.2), pal = 6, h = Math.round(m(1.02)), y = F - pal - h;
+    shadow(x, w, 0.4);
+    box(x - 1, F - pal, w + 2, 2, ZR.wood); for (const fx of [0, 0.44, 0.88]) box(x + w * fx, F - pal + 2, 6, pal - 2, ZR.wood, { grad: false });
+    const fill = Math.max(0.3, Math.min(1, S.vol / S.cap)), wl = Math.round(y + 6 + (1 - fill) * (h - 10));
+    // 水：上が明るく、深いほど暗い（網点で4段）
+    for (let j = wl; j < F - pal - 2; j++) { const f = (j - wl) / (F - pal - 2 - wl) * 3, b = Math.floor(f), fr = f - b; const c0 = C(WR[3 - Math.min(3, b)]), c1 = C(WR[3 - Math.min(3, b + 1)]); for (let i = x + 3; i < x + w - 3; i++) { g.fillStyle = zenDith(i, j) < fr ? c1 : c0; g.fillRect(i, j, 1, 1); } }
+    // 水の中のゆらめき（光の筋）
+    if (day > 0.3) for (let k = 0; k < 5; k++) { const yy = wl + 3 + ((k * 7 + t * 2) % (F - pal - wl - 8)); A(x + 6 + ((k * 13 + t * 5) % (w - 16)), yy, 4 + k % 3, 1, 'rgba(160,220,220,0.18)'); }
     const n = Math.min(28, Math.max(0, perTank - (ti === L.NT - 1 ? perTank * L.NT - alive.length : 0)));
     for (let k = 0; k < n; k++) {
       const f = alive[ti * perTank + k]; if (!f) break;
       const len = Math.max(3, Math.min(16, 3 + Math.sqrt(f.w) * 0.55)), sp = (0.08 + zenHash(k + ti * 50) * 0.12) * coldSlow, ph = zenHash(k + 7 + ti * 50);
       const u = (ph + t * sp) % 2, dir = u < 1 ? 1 : -1, fx = x + 5 + (u < 1 ? u : 2 - u) * (w - 10 - len);
-      const fy = wl + 4 + zenHash(k + 30 + ti * 50) * (F - pal - wl - 10) + Math.sin(t * 0.8 + k) * 1.5;
-      R(fx, fy, len, Math.max(2, len * 0.28), fishCol[0]); R(dir > 0 ? fx + len - 2 : fx, fy, 2, 1, fishCol[1]); R(dir > 0 ? fx - 2 : fx + len, fy - 1, 2, Math.max(2, len * 0.3), fishCol[0]);
+      const fy = wl + 4 + zenHash(k + 30 + ti * 50) * (F - pal - wl - 10) + Math.sin(t * 0.8 + k) * 1.5, fh = Math.max(2, Math.round(len * 0.28));
+      Rc(fx, fy, len, fh, FC[0]); Rc(fx + 1, fy, len - 2, 1, FC[1]); if (fishSp === 'trout' && len > 6) Rc(fx + 2, fy + 1, len - 4, 1, FC[2]);
+      Rc(dir > 0 ? fx - 2 : fx + len, fy - 1, 2, fh + 1, FC[0]);
     }
-    g.fillStyle = 'rgba(223,230,232,0.38)'; g.fillRect(x + 2, y + 2, w - 4, h - 2); g.fillStyle = 'rgba(223,230,232,0.85)'; g.fillRect(x + 2, y + 2, w - 4, Math.max(0, wl - y - 2)); // 半透明のIBCの壁ごしに見る
-    R(x + 3, wl, w - 6, 1, 11);
-    // エアの泡（水面）
-    if (S.eq.air && !out) for (let k = 0; k < 6; k++) R(x + 8 + zenHash(k + ti) * (w - 16), wl - ((t * 3 + k) % 2 < 1 ? 1 : 0), 1, 1, 31);
-    // ヒーター
-    if (S.eq.heater) { R(x + w - 9, wl + 3, 2, 20, S.heaterOn && !out ? 29 : 3); }
-    // 鉄の籠（格子）
-    for (let k = 0; k <= 8; k++) { const gx = x - 1 + k * (w - 1) / 8; R(gx, y - 1, 1, h, 4); }
-    for (let k = 0; k < 5; k++) R(x - 1, y - 1 + k * (h - 3) / 4, w + 2, 1, 4);
-    // 底の排水バルブ
-    R(x + 5, F - pal - 5, 6, 4, 0); R(x + 8, F - pal - 6, 3, 1, 29);
-    // 戻りの水が上から落ちる
-    R(x + w / 2 - 1, pipeY, 2, y - pipeY + 2, 6);
-    if (run) for (let k = 0; k < 4; k++) R(x + w / 2, y + 1 + ((t * 30 + k * 4) % (wl - y)), 1, 2, 11);
-    // IBCから分離層への管
-    R(x + w - 2, y + 10, (m(L.sep) - x - w) + 2, 2, 5);
+    // 樹脂の壁：水の上は白く濃く、水の下は薄く。縦のうっすらした筋
+    A(x + 2, y + 2, w - 4, h - 2, 'rgba(225,232,230,0.34)'); A(x + 2, y + 2, w - 4, Math.max(0, wl - y - 2), 'rgba(232,238,234,0.82)');
+    for (let i = 0; i < w - 4; i += 3) A(x + 2 + i, y + 2, 1, h - 2, `rgba(255,255,250,${0.05 + zenHash(i + ti * 9) * 0.06})`);
+    A(x + 2, y + 2, 3, h - 2, 'rgba(255,255,250,0.22)'); A(x + w - 5, y + 2, 3, h - 2, 'rgba(40,50,60,0.16)'); // 左の光、右の影
+    Rc(x + 3, wl, w - 6, 1, WR[4]);
+    if (S.eq.air && !out) for (let k = 0; k < 7; k++) Rc(x + 8 + zenHash(k + ti) * (w - 16), wl - ((t * 3 + k) % 2 < 1 ? 1 : 0), 1, 1, '#eef4f2');
+    if (S.eq.heater) { if (S.heaterOn && !out) { lights.push([x + w - 9, wl + 3, 2, 20, '#ff5a3a', 3]); } else Rc(x + w - 9, wl + 3, 2, 20, ZR.steel[1]); }
+    // 籠：縁は光る、ところどころ錆
+    for (let k = 0; k <= 8; k++) { const gx = Math.round(x - 1 + k * (w - 1) / 8); Rc(gx, y - 1, 1, h, ZR.steel[3]); Rc(gx, y - 1, 1, 2, ZR.steel[4]); if (zenHash(k + ti * 20) > 0.6) Rc(gx, y + h * (0.3 + zenHash(k + 1) * 0.5), 1, 2, '#8a5a3a'); }
+    for (let k = 0; k < 5; k++) { const gy = Math.round(y - 1 + k * (h - 3) / 4); Rc(x - 1, gy, w + 2, 1, ZR.steel[3]); Rc(x - 1, gy, w + 2, 1, k === 0 ? ZR.steel[4] : ZR.steel[3]); Rc(x - 1, gy + 1, w + 2, 1, ZR.steel[1]); }
+    Rc(x + 5, F - pal - 5, 6, 4, ZR.steel[0]); Rc(x + 8, F - pal - 6, 3, 1, ZR.red[2]);
+    pipe(x + w / 2 - 1, pipeY, 2, y - pipeY + 2);
+    if (run) for (let k = 0; k < 4; k++) Rc(x + w / 2, y + 1 + ((t * 30 + k * 4) % Math.max(2, wl - y)), 1, 2, WR[4]);
+    pipe(x + w - 2, y + 10, (m(L.sep) - x - w) + 2, 2);
   });
-  // ---- 分離層（コーン底の円筒） ----
-  { const x = m(L.sep), w = m(0.6), base = F - 10, cy = base - 14 - 20;
-    R(x, cy, w, 20, 5); R(x + 1, cy + 1, w - 2, 19, 9);
-    const n = 14; for (let k = 0; k < n; k++) { const hw = Math.round(w / 2 - k * (w / 2 - 2) / n); R(x + w / 2 - hw, cy + 20 + k, hw * 2, 1, 5); if (hw > 1) R(x + w / 2 - hw + 1, cy + 20 + k, hw * 2 - 2, 1, 9); }
-    const P = S.sep || { solids: 0, rot: 0 }, mud = Math.round(Math.min(1.2, P.solids / SEP_CAP_G) * 18), mc = P.rot > 0.45 ? 0 : P.rot > 0.2 ? 12 : 14;
-    for (let k = 0; k < mud; k++) { const yy = cy + 33 - k, hw = yy > cy + 20 ? Math.round(w / 2 - (yy - cy - 20) * (w / 2 - 2) / n) - 1 : w / 2 - 1; if (hw > 0) R(x + w / 2 - hw, yy, hw * 2, 1, mc); }
-    if (P.rot > 0.3) for (let k = 0; k < 4; k++) R(x + 6 + k * 4, cy + 1 + ((t * 6 + k * 3) % 14), 1, 1, 21);
-    R(x + 2, cy + 20, 1, 24, 3); R(x + w - 3, cy + 20, 1, 24, 3); R(x + w / 2 - 1, base, 2, 10, 4);
-    R(x + w, cy + 4, m(L.beds[0].x) - x - w, 2, 5); // ベッドへ
+  // 6) 分離層：灰色の樹脂の円筒＋コーン。側面に丸みの光
+  { const x = Math.round(m(L.sep)), w = m(0.6), base = F - 10, cy = base - 34;
+    shadow(x + 4, w - 8, 0.3);
+    const cyl = (yy, hw) => { for (let i = -hw; i < hw; i++) { const u = (i + hw) / (hw * 2), r = u < 0.15 ? 4 : u < 0.35 ? 3 : u < 0.75 ? 2 : u < 0.9 ? 1 : 0; Rc(x + w / 2 + i, yy, 1, 1, ZR.steel[r]); } };
+    for (let j = 0; j < 20; j++) cyl(cy + j, w / 2);
+    const n = 14; for (let k = 0; k < n; k++) cyl(cy + 20 + k, Math.round(w / 2 - k * (w / 2 - 2) / n));
+    // 中身は見えない（不透明）が、ヘドロの量は横の覗き窓で読む
+    const P = S.sep || { solids: 0, rot: 0 }, lvl = Math.min(1.2, P.solids / SEP_CAP_G);
+    Rc(x + w / 2 - 2, cy + 4, 4, 26, ZR.water[1]); const mh = Math.round(lvl * 22); Rc(x + w / 2 - 2, cy + 30 - mh, 4, mh, P.rot > 0.45 ? ZR.mud[0] : P.rot > 0.2 ? ZR.mud[2] : ZR.mud[3]); Rc(x + w / 2 - 2, cy + 4, 1, 26, ZR.water[3]);
+    if (P.rot > 0.3) for (let k = 0; k < 3; k++) Rc(x + w / 2 - 1 + (k % 2), cy + 5 + ((t * 5 + k * 6) % (26 - mh)), 1, 1, '#9fb3a0');
+    Rc(x + 2, cy + 20, 1, 24, ZR.steel[1]); Rc(x + w - 3, cy + 20, 1, 24, ZR.steel[1]); pipe(x + w / 2 - 1, base, 2, 10);
+    pipe(x + w, cy + 4, m(L.beds[0].x) - x - w, 2);
   }
-  // ---- サンプ ----
-  for (const s of L.sumps) { const x = m(s); R(x, F - 24, 44, 24, 4); R(x + 1, F - 22, 42, 22, 9); R(x + 1, F - 22, 42, 1, 10); R(x + 34, F - 12, 5, 10, 2); R(x + 35, F - 11, 3, 3, run ? 19 : 29); }
-  // ---- ベッドと作物（後ろの列を先に） ----
+  // 7) サンプ（中の水が見える箱。縁に光）
+  for (const s of L.sumps) { const x = Math.round(m(s)); shadow(x, 44, 0.35); box(x, F - 24, 44, 24, ZR.steel); for (let j = F - 22; j < F - 1; j++) Rc(x + 2, j, 40, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, F - 22, 40, 1, WR[4]);
+    box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
+  // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
-  for (const B of bedsSorted) zenBed(g, R, m(B.x), F, B.back, S.plants[B.i], B.i, t);
-  // ---- 人（大きさの目安・昼だけ） ----
-  if (day > 0.15 && !wet) { const x = mx + 2, y = F - 68, u = 68 / 68, r = (a, b, c, d, col) => R(x + a * u, y + b * u, c * u, d * u, col);
-    r(3, 0, 8, 9, 23); r(3, 0, 8, 3, 1); r(1, 10, 12, 25, 25); r(1, 10, 3, 25, 26); r(11, 12, 4, 18, 25); r(13, 29, 3, 3, 23); r(2, 35, 5, 31, 2); r(8, 35, 5, 31, 3); r(1, 65, 7, 3, 0); r(8, 65, 7, 3, 0); }
-  // 夜・曇りの暗さ（色は変えずに全体を沈める）
-  const dark = Math.max(0, 0.62 * (1 - day)) + (wet ? 0.12 : 0) + (out ? 0.1 : 0);
-  if (dark > 0.01) { g.fillStyle = `rgba(6,10,20,${Math.min(0.75, dark)})`; g.fillRect(0, 0, Wd, Hd); }
-  if (day < 0.5) { led(0, run, 19); led(1, S.heaterOn && !out, 29); led(2, S.coolOn && !out, 11); }
+  for (const B of bedsSorted) zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t);
+  // 9) 人（大きさの目安・昼だけ）。光の側に1ドットの縁
+  if (day > 0.15 && !wet) { const x = Math.round(mx + 2), y = F - 68; shadow(x + 1, 14, 0.35);
+    Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
+    box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
+    box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  // 10) ハウスのフィルム：骨と、フィルムの白いかすみ。寒い朝は内側に結露の粒
+  A(0, 10, Wd, F - 10, 'rgba(225,233,236,0.08)');
+  for (let x = 6; x < Wd; x += 20) { A(x, 10, 1, F - 10, `rgba(200,212,216,${0.32 - ZG.n * 0.15})`); A(x + 1, 10, 1, F - 10, 'rgba(20,28,36,0.18)'); }
+  Rc(0, 10, Wd, 2, ZR.steel[3]); Rc(0, 10, Wd, 1, ZR.steel[4]); Rc(0, 12, Wd, 1, ZR.steel[1]);
+  A(0, 40, Wd, 1, 'rgba(200,212,216,0.22)'); A(0, 72, Wd, 1, 'rgba(200,212,216,0.22)');
+  Rc(0, 10, 2, F - 10, ZR.steel[3]); Rc(Wd - 2, 10, 2, F - 10, ZR.steel[2]);
+  if (snowy) for (let x = 0; x < Wd; x += 1) { const hh = 2 + (zenHash(x * 0.37 | 0) > 0.5 ? 1 : 0); Rc(x, 10 - hh, 1, hh, x % 7 ? '#eef3f5' : '#c9d6dc'); }
+  if (roomT(S) - outT > 8 && day < 0.5) for (let k = 0; k < Wd / 3; k++) A(zenHash(k + 900) * Wd, 14 + zenHash(k + 950) * 60, 1, 1, 'rgba(220,235,240,0.35)');
+  // 11) 光の筋：晴れた昼は斜めの薄い帯がフィルム越しに差し込む
+  if (sunny && day > 0.5) for (let k = 0; k < 4; k++) { const x0 = (k * 0.27 + 0.1) * Wd; for (let j = 12; j < F; j++) A(x0 + (j - 12) * 0.6, j, 18, 1, `rgba(255,236,190,${0.05 * (1 - (j - 12) / (F - 12))})`); }
+  // 12) 光る物（夜ほどにじみが広がる）
+  for (const [x, y, w, h, col, glow] of lights) { const gr = Math.round(glow * (0.5 + ZG.n)); const [r, gg, b] = zenRgb(col);
+    for (let k = gr; k > 0; k--) A(x - k, y - k, w + k * 2, h + k * 2, `rgba(${r},${gg},${b},${0.05 + 0.1 * ZG.n})`); R(x, y, w, h, col); R(x, y, 1, 1, '#ffffff'); }
   // 物差し 1m
-  R(4, Hd - 4, M, 1, 7); R(4, Hd - 6, 1, 3, 7); R(4 + M, Hd - 6, 1, 3, 7);
+  Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
   const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) nm.textContent = `全景　${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　水 ${S.T.toFixed(1)}℃・外 ${outT.toFixed(0)}℃${out ? '・停電中' : ''}`;
 }
-// ベッド1台（2.4m）。作物は横から見える株だけ描く（実際の株数は BED_N）
-function zenBed(g, R, x, F, back, p, idx, t) {
-  const M = ZEN.M, w = 2.4 * M, d = 12, y = F - 42 - (back ? 10 : 0);
-  R(x, y, w, d, back ? 3 : 4); R(x, y, w, 1, back ? 5 : 6); R(x + 1, y + 1, w - 2, d - 3, back ? 13 : 15);
-  if (!back) { for (let i = 0; i < 40; i++) R(x + 2 + zenHash(i + idx * 77) * (w - 4), y + 2 + zenHash(i + idx * 77 + 7) * (d - 5), 1, 1, 14); for (const fx of [0.06, 0.5, 0.94]) R(x + w * fx - 1, y + d, 2, F - y - d, 3); }
-  // ベル型サイフォン（排水）
-  if (!back) { R(x + w - 6, y + d, 3, 6, 5); }
+// ベッド1台（2.4m）。作物は横から見える株だけ描く（実際の株数は BED_N）。葉は暗・中・明の3段＋光の1ドット
+function zenBed(g, Rc, A, box, shadow, x, F, back, p, idx, t) {
+  const M = ZEN.M, w = 2.4 * M, d = 12, y = Math.round(F - 42 - (back ? 10 : 0));
+  if (!back) shadow(x + 4, w - 8, 0.3);
+  if (!back) for (const fx of [0.06, 0.5, 0.94]) box(x + w * fx - 1, y + d, 3, F - y - d, ZR.steel, { grad: false });
+  box(x, y, w, d, back ? ZR.steel.map((c, i) => ZR.steel[Math.max(0, i - 1)]) : ZR.steel);
+  for (let i = 0; i < w - 4; i++) Rc(x + 2 + i, y + 1, 1, 1, ZR.soil[(i * 7 + idx) % 5 < 2 ? 2 : 3]); // 培地の表面
+  Rc(x + 2, y + 2, w - 4, d - 4, back ? ZR.soil[1] : ZR.soil[2]);
+  if (!back) for (let i = 0; i < 50; i++) Rc(x + 3 + zenHash(i + idx * 77) * (w - 6), y + 3 + zenHash(i + idx * 77 + 7) * (d - 6), 1, 1, i % 3 ? ZR.soil[3] : ZR.soil[1]);
+  if (!back) box(x + w - 6, y + d, 3, 6, ZR.steel, { grad: false });
   if (!p) return;
-  const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35, dim = back ? 1 : 0;
-  const leaf = yel ? 30 : (back ? 17 : 18), leafL = yel ? 30 : (back ? 18 : 19), dark = back ? 16 : 17;
+  const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35;
+  const LR = yel ? ZR.leafY : ZR.leaf, o = back ? -1 : 0, Lc = i => LR[Math.max(0, Math.min(4, i + o))];
   const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
-    const cx = x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2, by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.sin(t * 0.6 + i) * 0.5;
-    if (sp === 'lettuce') { const h = Math.round((2 + gr * 8) * v), wd = Math.max(2, Math.round(2 + gr * 4)); R(cx - wd / 2, by - h + 1, wd, h - 1, leaf); R(cx - wd / 2 + 1, by - h, Math.max(1, wd - 2), 1, leaf); R(cx - wd / 2 + 1, by - h + 1, Math.max(1, wd - 2), Math.max(1, h - 3), leafL); R(cx - wd / 2, by - h + 1, 1, h - 1, dark); }
-    else if (sp === 'basil') { const h = Math.round((2 + gr * 10) * v), wd = Math.max(2, Math.round(2 + gr * 5)); R(cx - 0.5, by - h, 1, h, dark); for (let j = 0; j < Math.max(1, h / 3); j++) R(cx - wd / 2 + sway, by - h + j * 3, wd, 2, j % 2 ? leaf : leafL); }
-    else if (sp === 'chard') { const h = Math.round((3 + gr * 14) * v), stem = i % 3 === 0 ? 30 : 29; R(cx - 1, by - h * 0.55, 1, h * 0.55, stem); R(cx + 1, by - h * 0.5, 1, h * 0.5, stem); R(cx - 3 + sway, by - h, 6, h * 0.55, dark); R(cx - 2 + sway, by - h, 4, h * 0.4, leaf); }
-    else if (sp === 'cress') { const h = Math.round((1 + gr * 6) * v); R(cx - 1.5, by - h, 3, h, leaf); R(cx - 1, by - h, 2, 1, leafL); }
+    const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
+    if (sp === 'lettuce') { const h = Math.max(2, Math.round((2 + gr * 8) * v)), wd = Math.max(2, Math.round(2 + gr * 4));
+      Rc(cx - wd / 2, by - h + 1, wd, h - 1, Lc(2)); Rc(cx - wd / 2 + 1, by - h, Math.max(1, wd - 2), 1, Lc(3)); Rc(cx - wd / 2 + 1, by - h + 1, Math.max(1, wd - 2), Math.max(1, h - 4), Lc(3));
+      Rc(cx - wd / 2 + 1, by - h + 1, 1, Math.max(1, h - 5), Lc(4)); Rc(cx + wd / 2 - 1, by - h + 2, 1, h - 2, Lc(1)); Rc(cx - wd / 2, by - 2, wd, 2, Lc(1)); }
+    else if (sp === 'basil') { const h = Math.max(2, Math.round((2 + gr * 10) * v)), wd = Math.max(2, Math.round(2 + gr * 5)); Rc(cx, by - h, 1, h, Lc(1));
+      for (let j = 0; j < Math.max(1, h / 3); j++) { const yy = by - h + j * 3; Rc(cx - wd / 2 + sway, yy, wd, 2, Lc(2)); Rc(cx - wd / 2 + sway, yy, Math.max(1, wd - 1), 1, Lc(j === 0 ? 4 : 3)); Rc(cx + wd / 2 - 1 + sway, yy + 1, 1, 1, Lc(0)); } }
+    else if (sp === 'chard') { const h = Math.max(3, Math.round((3 + gr * 14) * v)), st = i % 3 === 0 ? ZR.gold : ZR.red;
+      Rc(cx - 1, by - h * 0.55, 1, h * 0.55, st[2]); Rc(cx + 1, by - h * 0.5, 1, h * 0.5, st[3]); Rc(cx, by - h * 0.45, 1, h * 0.45, st[1]);
+      Rc(cx - 3 + sway, by - h, 6, Math.round(h * 0.55), Lc(1)); Rc(cx - 2 + sway, by - h, 4, Math.round(h * 0.42), Lc(2)); Rc(cx - 2 + sway, by - h, 2, Math.round(h * 0.25), Lc(3)); Rc(cx - 2 + sway, by - h, 1, 1, Lc(4)); }
+    else if (sp === 'cress') { const h = Math.max(1, Math.round((1 + gr * 6) * v)); Rc(cx - 1.5, by - h, 3, h, Lc(2)); Rc(cx - 1, by - h, 2, 1, Lc(4)); Rc(cx + 1, by - h + 1, 1, Math.max(1, h - 1), Lc(1)); }
     else if (sp === 'tomato') {
-      const h = Math.round((6 + Math.min(1, gr) * 58) * v); R(cx, by - h - 2, 1, h + 2, 21); // 支柱
-      R(cx + 1, by - h, 1, h, dark);
-      for (let j = 0; j < h / 5; j++) R(cx - 3 + (j % 2) * 4 + sway, by - h + j * 5, 4, 3, j % 2 ? leaf : leafL);
+      const h = Math.round((6 + Math.min(1, gr) * 58) * v); Rc(cx, by - h - 2, 1, h + 2, ZR.wood[3]); Rc(cx + 1, by - h - 2, 1, h + 2, ZR.wood[1]); // 支柱
+      Rc(cx + 2, by - h, 1, h, Lc(1));
+      for (let j = 0; j < h / 5; j++) { const lx = cx - 3 + (j % 2) * 5 + sway, ly = by - h + j * 5; Rc(lx, ly, 4, 3, Lc(2)); Rc(lx, ly, 3, 1, Lc(3)); Rc(lx, ly, 1, 1, Lc(4)); Rc(lx + 3, ly + 2, 1, 1, Lc(0)); }
       if (gr >= 1) {
         const fr = (p.fruits || []).length, ripe = p.ripe || 0, nShow = Math.min(9, Math.round((fr + ripe) / 4)), nRipe = Math.min(nShow, Math.round(ripe / 2));
-        for (let k = 0; k < nShow; k++) { const fy = by - 10 - k * (h - 16) / Math.max(1, nShow), fx = cx + (k % 2 ? 2 : -3); R(fx, fy, 2, 2, k < nRipe ? 29 : (fr > 0 && k % 3 === 0 ? 22 : 18)); }
+        for (let k = 0; k < nShow; k++) { const fy = by - 10 - k * (h - 16) / Math.max(1, nShow), fx = cx + (k % 2 ? 3 : -3), R2 = k < nRipe ? ZR.red : (k % 3 === 0 && fr > 0 ? ['#7a4a1e', '#b0652a', '#d98a3a', '#eaa552', '#f4c27a'] : ZR.leaf);
+          Rc(fx, fy, 2, 2, R2[2]); Rc(fx, fy, 1, 1, R2[4]); Rc(fx + 1, fy + 1, 1, 1, R2[1]); }
       }
     }
   }
 }
-(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; zenDraw(time); })(0);
+(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; if (time - (ZEN.last || 0) < 66) return; ZEN.last = time; zenDraw(time); })(0); // 15コマ/秒で十分
