@@ -3,7 +3,8 @@ const SAVE_KEY = 'aquaponics-koubou-v1';
 let lastLogHead = null;
 const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
-const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : +b.dataset.sp;
+const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
+const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : +b.dataset.sp;
 let S, speed = 2 / 15, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
@@ -14,11 +15,11 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = speed === RT ? 'rt' : 'ff'; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = speed === RT ? 'rt' : speed === FF2 ? 'ff2' : 'ff'; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
-  if (data && typeof data.speed === 'number') speed = data.speed > 0 && data.speed !== RT ? FF : RT;
+  if (data && typeof data.speed === 'number') speed = data.speed === FF2 ? FF2 : data.speed > 0 && data.speed !== RT ? FF : RT;
   if (S.eq.led && S.eq.timer == null && S.ledTimerMig == null) { S.eq.timer = true; S.ledFrom = 6; S.ledTo = 20; S.ledTimerMig = true; } // 旧データ：以前は6〜20時固定だったのでタイマー付き扱い
   if (!S.bonus1) { // 初期資金の見直し（¥5,000→¥15,000）を、遊んでいる途中のデータにも反映
     S.bonus1 = true; S.money += 10000; ledger(S, 'other', 10000); S.inv.nh3test += 5;
@@ -74,8 +75,8 @@ function start(data) {
   window.claude?.hot?.snapshot?.(() => ({ S, speed }));
 }
 
-const SPEEDS = [RT, FF]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
-function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : '×' + v; }
+const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
+function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : '×' + v; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;

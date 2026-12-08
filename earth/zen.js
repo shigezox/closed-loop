@@ -165,6 +165,7 @@ function zenDraw(time) {
   for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
   const px = mx + 22, py = F - 64; box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]);
   const lights = []; // 光る物は最後に、置き換えない色とにじみで
+  const washes = [], diodes = []; // 育成LED：ハウス全体に回る赤紫のにじみ（フィルムの後に）と、赤・青の粒
   const led = (k, on, col) => { if (on) lights.push([px + 4 + k * 5, py + 5, 2, 2, col, 3]); else Rc(px + 4 + k * 5, py + 5, 2, 2, ZR.steel[1]); };
   led(0, run, '#8cf06a'); led(1, S.heaterOn && !out, '#ff6a4a'); led(2, S.coolOn && !out, '#6ad4ff');
   if (S.bsf) { const bx = mx + 2; shadow(bx, 18, 0.3); box(bx, F - 14, 18, 14, ZR.wood); Rc(bx + 2, F - 12, 14, 3, ZR.mud[1]); for (let i = 0; i < 4; i++) Rc(bx + 3 + i * 4, F - 8, 2, 1, ZR.wood[1]); }
@@ -235,8 +236,11 @@ function zenDraw(time) {
   for (const B of L.beds) { if (!(S.bedLed && S.bedLed[B.i])) continue;
     const bx = Math.round(m(B.x)), by = Math.round(F - 42 - (B.back ? 10 : 0)), ly = by - 50 - (B.back ? 2 : 0), lw = Math.round(m(2.2)), lx = bx + Math.round(m(0.1)), on = bedLedOn(S, B.i);
     A(lx + 6, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); A(lx + lw - 7, 12, 1, ly - 12, 'rgba(30,36,44,0.5)'); // 吊りワイヤー
-    if (on) { for (let j = 1; j < by - ly; j++) A(lx + 2, ly + j, lw - 4, 1, `rgba(255,170,220,${(0.03 + 0.05 * ZG.n) * (1 - j / (by - ly) * 0.5)})`);
-      lights.push([lx, ly + 2, lw, 1, '#ffe0f0', 2]); }
+    if (on) { const k0 = 0.07 + 0.22 * ZG.n; // 赤＋青の育成光＝赤紫。夜ほど強く（夜中にびっくりするほど光っているハウスのあれ）
+      for (let j = 1; j < F - ly; j++) { const u = j / (F - ly), sp = Math.round(j * 0.35); A(lx + 2 - sp, ly + j, lw - 4 + sp * 2, 1, `rgba(214,70,255,${k0 * (1 - u * 0.7) * (j < by - ly ? 1 : 0.55)})`); }
+      A(lx - 14, F - 3, lw + 28, 3, `rgba(255,90,230,${0.1 + 0.25 * ZG.n})`); // 床に落ちた光
+      lights.push([lx, ly + 2, lw, 1, '#ff4fd8', 4]); washes.push([lx + lw / 2, ly + 30]);
+      for (let q = 0; q < lw - 2; q += 2) diodes.push([lx + 1 + q, ly + 2, (q >> 1) % 3 === 2 ? '#6f7dff' : '#ff3a5c']); }
     box(lx, ly, lw, 3, ZR.steel, { grad: false }); }
   // 9) 人（大きさの目安・昼だけ）。光の側に1ドットの縁
   if (day > 0.15 && !wet) { const x = Math.round(mx + 2), y = F - 68; shadow(x + 1, 14, 0.35);
@@ -256,6 +260,11 @@ function zenDraw(time) {
   // 12) 光る物（夜ほどにじみが広がる）
   for (const [x, y, w, h, col, glow] of lights) { const gr = Math.round(glow * (0.5 + ZG.n)); const [r, gg, b] = zenRgb(col);
     for (let k = gr; k > 0; k--) A(x - k, y - k, w + k * 2, h + k * 2, `rgba(${r},${gg},${b},${0.05 + 0.1 * ZG.n})`); R(x, y, w, h, col); R(x, y, 1, 1, '#ffffff'); }
+  for (const [x, y, col] of diodes) R(x, y, 1, 1, col);
+  // 育成LEDのにじみ：フィルムが光を散らして、夜はハウスごと赤紫にぼうっと光る
+  if (washes.length) { const a = (0.06 + 0.3 * ZG.n) * Math.min(1, 0.5 + washes.length / 8);
+    for (const [cx, cy] of washes) { const gr2 = g.createRadialGradient(cx, cy, 4, cx, cy, M * 3.2); gr2.addColorStop(0, `rgba(235,90,255,${a})`); gr2.addColorStop(0.5, `rgba(170,60,255,${a * 0.4})`); gr2.addColorStop(1, 'rgba(120,40,255,0)'); g.fillStyle = gr2; g.fillRect(0, 10, Wd, F - 10); }
+    A(0, 10, Wd, F - 10, `rgba(150,50,220,${0.05 * ZG.n * washes.length / 6})`); }
   // 物差し 1m
   Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
   const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);

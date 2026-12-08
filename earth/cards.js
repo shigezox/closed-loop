@@ -24,16 +24,21 @@ body.cards .c-date .e { font: 600 12px var(--f-num, ui-monospace, monospace); co
 body.cards .c-date .sp { display: flex; gap: 4px; } body.cards .c-date .sp button { background: #1f272b; border: 1px solid #2c363b; color: #c9d0d3; border-radius: 8px; padding: 4px 10px; font: 700 12px var(--f-num, ui-monospace, monospace); }
 body.cards .c-date .sp button[aria-pressed="true"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; } body.cards .c-date .sp button.hold { background: #4a2a24; border-color: #7a3a2e; color: #ffd9cf; }
 body.cards .c-hold { position: sticky; top: 0; z-index: 15; flex: none; background: #3a2420; border: 1px solid #7a3a2e; color: #ffe3da; border-radius: 10px; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.cards .c-bars .r { display: grid; grid-template-columns: 5.2em 1fr 4.2em; align-items: end; gap: 8px; height: 26px; margin-bottom: 5px; font-size: 12px; }
-body.cards .c-bars .r b { font-weight: 600; color: #aab4b9; align-self: center; } body.cards .c-bars .r span { font: 600 12px var(--f-num, ui-monospace, monospace); text-align: right; align-self: center; }
-body.cards .c-bars .bs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; height: 100%; align-items: end; background: #11171a; border-radius: 4px; padding: 2px 3px; }
-body.cards .c-bars .bs i { display: block; background: #5f9ea0; border-radius: 2px 2px 0 0; } body.cards .c-bars .bs i.bad { background: #ff6b5a; } body.cards .c-bars .bs i.z { height: 0; }
-body.cards .plots.beds { grid-template-columns: repeat(3, 1fr); } body.cards .plots.beds button { min-height: 70px; font-size: 13px; }
-body.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 52px; font-size: 11px; padding: 4px; }
-body.cards .hvall { width: 100%; margin-top: 8px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }
-body.cards .eq .row { display: grid; grid-template-columns: auto 44px 1fr 44px; align-items: center; gap: 8px; background: #1f272b; border: 1px solid #2c363b; border-radius: 12px; padding: 6px 8px 6px 12px; }
-body.cards .eq .row button { min-height: 40px; padding: 0; justify-content: center; align-items: center; font-size: 20px; border-radius: 10px; background: #11171a; }
-body.cards .eq .row b { white-space: nowrap; } body.cards .eq .row span { color: #9fd3c7; font: 700 12px var(--f-num, ui-monospace, monospace); text-align: center; }
+body.cards .c-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 10px; }
+body.cards .c-bars .v { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 4px; font-size: 10.5px; min-width: 0; }
+body.cards .c-bars .v b { font-weight: 600; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .c-bars .v span { font: 700 11px var(--f-num, ui-monospace, monospace); color: #dfe5e7; white-space: nowrap; }
+body.cards .c-bars .v i { grid-column: 1 / -1; display: block; height: 3px; margin-top: 3px; background: #262f33; border-radius: 2px; overflow: hidden; } body.cards .c-bars .v u { display: block; height: 100%; background: #5f9ea0; }
+body.cards .c-bars .v.bad span { color: #ff8a7a; } body.cards .c-bars .v.bad u { background: #ff6b5a; }
+body.cards .c-date .tb { grid-column: 1 / -1; display: flex; gap: 3px; align-items: center; height: 14px; cursor: pointer; }
+body.cards .c-date .tb em { font: 700 9px var(--f-num, ui-monospace, monospace); color: #6f7b80; font-style: normal; width: 2.2em; flex: none; }
+body.cards .c-date .tb i { flex: 1; height: 6px; background: #232b2f; border-radius: 2px; overflow: hidden; position: relative; } body.cards .c-date .tb i u { position: absolute; left: 0; top: 0; bottom: 0; background: #9fd3c7; } body.cards .c-date .tb i.now { background: #2c363b; }
+body.cards .c-date .tb.day i { height: 6px; }
+body.cards .plots.beds { grid-template-columns: repeat(3, 1fr); } body.cards .plots.beds button { min-height: 50px; font-size: 12.5px; }
+body.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 42px; font-size: 11px; padding: 3px 4px; }
+body.cards .hvall { width: 100%; margin-top: 6px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }
+body.cards .eq .row { display: grid; grid-template-columns: auto 34px 1fr 34px; align-items: center; gap: 6px; background: #1f272b; border: 1px solid #2c363b; border-radius: 10px; padding: 3px 5px 3px 10px; font-size: 13px; }
+body.cards .eq .row button { min-height: 30px; padding: 0; justify-content: center; align-items: center; font-size: 17px; border-radius: 8px; background: #11171a; }
+body.cards .eq .row b { white-space: nowrap; } body.cards .eq .row span { color: #9fd3c7; font: 700 11px var(--f-num, ui-monospace, monospace); text-align: center; }
 body.cards .c-date .w { font-size: 13px; color: #8a969c; }
 body.cards .c-date .m { font: 700 16px var(--f-num, ui-monospace, monospace); text-align: right; } body.cards .c-date .m.neg { color: #ff6b5a; }
 body.cards .c-speed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
@@ -47,16 +52,17 @@ body.cards .c-vis .nav { position: absolute; top: 50%; transform: translateY(-50
 body.cards .c-vis .empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #8a969c; font-size: 14px; text-align: center; padding: 20px; }
 body.cards .c-graph { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } body.cards .c-graph svg { display: block; }
 body.cards .c-graph .g { background: #11171a; border-radius: 8px; padding: 4px 6px 2px; }
-body.cards .acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-body.cards .acts button, body.cards .eq button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 11px 12px; text-align: left; font-size: 14.5px; font-weight: 700; min-height: 54px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-body.cards .acts button small, body.cards .eq button small { font-weight: 500; font-size: 11.5px; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.cards .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+body.cards .acts button, body.cards .eq button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; padding: 6px 9px; text-align: left; font-size: 13px; font-weight: 700; min-height: 40px; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+body.cards .acts button small, body.cards .eq button small { font-weight: 500; font-size: 10.5px; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.cards .acts button { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .acts button small { display: block; }
 body.cards .acts button:disabled { opacity: .4; }
 body.cards .acts button.no { opacity: .55; }
-body.cards .eq { display: flex; flex-direction: column; gap: 6px; } body.cards .eq button { flex-direction: row; justify-content: space-between; align-items: center; }
-body.cards .eq button b { font-weight: 700; } body.cards .eq button span { color: #9fd3c7; font: 700 13px var(--f-num, ui-monospace, monospace); white-space: nowrap; margin-left: 8px; }
+body.cards .eq { display: flex; flex-direction: column; gap: 5px; } body.cards .eq > button { min-height: 36px; padding: 5px 10px; } body.cards .eq button { flex-direction: row; justify-content: space-between; align-items: center; }
+body.cards .eq button b { font-weight: 700; } body.cards .eq button span { color: #9fd3c7; font: 700 12px var(--f-num, ui-monospace, monospace); white-space: nowrap; margin-left: 8px; }
 body.cards .task { background: #11171a; }
-body.cards .plots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-body.cards .plots button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; min-height: 64px; padding: 6px; text-align: left; position: relative; font-size: 12px; font-weight: 700; }
+body.cards .plots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+body.cards .plots button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; min-height: 48px; padding: 5px 6px; text-align: left; position: relative; font-size: 12px; font-weight: 700; }
 body.cards .plots button small { display: block; font-weight: 600; font-size: 10.5px; color: #8a969c; margin-top: 2px; }
 body.cards .plots button.ready { border-color: #2f7a36; background: #142016; } body.cards .plots button.empty { color: #5f656a; font-size: 22px; text-align: center; }
 body.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; background: #262a2e; border-radius: 2px; overflow: hidden; } body.cards .plots .bar i { display: block; height: 100%; background: #7fb046; }
@@ -72,7 +78,7 @@ function cardsBuild() {
 <section class="card c-date" id="cd-date"></section>
 <div class="c-hold" id="cd-hold" hidden></div>
 <section class="card c-vis" id="cd-vis"><div class="osd"><span class="nm"></span><span class="dots"></span></div><button class="nav l" aria-label="前">‹</button><button class="nav r" aria-label="次">›</button><div class="empty" id="cd-visempty" hidden></div></section>
-<section class="card"><h3>7日の推移（1日の平均）</h3><div class="c-bars" id="cd-graph"></div></section>
+<section class="card"><h3>いまの値</h3><div class="c-bars" id="cd-graph"></div></section>
 <section class="card"><h3>アクション</h3><div class="acts" id="cd-tools"></div></section>
 <section class="card"><h3>栽培槽</h3><div id="cd-plots"></div></section>
 <section class="card"><h3>設備</h3><div class="eq" id="cd-eq"></div></section>
@@ -83,6 +89,7 @@ function cardsBuild() {
   { let x0 = null, y0 = null; vis.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     vis.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) cardsCam(dx < 0 ? 1 : -1); }, { passive: true }); }
   root.addEventListener('click', e => {
+    if (e.target.closest('#cd-tb')) { CARDS.tbWeek = !CARDS.tbWeek; try { localStorage.setItem('aq-tb', CARDS.tbWeek ? 'w' : 'd'); } catch (er) {} cardsRender(true); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
@@ -130,6 +137,20 @@ function cardsEnable(on) {
 { const _co = checkOrientation; checkOrientation = function () { if (CARDS.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 { const _lp = lensPos; lensPos = function () { if (!CARDS.on) return _lp(); const r = 54, B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.5 : S.scopeAt)), fx = B.x + 30 + u * (B.w - 60); return { x: Math.max(r + 6, Math.min(W - r - 6, fx)), y: B.y - r - 40, r, fx }; }; }
+// 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
+try { CARDS.tbWeek = localStorage.getItem('aq-tb') !== 'd'; } catch (e) { CARDS.tbWeek = true; }
+function cardsTbHtml() {
+  if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb" title="タップで1週間に"><em>1日</em><i class="now"><u></u></i></div>`;
+  return `<div class="tb" id="cd-tb" title="タップで1日に"><em>1週</em>${'月火水木金土日'.split('').map(() => '<i><u></u></i>').join('')}</div>`;
+}
+function cardsTbTick() {
+  requestAnimationFrame(cardsTbTick); if (!CARDS.on || !S) return; const el = document.getElementById('cd-tb'); if (!el) return;
+  const h = ((S.t + (speed > 0 && !S.hold ? acc : 0)) % 24 + 24) % 24 / 24, bars = el.querySelectorAll('u');
+  if (!CARDS.tbWeek) { bars[0].style.width = (h * 100).toFixed(2) + '%'; return; }
+  const wd = (realDate(S).getDay() + 6) % 7; // 月曜はじまり
+  bars.forEach((u, i) => { u.style.width = i < wd ? '100%' : i > wd ? '0%' : (h * 100).toFixed(2) + '%'; u.parentNode.classList.toggle('now', i === wd); });
+}
+requestAnimationFrame(cardsTbTick);
 // ---- 各カードの中身 ----
 function cardsPut(id, html) { if (CARDS.html[id] === html) return; const el = document.getElementById(id); if (!el) return; CARDS.html[id] = html; el.innerHTML = html; }
 function cardsRender(force) {
@@ -137,9 +158,9 @@ function cardsRender(force) {
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
     const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : SPEEDS.map(v => `<button data-sp="${v === RT ? 'rt' : 'ff'}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
-    cardsPut('cd-date', `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>`); }
-  // 7日の推移：1行1項目、1日1本（その日の平均）。測っていない日は棒なし、危ない日は赤
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : SPEEDS.map(v => `<button data-sp="${v === RT ? 'rt' : v === FF2 ? 'ff2' : 'ff'}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    cardsPut('cd-date', `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
+  // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
   { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;
     const tl = (S.testLog || []).filter(r => S.t - r.t < 168), nl = (S.nh3Log || []).filter(r => S.t - r.t < 168);
     const fromH = k => (Hh[k] || []).map((v, i) => [n - 1 - i, v]), fromL = (log, k) => log.map(r => [S.t - r.t, r[k]]);
@@ -156,7 +177,7 @@ function cardsRender(force) {
       [isMain(S) ? '外気温' : '室温', days(fromH('air')), [-5, 38], v => v < 5 || v > 33, v => v.toFixed(0) + '℃'],
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
-      return `<div class="r"><b>${nm}</b><div class="bs">${a.map(v => v == null ? '<i class="z"></i>' : `<i class="${bad(v) ? 'bad' : ''}" style="height:${Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)).toFixed(0)}%"></i>`).join('')}</div><span>${last == null ? '—' : fmt(last)}</span></div>`; }).join('')); }
+      return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last)}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
   // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
   { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'lime', 'potash', 'iron', 'starter'];
     const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
