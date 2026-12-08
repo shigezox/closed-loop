@@ -5,7 +5,7 @@ const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
 const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : +b.dataset.sp;
-let S, speed = 2 / 15, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
+let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
 const $ = id => document.getElementById(id);
