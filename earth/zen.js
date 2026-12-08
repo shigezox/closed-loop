@@ -269,7 +269,7 @@ function zenDraw(time) {
   Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
   const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
-  if (nm) nm.textContent = out ? '停電中' : ''; // 水温・外気温は計器カードにあるので、絵の上には出さない（停電だけ）
+  if (nm) nm.textContent = `${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　外 ${outT.toFixed(0)}℃${out ? '　停電中' : ''}`; // 土地と外気温だけ（水温は計器カード）
 }
 // ベッド1台（2.4m）。作物は横から見える株だけ描く（実際の株数は BED_N）。葉は暗・中・明の3段＋光の1ドット
 function zenBed(g, Rc, A, box, shadow, x, F, back, p, idx, t) {

@@ -174,17 +174,22 @@ function cardsRender(force) {
     const tl = (S.testLog || []).filter(r => S.t - r.t < 168), nl = (S.nh3Log || []).filter(r => S.t - r.t < 168);
     const fromH = k => (Hh[k] || []).map((v, i) => [n - 1 - i, v]), fromL = (log, k) => log.map(r => [S.t - r.t, r[k]]);
     const days = pts => { const a = Array.from({ length: 7 }, () => []); for (const [ago, v] of pts) { if (v == null || isNaN(v)) continue; const d = Math.floor(ago / 24); if (d >= 0 && d < 7) a[6 - d].push(+v); } return a.map(x => x.length ? x.reduce((p, q) => p + q, 0) / x.length : null); };
+    const alive = S.fish.filter(f => !f.dead), need = S.nInAvg || 0, bact = Math.min(S.aob, S.nob) / Math.max(1, need); // 魚の元気＝平均の調子、硝化菌＝餌の量に対して菌が足りているか（1.1以上で十分）
+    const light = isMain(S) ? Math.max(0, ...Array.from({ length: S.slots || 1 }, (_, i) => bedPPFD(S, i))) : totalPPFD(S); // 光＝ベッドに当たる明るさ（µmol）。本編はいちばん明るいベッド
     const fw = days(fromH('fw')), fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
     const rows = [
-      [isMain(S) ? '外気温' : '室温', days(fromH('air')), [-5, 38], v => v < 5 || v > 33, v => v.toFixed(0) + '℃'],
+      [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
       ['pH', days(hasPhMeter(S) ? fromH('ph') : fromL(tl, 'ph')), [5.5, 8.5], v => v < 6.2 || v > 8, v => v.toFixed(1)],
       ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(2)],
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1)],
       ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + ''],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
-      ['魚の体重', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
+      ['魚の体重', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
+      ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
+      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 1.1 ? '十分' : '育成中'],
+      ['光', [light], [0, 800], () => false, v => Math.round(v) + ''],
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last)}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
