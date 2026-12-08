@@ -38,8 +38,8 @@ const PLANT = {
   lettuce: { name: 'ロメインレタス', short: 'レタス', type: 'head', dli: 14, days: 38, tOpt: [15, 22], tMin: 4, tMax: 30, ph: [5.5, 5.8, 6.8, 7.4],
     nNeed: 600, kNeed: 240, feNeed: 3, price: 170, seed: 80, bolt: 25,
     note: '涼しい季節向き。25℃を超えるととう立ちして苦くなる。一株丸ごと収穫。' },
-  tomato: { name: '中玉トマト', short: 'トマト', type: 'fruit', dli: 20, days: 50, tOpt: [20, 28], tMin: 10, tMax: 34, ph: [5.3, 5.5, 6.5, 7.2],
-    nNeed: 900, kNeed: 500, feNeed: 6, price: 55, seed: 250, life: 210,
+  tomato: { name: '中玉トマト', short: 'トマト', type: 'fruit', dli: 20, days: 50, tOpt: [20, 28], tMin: 10, tMax: 34, ph: [5.3, 5.5, 6.8, 7.6],
+    nNeed: 900, kNeed: 500, feNeed: 6, price: 55, seed: 250, life: 270,
     note: '光と栄養（特にカリウム）を大量に使う。室内では受粉が必要。半年ほど実を採り続けられる。' },
   basil: { name: 'スイートバジル', short: 'バジル', type: 'cut', dli: 16, days: 30, tOpt: [22, 30], tMin: 10, tMax: 35, ph: [5.3, 5.5, 6.5, 7.3],
     nNeed: 350, kNeed: 200, feNeed: 2, price: 120, seed: 100, life: 150, regrow: 0.45,
@@ -741,8 +741,8 @@ function tomatoFruit(S, p, tf, fK, mol) {
   if (p.g < 1) return;
   const pol = S.eq.pollinator || S.pollen > 0 ? 1 : 0.3;
   const light = Math.min(1, mol / (PLANT[p.sp].dli / 10));
-  if (p.fruits.length < 16 && cropT(S) > 15 && cropT(S) < 32 && hourOf(S) > 8 && hourOf(S) < 17) {
-    if (rnd(S) < 0.045 * tf * pol * (0.4 + 0.6 * fK) * light * (p.hp / 100)) p.fruits.push(0);
+  if (p.fruits.length < 36 && cropT(S) > 15 && cropT(S) < 32 && hourOf(S) > 8 && hourOf(S) < 17) {
+    if (rnd(S) < 0.09 * tf * pol * (0.25 + 0.75 * fK) * light * (p.hp / 100)) p.fruits.push(0);
   }
   for (let j = p.fruits.length - 1; j >= 0; j--) {
     const dev = Math.max(0, plantTempF(PLANT[p.sp], cropT(S))) / (45 * 24);

@@ -21,6 +21,7 @@ const cfg = JSON.parse(process.argv[2] || '{}');
         if (q && plantCanH(i)) harvest(S, i);
         if (!S.plants[i]) plant(S, i, (cfg.mix && cfg.mix[i]) || (cropT(S) > 23 ? 'basil' : 'lettuce'));
       }
+      if (cfg.tt && d % 10 === 0 && S.plants[0]) { const q = S.plants[0]; rows.push([d, Math.round(q.age), q.g.toFixed(2), q.fruits.length, q.ripe, Math.round(q.hp), cropT(S).toFixed(1), Math.round(q.q)].join(' ')); }
       if (d % 7 === 0) drainSludge(S);
       bsfCollect(S);
       const alive = S.fish.filter(f => !f.dead);
