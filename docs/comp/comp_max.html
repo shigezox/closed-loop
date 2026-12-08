@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body>
+<canvas id="m" width="780" height="270"></canvas>
+<script>
+const P = ['#0e1316','#1a2328','#26343b','#3a4b53','#56676e','#7d8c92','#a9b5b9','#dfe6e8','#12303a','#1d4a57','#2c6b78','#4f97a0','#241a14','#3d2b1f','#5c4330','#86684a','#1f3a24','#2f5a31','#4f8a3f','#8cbf5a','#6f7570','#a8a796','#c9783a','#c99a7a','#8e6650','#3b4a6b','#5d6f96','#2a3a46','#445866','#d9533f','#d8b552','#f2f4f5'];
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const g=document.getElementById('m').getContext('2d'), s=60, F=250, WW=780;
+const R=(x,y,w,h,c)=>{g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
+// 10坪ハウス（間口5.4m×奥行12m）を長手方向から真横に。1m＝60ドット、横13m
+R(0,0,WW,270,27); for(let y=0;y<90;y+=2) R(0,y,WW,1,y<45?1:27); R(0,0,WW,10,1);
+for(let x=8;x<WW;x+=45){ R(x,8,2,242,3); R(x,8,1,242,4); } R(0,14,WW,3,3); R(0,14,WW,1,4); R(0,60,WW,1,28); R(0,120,WW,1,28);
+R(0,F,WW,20,13); R(0,F,WW,2,14); for(let i=0;i<150;i++) R(hash(i)*WW,F+4+hash(i+9)*14,2,1,i%3?12:14);
+// 人
+function person(xm){ const x=xm*s, y=F-1.7*s, u=1.7*s/68; const r=(a,b,c,d,col)=>R(x+a*u,y+b*u,c*u,d*u,col);
+  r(3,0,8,9,23); r(3,0,8,3,1); r(9.5,4,1,1,0); r(1,10,12,25,25); r(1,10,3,25,26); r(11,12,4,18,25); r(13,29,3,3,23); r(2,35,5,31,2); r(8,35,5,31,3); r(1,65,7,3,0); r(8,65,7,3,0); }
+// IBC（上面を切った・覆いなし）
+function ibc(xm){ const x=xm*s, w=1.2*s, pal=0.14*s, h=1.02*s, y=F-pal-h;
+  R(x-3,F-pal,w+6,5,6); R(x-3,F-pal+5,w+6,2,5); for(const fx of [0,0.44,0.88]) { R(x+w*fx,F-pal+7,0.14*s,pal-7,5); R(x+w*fx,F-pal+7,0.14*s,2,6); }
+  R(x+2,y+2,w-4,h-2,7); R(x,y+5,2,h-8,6); R(x+w-2,y+5,2,h-8,6); const wl=y+0.16*s; R(x+3,wl,w-6,h-0.16*s-3,6); R(x+3,wl,w-6,1,7);
+  R(x+3,y+h-0.12*s,0.2*s,0.12*s,0); R(x+w*0.55,y+h-0.12*s,0.2*s,0.12*s,0); R(x+0.06*s,y+0.24*s,0.3*s,0.32*s,5); R(x+0.06*s,y+0.24*s,0.3*s,2,6);
+  for(let k=0;k<=8;k++){ const gx=x-1+k*(w-2)/8; R(gx,y-2,2,h,4); R(gx,y-2,1,h,5); } for(let k=0;k<5;k++){ const gy=y-3+k*(h-6)/4; R(x-3,gy,w+6,2,4); R(x-3,gy,w+6,1,5); }
+  R(x+3,y-2,w-6,0.05*s,27); R(x+3,y+0.05*s-2,w-6,2,7);
+  R(x+0.22*s,y+h-0.1*s,0.14*s,0.08*s,0); R(x+0.36*s,y+h-0.09*s,0.04*s,0.06*s,1); R(x+0.33*s,y+h-0.13*s,0.07*s,0.03*s,29);
+  R(x+w/2-1,y-0.3*s,3,0.35*s,6); }
+// 分離層
+function sep(xm){ const x=xm*s, w=0.6*s, base=F-0.25*s, cy=base-0.35*s-0.5*s; R(x,cy,w,0.5*s,5); R(x+2,cy+3,w-4,0.5*s-3,9); R(x,cy,w,3,6);
+  const n=0.35*s; for(let k=0;k<n;k++){ const hw=Math.round(w/2-k*(w/2-2)/n); R(x+w/2-hw,cy+0.5*s+k,hw*2,1,5); if(hw>2) R(x+w/2-hw+2,cy+0.5*s+k,hw*2-4,1,k>n*0.5?13:9); }
+  R(x+3,cy+0.5*s,2,0.6*s,3); R(x+w-5,cy+0.5*s,2,0.6*s,3); R(x+w/2-2,base,4,0.25*s,4); return cy; }
+// ベッド（後ろの列を少し上・暗く）
+function bed(xm, back, seed){ const x=xm*s, w=2.4*s, y=F-1.05*s-(back?12:0);
+  R(x,y,w,0.3*s,back?3:4); R(x,y,w,3,back?5:6); R(x+3,y+3,w-6,0.3*s-7,back?13:15); if(!back) for(let i=0;i<70;i++) R(x+4+hash(i+seed)*(w-8),y+4+hash(i+seed+7)*(0.3*s-10),1,1,14);
+  for(let i=0;i<14;i++){ const px=x+8+i*(w-16)/14, hh=8+((i+seed)%3)*4+(back?2:0); R(px,y-hh,7,hh,back?16:(i%4==3?18:17)); R(px+1,y-hh,5,2,back?17:19); if(!back) R(px+3,y-hh-3,1,3,18); }
+  if(!back) for(const fx of [0.06,0.5,0.94]) R(x+w*fx-2,y+0.3*s,4,0.75*s,3); }
+function sump(xm){ const x=xm*s; R(x,F-0.6*s,1.1*s,0.6*s,4); R(x+2,F-0.55*s,1.1*s-4,0.55*s,9); R(x+2,F-0.55*s,1.1*s-4,3,10); R(x+0.85*s,F-0.3*s,0.12*s,0.25*s,2); R(x+0.87*s,F-0.27*s,0.08*s,0.1*s,29); }
+// 配置（m）
+person(0.2);
+ibc(0.75); ibc(2.15);
+const cy=sep(3.6); R(1.95*s,cy+10,1.65*s,4,5); R(1.95*s,cy+10,1.65*s,1,6); R(3.35*s,cy+10,0.25*s,4,5);
+// ベッド：前の列3台、後ろの列3台（奥行き方向にもう1列）
+for(let k=0;k<3;k++) bed(4.5+k*2.55, true, 30+k*11);
+for(let k=0;k<3;k++) bed(4.5+k*2.55, false, k*17);
+R(4.2*s,F-1.05*s+10,0.3*s,3,5);
+sump(5.0); sump(9.9);
+// 戻り管（ポンプ→IBC2台）
+R(0.75*s+0.6*s,F-1.3*s,9.9*s+0.9*s-(0.75*s+0.6*s),3,6); R(5.9*s,F-1.3*s,3,0.75*s,6); R(10.8*s,F-1.3*s,3,0.75*s,6); R(1.35*s,F-1.3*s,3,0.12*s,6); R(2.75*s,F-1.3*s,3,0.12*s,6);
+// ブロワー2台・制御盤・ミズアブの箱2つ
+for(const bx of [12.05,12.45]) { R(bx*s,F-0.3*s,0.3*s,0.3*s,5); R(bx*s,F-0.3*s,0.3*s,2,6); R(bx*s+6,F-0.2*s,0.2*s-6,3,2); }
+R(12.0*s,F-1.7*s,0.5*s,0.65*s,3); R(12.0*s+3,F-1.65*s,0.5*s-6,0.2*s,1); R(12.0*s+6,F-1.6*s,4,3,18); R(12.0*s+14,F-1.6*s,4,3,29);
+for(const bx of [12.0,11.3]) { const x=bx*s; if(bx===12.0) continue; R(x,F-0.4*s,0.6*s,0.4*s,14); R(x+2,F-0.4*s+2,0.6*s-4,0.1*s,13); for(let i=0;i<8;i++) R(x+5+i*4,F-0.4*s+5,3,1,21); }
+person(10.85);
+R(6,262,s,1,7); R(6,259,1,4,7); R(6+s,259,1,4,7);
+</script>
