@@ -33,21 +33,23 @@ shopPane = function () {
 };
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
-function trimMigrate() { if (!S) return; for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 };
+function trimMigrate() { if (!S) return; if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
+  for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 };
   if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
-// ---- 問題が起きたら時計を止めて待つ（不在でも安全。決めるのは自分） ----
+// ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
 function holdOn(msg) {
-  if (!CARDS.on) { setSpeed(RT); toast(msg); return; }
-  S.hold = msg; save(); holdShow(msg);
+  setSpeed(RT); save();
+  if (!CARDS.on) { toast(msg); return; }
+  holdShow(msg);
 }
 function holdOff() { S.hold = null; save(); const el = document.getElementById('cd-hold'); if (el) el.hidden = true; if (typeof cardsRender === 'function') cardsRender(true); }
 let HOLDT = 0;
 function holdShow(msg) {
   const el = document.getElementById('cd-hold'); if (!el) return;
-  el.textContent = '⏸ ' + msg; el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
+  el.textContent = '⚠ ' + msg; // 実時間になったことは速さボタンで分かる el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 5000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }
-// ---- 留守のあいだの巻き戻し：閉じていた時間ぶん進める。魚は弱っても死なない。問題が出たらそこで止めて待つ（最大14日） ----
+// ---- 留守のあいだの巻き戻し：閉じていた時間ぶん進める。魚は弱っても死なない。問題が出たらそこで巻き戻しをやめて実時間に（最大14日） ----
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
@@ -56,8 +58,8 @@ function catchUp() {
   S.safe = true;
   try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } } }
   finally { S.safe = false; }
-  const d = S.t - t0; addLog(S, `留守のあいだ ${d >= 24 ? Math.floor(d / 24) + '日' : ''}${d % 24 ? d % 24 + '時間' : ''}進んだ${stop ? '。問題が出たので止めて待っています' : ''}`, stop ? 'bad' : 'good');
-  if (stop) { S.hold = stop; setTimeout(() => holdShow(stop), 300); }
+  const d = S.t - t0; addLog(S, `留守のあいだ ${d >= 24 ? Math.floor(d / 24) + '日' : ''}${d % 24 ? d % 24 + '時間' : ''}進んだ${stop ? '。問題が出たので実時間にしました' : ''}`, stop ? 'bad' : 'good');
+  if (stop) { setSpeed(RT); setTimeout(() => holdShow(stop), 300); }
   save(); renderAll(true);
 }
 trimMigrate();
