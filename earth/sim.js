@@ -68,7 +68,7 @@ function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
 // 季節・天気（温帯＝日本型）
 const CLIMATE = {
   // 本編の扉で3つから選ぶ（2026-12-08）。平年値（気象庁）から：年平均・1月と8月の差の半分・1日の上下・夏の日差し。
-  // tsuyu: 梅雨の日（年のはじめから数えた日）、typh: 台風の来やすさと時期、snow: 冬の曇りがちな度合い
+  // tsuyu: 長雨の時期（年のはじめから数えた日）、typh: 台風の来やすさと時期、snow: 冬の曇りがちな度合い
   cold: { name: '雪国（夏も涼しく、冬は長い）', short: '雪国', mean: 9.2, amp: 12.7, daily: 3.8, sunPeak: 1650, tsuyu: null, typh: [0.008, 225, 270], snow: 0.25 },
   temperate: { name: '平野（四季あり・水は豊富）', short: '平野', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700, tsuyu: [158, 200], typh: [0.025, 213, 280], snow: 0 },
   warm: { name: '南の島（冬も暖かい・台風が多い）', short: '南の島', mean: 23.3, amp: 6.0, daily: 3.0, sunPeak: 1850, tsuyu: [130, 172], typh: [0.05, 170, 290], snow: 0 },
@@ -806,7 +806,7 @@ function newDay(S) {
   const r = rnd(S);
   const CL = CLIMATE[S.climate] || CLIMATE.temperate;
   const winter = d < 60 || d > 330;
-  const rainy = (CL.tsuyu && d > CL.tsuyu[0] && d < CL.tsuyu[1]) ? 0.55 : 0.25 + (winter ? CL.snow : 0); // 梅雨・雪国の冬の曇り
+  const rainy = (CL.tsuyu && d > CL.tsuyu[0] && d < CL.tsuyu[1]) ? 0.55 : 0.25 + (winter ? CL.snow : 0); // 長雨・雪国の冬の曇り
   S.weather = r < rainy * 0.5 ? 'rain' : r < rainy ? 'cloudy' : (r < rainy + 0.2 ? 'cloudy' : 'sunny');
   S.wNoise = (rnd(S) - 0.5) * 5;
   if (d > CL.typh[1] && d < CL.typh[2] && rnd(S) < CL.typh[0]) {
