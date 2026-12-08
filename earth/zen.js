@@ -59,12 +59,13 @@ const ZR = {
   denim: ['#1f2740', '#2e3a5c', '#44557d', '#62749c', '#8a9bbd'],
   mud: ['#120f0c', '#241a14', '#3d2b1f', '#5c4330', '#86684a'],
 };
-const ZG = { n: 0, w: 0, memo: {} }; // 今の光（n: 夜らしさ 0〜1、w: 夕方の暖かさ 0〜1）
+const ZG = { n: 0, w: 0, d: 0, memo: {} }; // d: ハウスの中の暗さ（外より一段暗く、少し暖かく） // 今の光（n: 夜らしさ 0〜1、w: 夕方の暖かさ 0〜1）
 function zenRgb(h) { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
 function zenMix(a, b, t) { const A = zenRgb(a), B = zenRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 function zenC(h) { // 光の当たり方で色を置き換える
-  const k = h + ZG.n.toFixed(2) + ZG.w.toFixed(2); const m = ZG.memo[k]; if (m) return m;
+  const k = h + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2); const m = ZG.memo[k]; if (m) return m;
   let [r, g, b] = zenRgb(h);
+  if (ZG.d > 0) { const d = ZG.d; r *= 1 - d * 0.92; g *= 1 - d; b *= 1 - d * 1.08; } // フィルムで光が和らぎ、中は外より暗い
   if (ZG.w > 0) { r = r * (1 + 0.12 * ZG.w); g = g * (1 - 0.02 * ZG.w); b = b * (1 - 0.14 * ZG.w); }
   if (ZG.n > 0) { const l = 0.3 * r + 0.59 * g + 0.11 * b, n = ZG.n; r = r + (l * 0.32 + 8 - r) * n; g = g + (l * 0.38 + 12 - g) * n; b = b + (l * 0.58 + 34 - b) * n; }
   const out = `rgb(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))})`;
@@ -117,7 +118,7 @@ function zenDraw(time) {
   const mo = dateOf(S).m, winter = mo === 12 || mo <= 3, snowy = cl === 'cold' && winter && outT < 3;
   const wet = S.weather === 'rain' || S.weather === 'typhoon', run = pumpRunning(S), out = S.outage > 0, sunny = S.weather === 'sunny';
   const dusk = day > 0 && day < 0.7 ? Math.max(0, 1 - day / 0.7) * (hr > 12 ? 1 : 0.6) : 0;
-  ZG.n = Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)); ZG.w = dusk;
+  ZG.n = Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)); ZG.w = dusk; ZG.d = 0;
   if (Object.keys(ZG.memo).length > 4000) ZG.memo = {};
   const C = zenC, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   const Rc = (x, y, w, h, col) => R(x, y, w, h, C(col)); // 光で置き換えた色で塗る
@@ -139,6 +140,9 @@ function zenDraw(time) {
   // 雨・雪（外）
   if (wet) for (let k = 0; k < 90; k++) { const x = (zenHash(k) * Wd + t * 40) % Wd, y = (zenHash(k + 100) * F + t * 150) % F; A(x, y, 1, 3, 'rgba(190,205,215,0.45)'); }
   if (snowy && !sunny) for (let k = 0; k < 70; k++) { const x = (zenHash(k + 200) * Wd + Math.sin(t + k) * 4) % Wd, y = (zenHash(k + 300) * F + t * 12) % F; A(x, y, 1, 1, 'rgba(240,244,248,0.85)'); }
+  // フィルム越しの外：白くかすんで、明るく遠く見える。ここから先（ハウスの中）は一段暗い色で描く
+  A(0, 10, Wd, F - 10, `rgba(232,238,240,${0.16 * (1 - ZG.n)})`);
+  ZG.d = 0.26 * (1 - ZG.n * 0.6) * (sunny ? 1 : 0.7);
   // 2) ハウスの中：床（奥が明るく手前が暗い、網点でつなぐ）
   for (let y = F; y < Hd; y++) { const f = (y - F) / (Hd - F) * 3, b = Math.floor(f), fr = f - b; const c0 = C(ZR.floor[3 - Math.min(3, b)]), c1 = C(ZR.floor[3 - Math.min(3, b + 1)]); for (let x = 0; x < Wd; x += 1) { g.fillStyle = zenDith(x, y) < fr ? c1 : c0; g.fillRect(x, y, 1, 1); } }
   for (let i = 0; i < Wd / 3; i++) { const x = zenHash(i + 500) * Wd, y = F + 2 + zenHash(i + 600) * 10; Rc(x, y, 1 + (i % 3 === 0), 1, i % 4 ? ZR.floor[1] : ZR.floor[4]); }
@@ -181,7 +185,7 @@ function zenDraw(time) {
       Rc(dir > 0 ? fx - 2 : fx + len, fy - 1, 2, fh + 1, FC[0]);
     }
     // 樹脂の壁：水の上は白く濃く、水の下は薄く。縦のうっすらした筋
-    A(x + 2, y + 2, w - 4, h - 2, 'rgba(225,232,230,0.34)'); A(x + 2, y + 2, w - 4, Math.max(0, wl - y - 2), 'rgba(232,238,234,0.82)');
+    const sh = v => Math.round(v * (1 - ZG.d)); A(x + 2, y + 2, w - 4, h - 2, `rgba(${sh(225)},${sh(232)},${sh(230)},0.34)`); A(x + 2, y + 2, w - 4, Math.max(0, wl - y - 2), `rgba(${sh(232)},${sh(238)},${sh(234)},0.82)`);
     for (let i = 0; i < w - 4; i += 3) A(x + 2 + i, y + 2, 1, h - 2, `rgba(255,255,250,${0.05 + zenHash(i + ti * 9) * 0.06})`);
     A(x + 2, y + 2, 3, h - 2, 'rgba(255,255,250,0.22)'); A(x + w - 5, y + 2, 3, h - 2, 'rgba(40,50,60,0.16)'); // 左の光、右の影
     Rc(x + 3, wl, w - 6, 1, WR[4]);
@@ -219,8 +223,8 @@ function zenDraw(time) {
     Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
     box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
     box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  ZG.d = 0; // ここから先はハウスの骨と外（屋根の雪）
   // 10) ハウスのフィルム：骨と、フィルムの白いかすみ。寒い朝は内側に結露の粒
-  A(0, 10, Wd, F - 10, 'rgba(225,233,236,0.08)');
   for (let x = 6; x < Wd; x += 20) { A(x, 10, 1, F - 10, `rgba(200,212,216,${0.32 - ZG.n * 0.15})`); A(x + 1, 10, 1, F - 10, 'rgba(20,28,36,0.18)'); }
   Rc(0, 10, Wd, 2, ZR.steel[3]); Rc(0, 10, Wd, 1, ZR.steel[4]); Rc(0, 12, Wd, 1, ZR.steel[1]);
   A(0, 40, Wd, 1, 'rgba(200,212,216,0.22)'); A(0, 72, Wd, 1, 'rgba(200,212,216,0.22)');
