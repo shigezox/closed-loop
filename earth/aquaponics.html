@@ -7820,8 +7820,7 @@ function rbStrip(S, R, h) {
   if (R.stripD == null) { if (S.t - R.t0 >= 24) rbAsk(S, 'strip'); return; }
   if (h !== 9 || S.t - (R.stripT == null ? -1e9 : R.stripT) < R.stripD * 24 - 1) return;
   if ((S.inv.strip || 0) <= 0) { if (R.autoStrip && !buy(S, 'strip')) addLog(S, 'ロボ：試験紙を買いました（25枚 ¥2,200）。', 'info'); else { rbAsk(S, 'buystrip'); return; } }
-  if (testStrip(S)) return; R.stripT = S.t; const T = S.test;
-  addLog(S, `ロボ：試験紙で測りました。pH ${T.ph}・KH ${T.kh}・亜硝酸 ${T.no2}・硝酸 ${T.no3}（mg/L）。残り${S.inv.strip}枚。`, 'info');
+  if (testStrip(S)) return; R.stripT = S.t; // 結果は計器の帯に出る（報告は出さない）
   rbTask('strip', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 });
 }
 // 死んだ魚：見つけたら回収するか聞く（「次回からすぐ」にしたら聞かずに回収）
