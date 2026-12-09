@@ -237,14 +237,16 @@ function rbFront(Rc, x0, hipY, F, t, look) {
 }
 // 質問の札に出す顔（正面）。16×16のドット絵を一度だけ作る
 let RB_FACE = null;
-function rbFace() {
+function rbFace() { // 質問枠の顔：角の丸い四角い頭（ヘルメット形）に、横長の暗いバイザーと小さな目。白い帯や丸い頭は包帯・骸骨に見えるので避ける
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  [[4, 8], [3, 10], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [3, 10], [3, 10], [4, 8], [5, 6]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[1]); R(x + w - 1, r + 1, 1, 1, P[2]); });
-  R(5, 1, 6, 1, P[4]); R(4, 2, 7, 1, P[4]); // 頭の照り
-  R(3, 5, 10, 6, P[2]); R(4, 5, 8, 1, P[4]); // 平らな顔の板
-  R(5, 7, 2, 2, RBP.eye); R(9, 7, 2, 2, RBP.eye); // 小さな黒い目
-  R(6, 14, 4, 2, RBP.j); // 首
+  [[4, 8], [3, 10], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [3, 10]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[2]); R(x + w - 1, r + 1, 1, 1, P[1]); });
+  R(3, 11, 10, 1, P[1]); R(4, 12, 8, 1, P[1]); // あご下の影
+  R(4, 2, 3, 1, P[4]); // 頭の照り
+  R(3, 5, 10, 4, '#23292e'); R(4, 9, 8, 1, '#23292e'); R(3, 5, 10, 1, '#363e44'); // バイザー
+  R(5, 6, 2, 2, '#9fd8e6'); R(9, 6, 2, 2, '#9fd8e6'); R(5, 6, 1, 1, '#e6f8fc'); R(9, 6, 1, 1, '#e6f8fc'); // 目（小さく光る）
+  R(1, 5, 1, 4, RBP.j); R(14, 5, 1, 4, RBP.j); // 耳
+  R(6, 13, 4, 3, RBP.j); R(6, 13, 4, 1, RBP.j2); // 首
   RB_FACE = c.toDataURL(); return RB_FACE;
 }
 
@@ -304,7 +306,7 @@ body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-colu
 body.cards .c-date .e .m { color: #e6e9ea; font-size: 13px; }
 body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10px; display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; }
 body.cards .c-ask[hidden] { display: none; }
-body.cards .c-ask .face { width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; grid-row: 1 / span 9; align-self: start; }
+body.cards .c-ask .face { width: 32px; height: 32px; image-rendering: pixelated; image-rendering: crisp-edges; grid-row: 1 / span 9; align-self: start; }
 body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
 body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
@@ -602,16 +604,18 @@ function rbSayText(msg) {
   let t = String(msg).replace(/^⚠\s*/, '');
   t = t.replace(/[。！]\s*(原因：.*)$/, '。') // 原因の見立ては記録で読む
     .split(/(?<=[。！])/).filter(x => !/しないと|ください|お店で|ショップで|すぐ足し水|治せない|保ち|やすい|減らす|強くする|上げると|待つ|使えません|買う。/.test(x)).join('').trim();
+  const bolt = String(msg).match(/^(.+?がとう立ちし始めた。)明るい時間が1日(\d+)時間/); if (bolt) t = `${bolt[1]}明るい時間は1日${bolt[2]}時間です。`; // 見立て（夏と受け取った・苦くなる）は言わない
   t = t.replace(/！$/, '。');
   return t || String(msg);
 }
-{ const _hs = holdShow; holdShow = function (msg) {
+{ const _hs = holdShow; holdShow = function (msg) { // 絵の上ではなく、絵の下（質問と同じ所）にロボの顔つきで出す
   if (!(S && rbOn(S) && CARDS.on)) return _hs(msg);
-  const el = document.getElementById('cd-hold'); if (!el) return;
-  el.classList.add('rbsay'); el.innerHTML = `<img class="face" src="${rbFace()}" alt="ロボ"><span>${rbSayText(msg)}</span>`;
-  el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 8000);
+  const hd = document.getElementById('cd-hold'); if (hd) hd.hidden = true;
+  let el = document.getElementById('cd-say'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask c-say'; el.id = 'cd-say'; el.hidden = true; const v = document.getElementById('cd-vis'); if (!v) return; v.after(el); el.onclick = () => { el.hidden = true; }; }
   if (!document.getElementById('rbsay-css')) { const st = document.createElement('style'); st.id = 'rbsay-css';
-    st.textContent = 'body.cards .c-hold.rbsay { background: #1b2126; border-color: #3a434a; color: #dfe5e8; white-space: normal; display: flex; gap: 8px; align-items: center; line-height: 1.4; } body.cards .c-hold.rbsay .face { width: 22px; height: 22px; image-rendering: pixelated; flex: none; }';
+    st.textContent = 'body.cards .c-say { display: flex; gap: 10px; align-items: center; padding: 8px 12px; cursor: pointer; } body.cards .c-say[hidden] { display: none; } body.cards .c-say .face { width: 32px; height: 32px; image-rendering: pixelated; flex: none; } body.cards .c-say span { font-size: 13px; line-height: 1.45; color: #dfe5e8; }';
     document.head.appendChild(st); }
+  el.innerHTML = `<img class="face" src="${rbFace()}" alt="ロボ"><span>${rbSayText(msg)}</span>`; el.hidden = false;
+  clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 10000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }; }
