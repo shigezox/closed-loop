@@ -8116,7 +8116,7 @@ let RB_FACE = null;
 function rbFace() { // 質問枠の顔：全景と同じ、平らな四角い頭に黒い点の目だけ（すっとんきょうな顔）
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  R(3, 1, 10, 11, P[3]); R(3, 1, 10, 1, P[4]); R(3, 1, 1, 11, P[2]); R(12, 1, 1, 11, P[1]); R(3, 11, 10, 1, P[1]); // 頭
+  [[5, 6], [4, 8], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [4, 8], [5, 6]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[2]); R(x + w - 1, r + 1, 1, 1, P[1]); }); R(5, 1, 6, 1, P[4]); R(5, 11, 6, 1, P[1]); // 頭（角を丸く）
   R(5, 5, 2, 2, '#1c2024'); R(9, 5, 2, 2, '#1c2024'); // 目
   R(6, 12, 4, 4, RBP.j); R(6, 12, 4, 1, RBP.j2); // 首
   RB_FACE = c.toDataURL(); return RB_FACE;
