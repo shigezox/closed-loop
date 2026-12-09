@@ -147,7 +147,7 @@ function cardsEnable(on) {
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 { const _lp = lensPos; lensPos = function () { if (!CARDS.on) return _lp(); const r = 54, B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.5 : S.scopeAt)), fx = B.x + 30 + u * (B.w - 60); return { x: Math.max(r + 6, Math.min(W - r - 6, fx)), y: B.y - r - 40, r, fx }; }; }
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
-try { CARDS.tbWeek = localStorage.getItem('aq-tb') !== 'd'; } catch (e) { CARDS.tbWeek = true; }
+try { CARDS.tbWeek = localStorage.getItem('aq-tb') === 'w'; } catch (e) { CARDS.tbWeek = false; } // 最初は1日（2026-12-09）
 function cardsTbHtml() {
   if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb" title="タップで1週間に"><em>1日</em><i class="now"><u></u></i></div>`;
   return `<div class="tb" id="cd-tb" title="タップで1日に"><em>1週</em>${'月火水木金土日'.split('').map(() => '<i><u></u></i>').join('')}</div>`;
