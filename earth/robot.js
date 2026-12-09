@@ -46,7 +46,7 @@ function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
 function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(sp)[1];
   for (const i of beds) { if (rbNurs(S).some(x => x.bed === i)) continue; if (S.money < c) break; S.money -= c; ledger(S, 'seed', -c);
     rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
-  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('plant', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
+  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
   return ok; }
 function rbEmpty(S) { return S.plants.map((p, i) => !p && !rbNurs(S).some(x => x.bed === i) ? i : -1).filter(i => i >= 0); }
 function rbBeds(S, R, h) {
@@ -149,7 +149,7 @@ function rbStep(dt) {
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : c.tx != null ? c.tx : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
   if (Math.abs(d) > 0.02) { const mv = Math.min(Math.abs(d), v); ROBOT.x += Math.sign(d) * mv; ROBOT.dist = (ROBOT.dist || 0) + mv; ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
-  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
+  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && RB_CUTS.includes(c.kind)) { const nw = performance.now() / 1000, L0 = ROBOT.cutLast || (ROBOT.cutLast = {}); if (c.kind === 'feed' || !L0[c.kind] || nw - L0[c.kind] > 40) { L0[c.kind] = nw; ROBOT.cut = { kind: c.kind, t0: nw }; } } } // 作業のアップ（同じ作業が続くときは40秒に1回）
   else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'bedpx' && typeof BEDV === 'object') BEDV.bi = c.bi || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
   else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
@@ -279,6 +279,47 @@ function cutEnsure() {
   const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;right:0;margin:0 auto;z-index:3;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;transition:opacity .35s'; c.style.opacity = '0';
   vis.appendChild(c); CUT.cv = c; CUT.g = c.getContext('2d'); const o = document.createElement('canvas'); o.width = CUT.W; o.height = CUT.H; CUT.off = o; CUT.og = o.getContext('2d');
 }
+const RB_CUTS = ['feed', 'harvest', 'plant', 'drain'];
+// 収穫・植え付け・排泥の場面（肩越し・べた塗りの多角形）。手の位置は hand(x, y) で返し、腕は共通で描く
+function cutScene(g, poly, kind, t, hand) {
+  const H = scpxHash, E = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u)), sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, h); };
+  if (kind === 'harvest' || kind === 'plant') {
+    // ベッドを斜め上から：黒い縁、赤茶のハイドロコーン（粒）
+    poly([14, 58, 178, 54, 190, 108, 2, 108], '#22282b'); poly([20, 62, 172, 58, 184, 108, 8, 108], '#5a2c18');
+    for (let i = 0; i < 260; i++) { const x = 12 + H(i + 300) * 172, y = 62 + H(i + 301) * 46; if (y < 60 + (x - 20) * -0.026 + 2) continue; px(x, y, 2, 2, ['#7a3f22', '#a85a30', '#c97a45'][i % 3]); px(x, y, 1, 1, '#e0a070'); }
+    const head = (x, y, s, a) => { poly([x - 9 * s, y, x - 7 * s, y - 10 * s, x, y - 15 * s, x + 7 * s, y - 10 * s, x + 9 * s, y], a ? '#2f5a2e' : '#336833');
+      poly([x - 6 * s, y - 1, x - 4 * s, y - 11 * s, x + 1 * s, y - 14 * s, x + 5 * s, y - 9 * s, x + 6 * s, y - 1], '#56913e'); poly([x - 2 * s, y - 3, x, y - 12 * s, x + 3 * s, y - 4], '#97c45a'); };
+    if (kind === 'harvest') {
+      head(52, 76, 1.1); head(150, 72, 1.1);
+      const up = sm((t - 0.8) / 1.3), mv = sm((t - 2.5) / 1.0), x = E(100, 168, mv), y = E(78, 34, up) + mv * 22; // 抜いて、右のかごへ
+      poly([148, 80, 190, 78, 190, 100, 144, 100], '#d8a62a'); poly([148, 80, 190, 78, 190, 81, 148, 83], '#f0c64a'); for (let i = 0; i < 4; i++) px(154 + i * 8, 86, 4, 9, '#a87c1a'); // 黄色いかご
+      if (t < 3.6) { const rl = up * 16; g.strokeStyle = '#d9d2b8'; g.lineWidth = 1; for (let r = -3; r <= 3; r += 2) { g.beginPath(); g.moveTo(x + r, y); g.quadraticCurveTo(x + r * 1.6 + Math.sin(t * 4 + r) * 2, y + rl * 0.6, x + r * 0.8, y + rl); g.stroke(); }
+        for (let i = 0; i < 5; i++) { const ph = (t * 1.7 + i / 5) % 1; if (up > 0.5 && mv < 0.2) px(x - 3 + i * 1.5, y + rl + ph * 20, 1, 2, '#58a0a2'); } // しずく
+        head(x, y, 1.25); }
+      else head(168, 84, 0.9, true);
+      hand(x + 2, y - 15);
+    } else {
+      head(52, 76, 0.5); head(150, 72, 0.5);
+      const dn = sm((t - 0.6) / 1.4), out = sm((t - 2.6) / 0.9), x = 100, y = E(36, 76, dn);
+      if (dn > 0.95) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, r = 8 + Math.sin(t * 3 + i) * 0.5; px(x + Math.cos(a) * r, y + 2 + Math.sin(a) * r * 0.4, 2, 2, '#c97a45'); } // 寄せた粒
+      px(x - 3, y - 2, 6, 6, '#3a2a1a'); g.strokeStyle = '#d9d2b8'; g.lineWidth = 1; for (let r = -2; r <= 2; r += 2) { g.beginPath(); g.moveTo(x + r, y + 4); g.lineTo(x + r * 1.5, y + 10); g.stroke(); } // 培土の小さな塊と根
+      poly([x, y - 2, x - 7, y - 8, x - 4, y - 11, x, y - 4], '#56913e'); poly([x, y - 2, x + 7, y - 9, x + 4, y - 12, x, y - 4], '#97c45a'); // 双葉
+      hand(x + 1 + out * 30, y - 6 - out * 30);
+    }
+  } else if (kind === 'drain') {
+    // 分離層の底の円すいから下りる管、ボールバルブ（赤いレバー）、下のバケツへヘドロが落ちる
+    poly([40, 8, 150, 8, 110, 52, 80, 52], '#65727c'); poly([40, 8, 60, 8, 88, 52, 80, 52], '#93a0a6'); poly([132, 8, 150, 8, 110, 52, 104, 52], '#3f4b57');
+    px(89, 52, 12, 22, '#3f4b57'); px(89, 52, 3, 22, '#93a0a6'); px(84, 62, 22, 10, '#262f3a'); px(84, 62, 22, 2, '#65727c'); // 管とバルブの胴
+    const open = sm((t - 0.5) / 0.6) * (1 - sm((t - 3.3) / 0.5)), a = -open * Math.PI / 2; // レバー：横＝閉、縦＝開
+    g.save(); g.translate(95, 64); g.rotate(a); poly([0, -2, 34, -2, 34, 2, 0, 2], '#c9473a'); poly([0, -2, 34, -2, 34, -1, 0, -1], '#f79a72'); g.restore();
+    px(91, 72, 8, 6, '#3f4b57');
+    poly([66, 84, 124, 84, 120, 108, 70, 108], '#1c2024'); poly([66, 84, 124, 84, 123, 87, 67, 87], '#3a4046'); // バケツ
+    const lv = Math.min(1, Math.max(0, (t - 0.8) / 2.6)); if (lv > 0) poly([69, 104 - lv * 14, 121, 104 - lv * 14, 120, 106, 70, 106], '#3d2b1f');
+    if (open > 0.3) for (let i = 0; i < 14; i++) { const ph = (t * 2.6 + i / 14) % 1, y = 78 + ph * (24 - lv * 14); px(93 + Math.sin(i * 2 + t * 6) * 1.5, y, 3, 3, i % 3 ? '#5c4330' : '#3d2b1f'); }
+    const ex = 95 + Math.cos(a) * 30, ey = 64 + Math.sin(a) * 30; hand(ex, ey);
+  }
+}
 function cutDraw(now) {
   cutEnsure(); const c = CUT.cv; if (!c) return; const k = ROBOT.cut;
   if (!k || !rbOn(S) || now - k.t0 > 4.6) { if (k && now - k.t0 > 4.6) ROBOT.cut = null; c.style.opacity = '0'; return; }
@@ -291,18 +332,21 @@ function cutDraw(now) {
   // 奥：ハウスの屋根の骨と、暗いフィルム
   g.fillStyle = '#1b2427'; g.fillRect(0, 0, W, H); poly([0, 0, W, 0, W, 30, 0, 44], '#263236');
   for (let i = 0; i < 6; i++) poly([20 + i * 34, 0, 23 + i * 34, 0, 10 + i * 40, 44, 7 + i * 40, 44], '#33424a');
+  let sx = 140, sy = 30, tilt = 0; const hand = (x, y) => { sx = x; sy = y; };
+  if (k.kind === 'feed') {
   // IBCの上の口を斜め上から：白い縁、籠の格子、水面
   poly([30, 46, 172, 40, 186, 96, 18, 104], '#9fadb3'); poly([36, 50, 166, 45, 178, 92, 26, 98], '#c3cecf');
   poly([42, 54, 160, 50, 170, 88, 34, 93], '#123a49'); poly([42, 54, 160, 50, 163, 60, 40, 64], '#1b5262');
   for (let i = 0; i <= 6; i++) { const u = i / 6; poly([30 + u * 142, 46 - u * 6, 31 + u * 142, 46 - u * 6, 19 + u * 167, 104 - u * 8, 18 + u * 167, 104 - u * 8], '#65727c'); }
   // 餌：手（すくい）から粒の筋が落ち、水面に散る
-  const tilt = Math.min(1, Math.max(0, (t - 0.6) / 0.6)), pour = t > 1 && t < 3;
-  const sx = 140 - tilt * 6, sy = 30 + tilt * 4;
+  tilt = Math.min(1, Math.max(0, (t - 0.6) / 0.6)), pour = t > 1 && t < 3;
+  sx = 140 - tilt * 6; sy = 30 + tilt * 4;
   if (pour) for (let i = 0; i < 22; i++) { const ph = ((t * 2.2 + i / 22) % 1), x = sx - 6 - ph * 22 + Math.sin(i * 3) * 4, y = sy + 6 + ph * 40; g.fillStyle = '#a8743a'; g.fillRect(x | 0, y | 0, 1, 1); }
   const nP = Math.min(40, Math.round(Math.max(0, t - 1.1) * 20)); for (let i = 0; i < nP; i++) { const x = 70 + scpxHash(i + 900) * 70, y = 62 + scpxHash(i + 901) * 20; g.fillStyle = '#c98a3a'; g.fillRect(x | 0, y | 0, 1, 1); }
   // 魚：粒に寄ってきて、水面を割って口を開ける（暗い背と、跳ねる白）
   for (let i = 0; i < 9; i++) { const ph = t - 1.3 - i * 0.18; if (ph < 0) continue; const x = 74 + scpxHash(i + 950) * 66 + Math.sin(t * 3 + i) * 3, y = 72 + scpxHash(i + 960) * 14, up = Math.max(0, Math.sin(ph * 4));
     poly([x - 7, y + 2, x, y - 2 - up * 2, x + 7, y + 1, x, y + 4], '#3f4e4a'); if (up > 0.6) { g.fillStyle = '#dfe6e3'; g.fillRect((x - 3) | 0, (y - 3) | 0, 6, 1); g.fillRect((x - 5) | 0, (y - 1) | 0, 1, 1); g.fillRect((x + 5) | 0, (y - 1) | 0, 1, 1); } }
+  } else cutScene(g, poly, k.kind, t, hand);
   // 手前：ロボットの肩と頭の影（細身・角ばった肩・小さめの頭）。腕は細く、白い板に濃い関節
   poly([4, 108, 4, 68, 10, 60, 44, 60, 50, 68, 50, 108], '#14181b'); poly([10, 61, 44, 61, 48, 66, 8, 66], '#3a4247'); // 肩の板の上面に光
   g.fillStyle = '#1b2023'; g.fillRect(23, 50, 7, 11); // 首
@@ -313,7 +357,7 @@ function cutDraw(now) {
   g.strokeStyle = '#262d31'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(ex, ey); g.lineTo(sx - 2, sy + 4); g.stroke();
   g.strokeStyle = '#59636a'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax + 1, ay - 2.5); g.lineTo(ex, ey - 2.5); g.lineTo(sx - 2, sy + 1.5); g.stroke(); // 腕の板の照り
   g.fillStyle = '#0e1113'; g.beginPath(); g.arc(ex, ey, 2.8, 0, 7); g.fill(); // 肘
-  poly([sx - 8, sy - 2 + tilt * 3, sx + 6, sy - 4, sx + 8, sy + 4, sx - 6, sy + 6 + tilt * 4], '#aab3b9'); poly([sx - 7, sy + tilt * 3, sx + 5, sy - 2, sx + 5, sy + 1, sx - 6, sy + 3 + tilt * 3], '#a8743a');
+  if (k.kind === 'feed') { poly([sx - 8, sy - 2 + tilt * 3, sx + 6, sy - 4, sx + 8, sy + 4, sx - 6, sy + 6 + tilt * 4], '#aab3b9'); poly([sx - 7, sy + tilt * 3, sx + 5, sy - 2, sx + 5, sy + 1, sx - 6, sy + 3 + tilt * 3], '#a8743a'); }
   g.fillStyle = '#1a1e21'; g.beginPath(); g.arc(sx - 3, sy + 4, 2.8, 0, 7); g.fill(); // すくいを持つ手
   // 上下の黒い帯（映画のように）
   g.fillStyle = '#000'; g.fillRect(0, 0, W, 8); g.fillRect(0, H - 8, W, 8);
