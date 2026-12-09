@@ -38,40 +38,76 @@ function rbStep(dt) {
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = 1.2 * fast * dt;
   if (Math.abs(d) > 0.02) { ROBOT.x += Math.sign(d) * Math.min(Math.abs(d), v); ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
-  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = -1; if (speed === RT && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
+  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = -1; if (speed <= FF2 + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.kind === 'feed' ? 4.2 : 2.5)) c.ph = 'back'; }
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
 }
-// 全景にロボットを描く（zen.js から呼ぶ）。昔ながらの缶のロボット：丸い頭に大きな目のランプ、アンテナ、樽の胴、蛇腹の腕、短い脚
-const RBP = { b: ['#2c3532', '#46574f', '#67806f', '#90a896', '#c3d3c2'], rust: '#8f4a2c', eye: '#ffd76a', dark: '#141816' };
+// 全景にロボットを描く（zen.js から呼ぶ）。人型の給仕ロボ：丸い頭に丸い目2つ、耳の円盤、丸い胸板と細い腰、関節のある手足。銀灰色。
+// 動きは人に近く滑らかに：脚と腕は角度で振り、止まる・手を伸ばすは少しずつ寄せる
+const RBP = { b: ['#2e3337', '#535a61', '#7f878f', '#adb4bb', '#dce1e5'], eye: '#ffc864', dark: '#1a1d20', wire: '#6b4f3a' };
+const RB_TORSO = [ // 肩(0)から腰(17)まで、各段の [後ろ, 前]（前向きを正）
+  [-3, 3], [-4, 4], [-5, 5], [-5, 5], [-5, 5], [-5, 5], [-4, 4], [-4, 4], [-3, 3], [-2, 2], [-2, 2], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-3, 2]];
 function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!rbOn(S)) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - (ROBOT.lt || now)); ROBOT.lt = now; rbStep(dt);
-  const x = Math.round(m(ROBOT.x)), d = ROBOT.dir || -1, P = RBP.b, walk = ROBOT.pose === 'walk', bob = walk ? (Math.sin(ROBOT.walkT * 9) > 0 ? 1 : 0) : 0, y = F - 50 - bob;
-  const X = (dx, w) => d > 0 ? x + dx : x - dx - w; // dx は前向きを正に
-  const B = (dx, dy, w, h, c) => Rc(X(dx, w), y + dy, w, h, c);
-  shadow(x - 8, 16, 0.35);
-  // 脚：左右交互
-  const s = walk ? Math.round(Math.sin(ROBOT.walkT * 9) * 2) : 0;
-  B(-5 + s, 38, 4, 10 + bob, P[1]); B(1 - s, 38, 4, 10 + bob, P[2]); B(-6 + s, 47 + bob, 7, 3, RBP.dark); B(0 - s, 47 + bob, 7, 3, RBP.dark);
-  // 胴：樽。上下に縁、リベット、胸に3つの灯
-  B(-9, 18, 18, 21, P[2]); B(-9, 18, 3, 21, P[1]); B(6, 18, 3, 21, P[3]); B(-9, 18, 18, 1, P[4]); B(-9, 38, 18, 1, P[0]); B(-9, 28, 18, 1, P[1]);
-  for (const ry of [20, 36]) for (const rx of [-7, -2, 3]) B(rx, ry, 1, 1, P[4]);
-  B(-5, 22, 10, 5, P[0]); const blink = Math.floor(t * 2) % 3;
-  ['#ff5a3a', '#8cf06a', '#ffb84a'].forEach((col, k) => { if (k === blink || ROBOT.pose === 'work') lights.push([X(-4 + k * 3, 2), y + 24, 2, 1, col, 1]); else B(-4 + k * 3, 24, 2, 1, P[1]); });
-  B(-9, 32, 4, 2, RBP.rust); // 錆
-  // 首と頭：丸い頭に大きな目
-  B(-2, 15, 4, 3, P[1]); B(-7, 4, 14, 11, P[2]); B(-6, 3, 12, 1, P[3]); B(-7, 4, 2, 11, P[1]); B(5, 5, 2, 10, P[3]); B(-6, 14, 12, 1, P[0]);
-  lights.push([X(1, 3), y + 7, 3, 3, RBP.eye, 2]); B(-4, 7, 3, 3, P[0]); B(-3, 8, 1, 1, '#e0c060'); // 目（前の目が光る）
-  B(-3, 12, 7, 1, P[0]); for (let k = 0; k < 3; k++) B(-2 + k * 2, 12, 1, 1, P[3]); // 口の格子
-  B(-1, -2, 1, 6, P[0]); if (Math.floor(t * 1.5) % 2) lights.push([X(-2, 3), y - 4, 3, 2, '#ff5a3a', 2]); else B(-2, -4, 3, 2, RBP.rust); // アンテナ
-  // 腕：蛇腹。作業中は前へ伸ばして傾ける
-  const work = ROBOT.pose === 'work', reach = work ? 9 + Math.round(Math.sin(t * 4)) : 0;
-  if (work) { for (let k = 0; k < 4 + reach / 3; k++) B(7 + k * 2, 21 - Math.min(4, k), 2, 3, k % 2 ? P[1] : P[3]); B(15 + reach / 2, 15, 4, 4, P[0]); B(18 + reach / 2, 14, 2, 2, RBP.rust); }
-  else for (let k = 0; k < 6; k++) B(8, 20 + k * 2 + (walk ? -s / 2 : 0), 3, 2, k % 2 ? P[1] : P[3]);
-  B(8, 31 + (work ? -10 : 0), 3, 3, P[0]); // はさみの手
+  const ease = (k, to, sp) => { ROBOT[k] = (ROBOT[k] == null ? to : ROBOT[k]) + (to - (ROBOT[k] == null ? to : ROBOT[k])) * Math.min(1, dt * sp); return ROBOT[k]; };
+  const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' ? 1 : 0, 4);
+  const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 7;
+  const hipY = F - 25 - Math.abs(Math.cos(ph)) * 1.2 * wa + Math.sin(t * 1.6) * 0.3 * (1 - wa);
+  const sx = fx => x0 + d * fx;
+  const dot = (fx, y, w, h, c) => Rc(Math.round(d > 0 ? sx(fx) : sx(fx) - w + 1), Math.round(y), w, h, c);
+  const seg = (fx0, y0, fx1, y1, w, c) => { const n = Math.max(1, Math.ceil(Math.hypot(fx1 - fx0, y1 - y0))); for (let i = 0; i <= n; i++) { const u = i / n; dot(fx0 + (fx1 - fx0) * u - w / 2, y0 + (y1 - y0) * u - w / 2, w, w, c); } };
+  const limb = (fx, y, a, len) => [fx + Math.sin(a) * len, y + Math.cos(a) * len]; // a：真下から前へ回る角度
+  shadow(x0 - 7, 14, 0.32);
+  // 脚：股・膝・足首。奥の脚は暗く
+  const leg = (p, far) => { const th = 0.42 * Math.sin(p) * wa, kn = (0.12 + 0.55 * Math.max(0, Math.sin(p + 1.3))) * wa + 0.04;
+    const [kx, ky] = limb(0, hipY, th, 12), [ax, ay] = limb(kx, ky, th - kn, 12), lift = Math.max(0, ay - F + 2);
+    const c1 = far ? P[1] : P[3], c2 = far ? P[0] : P[2];
+    seg(0, hipY, kx, ky, 4, c2); seg(kx, ky, ax, ay - lift, 3, c1); dot(kx - 1, ky - 1, 3, 3, far ? P[0] : P[1]);
+    dot(ax - 2, ay - lift - 1, 6, 2, far ? P[0] : P[2]); if (!far) dot(ax - 1, ay - lift - 1, 4, 1, P[3]); };
+  leg(ph + Math.PI, true);
+  // 奥の腕
+  const shY = hipY - 17;
+  const arm = (p, far) => { const sw = -0.38 * Math.sin(p) * wa, ua = sw + rc * (far ? 0.7 : 1.15) + Math.sin(t * 1.3) * 0.03, fa = ua + 0.25 + rc * (far ? 0.6 : 0.55) + Math.sin(t * 3.2) * 0.08 * rc;
+    const [ex, ey] = limb(0, shY + 2, ua, 9), [hx, hy] = limb(ex, ey, fa, 9);
+    seg(0, shY + 2, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]); dot(hx - 1, hy - 1, 3, 3, far ? P[1] : P[2]);
+    return [hx, hy]; };
+  arm(ph, true);
+  // 胴：丸い胸板、配線の見える細い腰、腰回り
+  RB_TORSO.forEach(([bk, fr], r) => { const y = shY + r, w = fr - bk + 1, waist = r >= 9 && r <= 12;
+    dot(bk, y, w, 1, waist ? P[0] : P[2]); if (!waist) { dot(fr - 1, y, 1, 1, P[4]); dot(fr - 2, y, 1, 1, P[3]); dot(bk, y, 1, 1, P[1]); }
+    else { dot(bk + 1, y, 1, 1, RBP.wire); dot(fr - 1, y, 1, 1, '#8a6a4a'); } });
+  dot(-4, shY, 8, 1, P[4]); dot(-3, shY + 7, 7, 1, P[1]); dot(1, shY + 3, 3, 2, P[3]); // 肩の照り・胸板の縁・胸の飾り
+  lights.push([Math.round(d > 0 ? sx(2) : sx(2)), Math.round(shY + 4), 1, 1, '#9fe0ff', 1]);
+  dot(-3, shY + 13, 6, 1, P[3]); dot(-3, shY + 16, 6, 1, P[1]); // 腰の帯
+  // 首と頭：丸い頭、丸い目、耳の円盤。歩くと少し頷く
+  const nod = Math.sin(ph * 2) * 0.4 * wa + rc * 1.2, hy = shY - 10 + nod * 0.4, hx = 0.5 + nod * 0.3;
+  dot(-1, shY - 2, 2, 3, P[1]);
+  const HR = [3, 4, 5, 5, 5, 5, 5, 4, 4, 3]; HR.forEach((w, r) => { dot(hx - w, hy + r, w * 2, 1, P[2]); dot(hx - w, hy + r, 1, 1, P[1]); if (r < 6) dot(hx + w - 2, hy + r, 1, 1, P[4]); });
+  dot(hx - 3, hy, 5, 1, P[4]); dot(hx - 2, hy + 9, 5, 1, P[1]);
+  dot(hx - 3, hy + 3, 3, 3, P[1]); dot(hx - 2, hy + 4, 1, 1, P[3]); // 耳の円盤
+  const ex = Math.round(d > 0 ? sx(hx + 2) : sx(hx + 2) - 1), blink = (t % 5) < 0.12 ? 1 : 2;
+  lights.push([ex, Math.round(hy + 3), 2, blink, RBP.eye, 2]); lights.push([Math.round(d > 0 ? sx(hx + 4.5) : sx(hx + 4.5)), Math.round(hy + 3), 1, blink, RBP.eye, 1]);
+  dot(hx + 2, hy + 7, 2, 1, P[0]); // 口
+  // 手前の脚と腕（作業中は餌のすくいを持つ）
+  leg(ph, false);
+  const [hx2, hy2] = arm(ph + Math.PI, false);
+  if (rc > 0.3 && ROBOT.cur && ROBOT.cur.kind === 'feed') { dot(hx2, hy2 - 2, 4, 3, P[4]); dot(hx2 + 1, hy2 - 2, 2, 1, '#a8743a'); }
   // 全景はロボットを追って横に送る（指で動かしたら5秒は追わない）
-  if (ZEN.wrap && Date.now() > ROBOT.follow && ROBOT.cur) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }
+  if (ZEN.wrap && Date.now() > ROBOT.follow && ROBOT.cur) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x0 * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }
+}
+// 質問の札に出す顔（正面）。16×16のドット絵を一度だけ作る
+let RB_FACE = null;
+function rbFace() {
+  if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  [[5, 6], [3, 10], [2, 12], [2, 12], [1, 14], [1, 14], [1, 14], [1, 14], [2, 12], [2, 12], [3, 10], [5, 6]].forEach(([x, w], r) => { R(x, r + 2, w, 1, P[2]); R(x, r + 2, 1, 1, P[1]); R(x + w - 1, r + 2, 1, 1, P[1]); });
+  R(5, 2, 5, 1, P[4]); R(3, 3, 3, 1, P[4]); R(2, 4, 2, 1, P[3]); // 頭の照り
+  R(0, 7, 1, 4, P[1]); R(15, 7, 1, 4, P[1]); R(0, 8, 1, 2, P[3]); R(15, 8, 1, 2, P[3]); // 耳
+  for (const ex of [4, 10]) { R(ex - 1, 7, 4, 3, P[0]); R(ex, 7, 2, 3, RBP.eye); R(ex - 1, 8, 4, 1, RBP.eye); R(ex, 7, 1, 1, '#fff2c8'); } // 目
+  R(6, 11, 4, 1, P[0]); R(7, 12, 2, 1, P[1]); // 口
+  R(4, 14, 8, 1, P[0]); // あご
+  RB_FACE = c.toDataURL(); return RB_FACE;
 }
 
 // ---- 作業のアップ：ロボットの肩越し（アナザーワールド風のべた塗りの多角形）。いまは給餌だけ ----
@@ -105,12 +141,19 @@ function cutDraw(now) {
   // 魚：粒に寄ってきて、水面を割って口を開ける（暗い背と、跳ねる白）
   for (let i = 0; i < 9; i++) { const ph = t - 1.3 - i * 0.18; if (ph < 0) continue; const x = 74 + scpxHash(i + 950) * 66 + Math.sin(t * 3 + i) * 3, y = 72 + scpxHash(i + 960) * 14, up = Math.max(0, Math.sin(ph * 4));
     poly([x - 7, y + 2, x, y - 2 - up * 2, x + 7, y + 1, x, y + 4], '#3f4e4a'); if (up > 0.6) { g.fillStyle = '#dfe6e3'; g.fillRect((x - 3) | 0, (y - 3) | 0, 6, 1); g.fillRect((x - 5) | 0, (y - 1) | 0, 1, 1); g.fillRect((x + 5) | 0, (y - 1) | 0, 1, 1); } }
-  // 手前：ロボットの肩と頭の影（大きな丸）、伸ばした蛇腹の腕とすくい
-  poly([0, 108, 0, 64, 18, 52, 44, 50, 62, 60, 70, 108], '#0d1112'); poly([8, 64, 22, 56, 40, 54, 52, 60, 30, 70], '#1d2624');
-  g.fillStyle = '#0d1112'; g.beginPath(); g.arc(30, 40, 22, 0, 7); g.fill(); g.fillStyle = '#2b3633'; g.beginPath(); g.arc(36, 34, 14, 3.6, 5.6); g.fill(); // 頭の照り
-  g.fillStyle = '#ffd76a'; g.fillRect(48, 38, 3, 3); // 目の灯が漏れる
-  const ax = 60, ay = 66; for (let i = 0; i < 7; i++) { const u = i / 7, x = ax + (sx - ax) * u, y = ay + (sy - ay) * u; poly([x - 3, y - 2, x + 3, y - 3, x + 4, y + 2, x - 2, y + 3], i % 2 ? '#2c3532' : '#46574f'); }
-  poly([sx - 8, sy - 2 + tilt * 3, sx + 6, sy - 4, sx + 8, sy + 4, sx - 6, sy + 6 + tilt * 4], '#67806f'); poly([sx - 7, sy + tilt * 3, sx + 5, sy - 2, sx + 5, sy + 1, sx - 6, sy + 3 + tilt * 3], '#a8743a');
+  // 手前：ロボットの肩と丸い頭の影（耳の円盤、目の灯）。腕は肩・肘・手で滑らかに伸ばす
+  poly([0, 108, 0, 66, 10, 56, 30, 52, 50, 56, 62, 66, 66, 108], '#111518'); poly([12, 58, 30, 54, 48, 58, 40, 62, 20, 62], '#2f373d');
+  g.fillStyle = '#111518'; g.beginPath(); g.arc(30, 36, 17, 0, 7); g.fill(); g.fillStyle = '#323b41'; g.beginPath(); g.arc(34, 31, 13, 3.7, 5.4); g.fill(); // 頭の照り
+  g.fillStyle = '#1d2327'; g.beginPath(); g.arc(22, 38, 5, 0, 7); g.fill(); g.fillStyle = '#3a444a'; g.beginPath(); g.arc(22, 38, 5, 4, 5.2); g.fill(); // 耳の円盤
+  g.fillStyle = '#ffc864'; g.fillRect(44, 34, 3, 3); g.fillStyle = 'rgba(255,200,100,.25)'; g.fillRect(43, 33, 6, 5); // 目の灯が漏れる
+  g.fillStyle = '#1d2327'; g.fillRect(27, 50, 8, 4); // 首
+  const ax = 56, ay = 64, ex = (ax + sx) / 2 + 4, ey = Math.max(ay, sy) + 10 - tilt * 3;
+  g.lineCap = 'round'; g.strokeStyle = '#1b2125'; g.lineWidth = 9; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = '#262e33'; g.lineWidth = 7; g.beginPath(); g.moveTo(ex, ey); g.lineTo(sx - 2, sy + 4); g.stroke();
+  g.strokeStyle = '#4a555c'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax + 2, ay - 4); g.lineTo(ex + 1, ey - 4); g.lineTo(sx - 1, sy); g.stroke(); // 腕の上の照り
+  g.fillStyle = '#2f373d'; g.beginPath(); g.arc(ex, ey, 4.5, 0, 7); g.fill(); // 肘
+  poly([sx - 8, sy - 2 + tilt * 3, sx + 6, sy - 4, sx + 8, sy + 4, sx - 6, sy + 6 + tilt * 4], '#aab3b9'); poly([sx - 7, sy + tilt * 3, sx + 5, sy - 2, sx + 5, sy + 1, sx - 6, sy + 3 + tilt * 3], '#a8743a');
+  g.fillStyle = '#262e33'; g.beginPath(); g.arc(sx - 3, sy + 4, 3.5, 0, 7); g.fill(); // すくいを持つ手
   // 上下の黒い帯（映画のように）
   g.fillStyle = '#000'; g.fillRect(0, 0, W, 8); g.fillRect(0, H - 8, W, 8);
   const G = CUT.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(CUT.off, 0, 0, c.width, c.height);
@@ -122,37 +165,41 @@ const RB_TIMES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 function rbCss() { if (document.getElementById('rbcss')) return; const st = document.createElement('style'); st.id = 'rbcss'; st.textContent = `
 body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
 body.cards .c-date .e .m { color: #e6e9ea; font-size: 13px; }
-body.cards .c-ask { border-color: #6a5a2a; background: #1c1a12; position: sticky; top: 0; z-index: 16; }
-body.cards .c-ask .who { font: 700 11px var(--f-num, ui-monospace, monospace); color: #e0c060; letter-spacing: .1em; margin-bottom: 4px; }
-body.cards .c-ask .q { font-size: 14px; line-height: 1.5; margin-bottom: 6px; } body.cards .c-ask .fact { font-size: 12px; color: #b9b29a; margin-bottom: 8px; }
-body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; align-items: center; }
-body.cards .c-ask .row button, body.cards .c-ask .opts button { background: #262418; border: 1px solid #4a4428; color: #e6e1cc; border-radius: 8px; padding: 6px 9px; font: 700 12px var(--f-num, ui-monospace, monospace); }
-body.cards .c-ask .row button[aria-pressed="true"] { background: #e0c060; color: #1a1608; border-color: #e0c060; }
-body.cards .c-ask .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } body.cards .c-ask .opts button { padding: 10px; font-size: 13px; }
-body.cards .c-ask .opts button.go { background: #e0c060; color: #1a1608; border-color: #e0c060; }
-body.cards .c-ask .num { font: 700 16px var(--f-num, ui-monospace, monospace); min-width: 64px; text-align: center; }
-body.cards .c-ask label.q2 { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #b9b29a; margin: 2px 0 8px; }
+body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10px; display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; }
+body.cards .c-ask[hidden] { display: none; }
+body.cards .c-ask .face { width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; grid-row: 1 / span 9; align-self: start; }
+body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
+body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; }
+body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
+body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
+body.cards .c-ask button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 4px 2px; font: 700 11px var(--f-num, ui-monospace, monospace); }
+body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
+body.cards .c-ask button[aria-pressed="true"] { background: #ffc864; color: #1a1608; border-color: #ffc864; }
+body.cards .c-ask .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } body.cards .c-ask .opts button { padding: 7px; font-size: 12px; }
+body.cards .c-ask .opts button.go { background: #ffc864; color: #1a1608; border-color: #ffc864; }
+body.cards .c-ask .num { font: 700 14px var(--f-num, ui-monospace, monospace); min-width: 44px; text-align: center; }
+body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-size: 11px; color: #9aa3a9; margin: 0 0 5px; }
 `; document.head.appendChild(st); }
 function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8, 17]).slice(), g: Math.max(1, Math.round(S.feederG || 10)) }; }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
-  const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = R.asks.length > 1 ? `（ほかに${R.asks.length - 1}件）` : '';
-  const head = `<div class="who">ロボより${more}</div>`;
-  const editor = () => { const E = ROBOT.edit; return `<div class="row">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}時</button>`).join('')}</div>
-    <div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button>　1日 ${E.g * E.times.length}g</div>`; };
+  const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
+  const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">時</button></div>
+    <div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div></div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
-    return head + `<div class="q">魚の餌、何時に何gにしますか？</div><div class="fact">いまの魚：${n}匹・総重量 ${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}</div>` + editor() +
+    return head + `<div class="q">魚の餌、何時に何gにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   if (a.id === 'weigh') { const tm = (R.feedT || []).map(h => h + '時').join('・');
-    if (ROBOT.edit) return head + `<div class="q">餌の時刻と量を変えます。</div><div class="fact">${n}匹・総重量 ${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）</div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
-    return head + `<div class="q">魚を量りました。${a.n}匹・総重量 ${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）。<br>餌はいま ${tm || 'なし'} に 各${Math.round(S.feederG)}g です。このままにしますか？</div>
-      <label class="q2"><input type="checkbox" id="rbquiet"> 次回から量った結果だけ知らせて（聞かない）</label>
+    if (ROBOT.edit) return head + `<div class="q">餌の時刻と量は？${more}<div class="fact">${n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
+    return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} 各${Math.round(S.feederG)}g</div></div>
+      <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
   return '';
 }
 function rbRender() {
   if (!CARDS.on || !S) return; rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
-  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-date'); d.after(el); }
+  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
   const html = rbOn(S) ? rbHtml(S) : ''; if (html !== ROBOT.uiKey) { ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html; }
 }
 setInterval(() => { try { rbRender(); } catch (e) { console.warn(e); } }, 250);
