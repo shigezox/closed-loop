@@ -876,7 +876,7 @@ function tick(S) {
   // --- 硝化菌（アンモニア→亜硝酸→硝酸） ---
   const fpH = Math.max(0.05, Math.min(1, (ph - 5.5) / 1.5));
   const fDO = Math.max(0, Math.min(1, S.DO / 2.5));
-  const capA = S.bedL * 10 * (pump ? 0.5 + 0.5 * pf : 0.5), capB = capA * 1.2;
+  const capA = bioCap(S, true) * (pump ? 0.5 + 0.5 * pf : 0.5), capB = capA * 1.2;
   const tanC = C.tan(S), no2C = C.no2(S);
   const env = fTb * fpH * fDO;
   let r1 = Math.min(S.tan, S.aob / 24 * tanC / (tanC + 0.6) * env);
@@ -900,7 +900,7 @@ function tick(S) {
   o2demand += r1 * 3.43 + r2 * 1.14;
 
   // --- 透明度：白濁（漂う細菌の大発生）とアオコ（緑の植物プランクトン） ---
-  const mature = Math.min(1, S.aob / (S.bedL * 10 * 0.5));
+  const mature = Math.min(1, S.aob / (bioCap(S) * 0.5));
   const organic = decay + cdec + S.food * 0.02;            // その時間に腐り始めた有機物(g)
   S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
@@ -1329,7 +1329,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
+const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1900000; // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
 // 序章→本編の扉。3つそろったら開く
@@ -1344,11 +1344,18 @@ function doorConds(S) {
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1;
-  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
+  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.chips * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
   return c;
+}
+// 菌の住める数（1日に片づけられるアンモニアのmg。1Lの培地≒10）。本編はベッド＋バイオチップ槽（青いドラム缶）
+// ベッド：メディアは粒が住みか（720L/台）、NFT・DWCは管や根の面だけ（1割）。チップ槽：チップ100L/本≒表面50m²≒1日20gを片づける。エアで転がらないと働きが3割に落ちる
+function bioCap(S, live) {
+  if (!isMain(S)) return S.bedL * 10;
+  const bed = S.bedL * 10 * ((S.bedType || 'media') === 'media' ? 1 : 0.1), chips = (S.chipL ?? 100 * (S.tanks || 1)) * 200; // 古いセーブにはチップ槽が無いので、タンク1台に1本あったことにする
+  return bed + chips * (live && !airRunning(S) ? 0.3 : 1);
 }
 function startMain(S, o) {
   o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true, climate: 'temperate' }, o || {});
@@ -1368,7 +1375,7 @@ function startMain(S, o) {
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
-  S.bedType = o.bed; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
+  S.bedType = o.bed; S.chipL = 100 * NT; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
@@ -1763,7 +1770,7 @@ function buy(S, id) {
 
 // ---- 目標 ----
 const MILESTONES = [
-  { id: 'cycle', name: 'バクテリアが育った', test: S => S.aob > S.bedL * 5 && S.nob > S.bedL * 5 && C.no2(S) * N_TO_NO2 < 0.5 },
+  { id: 'cycle', name: 'バクテリアが育った', test: S => S.aob > bioCap(S) * 0.5 && S.nob > bioCap(S) * 0.5 && C.no2(S) * N_TO_NO2 < 0.5 },
   { id: 'first', name: '初収穫', test: S => S.stats.harvested >= 1 },
   { id: 'h20', name: '20回収穫', test: S => S.stats.harvested >= 20 },
   { id: 'tomato', name: 'トマトを実らせた', test: S => S.stats.tomato >= 1 },
@@ -2010,7 +2017,7 @@ const TIPS = [
     game: '段階③の予定。土地代と人件費の取り合いになります。' },
   { id: 'biofilter', cat: '機材と設計', t: '浄化槽とバイオチップ',
     b: '規模が大きくなると、培地だけではバクテリアの住みかが足りなくなります。そこで別の槽に「バイオチップ」（表面積を大きくしたプラスチック片）を入れ、エアレーションで揺らしながら水を通すと、狭い場所で大量のバクテリアを飼えます（MBBRと呼ばれる方式）。',
-    game: '段階②ハウスの設計の要になる予定。' },
+    game: '本編は分離層の次に、青い200Lのドラム缶（バイオチップ100L入り）をタンク1台に1本置いています。菌の住める数はベッドとチップ槽の合計。NFT・DWCは管や根にほとんど住めないので、チップ槽が頼り。エアが止まるとチップが沈み、働きが3割に落ちます。ドラム缶をタップすると、ロボがフタを開けてのぞきます。' },
   { id: 'solids', cat: '機材と設計', t: '固形物の取り除き（沈殿槽）',
     b: '魚のフンや食べ残しの固まりは、溶けたアンモニアとは別に取り除く必要があります。大きなシステムでは、水の流れを遅くしてゴミを沈める沈殿槽や、渦で集めるスワールフィルターを置きます。取り出した汚泥はよい肥料になります。',
     game: '段階②以降の予定。' },
@@ -2785,7 +2792,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   g('亜硝酸', [0, 2, [0, 0.5], [0, 1], t ? t.no2 : null], t ? String(t.no2) : '？', t ? gaugeCls(t.no2, [0, 0.5], [0, 1]) : '', t && t.t);
   g('硝酸', [0, 300, [10, 100], [0, 250], t ? t.no3 : null], t ? String(t.no3) : '？', t ? gaugeCls(t.no3, [10, 100], [0, 250]) : '', t && t.t);
   if (S.inv.fetest > 0 || S.feTest) { const fe = S.feTest; g('鉄', [0, 3, [0.3, 2], [0.15, 3], fe ? fe.v : null], fe ? String(fe.v) : '？', fe ? gaugeCls(fe.v, [0.3, 2], [0.15, 3]) : '', fe && fe.t); }
-  { const capA = S.bedL * 10, need = S.nInAvg || 0, okA = S.aob >= need * 1.1, okB = S.nob >= need * 1.1;
+  { const capA = bioCap(S), need = S.nInAvg || 0, okA = S.aob >= need * 1.1, okB = S.nob >= need * 1.1;
     g('硝化菌', [0, 1.5, [1.1, 1.5], [0.7, 1.5], need < 1 ? null : Math.min(S.aob, S.nob) / Math.max(1, need)], need < 1 ? '待機' : okA && okB ? '十分' : '育成中', need < 1 ? '' : okA && okB ? 'good' : 'warn'); }
   out.push(trendPanel());
   h('魚');
@@ -2849,12 +2856,12 @@ function diagnosis() {
   else R('酸素', 'good', '魚は落ち着いている' + (S.eq.air ? `（エア${airKla(S) < 0.2 ? 'が水量に対して弱い' : airKla(S) < 0.45 ? 'やや弱め' : ''}）` : '（エアなし）'), 'aeration');
   // ろ過の余力：魚の食べる量に対して、ベッドのバクテリアが分解できる量
   const feedDay = alive.reduce((a, f) => a + rationOf(f), 0);
-  const load = feedDay * 32 / (S.bedL * 10);
+  const load = feedDay * 32 / (bioCap(S));
   if (!alive.length) R('ろ過の余力', '', '負荷なし');
   else if (load > 1) R('ろ過の余力', 'bad', `足りない（${Math.round(load * 100)}%）魚が多すぎる`, 'stocking');
   else if (load > 0.7) R('ろ過の余力', 'warn', `ぎりぎり（${Math.round(load * 100)}%）`, 'bacteria');
   else R('ろ過の余力', 'good', `余裕あり（${Math.round(load * 100)}%）`, 'bacteria');
-  { const capA = S.bedL * 10;
+  { const capA = bioCap(S);
     R('硝化菌', '', `<span style="color:#9a6a2a">■茶＝ニトロソモナス（アンモニア→亜硝酸） ${Math.round(Math.min(1, S.aob / capA) * 100)}%</span>　<span style="color:#7a4fb8">■紫＝ニトロスピラ（亜硝酸→硝酸） ${Math.round(Math.min(1, S.nob / (capA * 1.2)) * 100)}%</span>`, 'bacteria'); }
   // 魚
   if (alive.length) {
@@ -3037,7 +3044,7 @@ function coachInner() {
     if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎるようです。', `設定は1回 ${S.feederG.toFixed(2)}g。底に食べ残しが残るなら多すぎのサインです。魚の総体重と水温から目安を出し直してみましょう。<button class="linkb" data-a="feedcalc">目安の出し方</button>`);
   }
   if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備」で量を0にしましょう。');
-  { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (S.bedL * 10);
+  { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (bioCap(S));
     if (alive.length && load > 0.9) return T(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, '魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。'); }
   if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? 'プロホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、プロホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
   if (!S.test || S.t - S.test.t > 24 * 4) return T('しばらく水を測っていません。', '「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。');
@@ -4143,7 +4150,7 @@ function lensBg(r) {
   return layer('lensbg' + r) || null;
 }
 function drawLens(time) {
-  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = S.bedL * 10;
+  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = bioCap(S);
   // のぞいている場所（ベッドの粒の表面）に小さな丸と、そこからの点線
   const B = BEDS[0], fx = P.fx, fy = B.y + 2;
   ctx.save(); ctx.strokeStyle = 'rgba(40,48,52,.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
@@ -7252,7 +7259,8 @@ function zenLayout() {
   const NT = S.tanks || 1, NB = S.slots || 1, two = false, L = { NT, NB, tanks: [], beds: [], sumps: [] }; // ベッドは全部1列の横並び（2026-12-09。奥の2列は1台に見えたため）
   let x = 0.5;
   for (let i = 0; i < NT; i++) { L.tanks.push(x); x += 1.2 + (i < NT - 1 ? 0.2 : 0); }
-  x += 0.3; L.sep = x; x += 0.6 + 0.35;
+  x += 0.3; L.sep = x; x += 0.6 + 0.25;
+  L.drums = []; for (let i = 0; i < NT; i++) { L.drums.push(x); x += 0.58 + 0.12; } x += 0.25; // バイオチップ槽（青い200Lドラム缶、タンク1台に1本）
   const cols = two ? Math.ceil(NB / 2) : NB;
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
@@ -7492,6 +7500,16 @@ function zenDraw(time) {
     Rc(x + 2, cy + 20, 1, 24, ZR.steel[1]); Rc(x + w - 3, cy + 20, 1, 24, ZR.steel[1]); pipe(x + w / 2 - 1, base, 2, 10);
     pipe(x + w, cy + 4, m(L.beds[0].x) - x - w, 2);
   }
+  // バイオチップ槽：青いポリドラム缶（直径58cm×高さ90cm）。リブ2本、フタの締め輪、上からエアの細管。中は見えない
+  for (const dx of L.drums || []) { const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
+    shadow(x + 2, w - 4, 0.35);
+    g.drawImage(zenSprite('drum' + w + 'x' + h, w, h, P => { const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'];
+      const col = i => { const u = (i + 0.5) / w; return u < 0.12 ? 2 : u < 0.3 ? 4 : u < 0.5 ? 3 : u < 0.8 ? 2 : u < 0.93 ? 1 : 0; };
+      for (let i = 0; i < w; i++) { P(i, 2, 1, h - 2, DB[col(i)]); for (const ry of [12, 24]) { P(i, ry, 1, 1, DB[Math.max(0, col(i) - 1)]); P(i, ry + 1, 1, 1, DB[Math.min(4, col(i) + 1)]); } }
+      for (let i = 1; i < w - 1; i++) P(i, 0, 1, 3, ['#262f3a', '#65727c', '#93a0a6'][i % 7 === 0 ? 2 : 1]); P(1, 0, w - 2, 1, '#c6d0d2'); P(w - 6, 1, 3, 2, '#3f4b57'); // 締め輪とレバー
+      P(0, h - 1, w, 1, DB[0]); }), x, y);
+    Rc(x + 6, y - 7, 1, 7, '#2a2f33'); Rc(x + 6, y - 7, 3, 1, '#2a2f33'); // エアの細管
+    if (airRunning(S) && !out) lights.push([x + 4, y - 3, 1, 1, '#9fd8e6', 1]); }
   // 7) サンプ（中の水が見える箱。縁に光）
   for (const s of L.sumps) { const x = Math.round(m(s)); shadow(x, 44, 0.35); box(x, F - 24, 44, 24, ZR.steel); for (let j = F - 22; j < F - 1; j++) Rc(x + 2, j, 40, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, F - 22, 40, 1, WR[4]);
     box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
@@ -7822,7 +7840,7 @@ function scpxBg() {
 function scpxDraw(time) {
   const g = SCPX.og, t = time * 0.001, dt = Math.min(0.08, Math.max(0.01, t - (SCPX.lt || t))); SCPX.lt = t;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
-  const capA = Math.max(1, S.bedL * 10), fA = Math.min(1, S.aob / capA), fB = Math.min(1, S.nob / (capA * 1.2));
+  const capA = Math.max(1, bioCap(S)), fA = Math.min(1, S.aob / capA), fB = Math.min(1, S.nob / (capA * 1.2));
   const nA = Math.round(fA * 120), nB = Math.round(fB * 120), actA = S.actA || 0, actB = S.actB || 0;
   // 菌の群体の芯（ぬめりの島）。菌は島のまわりに集まる
   const cores = Array.from({ length: 9 }, (_, k) => ({ x: SC_CX + (scpxHash(k + 300) - 0.5) * SC_R * 1.5, y: SC_CY + (scpxHash(k + 310) - 0.5) * SC_R * 1.5 }));
@@ -7882,6 +7900,82 @@ function scpxDraw(time) {
   if (nm) nm.textContent = `顕微鏡　黄＝アンモニアを食べる菌 ${Math.round(fA * 100)}%・青＝亜硝酸を食べる菌 ${Math.round(fB * 100)}%（住める数のうち）`;
 }
 (function scpxLoop(time) { requestAnimationFrame(scpxLoop); if (!SCPX.cv || SCPX.cv.hidden || !S) return; if (time - SCPX.last < 50) return; SCPX.last = time; scpxDraw(time); })(0);
+
+// ===== バイオチップ槽のアップ（2026-12-09） =====
+// 青いドラム缶の断面。底のエアストーンから泡が上がり、真ん中で上へ・壁ぞいに下へ回る流れで白いチップが転がる。
+// チップの表面には菌の膜（ぬめり）が付き、菌が増えるほど茶色っぽくなる。エアが止まるとチップは沈んで底にたまる
+const CHPX = { cv: null, g: null, off: null, og: null, W: 192, H: 108, last: 0, chips: [], bub: [], t0: 0 };
+const CH_X0 = 60, CH_X1 = 132, CH_Y0 = 22, CH_Y1 = 94; // 缶の内側（水の入る所）
+function chpxShown() { return CARDS.on && CARD_CAMS[CARDS.cam] && CARD_CAMS[CARDS.cam].id === 'chips'; }
+function chpxEnsure() {
+  if (CHPX.cv) return; const vis = document.getElementById('cd-vis'); if (!vis) return;
+  const c = document.createElement('canvas'); c.hidden = true; c.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:pan-y';
+  vis.insertBefore(c, vis.querySelector('.osd')); CHPX.cv = c; CHPX.g = c.getContext('2d');
+  const o = document.createElement('canvas'); o.width = CHPX.W; o.height = CHPX.H; CHPX.off = o; CHPX.og = o.getContext('2d');
+  for (let k = 0; k < 150; k++) CHPX.chips.push({ x: CH_X0 + 3 + Math.random() * (CH_X1 - CH_X0 - 6), y: CH_Y0 + 6 + Math.random() * (CH_Y1 - CH_Y0 - 10), vx: 0, vy: 0, sp: Math.random() * 4 | 0, d: 0.85 + Math.random() * 0.3 });
+}
+CARD_CAMS.push({ id: 'chips', name: 'バイオチップ槽', px: true, hide: () => !(isMain(S) && typeof ROBOT === 'object' && ROBOT.peek === 'chips'), r: () => ({ x: 0, y: 0, w: W, h: H }) });
+{ const _fit = fit; fit = function () {
+  _fit(); if (!CARDS.on) return; chpxEnsure(); const c = CHPX.cv; if (!c) return;
+  const on = chpxShown(); c.hidden = !on; if (!on) return; $('stage').style.display = 'none';
+  const vis = document.getElementById('cd-vis'); document.getElementById('cd-visempty').hidden = true;
+  const { vw, maxH } = cardsVis();
+  let cw = vw, ch = Math.round(vw * CHPX.H / CHPX.W); if (ch > maxH) { ch = maxH; cw = Math.round(maxH * CHPX.W / CHPX.H); }
+  const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.marginTop = Math.max(0, Math.round((maxH - ch) / 2)) + 'px'; vis.style.height = maxH + 'px';
+}; }
+function chpxDraw(time) {
+  const g = CHPX.og, t = time * 0.001, dt = Math.min(0.1, CHPX.t0 ? t - CHPX.t0 : 0.05); CHPX.t0 = t;
+  const R = (x, y, w, h, col) => { if (w <= 0 || h <= 0) return; g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const air = airRunning(S), cap = Math.max(1, bioCap(S)), film = Math.min(1, ((S.aob || 0) + (S.nob || 0) / 1.2) / (cap * 2)), W0 = CH_X1 - CH_X0, H0 = CH_Y1 - CH_Y0;
+  // 背景：ハウスの隅
+  R(0, 0, 192, 108, '#141b1f'); R(0, 0, 192, 30, '#1a2328'); R(0, 98, 192, 10, '#2b2622'); R(0, 104, 192, 4, '#201c19');
+  // 入りの管（左上・分離層から）と出の管（右上・ベッドへ）
+  R(14, 26, CH_X0 - 14, 4, '#65727c'); R(14, 26, CH_X0 - 14, 1, '#93a0a6'); R(CH_X1, 30, 192 - CH_X1 - 14, 4, '#65727c'); R(CH_X1, 30, 192 - CH_X1 - 14, 1, '#93a0a6');
+  // 缶の壁（断面）：青い厚み、上に締め輪、リブ
+  const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'];
+  R(CH_X0 - 5, CH_Y0 - 8, 5, H0 + 12, DB[3]); R(CH_X0 - 5, CH_Y0 - 8, 1, H0 + 12, DB[4]); R(CH_X0 - 1, CH_Y0 - 8, 1, H0 + 12, DB[1]);
+  R(CH_X1, CH_Y0 - 8, 5, H0 + 12, DB[2]); R(CH_X1 + 4, CH_Y0 - 8, 1, H0 + 12, DB[0]); R(CH_X1, CH_Y0 - 8, 1, H0 + 12, DB[1]);
+  R(CH_X0 - 5, CH_Y1, W0 + 10, 4, DB[1]); R(CH_X0 - 5, CH_Y1 + 3, W0 + 10, 1, DB[0]);
+  for (const ry of [CH_Y0 + 24, CH_Y0 + 50]) { R(CH_X0 - 6, ry, 1, 3, DB[2]); R(CH_X1 + 5, ry, 1, 3, DB[1]); }
+  R(CH_X0 - 7, CH_Y0 - 10, W0 + 14, 3, '#65727c'); R(CH_X0 - 7, CH_Y0 - 10, W0 + 14, 1, '#c6d0d2'); // 開けたフタの縁
+  // 水：上ほど明るい。水面がゆれる（エアが回っていると波立つ）
+  for (let y = CH_Y0; y < CH_Y1; y++) R(CH_X0, y, W0, 1, y < CH_Y0 + 20 ? '#1d4a57' : y < CH_Y0 + 50 ? '#163f4b' : '#11313b');
+  for (let x = CH_X0; x < CH_X1; x++) { const wv = Math.round(Math.sin(x * 0.4 + t * (air ? 6 : 1.5)) * (air ? 1 : 0.4)); R(x, CH_Y0 + wv, 1, 1, '#4f97a0'); }
+  // エアストーンと泡（真ん中を上る）
+  const cx = (CH_X0 + CH_X1) / 2; R(cx - 6, CH_Y1 - 3, 12, 3, '#3a4248'); R(cx - 6, CH_Y1 - 3, 12, 1, '#5c666c'); R(cx, CH_Y0 - 9, 1, H0 + 6, '#2a2f33');
+  if (air) { if (CHPX.bub.length < 90) for (let k = 0; k < 3; k++) CHPX.bub.push({ x: cx - 5 + Math.random() * 10, y: CH_Y1 - 4, r: Math.random() < 0.3 ? 2 : 1 }); }
+  CHPX.bub = CHPX.bub.filter(b => { b.y -= dt * (30 + b.r * 10); b.x += Math.sin(b.y * 0.3 + b.r) * 0.3 + (b.x - cx) * dt * 0.4; return b.y > CH_Y0 + 1; });
+  for (const b of CHPX.bub) R(b.x, b.y, b.r, b.r, b.r > 1 ? '#9fd0d6' : '#7fbac2');
+  // チップ：流れ（真ん中で上へ、壁ぞいに下へ。左右2つの渦）。エアが止まると沈む
+  const chipCol = zenMix('#e6ebe4', '#a8854a', film * 0.85), chipDk = zenMix('#b9c2bd', '#6e5428', film * 0.85);
+  for (const c of CHPX.chips) {
+    const u = (c.x - CH_X0) / W0, v = (c.y - CH_Y0) / H0;
+    if (air) { // 左右2つの渦。チップごとに回る輪の大きさ（r）と位置（th）を持ち、真ん中で上へ・壁ぞいに下へ回る
+      if (c.r == null) { c.side = c.x < (CH_X0 + CH_X1) / 2 ? -1 : 1; c.r = 0.2 + Math.sqrt(Math.random()) * 0.8; c.th = Math.random() * 6.28; }
+      c.th += dt * (0.9 + 0.5 * c.d) / (0.4 + c.r);
+      const ox = W0 / 4, oy = H0 / 2, ccx = CH_X0 + (c.side < 0 ? ox : 3 * ox), wob = Math.sin(t * 2 + c.d * 50) * 1.5;
+      const tx = ccx - c.side * Math.cos(c.th) * (ox - 3) * c.r + wob, ty = CH_Y0 + oy - Math.sin(c.th) * (oy - 4) * c.r;
+      c.vx = (tx - c.x) * 4; c.vy = (ty - c.y) * 4; }
+    if (!air) { c.vx *= 1 - dt * 2; c.vy += (14 - c.vy) * dt * 1.5; c.r = null; }
+    c.x += c.vx * Math.min(dt, 0.2); c.y += c.vy * Math.min(dt, 0.2);
+    if (c.x < CH_X0 + 2) { c.x = CH_X0 + 2; c.vx = Math.abs(c.vx) * 0.3; } if (c.x > CH_X1 - 4) { c.x = CH_X1 - 4; c.vx = -Math.abs(c.vx) * 0.3; }
+    if (c.y < CH_Y0 + 3) { c.y = CH_Y0 + 3; c.vy = Math.abs(c.vy) * 0.3; }
+    if (c.y > CH_Y1 - 4) { c.y = CH_Y1 - 4; c.vy = 0; }
+  }
+  if (!air) { // 底に積もる：重なったら上へずらす
+    const cols = {}; CHPX.chips.slice().sort((a, b) => b.y - a.y).forEach(c => { if (c.y < CH_Y1 - 12) return; const k = Math.round(c.x / 3), top = cols[k] ?? CH_Y1 - 4; if (c.y > top) c.y = top; cols[k] = c.y - 2.6; }); }
+  for (const c of CHPX.chips) { // 小さな車輪の形（外の輪に十字）。回転で見え方が4通り
+    const x = Math.round(c.x), y = Math.round(c.y); c.sp = (c.sp + (air ? (Math.abs(c.vx) + Math.abs(c.vy)) * dt * 0.5 : 0)) % 4; const s = c.sp | 0;
+    if (s % 2 === 0) { R(x, y, 3, 3, chipCol); R(x + 1, y + 1, 1, 1, '#163f4b'); R(x, y + 2, 3, 1, chipDk); }
+    else { R(x, y + 1, 3, 1, chipCol); R(x, y, 3, 1, chipDk); }
+  }
+  // ふた：上の締め輪のさらに上に、のぞき込むロボの影（少しだけ）
+  for (let x = 0; x < 192; x++) R(x, 0, 1, 2, '#0e1316');
+  const c = CHPX.cv, G = CHPX.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(CHPX.off, 0, 0, c.width, c.height);
+  const nm = document.querySelector('#cd-vis .nm');
+  if (nm) nm.textContent = `バイオチップ槽　チップの菌の膜 ${Math.round(film * 100)}%・${air ? 'エアで転がっている' : 'エアが止まって沈んでいる'}　（タップで全景へ）`;
+}
+(function chpxLoop(time) { requestAnimationFrame(chpxLoop); if (!CHPX.cv || CHPX.cv.hidden || !S) return; if (time - CHPX.last < 50) return; CHPX.last = time; chpxDraw(time); })(0);
 
 // ===== ロボット（2026-12-09）— 作業はロボット、判断は人（docs/ロボット設計_20261209.md） =====
 // ロボットは判断しない。分析もしない。決まった時刻に決まったことをして、決まっていないことは聞いてくる。
@@ -8426,6 +8520,7 @@ function rbPeekAt(wx, wy) {
   const L = ZEN.L || zenLayout(); let p = null;
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean', ti: i };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
+  for (const dx of L.drums || []) if (wx >= dx - 0.05 && wx <= dx + 0.63) p = { cam: 'chips', tx: dx + 0.75, dir: -1, pose: 'lean' }; // ドラム缶：フタを開けてのぞく
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
   if (S.eq.scope && L.scope != null && wx >= L.scope - 0.1 && wx <= L.scope + 0.65) { // 顕微鏡：近いベッドで培地の粒を取ってから、机でのぞく
     const B = L.beds[L.beds.length - 1]; if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null; ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek' && q.kind !== 'sample');
@@ -8452,7 +8547,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
     const r = ZEN.cv.getBoundingClientRect(), wx = (e.clientX - r.left) / r.width * ZEN.W / ZEN.M, wy = (e.clientY - r.top) / r.height * ZEN.H;
     if (rbPeekAt(wx, wy)) { e.stopPropagation(); }
   }, true); }
-for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
+for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx', 'chips']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += ROBOT.peek === 'bedpx' ? '' : ROBOT.peek === 'scope' && ROBOT.fromBed ? '　（タップでベッドへ）' : '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;

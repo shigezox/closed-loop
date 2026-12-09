@@ -468,7 +468,7 @@ function tick(S) {
   // --- 硝化菌（アンモニア→亜硝酸→硝酸） ---
   const fpH = Math.max(0.05, Math.min(1, (ph - 5.5) / 1.5));
   const fDO = Math.max(0, Math.min(1, S.DO / 2.5));
-  const capA = S.bedL * 10 * (pump ? 0.5 + 0.5 * pf : 0.5), capB = capA * 1.2;
+  const capA = bioCap(S, true) * (pump ? 0.5 + 0.5 * pf : 0.5), capB = capA * 1.2;
   const tanC = C.tan(S), no2C = C.no2(S);
   const env = fTb * fpH * fDO;
   let r1 = Math.min(S.tan, S.aob / 24 * tanC / (tanC + 0.6) * env);
@@ -492,7 +492,7 @@ function tick(S) {
   o2demand += r1 * 3.43 + r2 * 1.14;
 
   // --- 透明度：白濁（漂う細菌の大発生）とアオコ（緑の植物プランクトン） ---
-  const mature = Math.min(1, S.aob / (S.bedL * 10 * 0.5));
+  const mature = Math.min(1, S.aob / (bioCap(S) * 0.5));
   const organic = decay + cdec + S.food * 0.02;            // その時間に腐り始めた有機物(g)
   S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
@@ -921,7 +921,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000 };
+const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1900000; // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
 // 序章→本編の扉。3つそろったら開く
@@ -936,11 +936,18 @@ function doorConds(S) {
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1;
-  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
+  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.chips * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
   return c;
+}
+// 菌の住める数（1日に片づけられるアンモニアのmg。1Lの培地≒10）。本編はベッド＋バイオチップ槽（青いドラム缶）
+// ベッド：メディアは粒が住みか（720L/台）、NFT・DWCは管や根の面だけ（1割）。チップ槽：チップ100L/本≒表面50m²≒1日20gを片づける。エアで転がらないと働きが3割に落ちる
+function bioCap(S, live) {
+  if (!isMain(S)) return S.bedL * 10;
+  const bed = S.bedL * 10 * ((S.bedType || 'media') === 'media' ? 1 : 0.1), chips = (S.chipL ?? 100 * (S.tanks || 1)) * 200; // 古いセーブにはチップ槽が無いので、タンク1台に1本あったことにする
+  return bed + chips * (live && !airRunning(S) ? 0.3 : 1);
 }
 function startMain(S, o) {
   o = Object.assign({ bed: 'media', fish: 'tilapia', house: false, keepFish: true, climate: 'temperate' }, o || {});
@@ -960,7 +967,7 @@ function startMain(S, o) {
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
-  S.bedType = o.bed; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
+  S.bedType = o.bed; S.chipL = 100 * NT; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
@@ -1355,7 +1362,7 @@ function buy(S, id) {
 
 // ---- 目標 ----
 const MILESTONES = [
-  { id: 'cycle', name: 'バクテリアが育った', test: S => S.aob > S.bedL * 5 && S.nob > S.bedL * 5 && C.no2(S) * N_TO_NO2 < 0.5 },
+  { id: 'cycle', name: 'バクテリアが育った', test: S => S.aob > bioCap(S) * 0.5 && S.nob > bioCap(S) * 0.5 && C.no2(S) * N_TO_NO2 < 0.5 },
   { id: 'first', name: '初収穫', test: S => S.stats.harvested >= 1 },
   { id: 'h20', name: '20回収穫', test: S => S.stats.harvested >= 20 },
   { id: 'tomato', name: 'トマトを実らせた', test: S => S.stats.tomato >= 1 },

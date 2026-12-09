@@ -32,7 +32,7 @@ function scpxBg() {
 function scpxDraw(time) {
   const g = SCPX.og, t = time * 0.001, dt = Math.min(0.08, Math.max(0.01, t - (SCPX.lt || t))); SCPX.lt = t;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
-  const capA = Math.max(1, S.bedL * 10), fA = Math.min(1, S.aob / capA), fB = Math.min(1, S.nob / (capA * 1.2));
+  const capA = Math.max(1, bioCap(S)), fA = Math.min(1, S.aob / capA), fB = Math.min(1, S.nob / (capA * 1.2));
   const nA = Math.round(fA * 120), nB = Math.round(fB * 120), actA = S.actA || 0, actB = S.actB || 0;
   // 菌の群体の芯（ぬめりの島）。菌は島のまわりに集まる
   const cores = Array.from({ length: 9 }, (_, k) => ({ x: SC_CX + (scpxHash(k + 300) - 0.5) * SC_R * 1.5, y: SC_CY + (scpxHash(k + 310) - 0.5) * SC_R * 1.5 }));

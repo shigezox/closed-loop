@@ -573,7 +573,7 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
   g('亜硝酸', [0, 2, [0, 0.5], [0, 1], t ? t.no2 : null], t ? String(t.no2) : '？', t ? gaugeCls(t.no2, [0, 0.5], [0, 1]) : '', t && t.t);
   g('硝酸', [0, 300, [10, 100], [0, 250], t ? t.no3 : null], t ? String(t.no3) : '？', t ? gaugeCls(t.no3, [10, 100], [0, 250]) : '', t && t.t);
   if (S.inv.fetest > 0 || S.feTest) { const fe = S.feTest; g('鉄', [0, 3, [0.3, 2], [0.15, 3], fe ? fe.v : null], fe ? String(fe.v) : '？', fe ? gaugeCls(fe.v, [0.3, 2], [0.15, 3]) : '', fe && fe.t); }
-  { const capA = S.bedL * 10, need = S.nInAvg || 0, okA = S.aob >= need * 1.1, okB = S.nob >= need * 1.1;
+  { const capA = bioCap(S), need = S.nInAvg || 0, okA = S.aob >= need * 1.1, okB = S.nob >= need * 1.1;
     g('硝化菌', [0, 1.5, [1.1, 1.5], [0.7, 1.5], need < 1 ? null : Math.min(S.aob, S.nob) / Math.max(1, need)], need < 1 ? '待機' : okA && okB ? '十分' : '育成中', need < 1 ? '' : okA && okB ? 'good' : 'warn'); }
   out.push(trendPanel());
   h('魚');
@@ -637,12 +637,12 @@ function diagnosis() {
   else R('酸素', 'good', '魚は落ち着いている' + (S.eq.air ? `（エア${airKla(S) < 0.2 ? 'が水量に対して弱い' : airKla(S) < 0.45 ? 'やや弱め' : ''}）` : '（エアなし）'), 'aeration');
   // ろ過の余力：魚の食べる量に対して、ベッドのバクテリアが分解できる量
   const feedDay = alive.reduce((a, f) => a + rationOf(f), 0);
-  const load = feedDay * 32 / (S.bedL * 10);
+  const load = feedDay * 32 / (bioCap(S));
   if (!alive.length) R('ろ過の余力', '', '負荷なし');
   else if (load > 1) R('ろ過の余力', 'bad', `足りない（${Math.round(load * 100)}%）魚が多すぎる`, 'stocking');
   else if (load > 0.7) R('ろ過の余力', 'warn', `ぎりぎり（${Math.round(load * 100)}%）`, 'bacteria');
   else R('ろ過の余力', 'good', `余裕あり（${Math.round(load * 100)}%）`, 'bacteria');
-  { const capA = S.bedL * 10;
+  { const capA = bioCap(S);
     R('硝化菌', '', `<span style="color:#9a6a2a">■茶＝ニトロソモナス（アンモニア→亜硝酸） ${Math.round(Math.min(1, S.aob / capA) * 100)}%</span>　<span style="color:#7a4fb8">■紫＝ニトロスピラ（亜硝酸→硝酸） ${Math.round(Math.min(1, S.nob / (capA * 1.2)) * 100)}%</span>`, 'bacteria'); }
   // 魚
   if (alive.length) {
@@ -825,7 +825,7 @@ function coachInner() {
     if (S.feederG > rec * 1.8 + 0.05) return T('自動給餌の量が多すぎるようです。', `設定は1回 ${S.feederG.toFixed(2)}g。底に食べ残しが残るなら多すぎのサインです。魚の総体重と水温から目安を出し直してみましょう。<button class="linkb" data-a="feedcalc">目安の出し方</button>`);
   }
   if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備」で量を0にしましょう。');
-  { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (S.bedL * 10);
+  { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (bioCap(S));
     if (alive.length && load > 0.9) return T(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, '魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。'); }
   if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? 'プロホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、プロホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
   if (!S.test || S.t - S.test.t > 24 * 4) return T('しばらく水を測っていません。', '「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。');
@@ -1931,7 +1931,7 @@ function lensBg(r) {
   return layer('lensbg' + r) || null;
 }
 function drawLens(time) {
-  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = S.bedL * 10;
+  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = bioCap(S);
   // のぞいている場所（ベッドの粒の表面）に小さな丸と、そこからの点線
   const B = BEDS[0], fx = P.fx, fy = B.y + 2;
   ctx.save(); ctx.strokeStyle = 'rgba(40,48,52,.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);

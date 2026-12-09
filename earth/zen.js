@@ -10,7 +10,8 @@ function zenLayout() {
   const NT = S.tanks || 1, NB = S.slots || 1, two = false, L = { NT, NB, tanks: [], beds: [], sumps: [] }; // ベッドは全部1列の横並び（2026-12-09。奥の2列は1台に見えたため）
   let x = 0.5;
   for (let i = 0; i < NT; i++) { L.tanks.push(x); x += 1.2 + (i < NT - 1 ? 0.2 : 0); }
-  x += 0.3; L.sep = x; x += 0.6 + 0.35;
+  x += 0.3; L.sep = x; x += 0.6 + 0.25;
+  L.drums = []; for (let i = 0; i < NT; i++) { L.drums.push(x); x += 0.58 + 0.12; } x += 0.25; // バイオチップ槽（青い200Lドラム缶、タンク1台に1本）
   const cols = two ? Math.ceil(NB / 2) : NB;
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
@@ -250,6 +251,16 @@ function zenDraw(time) {
     Rc(x + 2, cy + 20, 1, 24, ZR.steel[1]); Rc(x + w - 3, cy + 20, 1, 24, ZR.steel[1]); pipe(x + w / 2 - 1, base, 2, 10);
     pipe(x + w, cy + 4, m(L.beds[0].x) - x - w, 2);
   }
+  // バイオチップ槽：青いポリドラム缶（直径58cm×高さ90cm）。リブ2本、フタの締め輪、上からエアの細管。中は見えない
+  for (const dx of L.drums || []) { const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
+    shadow(x + 2, w - 4, 0.35);
+    g.drawImage(zenSprite('drum' + w + 'x' + h, w, h, P => { const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'];
+      const col = i => { const u = (i + 0.5) / w; return u < 0.12 ? 2 : u < 0.3 ? 4 : u < 0.5 ? 3 : u < 0.8 ? 2 : u < 0.93 ? 1 : 0; };
+      for (let i = 0; i < w; i++) { P(i, 2, 1, h - 2, DB[col(i)]); for (const ry of [12, 24]) { P(i, ry, 1, 1, DB[Math.max(0, col(i) - 1)]); P(i, ry + 1, 1, 1, DB[Math.min(4, col(i) + 1)]); } }
+      for (let i = 1; i < w - 1; i++) P(i, 0, 1, 3, ['#262f3a', '#65727c', '#93a0a6'][i % 7 === 0 ? 2 : 1]); P(1, 0, w - 2, 1, '#c6d0d2'); P(w - 6, 1, 3, 2, '#3f4b57'); // 締め輪とレバー
+      P(0, h - 1, w, 1, DB[0]); }), x, y);
+    Rc(x + 6, y - 7, 1, 7, '#2a2f33'); Rc(x + 6, y - 7, 3, 1, '#2a2f33'); // エアの細管
+    if (airRunning(S) && !out) lights.push([x + 4, y - 3, 1, 1, '#9fd8e6', 1]); }
   // 7) サンプ（中の水が見える箱。縁に光）
   for (const s of L.sumps) { const x = Math.round(m(s)); shadow(x, 44, 0.35); box(x, F - 24, 44, 24, ZR.steel); for (let j = F - 22; j < F - 1; j++) Rc(x + 2, j, 40, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, F - 22, 40, 1, WR[4]);
     box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }

@@ -541,6 +541,7 @@ function rbPeekAt(wx, wy) {
   const L = ZEN.L || zenLayout(); let p = null;
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean', ti: i };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
+  for (const dx of L.drums || []) if (wx >= dx - 0.05 && wx <= dx + 0.63) p = { cam: 'chips', tx: dx + 0.75, dir: -1, pose: 'lean' }; // ドラム缶：フタを開けてのぞく
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
   if (S.eq.scope && L.scope != null && wx >= L.scope - 0.1 && wx <= L.scope + 0.65) { // 顕微鏡：近いベッドで培地の粒を取ってから、机でのぞく
     const B = L.beds[L.beds.length - 1]; if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null; ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek' && q.kind !== 'sample');
@@ -567,7 +568,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
     const r = ZEN.cv.getBoundingClientRect(), wx = (e.clientX - r.left) / r.width * ZEN.W / ZEN.M, wy = (e.clientY - r.top) / r.height * ZEN.H;
     if (rbPeekAt(wx, wy)) { e.stopPropagation(); }
   }, true); }
-for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
+for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx', 'chips']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += ROBOT.peek === 'bedpx' ? '' : ROBOT.peek === 'scope' && ROBOT.fromBed ? '　（タップでベッドへ）' : '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;
