@@ -7806,52 +7806,55 @@ function rbStep(dt) {
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
 }
-// 全景にロボットを描く（zen.js から呼ぶ）。人型の給仕ロボ：丸い頭に丸い目2つ、耳の円盤、丸い胸板と細い腰、関節のある手足。銀灰色。
+// 全景にロボットを描く（zen.js から呼ぶ）。背丈170cm（68ドット）の人型：白い外装の板、濃い灰の関節と手、
+// 平らな顔に小さな黒い目2つ、胸に小さな表示窓。肩は角ばらせ、手足は細く（筋肉っぽい丸みは付けない）。
 // 動きは人に近く滑らかに：脚と腕は角度で振り、止まる・手を伸ばすは少しずつ寄せる
-const RBP = { b: ['#2e3337', '#535a61', '#7f878f', '#adb4bb', '#dce1e5'], eye: '#ffc864', dark: '#1a1d20', wire: '#6b4f3a' };
-const RB_TORSO = [ // 肩(0)から腰(17)まで、各段の [後ろ, 前]（前向きを正）
-  [-3, 3], [-4, 4], [-5, 5], [-5, 5], [-5, 5], [-5, 5], [-4, 4], [-4, 4], [-3, 3], [-2, 2], [-2, 2], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-3, 2]];
+const RBP = { b: ['#4a4f54', '#8d9297', '#c4c8cb', '#e2e4e5', '#f6f7f7'], j: '#2b2f33', j2: '#3d4247', red: '#c24a32', eye: '#16191c', scr: '#1e2a30' };
+const RB_TORSO = [ // 肩(0)から腰(21)まで、各段の [後ろ, 前]（前向きを正）。胸は平らな板、腰は細い関節、骨盤は小さな箱
+  [-4, 3], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-3, 4], [-3, 4], [-3, 3], [-3, 3], [-3, 3],
+  [-2, 2], [-2, 2], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-2, 2]];
 function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!rbOn(S)) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - (ROBOT.lt || now)); ROBOT.lt = now; rbStep(dt);
-  const ease = (k, to, sp) => { ROBOT[k] = (ROBOT[k] == null ? to : ROBOT[k]) + (to - (ROBOT[k] == null ? to : ROBOT[k])) * Math.min(1, dt * sp); return ROBOT[k]; };
+  const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' ? 1 : 0, 4);
-  const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 7;
-  const hipY = F - 25 - Math.abs(Math.cos(ph)) * 1.2 * wa + Math.sin(t * 1.6) * 0.3 * (1 - wa);
+  const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 6;
+  const hipY = F - 33 - Math.abs(Math.cos(ph)) * 1.2 * wa + Math.sin(t * 1.6) * 0.3 * (1 - wa);
   const sx = fx => x0 + d * fx;
   const dot = (fx, y, w, h, c) => Rc(Math.round(d > 0 ? sx(fx) : sx(fx) - w + 1), Math.round(y), w, h, c);
   const seg = (fx0, y0, fx1, y1, w, c) => { const n = Math.max(1, Math.ceil(Math.hypot(fx1 - fx0, y1 - y0))); for (let i = 0; i <= n; i++) { const u = i / n; dot(fx0 + (fx1 - fx0) * u - w / 2, y0 + (y1 - y0) * u - w / 2, w, w, c); } };
   const limb = (fx, y, a, len) => [fx + Math.sin(a) * len, y + Math.cos(a) * len]; // a：真下から前へ回る角度
-  shadow(x0 - 7, 14, 0.32);
-  // 脚：股・膝・足首。奥の脚は暗く
-  const leg = (p, far) => { const th = 0.42 * Math.sin(p) * wa, kn = (0.12 + 0.55 * Math.max(0, Math.sin(p + 1.3))) * wa + 0.04;
-    const [kx, ky] = limb(0, hipY, th, 12), [ax, ay] = limb(kx, ky, th - kn, 12), lift = Math.max(0, ay - F + 2);
-    const c1 = far ? P[1] : P[3], c2 = far ? P[0] : P[2];
-    seg(0, hipY, kx, ky, 4, c2); seg(kx, ky, ax, ay - lift, 3, c1); dot(kx - 1, ky - 1, 3, 3, far ? P[0] : P[1]);
-    dot(ax - 2, ay - lift - 1, 6, 2, far ? P[0] : P[2]); if (!far) dot(ax - 1, ay - lift - 1, 4, 1, P[3]); };
+  shadow(x0 - 8, 16, 0.32);
+  // 脚：股・膝・足首。白い板を細く、関節は濃い灰。奥の脚は暗く
+  const leg = (p, far) => { const th = 0.4 * Math.sin(p) * wa, kn = (0.1 + 0.55 * Math.max(0, Math.sin(p + 1.3))) * wa + 0.04;
+    const [kx, ky] = limb(0, hipY, th, 16), [ax, ay] = limb(kx, ky, th - kn, 15), lift = Math.max(0, ay - F + 2);
+    const pa = far ? P[1] : P[3], pb = far ? P[0] : P[2], jc = far ? '#202326' : RBP.j;
+    seg(0, hipY + 1, kx, ky, 3, pb); seg(0, hipY + 2, kx * 0.8, ky - 3, 2, pa); // 太もも：細い板
+    seg(kx, ky, ax, ay - lift, 3, pb); seg(kx + Math.sin(th) * 0, ky + 2, ax, ay - lift - 3, 2, pa); // すね
+    dot(kx - 1, ky - 1, 3, 3, jc); dot(ax - 1, ay - lift - 2, 2, 2, jc); // 膝・足首
+    dot(ax - 2, ay - lift, 6, 2, far ? P[0] : P[1]); if (!far) dot(ax - 1, ay - lift, 4, 1, P[2]); }; // 足
   leg(ph + Math.PI, true);
   // 奥の腕
-  const shY = hipY - 17;
-  const arm = (p, far) => { const sw = -0.38 * Math.sin(p) * wa, ua = sw + rc * (far ? 0.7 : 1.15) + Math.sin(t * 1.3) * 0.03, fa = ua + 0.25 + rc * (far ? 0.6 : 0.55) + Math.sin(t * 3.2) * 0.08 * rc;
-    const [ex, ey] = limb(0, shY + 2, ua, 9), [hx, hy] = limb(ex, ey, fa, 9);
-    seg(0, shY + 2, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]); dot(hx - 1, hy - 1, 3, 3, far ? P[1] : P[2]);
+  const shY = hipY - 22;
+  const arm = (p, far) => { const sw = -0.36 * Math.sin(p) * wa, ua = sw + rc * (far ? 0.7 : 1.15) + Math.sin(t * 1.3) * 0.03, fa = ua + 0.2 + rc * (far ? 0.6 : 0.5) + Math.sin(t * 3.2) * 0.08 * rc;
+    const [ex, ey] = limb(0, shY + 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
+    seg(0, shY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
+    dot(ex - 1, ey - 1, 2, 2, far ? '#202326' : RBP.j); dot(hx - 1, hy - 1, 3, 4, far ? '#202326' : RBP.j2); // 肘・手（濃い灰）
     return [hx, hy]; };
   arm(ph, true);
-  // 胴：丸い胸板、配線の見える細い腰、腰回り
-  RB_TORSO.forEach(([bk, fr], r) => { const y = shY + r, w = fr - bk + 1, waist = r >= 9 && r <= 12;
-    dot(bk, y, w, 1, waist ? P[0] : P[2]); if (!waist) { dot(fr - 1, y, 1, 1, P[4]); dot(fr - 2, y, 1, 1, P[3]); dot(bk, y, 1, 1, P[1]); }
-    else { dot(bk + 1, y, 1, 1, RBP.wire); dot(fr - 1, y, 1, 1, '#8a6a4a'); } });
-  dot(-4, shY, 8, 1, P[4]); dot(-3, shY + 7, 7, 1, P[1]); dot(1, shY + 3, 3, 2, P[3]); // 肩の照り・胸板の縁・胸の飾り
-  lights.push([Math.round(d > 0 ? sx(2) : sx(2)), Math.round(shY + 4), 1, 1, '#9fe0ff', 1]);
-  dot(-3, shY + 13, 6, 1, P[3]); dot(-3, shY + 16, 6, 1, P[1]); // 腰の帯
-  // 首と頭：丸い頭、丸い目、耳の円盤。歩くと少し頷く
-  const nod = Math.sin(ph * 2) * 0.4 * wa + rc * 1.2, hy = shY - 10 + nod * 0.4, hx = 0.5 + nod * 0.3;
-  dot(-1, shY - 2, 2, 3, P[1]);
-  const HR = [3, 4, 5, 5, 5, 5, 5, 4, 4, 3]; HR.forEach((w, r) => { dot(hx - w, hy + r, w * 2, 1, P[2]); dot(hx - w, hy + r, 1, 1, P[1]); if (r < 6) dot(hx + w - 2, hy + r, 1, 1, P[4]); });
-  dot(hx - 3, hy, 5, 1, P[4]); dot(hx - 2, hy + 9, 5, 1, P[1]);
-  dot(hx - 3, hy + 3, 3, 3, P[1]); dot(hx - 2, hy + 4, 1, 1, P[3]); // 耳の円盤
-  const ex = Math.round(d > 0 ? sx(hx + 2) : sx(hx + 2) - 1), blink = (t % 5) < 0.12 ? 1 : 2;
-  lights.push([ex, Math.round(hy + 3), 2, blink, RBP.eye, 2]); lights.push([Math.round(d > 0 ? sx(hx + 4.5) : sx(hx + 4.5)), Math.round(hy + 3), 1, blink, RBP.eye, 1]);
-  dot(hx + 2, hy + 7, 2, 1, P[0]); // 口
+  // 胴：平らな胸板、細い腰の関節、骨盤の箱
+  RB_TORSO.forEach(([bk, fr], r) => { const y = shY + r, w = fr - bk + 1, waist = r >= 12 && r <= 15;
+    if (waist) { dot(bk, y, w, 1, RBP.j); dot(bk + 1, y, 1, 1, RBP.j2); return; }
+    dot(bk, y, w, 1, P[3]); dot(fr, y, 1, 1, P[4]); dot(bk, y, 1, 1, P[1]); dot(bk + 1, y, 1, 1, P[2]); });
+  dot(-4, shY, 8, 1, P[4]); dot(-3, shY + 11, 7, 1, P[1]); dot(-3, shY + 16, 6, 1, P[2]); // 肩の上・胸板の下端・骨盤の上
+  dot(-3, shY + 3, 1, 6, RBP.red); // 脇の赤い差し色
+  dot(1, shY + 3, 3, 2, RBP.scr); dot(2, shY + 4, 1, 1, '#4f8aa0'); // 胸の表示窓
+  // 首と頭：細い首、平らな顔に小さな黒い目。歩くと少し頷く
+  const nod = Math.sin(ph * 2) * 0.4 * wa + rc * 1.2, hy = shY - 12 + nod * 0.4, hx = 0.3 + nod * 0.3;
+  dot(-1, shY - 3, 2, 3, RBP.j);
+  [[-3, 2], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-3, 3], [-3, 2]].forEach(([bk, fr], r) => {
+    dot(hx + bk, hy + r, fr - bk + 1, 1, P[3]); dot(hx + bk, hy + r, 1, 1, P[1]); if (r < 3) dot(hx + bk + 1, hy + r, fr - bk - 1, 1, P[4]); });
+  dot(hx + 3, hy + 2, 1, 6, P[2]); // 平らな顔の板
+  const blink = (t % 5) < 0.12 ? 0 : 1; if (blink) { dot(hx + 2, hy + 4, 1, 1, RBP.eye); dot(hx + 3, hy + 4, 1, 1, RBP.eye); }
   // 手前の脚と腕（作業中は餌のすくいを持つ）
   leg(ph, false);
   const [hx2, hy2] = arm(ph + Math.PI, false);
@@ -7864,12 +7867,11 @@ let RB_FACE = null;
 function rbFace() {
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  [[5, 6], [3, 10], [2, 12], [2, 12], [1, 14], [1, 14], [1, 14], [1, 14], [2, 12], [2, 12], [3, 10], [5, 6]].forEach(([x, w], r) => { R(x, r + 2, w, 1, P[2]); R(x, r + 2, 1, 1, P[1]); R(x + w - 1, r + 2, 1, 1, P[1]); });
-  R(5, 2, 5, 1, P[4]); R(3, 3, 3, 1, P[4]); R(2, 4, 2, 1, P[3]); // 頭の照り
-  R(0, 7, 1, 4, P[1]); R(15, 7, 1, 4, P[1]); R(0, 8, 1, 2, P[3]); R(15, 8, 1, 2, P[3]); // 耳
-  for (const ex of [4, 10]) { R(ex - 1, 7, 4, 3, P[0]); R(ex, 7, 2, 3, RBP.eye); R(ex - 1, 8, 4, 1, RBP.eye); R(ex, 7, 1, 1, '#fff2c8'); } // 目
-  R(6, 11, 4, 1, P[0]); R(7, 12, 2, 1, P[1]); // 口
-  R(4, 14, 8, 1, P[0]); // あご
+  [[4, 8], [3, 10], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [3, 10], [3, 10], [4, 8], [5, 6]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[1]); R(x + w - 1, r + 1, 1, 1, P[2]); });
+  R(5, 1, 6, 1, P[4]); R(4, 2, 7, 1, P[4]); // 頭の照り
+  R(3, 5, 10, 6, P[2]); R(4, 5, 8, 1, P[4]); // 平らな顔の板
+  R(5, 7, 2, 2, RBP.eye); R(9, 7, 2, 2, RBP.eye); // 小さな黒い目
+  R(6, 14, 4, 2, RBP.j); // 首
   RB_FACE = c.toDataURL(); return RB_FACE;
 }
 
@@ -7904,11 +7906,9 @@ function cutDraw(now) {
   // 魚：粒に寄ってきて、水面を割って口を開ける（暗い背と、跳ねる白）
   for (let i = 0; i < 9; i++) { const ph = t - 1.3 - i * 0.18; if (ph < 0) continue; const x = 74 + scpxHash(i + 950) * 66 + Math.sin(t * 3 + i) * 3, y = 72 + scpxHash(i + 960) * 14, up = Math.max(0, Math.sin(ph * 4));
     poly([x - 7, y + 2, x, y - 2 - up * 2, x + 7, y + 1, x, y + 4], '#3f4e4a'); if (up > 0.6) { g.fillStyle = '#dfe6e3'; g.fillRect((x - 3) | 0, (y - 3) | 0, 6, 1); g.fillRect((x - 5) | 0, (y - 1) | 0, 1, 1); g.fillRect((x + 5) | 0, (y - 1) | 0, 1, 1); } }
-  // 手前：ロボットの肩と丸い頭の影（耳の円盤、目の灯）。腕は肩・肘・手で滑らかに伸ばす
-  poly([0, 108, 0, 66, 10, 56, 30, 52, 50, 56, 62, 66, 66, 108], '#111518'); poly([12, 58, 30, 54, 48, 58, 40, 62, 20, 62], '#2f373d');
+  // 手前：ロボットの角ばった肩と頭の影。腕は肩・肘・手で滑らかに伸ばす
+  poly([0, 108, 0, 64, 6, 56, 54, 56, 60, 64, 64, 108], '#111518'); poly([12, 58, 30, 54, 48, 58, 40, 62, 20, 62], '#2f373d');
   g.fillStyle = '#111518'; g.beginPath(); g.arc(30, 36, 17, 0, 7); g.fill(); g.fillStyle = '#323b41'; g.beginPath(); g.arc(34, 31, 13, 3.7, 5.4); g.fill(); // 頭の照り
-  g.fillStyle = '#1d2327'; g.beginPath(); g.arc(22, 38, 5, 0, 7); g.fill(); g.fillStyle = '#3a444a'; g.beginPath(); g.arc(22, 38, 5, 4, 5.2); g.fill(); // 耳の円盤
-  g.fillStyle = '#ffc864'; g.fillRect(44, 34, 3, 3); g.fillStyle = 'rgba(255,200,100,.25)'; g.fillRect(43, 33, 6, 5); // 目の灯が漏れる
   g.fillStyle = '#1d2327'; g.fillRect(27, 50, 8, 4); // 首
   const ax = 56, ay = 64, ex = (ax + sx) / 2 + 4, ey = Math.max(ay, sy) + 10 - tilt * 3;
   g.lineCap = 'round'; g.strokeStyle = '#1b2125'; g.lineWidth = 9; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke();
