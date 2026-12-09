@@ -8497,4 +8497,37 @@ function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.disp
 addEventListener('resize', smenuClamp);
 setInterval(smenuClamp, 250);
 
+// ===== 記録と設定を分ける（2026-12-09）=====
+// 下の枠：「記録」（帳簿・出来事・豆知識・まとめ）と「設定」（効果音・別の端末へ・やり直す）の2つだけ。目標と「悪い出来事で時計を止める」は無くした（止まるのはロボが聞くとき）
+// 戻るは左上の ‹ に統一（まとめも）
+let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出さない）
+{ const _rp = recPane; recPane = function () {
+  autoPause = true;
+  if (!recView) return `<div class="rec">
+    <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}</span></button>
+    <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
+    <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>
+    <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
+  </div>`;
+  if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
+    <div class="set" style="display:block"><label>別の端末へ</label><p class="fine">「コードをコピー」で今のデータを文字にします。別の端末でこのページを開き、下の欄に貼って「読み込む」を押すと続きから遊べます。</p>
+    <div class="row2"><button class="btn" data-a="xcopy">コードをコピー</button><button class="btn" data-a="xload">読み込む</button></div>
+    <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード" style="width:100%;margin-top:6px"></textarea></div>
+    ${confirmKey === 'reset' ? `<div class="set confirm"><label>本当に最初からやり直しますか？今のデータは消えます。</label><button class="btn" data-a="reset">やり直す</button><button class="btn" data-a="cancel">やめる</button></div>` : `<div class="set"><label>最初からやり直す</label><button class="btn" data-a="reset">やり直す…</button></div>`}`;
+  return _rp();
+}; }
+{ const _ra = renderAll; renderAll = function (f) { const r = _ra.apply(this, arguments); try { if (curSheet === 'rec') { if (recView === 'set') { $('recTitle').textContent = '設定'; $('recSub').textContent = ''; } else if (!recView) { REC_DIRECT = false; $('recSub').textContent = ''; } $('recBack').hidden = !recView || (recView === 'set' && REC_DIRECT); } } catch (e) {} return r; }; }
+// 下の枠のボタン
+setInterval(() => { const m = document.getElementById('cd-more'); if (!m || m.dataset.v2) return; m.dataset.v2 = 1;
+  m.innerHTML = '<button data-cd="rec">記録</button><button data-cd="set">設定</button>'; }, 300);
+document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="set"]'); if (!b) return; e.stopPropagation(); recView = 'set'; REC_DIRECT = true; confirmKey = null; if (curSheet === 'rec') closeSheets(); else { openSheet('rec'); renderAll(true); } }, true);
+// まとめ：左上の ‹ で戻る（記録から開いたら記録へ）
+document.addEventListener('click', e => { const b = e.target.closest('button[data-a="result"][data-from="rec"]'); if (b) RESULT.fromRec = true; }, true);
+{ const _rh = resultHtml; resultHtml = function (final) { let h = _rh(final);
+  h = h.replace('<div class="in">', `<div class="in"><button class="rback" data-r="back" aria-label="戻る">‹</button>`);
+  if (!final) h = h.replace(/<button data-r="close"[^>]*>戻る<\/button>/, '');
+  return h; }; }
+document.addEventListener('click', e => { const b = e.target.closest('#result button[data-r="back"]'); if (!b) return; e.stopPropagation(); resultClose(); if (RESULT.fromRec) { RESULT.fromRec = false; recView = ''; openSheet('rec'); renderAll(true); } }, true);
+{ const st = document.createElement('style'); st.textContent = '#result .rback{position:sticky;top:8px;align-self:flex-start;margin:0 0 -6px;width:32px;height:32px;border:1px solid var(--gl-line,#333);border-radius:8px;background:rgba(20,24,28,.9);color:inherit;font-size:20px;line-height:1;cursor:pointer;z-index:2}'; document.head.appendChild(st); }
+
 </script>
