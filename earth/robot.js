@@ -150,7 +150,7 @@ function rbStep(dt) {
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : c.tx != null ? c.tx : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
   if (Math.abs(d) > 0.02) { const mv = Math.min(Math.abs(d), v); ROBOT.x += Math.sign(d) * mv; ROBOT.dist = (ROBOT.dist || 0) + mv; ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
-  else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
+  else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'bedpx' && typeof BEDV === 'object') BEDV.bi = c.bi || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
   else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
@@ -531,7 +531,7 @@ document.addEventListener('click', e => {
   if (ZEN.wrap && !ZEN.wrap._rb) { ZEN.wrap._rb = 1; ZEN.wrap.style.touchAction = ZEN.cv.style.touchAction = vis.style.touchAction = 'pan-x pan-y'; ZEN.wrap.style.overscrollBehaviorX = 'contain'; // 指の横送りはブラウザに任せる（iPhone で自前の送りが効かなかった）
     ZEN.wrap.addEventListener('scroll', () => { if (Date.now() - (ROBOT.touchT || 0) < 4000) ROBOT.follow = Date.now() + 5000; }, { passive: true }); ZEN.wrap.addEventListener('touchstart', () => { ROBOT.touchT = Date.now(); }, { passive: true }); ['touchstart', 'wheel', 'mousedown'].forEach(ev => ZEN.wrap.addEventListener(ev, () => { ROBOT.follow = Date.now() + 5000; }, { passive: true })); }
 }; }
-for (const id of ['ibc', 'bedpx', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) || (h0 ? h0() : false); } }
+for (const id of ['ibc', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) || (h0 ? h0() : false); } }
 // 聞かれている間は実時間のまま（答えるまで進まない）
 { const _ss = setSpeed; setSpeed = function (v) { if (v > RT && S && rbOn(S) && S.rb && S.rb.asks.length) { if (typeof toast === 'function') toast('ロボが聞いています。答えると進めます'); v = RT; } return _ss(v); }; }
 
@@ -542,26 +542,29 @@ function rbPeekAt(wx, wy) {
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean', ti: i };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
-  if (S.eq.scope && S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'scope', tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：粒を取って顕微鏡でのぞく
+  if (S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'bedpx', bi: B.i, tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：まず株と根のアップ。培地をタップすると顕微鏡
   if (!p) return false;
   if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null;
   ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek'); ROBOT.q.unshift(Object.assign({ kind: 'peek' }, p));
   if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(1, 0, ROBOT.cur); ROBOT.cur = null; } // 給餌の途中なら後回し
   ROBOT.follow = 0; return true;
 }
-function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind === 'peek') c.ph = 'back'; if (typeof cardsCamTo === 'function') cardsCamTo('zen'); }
+function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromBed = false; ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind === 'peek') c.ph = 'back'; if (typeof cardsCamTo === 'function') cardsCamTo('zen'); }
 { let down = null;
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
     if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
+    if (ROBOT.peek === 'bedpx' && S.eq.scope && BEDV.cv && BEDV.cv.contains(e.target)) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
+      if (y > 60 && y < 92) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'scope'; ROBOT.fromBed = true; S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } cardsCamTo('scope'); return; } }
+    if (ROBOT.peek === 'scope' && ROBOT.fromBed) { e.stopPropagation(); e.preventDefault(); ROBOT.fromBed = false; S.scopeAt = null; ROBOT.peek = 'bedpx'; cardsCamTo('bedpx'); return; } // 顕微鏡→ベッドのアップへ戻る
     if (ROBOT.peek) { e.stopPropagation(); e.preventDefault(); rbPeekEnd(); return; }
     if (!ZEN.wrap || !ZEN.wrap.contains(e.target) || !down) return;
     if (Math.abs(e.clientX - down.x) > 8) return; // 指で送っただけ
     const r = ZEN.cv.getBoundingClientRect(), wx = (e.clientX - r.left) / r.width * ZEN.W / ZEN.M, wy = (e.clientY - r.top) / r.height * ZEN.H;
     if (rbPeekAt(wx, wy)) { e.stopPropagation(); }
   }, true); }
-for (const id of ['ibc', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
-{ const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += '　（タップで全景へ）'; }; }
+for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
+{ const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += ROBOT.peek === 'bedpx' ? '' : ROBOT.peek === 'scope' && ROBOT.fromBed ? '　（タップでベッドへ）' : '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;
   document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; });
