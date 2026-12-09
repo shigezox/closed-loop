@@ -7228,11 +7228,23 @@ const ZR = {
 const ZG = { n: 0, w: 0, d: 0, memo: {} }; // d: ハウスの中の暗さ（外より一段暗く、少し暖かく） // 今の光（n: 夜らしさ 0〜1、w: 夕方の暖かさ 0〜1）
 function zenRgb(h) { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
 function zenMix(a, b, t) { const A = zenRgb(a), B = zenRgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+// 朝方・夕方・宵の口（2026-12-09）：日の出と日の入りからの時間で、光の色と空を描き分ける
+//  明け方（日の出前1時間半）：青く薄暗い。地平だけ桃色　朝方（日の出から2時間）：冷たく淡い、もや
+//  夕方（日の入り前2時間半）：金色から橙。影の側は赤紫　宵の口（日の入りから2時間）：深い青。地平に橙の名残、灯りがともる
+function zenTwilight(S, wet) {
+  ZG.c = 0; ZG.ph = null; ZG.s = 0; const L = dayLength(S), rise = 12 - L / 2, set = 12 + L / 2, h = hourOf(S) + 0.5, cut = wet ? 0.5 : 1;
+  const q = v => Math.round(v * 20) / 20;
+  if (h < rise && rise - h <= 1.5) { const s = 1 - (rise - h) / 1.5 * 0.6; ZG.ph = 'dawn'; ZG.s = s; ZG.n = q(Math.max(0.3, 0.92 - 0.5 * s)); ZG.c = q(0.7 * s); ZG.w = q(0.15 * s * cut); }
+  else if (h >= rise && h - rise < 2) { const s = 1 - (h - rise) / 2; ZG.ph = 'morn'; ZG.s = s; ZG.n = q(Math.max(ZG.n, 0.3 * s)); ZG.c = q(0.65 * s); ZG.w = q(0.08 * s * cut); }
+  else if (h <= set && set - h < 2.5) { const s = 1 - (set - h) / 2.5; ZG.ph = 'gold'; ZG.s = s; ZG.w = q(Math.min(1, 0.35 + 0.75 * s) * cut); ZG.c = 0; }
+  else if (h > set && h - set <= 2) { const s = 1 - (h - set - 0.5) / 2; ZG.ph = 'blue'; ZG.s = s; ZG.n = q(Math.max(0.5, 0.92 - 0.38 * s)); ZG.c = q(Math.min(1, 0.4 + 0.6 * s)); ZG.w = 0; }
+}
 function zenC(h) { // 光の当たり方で色を置き換える
-  const k = h + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2); const m = ZG.memo[k]; if (m) return m;
+  const k = h + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2) + (ZG.c || 0).toFixed(2); const m = ZG.memo[k]; if (m) return m;
   let [r, g, b] = zenRgb(h);
+  if (ZG.c > 0) { const c = ZG.c; r *= 1 - 0.24 * c; g *= 1 - 0.07 * c; b *= 1 + 0.14 * c; } // 青い時間：赤が抜けて青に寄る
   if (ZG.d > 0) { const d = ZG.d; r *= 1 - d * 0.92; g *= 1 - d; b *= 1 - d * 1.08; } // フィルムで光が和らぎ、中は外より暗い
-  if (ZG.w > 0) { r = r * (1 + 0.12 * ZG.w); g = g * (1 - 0.02 * ZG.w); b = b * (1 - 0.14 * ZG.w); }
+  if (ZG.w > 0) { const w = ZG.w, l = 0.3 * r + 0.59 * g + 0.11 * b, hi = Math.min(1, l / 170); r = r * (1 + (0.1 + 0.14 * hi) * w); g = g * (1 + (0.02 * hi - 0.05) * w); b = b * (1 - (0.12 + 0.12 * hi) * w); r -= (1 - hi) * 6 * w; b += (1 - hi) * 8 * w; } // 夕方：明るい面は金色、暗い面は赤紫
   if (ZG.n > 0) { const l = 0.3 * r + 0.59 * g + 0.11 * b, n = ZG.n; r = r + (l * 0.32 + 8 - r) * n; g = g + (l * 0.38 + 12 - g) * n; b = b + (l * 0.58 + 34 - b) * n; }
   const out = `rgb(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))})`;
   return (ZG.memo[k] = out);
@@ -7242,7 +7254,7 @@ function zenDith(x, y) { return (ZB4[(y & 3) * 4 + (x & 3)] + 0.5) / 16; }
 // 空と遠景は重いので、時刻・天気・季節が変わったときだけ描き直して取っておく
 const ZBG = { cv: null, key: '' };
 function zenBg(Wd, F, cl, snowy, day, dusk) {
-  const key = [Wd, cl, S.weather, snowy, Math.round(day * 8), Math.round(dusk * 6), ZG.n.toFixed(1)].join('|');
+  const key = [Wd, cl, S.weather, snowy, Math.round(day * 8), Math.round(dusk * 6), ZG.n.toFixed(2), ZG.ph, (ZG.s || 0).toFixed(2)].join('|');
   if (ZBG.cv && ZBG.key === key && ZBG.cv.width === Wd) return ZBG.cv;
   if (!ZBG.cv) ZBG.cv = document.createElement('canvas'); const c = ZBG.cv; c.width = Wd; c.height = F; const g = c.getContext('2d'); ZBG.key = key;
   const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
@@ -7251,14 +7263,22 @@ function zenBg(Wd, F, cl, snowy, day, dusk) {
   // 空：上と地平の色を、昼・夕方・夜・曇りで決めて、網点でなめらかにつなぐ
   let top = '#2a6c8a', hor = '#a9d0d4';
   if (cloudy) { top = wet ? '#4a565e' : '#62747c'; hor = wet ? '#8a969a' : '#b4c0c2'; }
-  if (dusk > 0) { top = zenMix(top, '#3d3a6e', dusk); hor = zenMix(hor, '#e39a66', dusk * (cloudy ? 0.4 : 1)); }
-  if (day < 0.15) { const n = 1 - day / 0.15; top = zenMix(top, '#070b1a', n); hor = zenMix(hor, '#1c2944', n); }
+  const ts = ZG.s || 0, cl2 = cloudy ? 0.4 : 1; let band = null; // band：地平のすぐ上の細い色の帯
+  if (ZG.ph === 'gold') { top = zenMix(top, '#46447a', ts); hor = zenMix(hor, '#f2994e', ts * cl2); band = ts > 0.5 && !cloudy ? zenMix('#ffc070', '#ff7a3c', ts) : null; }
+  else if (ZG.ph === 'blue') { top = zenMix('#081030', '#14245e', ts); hor = zenMix('#1e2a54', cloudy ? '#4a5470' : '#4e5a92', ts); band = !cloudy ? zenMix('#3a3050', '#d97a4a', ts) : null; }
+  else if (ZG.ph === 'dawn') { top = zenMix('#0c1330', '#243466', ts); hor = zenMix('#25305a', cloudy ? '#7a8090' : '#c9969a', ts); band = !cloudy && ts > 0.6 ? '#f0b49a' : null; }
+  else if (ZG.ph === 'morn') { top = zenMix(top, '#4f6a92', ts * 0.9); hor = zenMix(hor, '#e6d2c4', ts * cl2); }
+  else { if (dusk > 0) { top = zenMix(top, '#3d3a6e', dusk); hor = zenMix(hor, '#e39a66', dusk * cl2); }
+    if (day < 0.15) { const n = 1 - day / 0.15; top = zenMix(top, '#070b1a', n); hor = zenMix(hor, '#1c2944', n); } }
   const hz = 86, steps = 10;
   for (let y = 0; y < hz; y++) { const tt = y / hz * steps, b = Math.floor(tt), f = tt - b;
     const c0 = zenMix(top, hor, Math.min(1, b / steps)), c1 = zenMix(top, hor, Math.min(1, (b + 1) / steps));
     for (let x = 0; x < Wd; x++) px(x, y, zenDith(x, y) < f ? c1 : c0); }
+  if (band) for (let y = hz - 9; y < hz; y++) { const f = (y - (hz - 9)) / 9; for (let x = 0; x < Wd; x++) if (zenDith(x, y) < f * f) px(x, y, band); } // 地平の名残の光
+  if (ZG.ph === 'morn' && ZG.s > 0.2) for (let y = hz - 22; y < hz; y++) { const f = (y - (hz - 22)) / 22 * ZG.s * 0.85; for (let x = 0; x < Wd; x++) if (zenDith(x, y) < f) px(x, y, '#e9e4dc'); } // 朝もや
+  if (ZG.ph === 'blue' && !cloudy) for (let k = 0; k < Wd / 30; k++) { const x = zenHash(k + 700) * Wd | 0, y = zenHash(k + 800) * 40 | 0; px(x, y, '#c9d2ea'); } // 一番星たち
   // 星と月（夜・晴れ）
-  if (day < 0.1 && !cloudy) { for (let k = 0; k < Wd / 6; k++) { const x = zenHash(k + 700) * Wd | 0, y = zenHash(k + 800) * 60 | 0; px(x, y, k % 5 ? '#6f7da0' : '#dfe6f4'); } R(Wd * 0.8, 14, 5, 5, '#e9e6cf'); R(Wd * 0.8 + 1, 13, 3, 7, '#e9e6cf'); R(Wd * 0.8 + 3, 14, 2, 3, '#c9c5aa'); }
+  if (day < 0.1 && !cloudy && !ZG.ph) { for (let k = 0; k < Wd / 6; k++) { const x = zenHash(k + 700) * Wd | 0, y = zenHash(k + 800) * 60 | 0; px(x, y, k % 5 ? '#6f7da0' : '#dfe6f4'); } R(Wd * 0.8, 14, 5, 5, '#e9e6cf'); R(Wd * 0.8 + 1, 13, 3, 7, '#e9e6cf'); R(Wd * 0.8 + 3, 14, 2, 3, '#c9c5aa'); }
   // 遠い山（空の色に溶ける）→ 中くらいの層（土地の景色）→ 手前の生け垣、の3層。遠いほど空の色に寄せる（空気遠近）
   const far = zenMix(zenMix(cl === 'warm' ? '#3f6b5a' : '#3d5560', '#0b1224', ZG.n * 0.7), hor, 0.84);
   for (let x = 0; x < Wd; x++) { const h = 10 + Math.sin(x * 0.021 + 1) * 5 + Math.sin(x * 0.057) * 3 + (cl === 'cold' ? 8 : 0); R(x, hz - h, 1, h, far); if (snowy && cl === 'cold') R(x, hz - h, 1, Math.max(1, h * 0.35), zenMix('#e8eef2', hor, 0.4)); }
@@ -7278,7 +7298,7 @@ function zenBg(Wd, F, cl, snowy, day, dusk) {
 // 細かい網点や丸みは毎コマ描くと重いので、形と光の具合ごとに小さな絵にして取っておく（光が変わると描き直す）
 const ZC = new Map();
 function zenSprite(key, w, h, draw) {
-  key += '|' + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2); let c = ZC.get(key);
+  key += '|' + ZG.n.toFixed(2) + ZG.w.toFixed(2) + ZG.d.toFixed(2) + (ZG.c || 0).toFixed(2); let c = ZC.get(key);
   if (!c) { if (ZC.size > 400) ZC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const gg = c.getContext('2d');
     draw((x, y, ww, hh, col) => { gg.fillStyle = zenC(col); gg.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh))); }, gg); ZC.set(key, c); }
   return c;
@@ -7292,7 +7312,7 @@ function zenDraw(time) {
   const mo = dateOf(S).m, winter = mo === 12 || mo <= 3, snowy = cl === 'cold' && winter && outT < 3;
   const wet = S.weather === 'rain' || S.weather === 'typhoon', run = pumpRunning(S), out = S.outage > 0, sunny = S.weather === 'sunny';
   const dusk = day > 0 && day < 0.7 ? Math.max(0, 1 - day / 0.7) * (hr > 12 ? 1 : 0.6) : 0;
-  ZG.n = Math.round(Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)) * 20) / 20; ZG.w = Math.round(dusk * 20) / 20; ZG.d = 0; // 光の段階は1/20刻み（取っておいた絵を使い回せるように）
+  ZG.n = Math.round(Math.min(1, Math.max(0, (0.35 - day) / 0.35) * 0.92 + (wet ? 0.08 : 0)) * 20) / 20; ZG.w = Math.round(dusk * 20) / 20; ZG.d = 0; zenTwilight(S, wet); // 光の段階は1/20刻み（取っておいた絵を使い回せるように）
   if (Object.keys(ZG.memo).length > 4000) ZG.memo = {};
   const C = zenC, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   const Rc = (x, y, w, h, col) => R(x, y, w, h, C(col)); // 光で置き換えた色で塗る
