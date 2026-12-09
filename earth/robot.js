@@ -123,7 +123,7 @@ function rbStep(dt) {
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : c.tx != null ? c.tx : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 2.4 : 1.2) * fast * dt; // タップで呼ばれたときは早歩き
   if (Math.abs(d) > 0.02) { ROBOT.x += Math.sign(d) * Math.min(Math.abs(d), v); ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
-  else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
+  else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
   else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
@@ -340,7 +340,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="plantok">植えて${pe.sp && pe.beds.length ? `（¥${(cost(pe.sp) * pe.beds.length).toLocaleString()}）` : ''}</button><button data-rb="later">今は空けておく</button></div>`; }
   if (a.id === 'strip') { if (!ROBOT.de) ROBOT.de = { d: 3 };
     return head + `<div class="q">試験紙は何日おきに測りますか？${more}<div class="fact">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り${S.inv.strip || 0}枚／測るのは9時</div></div>
-      ${rbStep('rbs', ROBOT.de.d + '日おき')}
+      ${rbStepper('rbs', ROBOT.de.d + '日おき')}
       <div class="opts"><button class="go" data-rb="stripok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   if (a.id === 'buystrip') return head + `<div class="q">試験紙がなくなりました。買いますか？${more}<div class="fact">テトラ テスト 6in1（25枚）¥2,200／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から切れたら買って</label>
@@ -355,12 +355,12 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="sellok">売って</button><button data-rb="later">今は売らない</button></div>`; }
   if (a.id === 'restock') { if (!ROBOT.de) ROBOT.de = { d: 10 }; const it = SHOP.find(x => x.id === rbFryId(S)) || { price: 0, name: '稚魚', what: '' };
     return head + `<div class="q">魚がいま${rbAlive(S)}匹です。稚魚を買い足しますか？${more}<div class="fact">${it.name.replace(' 10匹', '')}（${it.what}）10匹 ¥${it.price.toLocaleString()}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
-      ${rbStep('rbs', ROBOT.de.d + '匹')}
+      ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: 14 };
     return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時</div></div>
-      ${rbStep('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
+      ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
     return head + `<div class="q">ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
@@ -374,11 +374,11 @@ function rbHtml(S) {
   if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = { kind: 'lime', d: 7 }; const pe = ROBOT.pe, T = S.test;
     return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g</div></div>
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
-      ${pe.kind ? rbStep('rbps', pe.d + '日おき') : ''}
+      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: 7 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
-      ${rbStep('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
+      ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
       <div class="opts"><button class="go" data-rb="ironok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'bsf') { if (!S.bsf || S.bsf.larvae < 30) { R.asks.shift(); return ''; }
     return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">乾かすと餌 約${Math.round(S.bsf.larvae * 0.35)}g</div></div>
@@ -386,7 +386,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="bsfok">集めて</button><button data-rb="later">今はそのまま</button></div>`; }
   if (a.id === 'air' || a.id === 'wpump') { const air = a.id === 'air'; if (!ROBOT.de) ROBOT.de = { d: Math.round((air ? S.airPower : S.pumpPower || 1) * 100) };
     return head + `<div class="q">${air ? 'エアポンプ' : '水中ポンプ'}の強さを何%にしますか？${more}<div class="fact">${air ? `いま ${airLpm(S).toFixed(1)}L/分／${S.eq.dometer ? '水の酸素 ' + S.DO.toFixed(1) + 'mg/L' : '水温 ' + S.T.toFixed(1) + '℃'}` : `いま ${Math.round((S.pumpPower || 1) * 100)}%・${pumpRunning(S) ? '運転中' : '停止中'}`}／弱めると電気代が減る</div></div>
-      ${rbStep('rbs', ROBOT.de.d + '%')}
+      ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="opts"><button class="go" data-rb="${a.id}ok">これで頼む</button><button data-rb="later">今は変えない</button></div>`; }
   if (a.id === 'pumpfix') { if (S.pumpOk) { R.asks.shift(); return ''; } const it = SHOP.find(x => x.id === 'pump');
     return head + `<div class="q">水中ポンプが壊れて止まっています。買い直しますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
@@ -404,13 +404,13 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
   if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 50 }; const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
-      ${rbStep('rbs', ROBOT.de.d + '%')}
+      ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="opts"><button class="go" data-rb="drainok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   return '';
 }
 const RB_STEPS = { air: [20, 30, 40, 50, 60, 70, 80, 90, 100], wpump: [20, 30, 40, 50, 60, 70, 80, 90, 100], drain: [10, 20, 30, 40, 50, 60, 70, 80, 90], strip: [1, 2, 3, 4, 5, 6, 7, 10, 14], wc: [0, 3, 5, 7, 10, 14, 21, 30, 45, 60], iron: [0, 3, 5, 7, 10, 14, 21, 30], restock: [10, 20, 30, 40, 50, 60, 80, 100], powder: [1, 2, 3, 4, 5, 6, 7, 10, 14, 21] };
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
-function rbStep(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
+function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
@@ -482,13 +482,14 @@ function rbPeekAt(wx, wy) {
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean' };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
+  if (S.eq.scope && S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'scope', tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：粒を取って顕微鏡でのぞく
   if (!p) return false;
   if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null;
   ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek'); ROBOT.q.unshift(Object.assign({ kind: 'peek' }, p));
   if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(1, 0, ROBOT.cur); ROBOT.cur = null; } // 給餌の途中なら後回し
   ROBOT.follow = 0; return true;
 }
-function rbPeekEnd() { ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind === 'peek') c.ph = 'back'; if (typeof cardsCamTo === 'function') cardsCamTo('zen'); }
+function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind === 'peek') c.ph = 'back'; if (typeof cardsCamTo === 'function') cardsCamTo('zen'); }
 { let down = null;
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
@@ -499,7 +500,7 @@ function rbPeekEnd() { ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind =
     const r = ZEN.cv.getBoundingClientRect(), wx = (e.clientX - r.left) / r.width * ZEN.W / ZEN.M, wy = (e.clientY - r.top) / r.height * ZEN.H;
     if (rbPeekAt(wx, wy)) { e.stopPropagation(); }
   }, true); }
-for (const id of ['ibc', 'sep', 'bsf']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
+for (const id of ['ibc', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;
@@ -556,15 +557,20 @@ document.addEventListener('click', e => {
 });
 
 // ---- 本編はロボットが作業するので、画面からタップの作業を順に外す（2026-12-09） ----
-const RB_GONE_TILES = new Set(['strip', 'change', 'drain', 'top', 'lime', 'potash', 'iron', 'bsf', 'nh3', 'fetest', 'starter', 'feed1', 'feed3']); // ロボットがやる作業
+const RB_GONE_TILES = new Set(['strip', 'change', 'drain', 'top', 'lime', 'potash', 'iron', 'bsf', 'nh3', 'fetest', 'starter', 'feed1', 'feed3', 'vac']); // ロボットがやる作業
 { const _dt = drawerTiles; drawerTiles = function (k) { const T = _dt(k); return S && rbOn(S) ? T.filter(t => !RB_GONE_TILES.has(t.id)) : T; }; }
 { const _eq = eqItems; eqItems = function () { const L = _eq(); return S && rbOn(S) ? L.filter(it => !['heater', 'feeder', 'air', 'pump'].includes(it.k)) : L; }; } // 温度と餌はロボットに頼む
-const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
+const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'siphon' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
 { const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
 { const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
   const pl = document.getElementById('cd-plots'); if (pl) pl.closest('section').style.display = m ? 'none' : ''; // 栽培槽：植える・採るはロボット
   const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
   const eqc = document.getElementById('cd-eq'); if (eqc) eqc.closest('section').style.display = m && !eqc.innerHTML.trim() ? 'none' : '';
   const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
+  if (m) { const sb2 = document.querySelector('#cd-tools button[data-scope]'); if (sb2) sb2.innerHTML = ROBOT.peek === 'scope' ? '顕微鏡をしまう<small>全景へ戻る</small>' : '顕微鏡でのぞく<small>ベッドの粒を取ってくる（全景のベッドをタップしても）</small>'; }
   const tl = document.getElementById('cd-tools'); if (tl) tl.closest('section').style.display = m && !tl.innerHTML.trim() ? 'none' : ''; // 道具が空なら枠ごと隠す
 } catch (e) { console.warn(e); } return r; }; }
+
+// 道具の「顕微鏡」ボタン：本編ではロボットが最初のベッドへ行って粒を取り、のぞかせる
+document.addEventListener('click', e => { const b = e.target.closest('#cd-tools button[data-scope]'); if (!b || !S || !rbOn(S)) return; e.stopPropagation(); e.preventDefault();
+  if (ROBOT.peek) { rbPeekEnd(); return; } const L = ZEN.L || zenLayout(); if (L.beds[0]) rbPeekAt(L.beds[0].x + 1.2, 100); }, true);
