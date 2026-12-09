@@ -14,6 +14,7 @@ function rbHalt() { ROBOT.next = false; if (typeof setSpeed === 'function') setS
 function rbTick(S) {
   if (!rbOn(S)) return; const R = rbOf(S), n0 = R.asks.length, h = hourOf(S);
   if (R.feedT == null) rbAsk(S, 'feed');
+  if (S.eq.heater && R.heat == null) rbAsk(S, 'heat');
   else if (R.feedT.includes(h) && S.feederG > 0.005) rbTask('feed');
   // 7日ごとに魚を量る（事実を報告し、餌をこのままにするか聞く）
   if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); }
@@ -22,6 +23,7 @@ function rbTick(S) {
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h);
+  if (h === 8 && S.vol < S.cap * 0.97) topOff(S); // 足し水は毎朝（聞かない。減った分を戻すだけ）
   if (R.asks.length > n0) rbHalt();
 }
 // ベッド：育ち100％で抜いて売る（聞かない）。空いたら何を植えるか聞く（「同じものを」にしたら聞かずに植える）
@@ -313,6 +315,10 @@ function rbHtml(S) {
     return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時</div></div>
       <div class="row dd">${[0, 3, 7, 10, 14, 21, 30, 60].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d ? d + '日' : 'しない'}</button>`).join('')}</div>
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
+  if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
+    return head + `<div class="q">ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
+      <div class="row dd">${[0, 10, 14, 18, 20, 22, 24, 26, 28, 30].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d ? d + '℃' : '切る'}</button>`).join('')}</div>
+      <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 3 }; const P = S.sep || {};
     return head + `<div class="q">分離層の排泥は何日おきにしますか？${more}<div class="fact">いま底に ヘドロ約${Math.round(P.solids || 0)}g／排泥は10時、水が30Lほど一緒に出ます</div></div>
       <div class="row dd">${[1, 2, 3, 4, 5, 7, 10, 14].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d}日</button>`).join('')}</div>
@@ -335,7 +341,7 @@ document.addEventListener('click', e => {
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
   if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に各${E.g}g、ですね。`, 'info'); return done(); }
-  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + ({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。', restock: '買いません。', wc: '' }[a.id] || '') + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
+  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + ({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。', restock: '買いません。', wc: '', heat: '' }[a.id] || '') + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
   if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
     const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; const ok = rbPlantBeds(S, beds, pe.sp); ROBOT.pe = null;
     addLog(S, ok.length ? `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[pe.sp].short}を植えました。` : 'ロボ：お金が足りず、植えられませんでした。', ok.length ? 'info' : 'warn'); return done(); }
@@ -345,6 +351,7 @@ document.addEventListener('click', e => {
   if (v === 'sellok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoSell = true; sellBigFish(S); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.fishN = rbAlive(S); return done(); }
   if (v === 'restockok') { const q = document.getElementById('rbsame'), want = ROBOT.de.d; if (q && q.checked) R.fishTarget = rbAlive(S) + want; const k = rbBuyFry(S, want); if (!k) { toast('お金が足りません'); return; } addLog(S, `ロボ：稚魚を${k}匹買って入れました。`, 'info'); R.fishN = rbAlive(S); return done(); }
   if (v === 'wcok') { R.wcD = ROBOT.de.d; R.wcT = S.t; addLog(S, R.wcD ? `ロボ：水換えは${R.wcD}日おき、11時にします。` : 'ロボ：水換えはしません。', 'info'); return done(); }
+  if (v === 'heatok') { R.heat = ROBOT.de.d; S.heaterSet = R.heat; addLog(S, R.heat ? `ロボ：ヒーターを${R.heat}℃にしました。` : 'ロボ：ヒーターを切りました。', 'info'); return done(); }
   if (v === 'drainok') { R.drainD = ROBOT.de.d; ROBOT.de = null; addLog(S, `ロボ：排泥は${R.drainD}日おき、10時にします。`, 'info'); return done(); }
   if (v === 'keep') { const q = document.getElementById('rbquiet'); if (q && q.checked) R.quietWeigh = true; return done(); }
   if (v === 'change') { rbEditInit(S); rbRender(); return; }
@@ -407,6 +414,7 @@ function rbRulesHtml(S) {
   const R = rbOf(S), rows = [];
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
   row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} 各${Math.round(S.feederG)}g` : 'まだ', '変える', 'feed');
+  if (S.eq.heater) row('heat', 'ヒーター', R.heat == null ? 'まだ' : R.heat ? R.heat + '℃' : '切', R.heat != null ? '変える' : '', 'heat');
   row('plant', '空いたベッド', R.replant ? '同じものを植える' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
   row('drain', '排泥', R.drainD ? `${R.drainD}日おき 10時` : 'まだ', R.drainD ? '変える' : '', 'drain');
   row('strip', '試験紙', R.stripD ? `${R.stripD}日おき 9時` : 'まだ', R.stripD ? '変える' : '', 'strip');
@@ -414,6 +422,7 @@ function rbRulesHtml(S) {
   row('corpse', '死んだ魚', R.autoCorpse ? 'すぐ回収' : '聞く', R.autoCorpse ? '聞いて' : '', 'autoCorpse');
   row('sell', '大きくなった魚', R.autoSell ? '売る' : '聞く', R.autoSell ? '聞いて' : '', 'autoSell');
   row('restock', '魚が減ったら', R.fishTarget ? `${R.fishTarget}匹まで買い足す` : '聞く', R.fishTarget ? '聞いて' : '', 'fishTarget');
+  row('top', '足し水', '毎朝8時に減った分', '', '');
   row('wc', '水換え', R.wcD == null ? 'まだ' : R.wcD ? `${R.wcD}日おき 11時` : 'しない', R.wcD != null ? '変える' : '', 'wc');
   return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
 }
@@ -429,6 +438,17 @@ setInterval(() => { try { rbRulesRender(); } catch (e) { console.warn(e); } }, 5
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
   if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
-  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainD || 3 } : k === 'strip' ? { d: R.stripD || 3 } : k === 'wc' ? { d: R.wcD || 14 } : null; rbHalt(); }
+  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainD || 3 } : k === 'strip' ? { d: R.stripD || 3 } : k === 'wc' ? { d: R.wcD || 14 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : null; rbHalt(); }
   save(); rbRulesRender(); rbRender();
 });
+
+// ---- 本編はロボットが作業するので、画面からタップの作業を順に外す（2026-12-09） ----
+const RB_GONE_TILES = new Set(['strip', 'change', 'drain', 'top']); // ロボットがやる作業
+{ const _dt = drawerTiles; drawerTiles = function (k) { const T = _dt(k); return S && rbOn(S) ? T.filter(t => !RB_GONE_TILES.has(t.id)) : T; }; }
+{ const _eq = eqItems; eqItems = function () { const L = _eq(); return S && rbOn(S) ? L.filter(it => it.k !== 'heater' && it.k !== 'feeder') : L; }; } // 温度と餌はロボットに頼む
+const RB_GONE_SHOP = it => it.id === 'strip' || it.cat === '生き物'; // ロボットが買うもの
+{ const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
+{ const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
+  const pl = document.getElementById('cd-plots'); if (pl) pl.closest('section').style.display = m ? 'none' : ''; // 栽培槽：植える・採るはロボット
+  const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
+} catch (e) { console.warn(e); } return r; }; }
