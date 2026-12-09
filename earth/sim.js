@@ -921,7 +921,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 60000, sep: 30000, sump: 20000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
+const MAIN_KIT = { tank: 60000, sep: 30000, sump: 45000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 1900000; // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
 // 序章→本編の扉。3つそろったら開く
@@ -936,7 +936,7 @@ function doorConds(S) {
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1;
-  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump * NT + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump * NT + MAIN_KIT.chips * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
+  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump + MAIN_KIT.chips * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
@@ -958,10 +958,10 @@ function startMain(S, o) {
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia;
   let cost = mainKitCost(S, o) - (o.n || F.n) * F.price - 6000;
   S.money -= cost; ledger(S, 'equip', -cost);
-  // 水まわり：魚タンク1トン（常に満水）＋サンプ300L。濃度は全体で持つ
+  // 水まわり：魚タンク1トン×台数（常に満水）＋サンプ1トン1個・ポンプ1台。ベッドはそれぞれサイフォンで抜けて、1本の戻り管でサンプへ。停電でベッドの水が全部落ちてもあふれない大きさ。濃度は全体で持つ
   const oldVol = S.vol;
   const NT = o.tanks || 1, NB = o.beds || 1; S.tanks = NT; // 段階：①IBC1台・ベッド1台 ②ベッド2台 ③IBC2台・ベッド6台
-  S.tankL = 1000 * NT; S.sump = { cap: 300 * NT }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
+  S.tankL = 1000 * NT; S.sump = { cap: 1000 }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
   const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる

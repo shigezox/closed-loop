@@ -15,7 +15,7 @@ function zenLayout() {
   const cols = two ? Math.ceil(NB / 2) : NB;
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
-  for (let i = 0; i < NT; i++) L.sumps.push(x + 0.4 + i * Math.max(1.4, (cols * 2.55 - 1.6) / Math.max(1, NT - 1 || 1)));
+  L.sumps.push(x + 0.3); // サンプは1個（1トン。ベッドの水が全部落ちても受けられる）
   L.mach = L.bedEnd + 0.35; L.scope = L.mach + 1.3; L.len = L.mach + 1.95; // 右端に顕微鏡の机
   return L;
 }
@@ -264,8 +264,8 @@ function zenDraw(time) {
     Rc(x + 6, y - 7, 1, 7, '#2a2f33'); Rc(x + 6, y - 7, 3, 1, '#2a2f33'); // エアの細管
     if (airRunning(S) && !out) lights.push([x + 4, y - 3, 1, 1, '#9fd8e6', 1]); }
   // 7) サンプ（中の水が見える箱。縁に光）
-  for (const s of L.sumps) { const x = Math.round(m(s)); shadow(x, 44, 0.35); box(x, F - 24, 44, 24, ZR.steel); for (let j = F - 22; j < F - 1; j++) Rc(x + 2, j, 40, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, F - 22, 40, 1, WR[4]);
-    box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
+  for (const s of L.sumps) { const x = Math.round(m(s)), sw = 60, lv = Math.max(0, Math.min(1, sumpLevel(S) / S.sump.cap)), top = F - 1 - Math.round(21 * lv); shadow(x, sw, 0.35); box(x, F - 24, sw, 24, ZR.steel); Rc(x + 2, F - 22, sw - 4, 21, ZR.steel[0]); for (let j = top; j < F - 1; j++) Rc(x + 2, j, sw - 4, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, top, sw - 4, 1, WR[4]);
+    box(x + sw - 11, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + sw - 9, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + sw - 9, F - 11, 2, 2, ZR.red[1]); }
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
   // 苗床：ベッドの下（2台目の脚のあいだ）の低い台に、セルトレイと小さな育成灯。種から育てている芽が伸びていく
