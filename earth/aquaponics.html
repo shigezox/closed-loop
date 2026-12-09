@@ -8359,12 +8359,30 @@ const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'siphon' || it.id === 
   const eqc = document.getElementById('cd-eq'); if (eqc) eqc.closest('section').style.display = m && !eqc.innerHTML.trim() ? 'none' : '';
   const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
   if (m) { const sb2 = document.querySelector('#cd-tools button[data-scope]'); if (sb2) sb2.innerHTML = ROBOT.peek === 'scope' ? '顕微鏡をしまう<small>全景へ戻る</small>' : '顕微鏡でのぞく<small>ベッドの粒を取ってくる（全景のベッドをタップしても）</small>'; }
-  const tl = document.getElementById('cd-tools'); if (tl) tl.closest('section').style.display = m && !tl.innerHTML.trim() ? 'none' : ''; // 道具が空なら枠ごと隠す
+  const tl = document.getElementById('cd-tools'); if (tl) tl.closest('section').style.display = m ? 'none' : ''; // 道具の枠：本編は無し（顕微鏡は全景のベッドをタップ） // 道具が空なら枠ごと隠す
 } catch (e) { console.warn(e); } return r; }; }
 
 // 道具の「顕微鏡」ボタン：本編ではロボットが最初のベッドへ行って粒を取り、のぞかせる
 document.addEventListener('click', e => { const b = e.target.closest('#cd-tools button[data-scope]'); if (!b || !S || !rbOn(S)) return; e.stopPropagation(); e.preventDefault();
   if (ROBOT.peek) { rbPeekEnd(); return; } const L = ZEN.L || zenLayout(); if (L.beds[0]) rbPeekAt(L.beds[0].x + 1.2, 100); }, true);
+// ---- 困ったこと（実時間に落ちる出来事）はロボが口で言う：見たことだけ。直し方の助言や原因の見立ては言わない（記録には残る） ----
+function rbSayText(msg) {
+  let t = String(msg).replace(/^⚠\s*/, '');
+  t = t.replace(/[。！]\s*(原因：.*)$/, '。') // 原因の見立ては記録で読む
+    .split(/(?<=[。！])/).filter(x => !/しないと|ください|お店で|ショップで|すぐ足し水|治せない|保ち|やすい|減らす|強くする|上げると|待つ|使えません|買う。/.test(x)).join('').trim();
+  t = t.replace(/！$/, '。');
+  return t || String(msg);
+}
+{ const _hs = holdShow; holdShow = function (msg) {
+  if (!(S && rbOn(S) && CARDS.on)) return _hs(msg);
+  const el = document.getElementById('cd-hold'); if (!el) return;
+  el.classList.add('rbsay'); el.innerHTML = `<img class="face" src="${rbFace()}" alt="ロボ"><span>${rbSayText(msg)}</span>`;
+  el.hidden = false; el.onclick = () => { el.hidden = true; }; clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 8000);
+  if (!document.getElementById('rbsay-css')) { const st = document.createElement('style'); st.id = 'rbsay-css';
+    st.textContent = 'body.cards .c-hold.rbsay { background: #1b2126; border-color: #3a434a; color: #dfe5e8; white-space: normal; display: flex; gap: 8px; align-items: center; line-height: 1.4; } body.cards .c-hold.rbsay .face { width: 22px; height: 22px; image-rendering: pixelated; flex: none; }';
+    document.head.appendChild(st); }
+  if (typeof cardsRender === 'function') cardsRender(true);
+}; }
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
