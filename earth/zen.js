@@ -300,6 +300,8 @@ function zenDraw(time) {
     A(0, 10, Wd, F - 10, `rgba(150,50,220,${0.05 * ZG.n * washes.length / 6})`); }
   // 物差し 1m
   Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
+  { const c0 = ZR.hdpe[4], x = 4 + M + 3, y = Hd - 8; Rc(x + 1, y, 1, 5, c0); Rc(x, y + 1, 1, 1, c0); Rc(x, y + 4, 3, 1, c0); // 「1m」の小さな字
+    Rc(x + 4, y + 2, 1, 3, c0); Rc(x + 5, y + 2, 1, 1, c0); Rc(x + 6, y + 3, 1, 2, c0); Rc(x + 7, y + 2, 1, 1, c0); Rc(x + 8, y + 3, 1, 2, c0); }
   const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) nm.textContent = `${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　外 ${outT.toFixed(0)}℃${out ? '　停電中' : ''}`; // 土地と外気温だけ（水温は計器カード）
