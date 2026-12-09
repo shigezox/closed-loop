@@ -4,7 +4,9 @@ let lastLogHead = null;
 const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
-const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : +b.dataset.sp;
+const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
+const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
+const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : +b.dataset.sp;
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
@@ -15,7 +17,7 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = speed === RT ? 'rt' : speed === FF2 ? 'ff2' : 'ff'; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = speed === NEXT ? 'ff3' : spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
@@ -76,7 +78,8 @@ function start(data) {
 }
 
 const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
-function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : '×' + v; }
+function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : v === FF3 ? '超速' : v === NEXT ? '次まで' : '×' + v; }
+function spKey(v) { return v === RT ? 'rt' : v === FF2 ? 'ff2' : v === FF3 ? 'ff3' : v === NEXT ? 'next' : 'ff'; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;

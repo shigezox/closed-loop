@@ -243,11 +243,8 @@ function zenDraw(time) {
       lights.push([lx, ly + 2, lw, 1, '#ff4fd8', 4]); washes.push([lx + lw / 2, ly + 30]);
       for (let q = 0; q < lw - 2; q += 2) diodes.push([lx + 1 + q, ly + 2, (q >> 1) % 3 === 2 ? '#6f7dff' : '#ff3a5c']); }
     box(lx, ly, lw, 3, ZR.steel, { grad: false }); }
-  // 9) 人（大きさの目安・昼だけ）。光の側に1ドットの縁
-  if (day > 0.15 && !wet) { const x = Math.round(mx + 2), y = F - 68; shadow(x + 1, 14, 0.35);
-    Rc(x + 3, y, 8, 9, ZR.skin[2]); Rc(x + 3, y, 8, 3, '#1c1a1e'); Rc(x + 3, y + 3, 1, 6, ZR.skin[3]); Rc(x + 10, y + 3, 1, 6, ZR.skin[1]);
-    box(x + 1, y + 10, 12, 25, ZR.denim); box(x + 11, y + 12, 4, 18, ZR.denim, { grad: false }); Rc(x + 13, y + 29, 3, 3, ZR.skin[2]);
-    box(x + 2, y + 35, 5, 31, ZR.steel, { grad: false }); box(x + 8, y + 35, 5, 31, ZR.steel, { grad: false }); Rc(x + 1, y + 65, 7, 3, '#141416'); Rc(x + 8, y + 65, 7, 3, '#141416'); }
+  // 9) ロボット（robot.js）。歩いて作業しに行く
+  if (typeof zenRobot === 'function') zenRobot(Rc, box, shadow, lights, m, F, t);
   // ヒートポンプの室外機：分離層とベッドの間の床。運転中はファンが回り、緑の灯
   if (S.eq.heatpump) { const x = Math.round(m(L.sep) + m(0.6)) + 1, y = F - 11; box(x, y, 12, 11, ZR.steel); Rc(x + 2, y + 2, 7, 7, ZR.steel[0]);
     const on = S.heaterOn && !out, ang = on ? t * 9 : 0.3; for (let k = 0; k < 3; k++) { const a = ang + k * 2.1; Rc(x + 5 + Math.round(Math.cos(a) * 2), y + 5 + Math.round(Math.sin(a) * 2), 1, 1, ZR.steel[3]); } Rc(x + 5, y + 5, 1, 1, ZR.steel[4]);

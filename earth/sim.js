@@ -652,7 +652,7 @@ function tick(S) {
   if (S.outage > 0) { S.outage--; if (!S.outage) addLog(S, '停電が復旧しました。', 'good'); }
 
   // 自動給餌器（8時と17時）
-  if (hasFeeder(S) && (h === 8 || h === 17)) {
+  if (hasFeeder(S) && (typeof rbFeedHour === 'function' ? rbFeedHour(S, h) : (h === 8 || h === 17))) {
     if (isMain(S) && S.inv.feed > 0) refillFeeder(S, true); // 本編は餌の在庫から直接出る（補充の手間なし）
     const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {

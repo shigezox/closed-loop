@@ -54,10 +54,10 @@ function holdShow(msg) {
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
-  const rate = S.spd === 'ff2' ? FF2 : S.spd === 'ff' ? FF : RT, n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
+  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ff' ? FF : RT, n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
   const t0 = S.t; let stop = null;
   S.safe = true;
-  try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } } }
+  try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } if (S._askStop) { S._askStop = false; stop = 'ロボが聞いています'; break; } } }
   finally { S.safe = false; }
   const d = S.t - t0; addLog(S, `留守のあいだ ${d >= 24 ? Math.floor(d / 24) + '日' : ''}${d % 24 ? d % 24 + '時間' : ''}進んだ${stop ? '。問題が出たので実時間にしました' : ''}`, stop ? 'bad' : 'good');
   if (stop) { setSpeed(RT); setTimeout(() => holdShow(stop), 300); }
