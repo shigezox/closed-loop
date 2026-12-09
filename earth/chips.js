@@ -33,8 +33,7 @@ function chpxDraw(time) {
   R(CH_X0 - 5, CH_Y0 - 8, 5, H0 + 12, DB[3]); R(CH_X0 - 5, CH_Y0 - 8, 1, H0 + 12, DB[4]); R(CH_X0 - 1, CH_Y0 - 8, 1, H0 + 12, DB[1]);
   R(CH_X1, CH_Y0 - 8, 5, H0 + 12, DB[2]); R(CH_X1 + 4, CH_Y0 - 8, 1, H0 + 12, DB[0]); R(CH_X1, CH_Y0 - 8, 1, H0 + 12, DB[1]);
   R(CH_X0 - 5, CH_Y1, W0 + 10, 4, DB[1]); R(CH_X0 - 5, CH_Y1 + 3, W0 + 10, 1, DB[0]);
-  for (const ry of [CH_Y0 + 24, CH_Y0 + 50]) { R(CH_X0 - 6, ry, 1, 3, DB[2]); R(CH_X1 + 5, ry, 1, 3, DB[1]); }
-  R(CH_X0 - 7, CH_Y0 - 10, W0 + 14, 3, '#65727c'); R(CH_X0 - 7, CH_Y0 - 10, W0 + 14, 1, '#c6d0d2'); // 開けたフタの縁
+  R(CH_X0 - 7, CH_Y0 - 10, W0 + 14, 3, '#1c2024'); R(CH_X0 - 7, CH_Y0 - 7, W0 + 14, 1, '#93a0a6'); // 開けた口の黒い縁と銀の締め輪
   // 水：上ほど明るい。水面がゆれる（エアが回っていると波立つ）
   for (let y = CH_Y0; y < CH_Y1; y++) R(CH_X0, y, W0, 1, y < CH_Y0 + 20 ? '#1d4a57' : y < CH_Y0 + 50 ? '#163f4b' : '#11313b');
   for (let x = CH_X0; x < CH_X1; x++) { const wv = Math.round(Math.sin(x * 0.4 + t * (air ? 6 : 1.5)) * (air ? 1 : 0.4)); R(x, CH_Y0 + wv, 1, 1, '#4f97a0'); }

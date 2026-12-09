@@ -254,11 +254,13 @@ function zenDraw(time) {
   // バイオチップ槽：青いポリドラム缶（直径58cm×高さ90cm）。リブ2本、フタの締め輪、上からエアの細管。中は見えない
   for (const dx of L.drums || []) { const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
     shadow(x + 2, w - 4, 0.35);
-    g.drawImage(zenSprite('drum' + w + 'x' + h, w, h, P => { const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'];
-      const col = i => { const u = (i + 0.5) / w; return u < 0.12 ? 2 : u < 0.3 ? 4 : u < 0.5 ? 3 : u < 0.8 ? 2 : u < 0.93 ? 1 : 0; };
-      for (let i = 0; i < w; i++) { P(i, 2, 1, h - 2, DB[col(i)]); for (const ry of [12, 24]) { P(i, ry, 1, 1, DB[Math.max(0, col(i) - 1)]); P(i, ry + 1, 1, 1, DB[Math.min(4, col(i) + 1)]); } }
-      for (let i = 1; i < w - 1; i++) P(i, 0, 1, 3, ['#262f3a', '#65727c', '#93a0a6'][i % 7 === 0 ? 2 : 1]); P(1, 0, w - 2, 1, '#c6d0d2'); P(w - 6, 1, 3, 2, '#3f4b57'); // 締め輪とレバー
-      P(0, h - 1, w, 1, DB[0]); }), x, y);
+    g.drawImage(zenSprite('drum2' + w + 'x' + h, w + 2, h, P => { const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'], c0 = (w + 2) / 2; // 樽のようにうっすら胴がふくらむ。横筋なし
+      for (let j = 3; j < h; j++) { const dd = Math.min(j - 3, h - 1 - j), ins = dd < 1 ? 2 : dd < 4 ? 1 : 0, L = Math.round(c0 - w / 2) + ins - 1 + 1, Rr = Math.round(c0 + w / 2) - ins + 1; // 上下の角を丸く、胴はまっすぐ
+        for (let i = L; i < Rr; i++) { const u = (i - L + 0.5) / (Rr - L); P(i, j, 1, 1, DB[u < 0.1 ? 2 : u < 0.28 ? 4 : u < 0.48 ? 3 : u < 0.8 ? 2 : u < 0.93 ? 1 : 0]); } }
+      const L0 = Math.round(c0 - w / 2 + 0.5), W0 = w - 1;
+      P(L0, 0, W0, 3, '#1c2024'); P(L0 + 1, 0, W0 - 2, 1, '#3a4046'); // 黒いフタ
+      P(L0 - 0, 3, W0, 1, '#93a0a6'); P(L0 + 2, 3, 4, 1, '#dfe6e8'); P(L0 + W0 - 4, 2, 3, 2, '#65727c'); // 銀の締め輪とレバー
+      P(L0 + 1, h - 1, W0 - 2, 1, DB[0]); }), x - 1, y);
     Rc(x + 6, y - 7, 1, 7, '#2a2f33'); Rc(x + 6, y - 7, 3, 1, '#2a2f33'); // エアの細管
     if (airRunning(S) && !out) lights.push([x + 4, y - 3, 1, 1, '#9fd8e6', 1]); }
   // 7) サンプ（中の水が見える箱。縁に光）
