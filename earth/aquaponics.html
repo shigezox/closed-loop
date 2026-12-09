@@ -7932,6 +7932,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const hipY = F - 33 + cr * 12 - Math.abs(Math.cos(ph)) * 1.2 * wa + Math.sin(t * 1.6) * 0.3 * (1 - wa);
   shadow(x0 - 8, 16, 0.32);
   if (look.mode === 'front' && idle) return rbFront(Rc, x0, hipY, F, t, look);
+  if (pl > 0.4) return rbBackBend(Rc, x0, F, t, pl); // 植える・採る：ベッドに向かってかがむ（こちらに背中）
   const hb = -ln * 3 - cr * 2; // 前かがみ・しゃがみでは腰を後ろへ引いて釣り合いをとる
   const sx = fx => x0 + d * fx;
   const dot = (fx, y, w, h, c) => Rc(Math.round(d > 0 ? sx(fx) : sx(fx) - w + 1), Math.round(y), w, h, c);
@@ -7982,6 +7983,20 @@ function rbHeadFront(Rc, x, hy, t, look) {
   [5, 7, 7, 7, 7, 7, 7, 7, 5].forEach((w, r) => { const l = ox - (w >> 1); Rc(l, Math.round(hy + r), w, 1, P[3]); Rc(l, Math.round(hy + r), 1, 1, P[2]); if (r < 2) Rc(l + 1, Math.round(hy + r), w - 2, 1, P[4]); });
   Rc(ox - 2, Math.round(hy + 2), 5, 5, P[2]);
   if ((t % 4) > 0.12) { Rc(ox - 2, Math.round(hy + 4 + (look.tilt < 0 ? 1 : 0)), 1, 1, RBP.eye); Rc(ox + 2, Math.round(hy + 4 + (look.tilt > 0 ? 1 : 0)), 1, 1, RBP.eye); }
+}
+// 背中向きで前かがみ（ベッドに手を入れる）。胴は奥へ倒れて短く見え、頭は肩の向こうに少しだけ。肘が左右に張り、交互に動く
+function rbBackBend(Rc, x0, F, t, k) {
+  const P = RBP.b, x = Math.round(x0), hipY = Math.round(F - 33), R = (dx, dy, w, h, c) => Rc(x + dx, hipY + dy, w, h, c);
+  const sway = Math.round(Math.sin(t * 2.5) * 0.6), shY = -13 + Math.round((1 - k) * -6);
+  for (const [lx, c1, c2] of [[-4, P[2], P[1]], [1, P[3], P[2]]]) { R(lx, 0, 3, 16, c1); R(lx, 16, 3, 15, c2); R(lx, 15, 3, 2, RBP.j); R(lx, 30, 3, 2, P[1]); R(lx, 29, 3, 1, RBP.j); } // 脚（後ろから）
+  for (let r = 0; r < 4; r++) R(-2 + sway, -6 - r + 1, 5, 1, RBP.j); // 腰の関節
+  R(-4, -5, 9, 6, P[3]); R(-4, 0, 9, 1, P[1]); R(0, -5, 1, 6, P[2]); R(-4, -5, 1, 6, P[2]); R(4, -5, 1, 6, P[2]); R(-3, -5, 7, 1, P[4]); // 骨盤（おしり）
+  for (let y = shY; y < -8; y++) { const top = y - shY < 2; R(-5 + sway, y, 11, 1, top ? P[4] : P[3]); R(-5 + sway, y, 1, 1, P[2]); R(5 + sway, y, 1, 1, P[2]); } // 背中の板（上を向いて明るい）
+  R(sway, shY + 1, 1, -9 - shY - 1, P[2]); R(-5 + sway, shY + 2, 1, 4, RBP.red); R(-6 + sway, shY, 13, 2, P[4]); // 背骨の線・差し色・肩
+  for (const [r, w] of [[0, 3], [1, 5], [2, 5]]) R(-(w >> 1) + sway, shY - 3 + r, w, 1, r === 0 ? P[4] : P[3]); // 頭のてっぺん（肩の向こう）
+  for (const sd of [-1, 1]) { const pk = Math.max(0, Math.sin(t * 5 + (sd > 0 ? Math.PI : 0))), ex = sd * (8 + Math.round(pk)), ey = shY + 4 - Math.round(pk * 2);
+    for (let i = 0; i <= 4; i++) { const u = i / 4; R(Math.round(sd * 5 + (ex - sd * 5) * u) + sway - (sd < 0 ? 1 : 0), Math.round(shY + 1 + (ey - shY - 1) * u), 2, 2, P[2]); } // 上腕：肩から外へ
+    R(ex + sway - (sd < 0 ? 1 : 0), ey, 2, 2, RBP.j); for (let i = 1; i <= 3; i++) R(ex - sd * i + sway - (sd < 0 ? 1 : 0), ey - i, 2, 2, P[3]); } // 肘と、ベッドへ入る前腕
 }
 // 正面向きの全身（ぼんやり立っているときだけ）
 function rbFront(Rc, x0, hipY, F, t, look) {
