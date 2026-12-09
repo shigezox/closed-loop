@@ -9,7 +9,7 @@ function chpxEnsure() {
   const c = document.createElement('canvas'); c.hidden = true; c.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:pan-y';
   vis.insertBefore(c, vis.querySelector('.osd')); CHPX.cv = c; CHPX.g = c.getContext('2d');
   const o = document.createElement('canvas'); o.width = CHPX.W; o.height = CHPX.H; CHPX.off = o; CHPX.og = o.getContext('2d');
-  for (let k = 0; k < 150; k++) CHPX.chips.push({ x: CH_X0 + 3 + Math.random() * (CH_X1 - CH_X0 - 6), y: CH_Y0 + 6 + Math.random() * (CH_Y1 - CH_Y0 - 10), vx: 0, vy: 0, sp: Math.random() * 4 | 0, d: 0.85 + Math.random() * 0.3 });
+  for (let k = 0; k < 620; k++) CHPX.chips.push({ x: CH_X0 + 3 + Math.random() * (CH_X1 - CH_X0 - 6), y: CH_Y0 + 6 + Math.random() * (CH_Y1 - CH_Y0 - 10), vx: 0, vy: 0, sp: Math.random() * 4 | 0, d: 0.85 + Math.random() * 0.3 });
 }
 CARD_CAMS.push({ id: 'chips', name: 'バイオチップ槽', px: true, hide: () => !(isMain(S) && typeof ROBOT === 'object' && ROBOT.peek === 'chips'), r: () => ({ x: 0, y: 0, w: W, h: H }) });
 { const _fit = fit; fit = function () {
@@ -47,10 +47,10 @@ function chpxDraw(time) {
   for (const c of CHPX.chips) {
     const u = (c.x - CH_X0) / W0, v = (c.y - CH_Y0) / H0;
     if (air) { // 左右2つの渦。チップごとに回る輪の大きさ（r）と位置（th）を持ち、真ん中で上へ・壁ぞいに下へ回る
-      if (c.r == null) { c.side = c.x < (CH_X0 + CH_X1) / 2 ? -1 : 1; c.r = 0.2 + Math.sqrt(Math.random()) * 0.8; c.th = Math.random() * 6.28; }
-      c.th += dt * (0.9 + 0.5 * c.d) / (0.4 + c.r);
-      const ox = W0 / 4, oy = H0 / 2, ccx = CH_X0 + (c.side < 0 ? ox : 3 * ox), wob = Math.sin(t * 2 + c.d * 50) * 1.5;
-      const tx = ccx - c.side * Math.cos(c.th) * (ox - 3) * c.r + wob, ty = CH_Y0 + oy - Math.sin(c.th) * (oy - 4) * c.r;
+      if (c.r == null) { c.side = c.x < (CH_X0 + CH_X1) / 2 ? -1 : 1; c.r = Math.sqrt(Math.random()) * 1.25; c.th = Math.random() * 6.28; }
+      c.th += dt * (0.9 + 0.5 * c.d) / (0.4 + c.r); c.r = Math.max(0.02, Math.min(1.25, c.r + (Math.random() - 0.5) * dt * 1.2)); // 輪をときどき乗り換える（ぐしゃぐしゃに混ざる）
+      const ox = W0 / 4, oy = H0 / 2, ccx = CH_X0 + (c.side < 0 ? ox : 3 * ox), wob = Math.sin(t * 2.6 + c.d * 50) * 3;
+      const tx = ccx - c.side * Math.cos(c.th) * (ox + 2) * c.r + wob, ty = CH_Y0 + oy - Math.sin(c.th) * (oy - 2) * c.r + Math.cos(t * 2.1 + c.d * 70) * 2;
       c.vx = (tx - c.x) * 4; c.vy = (ty - c.y) * 4; }
     if (!air) { c.vx *= 1 - dt * 2; c.vy += (14 - c.vy) * dt * 1.5; c.r = null; }
     c.x += c.vx * Math.min(dt, 0.2); c.y += c.vy * Math.min(dt, 0.2);
@@ -59,7 +59,7 @@ function chpxDraw(time) {
     if (c.y > CH_Y1 - 4) { c.y = CH_Y1 - 4; c.vy = 0; }
   }
   if (!air) { // 底に積もる：重なったら上へずらす
-    const cols = {}; CHPX.chips.slice().sort((a, b) => b.y - a.y).forEach(c => { if (c.y < CH_Y1 - 12) return; const k = Math.round(c.x / 3), top = cols[k] ?? CH_Y1 - 4; if (c.y > top) c.y = top; cols[k] = c.y - 2.6; }); }
+    const cols = {}; CHPX.chips.slice().sort((a, b) => b.y - a.y).forEach(c => { if (c.y < CH_Y1 - 12) return; const k = Math.round(c.x / 3), top = cols[k] ?? CH_Y1 - 4; if (c.y > top) c.y = top; cols[k] = c.y - 1.35; }); }
   for (const c of CHPX.chips) { // 小さな車輪の形（外の輪に十字）。回転で見え方が4通り
     const x = Math.round(c.x), y = Math.round(c.y); c.sp = (c.sp + (air ? (Math.abs(c.vx) + Math.abs(c.vy)) * dt * 0.5 : 0)) % 4; const s = c.sp | 0;
     if (s % 2 === 0) { R(x, y, 3, 3, chipCol); R(x + 1, y + 1, 1, 1, '#163f4b'); R(x, y + 2, 3, 1, chipDk); }
