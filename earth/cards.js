@@ -95,7 +95,7 @@ function cardsBuild() {
   { let x0 = null, y0 = null; vis.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     vis.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) cardsCam(dx < 0 ? 1 : -1); }, { passive: true }); }
   root.addEventListener('click', e => {
-    if (e.target.closest('#cd-tb')) { CARDS.tbWeek = !CARDS.tbWeek; try { localStorage.setItem('aq-tb', CARDS.tbWeek ? 'w' : 'd'); } catch (er) {} cardsRender(true); return; }
+
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
@@ -153,9 +153,9 @@ function cardsEnable(on) {
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 { const _lp = lensPos; lensPos = function () { if (!CARDS.on) return _lp(); const r = 54, B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.5 : S.scopeAt)), fx = B.x + 30 + u * (B.w - 60); return { x: Math.max(r + 6, Math.min(W - r - 6, fx)), y: B.y - r - 40, r, fx }; }; }
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
-try { CARDS.tbWeek = localStorage.getItem('aq-tb') === 'w'; } catch (e) { CARDS.tbWeek = false; } // 最初は1日（2026-12-09）
+CARDS.tbWeek = false; // 1日（1本＝24時間）だけ。1週間の7本はやめた（2026-12-09）
 function cardsTbHtml() {
-  if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb" title="タップで1週間に"><em>1日</em><i class="now"><u></u></i></div>`;
+  if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb"><em>1日</em><i class="now"><u></u></i></div>`;
   return `<div class="tb" id="cd-tb" title="タップで1日に"><em>1週</em>${'月火水木金土日'.split('').map(() => '<i><u></u></i>').join('')}</div>`;
 }
 function cardsTbTick() {

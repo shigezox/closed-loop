@@ -542,6 +542,10 @@ function rbPeekAt(wx, wy) {
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean', ti: i };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
+  if (S.eq.scope && L.scope != null && wx >= L.scope - 0.1 && wx <= L.scope + 0.65) { // 顕微鏡：近いベッドで培地の粒を取ってから、机でのぞく
+    const B = L.beds[L.beds.length - 1]; if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null; ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek' && q.kind !== 'sample');
+    ROBOT.q.unshift({ kind: 'sample', tx: B.x + 2.0, dir: 1, pose: 'plant', dur: 1.6 }, { kind: 'peek', cam: 'scope', tx: L.scope - 0.25, dir: 1, pose: 'lean' });
+    if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(2, 0, ROBOT.cur); ROBOT.cur = null; } ROBOT.follow = 0; return true; }
   if (S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'bedpx', bi: B.i, tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：まず株と根のアップ。培地をタップすると顕微鏡
   if (!p) return false;
   if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null;
@@ -554,7 +558,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
     if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
-    if (ROBOT.peek === 'bedpx' && S.eq.scope && BEDV.cv && BEDV.cv.contains(e.target)) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
+    if (false) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
       if (y > 60 && y < 92) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'scope'; ROBOT.fromBed = true; S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } cardsCamTo('scope'); return; } }
     if (ROBOT.peek === 'scope' && ROBOT.fromBed) { e.stopPropagation(); e.preventDefault(); ROBOT.fromBed = false; S.scopeAt = null; ROBOT.peek = 'bedpx'; cardsCamTo('bedpx'); return; } // 顕微鏡→ベッドのアップへ戻る
     if (ROBOT.peek) { e.stopPropagation(); e.preventDefault(); rbPeekEnd(); return; }

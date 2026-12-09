@@ -101,7 +101,7 @@ function bedpxDraw(time) {
   const c = BEDV.cv, G = BEDV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(BEDV.off, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) { const bi = typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? (BEDV.bi || 0) : Math.max(0, Math.min(NB - 1, Math.round((BEDV.wrap.scrollLeft || 0) / Math.max(1, BEDV.cw)))), p = S.plants[bi], P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${Math.round(Math.min(1, p.g) * 100)}%${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? (S.eq.scope ? '　培地をタップで顕微鏡' : '') : NB > 1 ? '　⇆' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${Math.round(Math.min(1, p.g) * 100)}%${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? '' : NB > 1 ? '　⇆' : ''}`; }
 }
 // 1株（大きめ）。by＝株元、葉色は全景と同じ5段（黄ばみは別の段）
 function bedpxPlant(R, p, cx, by, gr, i, bi, t, lit) {

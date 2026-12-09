@@ -45,7 +45,7 @@ function scpxDraw(time) {
   if (SCPX.no2.length < wantNO2 && Math.random() < 0.3) SCPX.no2.push(Object.assign(scpxRand(), { vx: 0, vy: 0 })); while (SCPX.no2.length > wantNO2 + 6) SCPX.no2.shift();
   if (SCPX.no3.length < wantNO3 && Math.random() < 0.5) SCPX.no3.push(Object.assign(scpxRand(), { vx: 0, vy: 0 })); while (SCPX.no3.length > wantNO3 + 4) SCPX.no3.shift();
   const step = (list, foods, act, onEat) => { for (const b of list) {
-    b.ph += dt * (2 + act * 6); b.flash = Math.max(0, b.flash - dt * 3);
+    b.ph += dt * (2 + act * 6); b.flash = Math.max(0, b.flash - dt * 1.4); // 食べた光：0.7秒ほどで消える
     let tx = null, best = 14 * 14; for (const m of foods) { const d = (m.x - b.x) ** 2 + (m.y - b.y) ** 2; if (d < best) { best = d; tx = m; } }
     if (tx && act > 0.05) { const a = Math.atan2(tx.y - b.y, tx.x - b.x); b.ang = a; b.x += Math.cos(a) * dt * (3 + act * 10); b.y += Math.sin(a) * dt * (3 + act * 10);
       if (best < 3 && Math.random() < act * 0.7) { foods.splice(foods.indexOf(tx), 1); b.flash = 1; onEat(b); } }
@@ -68,15 +68,17 @@ function scpxDraw(time) {
   // （硝酸は作物が吸う最後の形。ここでは描かない）
   for (const m of SCPX.nh) R(m.x, m.y, 1, 1, '#f3e6a6');
   for (const m of SCPX.no2) R(m.x, m.y, 1, 1, '#a6e2f3');
+  const glow = (b, rgb) => { if (b.flash <= 0.02) return; const f = Math.sin(Math.min(1, b.flash) * Math.PI / 2) ** 2; // やわらかい丸い光（外ほど薄い）。食べた瞬間がいちばん明るい
+    for (let r = 6; r >= 1; r--) { const a = f * 0.07 * (7 - r) / 3; g.fillStyle = `rgba(${rgb},${a.toFixed(3)})`; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(b.x - w), Math.round(b.y + y), w * 2 + 1, 1); } } };
   const body = (pts, col, edge) => { for (const [x, y] of pts) R(x - 1, y - 1, 3, 3, edge); for (const [x, y] of pts) R(x, y, 2, 2, col); };
   // アンモニアを食べる菌：太く短い棒（長さ5ドットほど）。くねりながら進む
   for (const b of SCPX.a) { const c = Math.cos(b.ang), s2 = Math.sin(b.ang), w = Math.sin(b.ph * 2) * 0.5;
-    if (b.flash > 0.3) R(b.x - 3, b.y - 3, 7, 7, `rgba(255,250,200,${(b.flash * 0.45).toFixed(2)})`);
-    body([[b.x - c * 1.5, b.y - s2 * 1.5], [b.x, b.y + w * 0.5], [b.x + c * 1.5, b.y + s2 * 1.5]], '#e8b84a', '#2a1c0c'); R(b.x + c * 1.5, b.y + s2 * 1.5, 1, 1, '#fff0b8'); }
+    glow(b, '255,236,160');
+    body([[b.x - c * 1.5, b.y - s2 * 1.5], [b.x, b.y + w * 0.5], [b.x + c * 1.5, b.y + s2 * 1.5]], b.flash > 0.05 ? zenMix('#e8b84a', '#fff6d0', b.flash * 0.6) : '#e8b84a', '#2a1c0c'); R(b.x + c * 1.5, b.y + s2 * 1.5, 1, 1, '#fff0b8'); }
   // 亜硝酸を食べる菌：くの字に曲がった細長い体（ねじれて揺れる）
   for (const b of SCPX.b) { const c = Math.cos(b.ang), s2 = Math.sin(b.ang), w = Math.sin(b.ph * 2) > 0 ? 1.6 : -1.6;
-    if (b.flash > 0.3) R(b.x - 3, b.y - 3, 7, 7, `rgba(220,250,255,${(b.flash * 0.45).toFixed(2)})`);
-    body([[b.x - c * 2 - s2 * w, b.y - s2 * 2 + c * w], [b.x, b.y], [b.x + c * 2 - s2 * w, b.y + s2 * 2 + c * w]], '#4fb8d8', '#0c1e26'); R(b.x, b.y, 1, 1, '#c8f2ff'); }
+    glow(b, '160,230,255');
+    body([[b.x - c * 2 - s2 * w, b.y - s2 * 2 + c * w], [b.x, b.y], [b.x + c * 2 - s2 * w, b.y + s2 * 2 + c * w]], b.flash > 0.05 ? zenMix('#4fb8d8', '#e0f8ff', b.flash * 0.6) : '#4fb8d8', '#0c1e26'); R(b.x, b.y, 1, 1, '#c8f2ff'); }
   g.restore();
   // 接眼レンズの縁：周りを暗く落とす
   for (let k = 0; k < 4; k++) { g.strokeStyle = `rgba(0,0,0,${0.55 - k * 0.12})`; g.lineWidth = 1; g.beginPath(); g.arc(SC_CX, SC_CY, SC_R - k - 0.5, 0, 7); g.stroke(); }

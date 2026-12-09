@@ -15,7 +15,7 @@ function zenLayout() {
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
   for (let i = 0; i < NT; i++) L.sumps.push(x + 0.4 + i * Math.max(1.4, (cols * 2.55 - 1.6) / Math.max(1, NT - 1 || 1)));
-  L.mach = L.bedEnd + 0.35; L.len = L.mach + 1.3;
+  L.mach = L.bedEnd + 0.35; L.scope = L.mach + 1.3; L.len = L.mach + 1.95; // 右端に顕微鏡の机
   return L;
 }
 function zenEnsure() {
@@ -184,6 +184,8 @@ function zenDraw(time) {
   const mx = m(L.mach);
   // 3) 機械まわり
   for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
+  if (S.eq.scope) { const sx = m(L.scope); shadow(sx, 20, 0.3); box(sx, F - 18, 22, 3, ZR.wood); for (const lx of [1, 19]) Rc(sx + lx, F - 15, 2, 15, ZR.steel[1]); // 机と顕微鏡（台・柱・腕・筒・ステージ）
+    Rc(sx + 6, F - 20, 10, 2, '#2a2f33'); Rc(sx + 13, F - 31, 3, 11, '#2a2f33'); Rc(sx + 13, F - 31, 1, 11, '#4a5258'); Rc(sx + 8, F - 33, 4, 9, '#d9dee0'); Rc(sx + 8, F - 33, 1, 9, '#f2f5f5'); Rc(sx + 9, F - 35, 2, 2, '#2a2f33'); Rc(sx + 6, F - 24, 9, 1, '#3a4248'); Rc(sx + 12, F - 30, 3, 3, '#3a4248'); }
   const px = mx + 22, py = F - 64; box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]);
   const lights = []; // 光る物は最後に、置き換えない色とにじみで
   const washes = [], diodes = []; // 育成LED：ハウス全体に回る赤紫のにじみ（フィルムの後に）と、赤・青の粒

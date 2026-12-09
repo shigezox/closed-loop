@@ -6336,7 +6336,7 @@ function cardsBuild() {
   { let x0 = null, y0 = null; vis.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     vis.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) cardsCam(dx < 0 ? 1 : -1); }, { passive: true }); }
   root.addEventListener('click', e => {
-    if (e.target.closest('#cd-tb')) { CARDS.tbWeek = !CARDS.tbWeek; try { localStorage.setItem('aq-tb', CARDS.tbWeek ? 'w' : 'd'); } catch (er) {} cardsRender(true); return; }
+
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
@@ -6394,9 +6394,9 @@ function cardsEnable(on) {
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 { const _lp = lensPos; lensPos = function () { if (!CARDS.on) return _lp(); const r = 54, B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.5 : S.scopeAt)), fx = B.x + 30 + u * (B.w - 60); return { x: Math.max(r + 6, Math.min(W - r - 6, fx)), y: B.y - r - 40, r, fx }; }; }
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
-try { CARDS.tbWeek = localStorage.getItem('aq-tb') === 'w'; } catch (e) { CARDS.tbWeek = false; } // 最初は1日（2026-12-09）
+CARDS.tbWeek = false; // 1日（1本＝24時間）だけ。1週間の7本はやめた（2026-12-09）
 function cardsTbHtml() {
-  if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb" title="タップで1週間に"><em>1日</em><i class="now"><u></u></i></div>`;
+  if (!CARDS.tbWeek) return `<div class="tb day" id="cd-tb"><em>1日</em><i class="now"><u></u></i></div>`;
   return `<div class="tb" id="cd-tb" title="タップで1日に"><em>1週</em>${'月火水木金土日'.split('').map(() => '<i><u></u></i>').join('')}</div>`;
 }
 function cardsTbTick() {
@@ -7257,7 +7257,7 @@ function zenLayout() {
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
   for (let i = 0; i < NT; i++) L.sumps.push(x + 0.4 + i * Math.max(1.4, (cols * 2.55 - 1.6) / Math.max(1, NT - 1 || 1)));
-  L.mach = L.bedEnd + 0.35; L.len = L.mach + 1.3;
+  L.mach = L.bedEnd + 0.35; L.scope = L.mach + 1.3; L.len = L.mach + 1.95; // 右端に顕微鏡の机
   return L;
 }
 function zenEnsure() {
@@ -7426,6 +7426,8 @@ function zenDraw(time) {
   const mx = m(L.mach);
   // 3) 機械まわり
   for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
+  if (S.eq.scope) { const sx = m(L.scope); shadow(sx, 20, 0.3); box(sx, F - 18, 22, 3, ZR.wood); for (const lx of [1, 19]) Rc(sx + lx, F - 15, 2, 15, ZR.steel[1]); // 机と顕微鏡（台・柱・腕・筒・ステージ）
+    Rc(sx + 6, F - 20, 10, 2, '#2a2f33'); Rc(sx + 13, F - 31, 3, 11, '#2a2f33'); Rc(sx + 13, F - 31, 1, 11, '#4a5258'); Rc(sx + 8, F - 33, 4, 9, '#d9dee0'); Rc(sx + 8, F - 33, 1, 9, '#f2f5f5'); Rc(sx + 9, F - 35, 2, 2, '#2a2f33'); Rc(sx + 6, F - 24, 9, 1, '#3a4248'); Rc(sx + 12, F - 30, 3, 3, '#3a4248'); }
   const px = mx + 22, py = F - 64; box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]);
   const lights = []; // 光る物は最後に、置き換えない色とにじみで
   const washes = [], diodes = []; // 育成LED：ハウス全体に回る赤紫のにじみ（フィルムの後に）と、赤・青の粒
@@ -7741,7 +7743,7 @@ function bedpxDraw(time) {
   const c = BEDV.cv, G = BEDV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(BEDV.off, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) { const bi = typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? (BEDV.bi || 0) : Math.max(0, Math.min(NB - 1, Math.round((BEDV.wrap.scrollLeft || 0) / Math.max(1, BEDV.cw)))), p = S.plants[bi], P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${Math.round(Math.min(1, p.g) * 100)}%${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? (S.eq.scope ? '　培地をタップで顕微鏡' : '') : NB > 1 ? '　⇆' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${Math.round(Math.min(1, p.g) * 100)}%${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${typeof ROBOT === 'object' && ROBOT.peek === 'bedpx' ? '' : NB > 1 ? '　⇆' : ''}`; }
 }
 // 1株（大きめ）。by＝株元、葉色は全景と同じ5段（黄ばみは別の段）
 function bedpxPlant(R, p, cx, by, gr, i, bi, t, lit) {
@@ -7833,7 +7835,7 @@ function scpxDraw(time) {
   if (SCPX.no2.length < wantNO2 && Math.random() < 0.3) SCPX.no2.push(Object.assign(scpxRand(), { vx: 0, vy: 0 })); while (SCPX.no2.length > wantNO2 + 6) SCPX.no2.shift();
   if (SCPX.no3.length < wantNO3 && Math.random() < 0.5) SCPX.no3.push(Object.assign(scpxRand(), { vx: 0, vy: 0 })); while (SCPX.no3.length > wantNO3 + 4) SCPX.no3.shift();
   const step = (list, foods, act, onEat) => { for (const b of list) {
-    b.ph += dt * (2 + act * 6); b.flash = Math.max(0, b.flash - dt * 3);
+    b.ph += dt * (2 + act * 6); b.flash = Math.max(0, b.flash - dt * 1.4); // 食べた光：0.7秒ほどで消える
     let tx = null, best = 14 * 14; for (const m of foods) { const d = (m.x - b.x) ** 2 + (m.y - b.y) ** 2; if (d < best) { best = d; tx = m; } }
     if (tx && act > 0.05) { const a = Math.atan2(tx.y - b.y, tx.x - b.x); b.ang = a; b.x += Math.cos(a) * dt * (3 + act * 10); b.y += Math.sin(a) * dt * (3 + act * 10);
       if (best < 3 && Math.random() < act * 0.7) { foods.splice(foods.indexOf(tx), 1); b.flash = 1; onEat(b); } }
@@ -7856,15 +7858,17 @@ function scpxDraw(time) {
   // （硝酸は作物が吸う最後の形。ここでは描かない）
   for (const m of SCPX.nh) R(m.x, m.y, 1, 1, '#f3e6a6');
   for (const m of SCPX.no2) R(m.x, m.y, 1, 1, '#a6e2f3');
+  const glow = (b, rgb) => { if (b.flash <= 0.02) return; const f = Math.sin(Math.min(1, b.flash) * Math.PI / 2) ** 2; // やわらかい丸い光（外ほど薄い）。食べた瞬間がいちばん明るい
+    for (let r = 6; r >= 1; r--) { const a = f * 0.07 * (7 - r) / 3; g.fillStyle = `rgba(${rgb},${a.toFixed(3)})`; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(b.x - w), Math.round(b.y + y), w * 2 + 1, 1); } } };
   const body = (pts, col, edge) => { for (const [x, y] of pts) R(x - 1, y - 1, 3, 3, edge); for (const [x, y] of pts) R(x, y, 2, 2, col); };
   // アンモニアを食べる菌：太く短い棒（長さ5ドットほど）。くねりながら進む
   for (const b of SCPX.a) { const c = Math.cos(b.ang), s2 = Math.sin(b.ang), w = Math.sin(b.ph * 2) * 0.5;
-    if (b.flash > 0.3) R(b.x - 3, b.y - 3, 7, 7, `rgba(255,250,200,${(b.flash * 0.45).toFixed(2)})`);
-    body([[b.x - c * 1.5, b.y - s2 * 1.5], [b.x, b.y + w * 0.5], [b.x + c * 1.5, b.y + s2 * 1.5]], '#e8b84a', '#2a1c0c'); R(b.x + c * 1.5, b.y + s2 * 1.5, 1, 1, '#fff0b8'); }
+    glow(b, '255,236,160');
+    body([[b.x - c * 1.5, b.y - s2 * 1.5], [b.x, b.y + w * 0.5], [b.x + c * 1.5, b.y + s2 * 1.5]], b.flash > 0.05 ? zenMix('#e8b84a', '#fff6d0', b.flash * 0.6) : '#e8b84a', '#2a1c0c'); R(b.x + c * 1.5, b.y + s2 * 1.5, 1, 1, '#fff0b8'); }
   // 亜硝酸を食べる菌：くの字に曲がった細長い体（ねじれて揺れる）
   for (const b of SCPX.b) { const c = Math.cos(b.ang), s2 = Math.sin(b.ang), w = Math.sin(b.ph * 2) > 0 ? 1.6 : -1.6;
-    if (b.flash > 0.3) R(b.x - 3, b.y - 3, 7, 7, `rgba(220,250,255,${(b.flash * 0.45).toFixed(2)})`);
-    body([[b.x - c * 2 - s2 * w, b.y - s2 * 2 + c * w], [b.x, b.y], [b.x + c * 2 - s2 * w, b.y + s2 * 2 + c * w]], '#4fb8d8', '#0c1e26'); R(b.x, b.y, 1, 1, '#c8f2ff'); }
+    glow(b, '160,230,255');
+    body([[b.x - c * 2 - s2 * w, b.y - s2 * 2 + c * w], [b.x, b.y], [b.x + c * 2 - s2 * w, b.y + s2 * 2 + c * w]], b.flash > 0.05 ? zenMix('#4fb8d8', '#e0f8ff', b.flash * 0.6) : '#4fb8d8', '#0c1e26'); R(b.x, b.y, 1, 1, '#c8f2ff'); }
   g.restore();
   // 接眼レンズの縁：周りを暗く落とす
   for (let k = 0; k < 4; k++) { g.strokeStyle = `rgba(0,0,0,${0.55 - k * 0.12})`; g.lineWidth = 1; g.beginPath(); g.arc(SC_CX, SC_CY, SC_R - k - 0.5, 0, 7); g.stroke(); }
@@ -8423,6 +8427,10 @@ function rbPeekAt(wx, wy) {
   for (let i = 0; i < L.NT; i++) if (wx >= L.tanks[i] - 0.05 && wx <= L.tanks[i] + 1.25) p = { cam: 'ibc', tx: L.tanks[i] + 1.35, dir: -1, pose: 'lean', ti: i };
   if (wx >= L.sep - 0.1 && wx <= L.sep + 0.7) p = { cam: 'sep', tx: L.sep + 0.8, dir: -1, pose: 'lean' };
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
+  if (S.eq.scope && L.scope != null && wx >= L.scope - 0.1 && wx <= L.scope + 0.65) { // 顕微鏡：近いベッドで培地の粒を取ってから、机でのぞく
+    const B = L.beds[L.beds.length - 1]; if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null; ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek' && q.kind !== 'sample');
+    ROBOT.q.unshift({ kind: 'sample', tx: B.x + 2.0, dir: 1, pose: 'plant', dur: 1.6 }, { kind: 'peek', cam: 'scope', tx: L.scope - 0.25, dir: 1, pose: 'lean' });
+    if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(2, 0, ROBOT.cur); ROBOT.cur = null; } ROBOT.follow = 0; return true; }
   if (S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'bedpx', bi: B.i, tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：まず株と根のアップ。培地をタップすると顕微鏡
   if (!p) return false;
   if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null;
@@ -8435,7 +8443,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
     if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
-    if (ROBOT.peek === 'bedpx' && S.eq.scope && BEDV.cv && BEDV.cv.contains(e.target)) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
+    if (false) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
       if (y > 60 && y < 92) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'scope'; ROBOT.fromBed = true; S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } cardsCamTo('scope'); return; } }
     if (ROBOT.peek === 'scope' && ROBOT.fromBed) { e.stopPropagation(); e.preventDefault(); ROBOT.fromBed = false; S.scopeAt = null; ROBOT.peek = 'bedpx'; cardsCamTo('bedpx'); return; } // 顕微鏡→ベッドのアップへ戻る
     if (ROBOT.peek) { e.stopPropagation(); e.preventDefault(); rbPeekEnd(); return; }
