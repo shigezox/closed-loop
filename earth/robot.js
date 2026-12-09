@@ -121,8 +121,8 @@ function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 4;
   if (ROBOT.x == null) ROBOT.x = home;
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
-  const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : c.tx != null ? c.tx : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 2.4 : 1.2) * fast * dt; // タップで呼ばれたときは早歩き
-  if (Math.abs(d) > 0.02) { ROBOT.x += Math.sign(d) * Math.min(Math.abs(d), v); ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
+  const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : c.tx != null ? c.tx : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
+  if (Math.abs(d) > 0.02) { const mv = Math.min(Math.abs(d), v); ROBOT.x += Math.sign(d) * mv; ROBOT.dist = (ROBOT.dist || 0) + mv; ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
   else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
@@ -143,13 +143,13 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const c0 = ROBOT.cur, peek = !!(c0 && c0.ph === 'work' && c0.pose);
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3);
-  const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 6;
+  const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), RB_DC = 0.9, ph = (ROBOT.dist || 0) / RB_DC * Math.PI * 2; // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
   const idle = !c0 && wa < 0.05 && rc < 0.05 && ln < 0.05;
   if (!ROBOT.look || now > ROBOT.look.until || (!idle && ROBOT.look.mode === 'front')) { const r = Math.random();
     ROBOT.look = { mode: !idle ? 'side' : r < 0.45 ? 'side' : r < 0.75 ? 'head' : 'front', tilt: [-1, 0, 0, 1][Math.floor(Math.random() * 4)], until: now + 2 + Math.random() * 5 }; }
   const look = ROBOT.look;
-  const hipY = F - 33 + cr * 12 - Math.abs(Math.cos(ph)) * 1.2 * wa + Math.sin(t * 1.6) * 0.3 * (1 - wa);
+  const hipY = F - 33 + cr * 12 + wa * (1.7 - 0.6 * Math.cos(ph * 2)) + Math.sin(t * 1.6) * 0.3 * (1 - wa); // 1歩ごとに腰が少し上下
   shadow(x0 - 8, 16, 0.32);
   if (look.mode === 'front' && idle) return rbFront(Rc, x0, hipY, F, t, look);
   if (pl > 0.4) return rbBackBend(Rc, x0, F, t, pl); // 植える・採る：ベッドに向かってかがむ（こちらに背中）
@@ -162,7 +162,11 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const leg = (p, far) => { let kx, ky, ax, ay;
     if (cr > 0.02 || ln > 0.02) { const fx = far ? -1 : 1.5, dx = fx - hb, dy = F - 2 - hipY, D = Math.min(30.8, Math.hypot(dx, dy)), base = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (256 + D * D - 225) / (32 * D))));
       [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = F - 2; }
-    else { const th = 0.4 * Math.sin(p) * wa, kn = (0.1 + 0.55 * Math.max(0, Math.sin(p + 1.3))) * wa + 0.04; [kx, ky] = limb(hb, hipY, th, 16); [ax, ay] = limb(kx, ky, th - kn, 15); }
+    else { // 歩く：足先の位置を先に決め、膝はそれに合わせて曲げる。踏んでいる間は足が床に止まったまま、体だけが前へ進む
+      const u = ((p / (Math.PI * 2)) % 1 + 1) % 1, R6 = 0.6, half = R6 * 0.5 * 40 * RB_DC; let fxw, lf = 0; // 踏んでいる間に足が後ろへ動く量＝その間に体が進む量（ぴったり同じなので滑らない）
+      if (u < R6) fxw = half - (u / R6) * half * 2; else { const s2 = (u - R6) / (1 - R6), e = s2 * s2 * (3 - 2 * s2); fxw = -half + half * 2 * e; lf = Math.sin(Math.PI * s2) * 3.5; }
+      const fx = (far ? -1 : 1.5) * (1 - wa) + fxw * wa, fy = F - 2 - lf * wa, dx = fx - hb, dy = fy - hipY, D = Math.min(30.8, Math.hypot(dx, dy)), base = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (256 + D * D - 225) / (32 * D))));
+      [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = fy; }
     const lift = Math.max(0, ay - F + 2), pa = far ? P[1] : P[3], pb = far ? P[0] : P[2], jc = far ? '#202326' : RBP.j;
     seg(hb, hipY + 1, kx, ky, 3, pb); seg(hb, hipY + 2, hb + (kx - hb) * 0.8, ky - 3, 2, pa); seg(kx, ky, ax, ay - lift, 3, pb); seg(kx, ky + 2, ax, ay - lift - 3, 2, pa);
     dot(kx - 1, ky - 1, 3, 3, jc); dot(ax - 1, ay - lift - 2, 2, 2, jc); dot(ax - 2, ay - lift, 6, 2, far ? P[0] : P[1]); if (!far) dot(ax - 1, ay - lift, 4, 1, P[2]); };
