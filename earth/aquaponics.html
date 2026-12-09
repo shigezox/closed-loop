@@ -7815,7 +7815,8 @@ function rbTick(S) {
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h); rbPowder(S, R, h); rbBsf(S, R, h); rbFeedStock(S, R, h);
-  if (h === 8 && S.vol < S.cap * 0.97) topOff(S); // 足し水は毎朝（聞かない。減った分を戻すだけ）
+  if (h === 8 && S.vol < S.cap * 0.97) { rbHave(S, R, 'dechlor', 1); topOff(S); }
+  { const D = dateOf(S); if (h === 10 && D.d === 1 && [3, 6, 9, 12].includes(D.m) && S.t - R.t0 > 24 * 20) rbAsk(S, 'equip'); } // 季節の変わり目に、足す物があるか聞く // 足し水は毎朝（聞かない。減った分を戻すだけ）
   if (R.asks.length > n0) rbHalt();
 }
 // ベッド：育ち100％で抜いて売る（聞かない）。空いたら何を植えるか聞く（「同じものを」にしたら聞かずに植える）
@@ -7877,7 +7878,7 @@ function rbWc(S, R, h) {
   if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); }
 }
 // 買い物：足りなければ買うか聞く（「次回から足りなくなったら買って」で聞かない）。買ったものはすぐ届く
-const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3' };
+const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
 function rbHave(S, R, inv, amt) {
   if ((S.inv[inv] || 0) >= amt) return true; const it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) return false;
   if ((R.autoBuy || {})[inv]) { if (!buy(S, it.id)) { addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return (S.inv[inv] || 0) >= amt; } }
@@ -8100,6 +8101,7 @@ body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
 body.cards .c-ask button[aria-pressed="true"] { background: #ffc864; color: #1a1608; border-color: #ffc864; }
 body.cards .c-ask .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } body.cards .c-ask .opts button { padding: 7px; font-size: 12px; }
 body.cards .c-ask .opts button.go { background: #ffc864; color: #1a1608; border-color: #ffc864; }
+body.cards .c-ask .eqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-height: 46vh; overflow-y: auto; } body.cards .c-ask .eqs button { text-align: left; padding: 5px 7px; display: grid; grid-template-columns: 1fr auto; gap: 0 4px; } body.cards .c-ask .eqs b { font-size: 12px; } body.cards .c-ask .eqs i { font-style: normal; font-size: 11px; grid-row: 1; grid-column: 2; } body.cards .c-ask .eqs small { grid-column: 1 / -1; font-size: 10px; color: #9aa3a9; line-height: 1.3; } body.cards .c-ask .eqs button[aria-pressed="true"] small { color: inherit; }
 body.cards .c-ask .num { font: 700 14px var(--f-num, ui-monospace, monospace); min-width: 44px; text-align: center; }
 body.cards .c-ask .sps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; } body.cards .c-ask .sps button { padding: 5px 2px; font-size: 12px; } body.cards .c-ask .sps small { display: block; font-size: 10px; font-weight: 400; opacity: .8; }
 body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-size: 11px; color: #9aa3a9; margin: 0 0 5px; }
@@ -8156,7 +8158,7 @@ function rbHtml(S) {
       <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id.startsWith('buy_')) { const inv = a.id.slice(4), it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) { R.asks.shift(); return ''; }
-    const left = inv === 'feed' ? `残り${rbKg(S.inv.feed || 0)}` : inv === 'nh3test' ? `残り${S.inv.nh3test || 0}回` : `残り${Math.round(S.inv[inv] || 0)}g`;
+    const left = inv === 'feed' ? `残り${rbKg(S.inv.feed || 0)}` : inv === 'nh3test' || inv === 'dechlor' ? `残り${S.inv[inv] || 0}回` : `残り${Math.round(S.inv[inv] || 0)}g`;
     return head + `<div class="q">${it.name.replace(/ [0-9.]+k?g$/, '')}が足りません。買いますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／${left}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から足りなくなったら買って</label>
       <div class="opts"><button class="go" data-rb="buyok">買って</button><button data-rb="later">今は買わない</button></div>`; }
@@ -8180,6 +8182,11 @@ function rbHtml(S) {
   if (a.id === 'pumpfix') { if (S.pumpOk) { R.asks.shift(); return ''; } const it = SHOP.find(x => x.id === 'pump');
     return head + `<div class="q">水中ポンプが壊れて止まっています。買い直しますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <div class="opts"><button class="go" data-rb="pumpfixok">買い直して</button><button data-rb="later">今は買わない</button></div>`; }
+  if (a.id === 'equip') { if (!ROBOT.pe || !ROBOT.pe.eq) ROBOT.pe = { eq: [] }; const L = rbEquipList(S), sel = ROBOT.pe.eq, tot = L.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price, 0);
+    if (!L.length) { R.asks.shift(); return ''; }
+    return head + `<div class="q">設備や消耗品を足しますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}／${dateOf(S).m}月</div></div>
+      <div class="eqs">${L.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-rbeq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>
+      <div class="opts"><button class="go" data-rb="equipok"${sel.length ? '' : ' disabled'}>${sel.length ? `買って付けて（¥${tot.toLocaleString()}）` : '選んでください'}</button><button data-rb="later">今はいい</button></div>`; }
   if (a.id === 'nh3') { const nh = S.nh3Test;
     return head + `<div class="q">試験紙で測るとき、アンモニア試薬でも測りますか？${more}<div class="fact">残り${S.inv.nh3test || 0}回（20回 ¥1,980）${nh ? `／前回 ${nh.v}mg/L` : ''}</div></div>
       <div class="opts"><button class="go" data-rb="nh3ok">測って</button><button data-rb="nh3no">測らない</button></div>`; }
@@ -8195,6 +8202,8 @@ function rbHtml(S) {
 const RB_STEPS = { air: [20, 30, 40, 50, 60, 70, 80, 90, 100], wpump: [20, 30, 40, 50, 60, 70, 80, 90, 100], drain: [10, 20, 30, 40, 50, 60, 70, 80, 90], strip: [1, 2, 3, 4, 5, 6, 7, 10, 14], wc: [0, 3, 5, 7, 10, 14, 21, 30, 45, 60], iron: [0, 3, 5, 7, 10, 14, 21, 30], restock: [10, 20, 30, 40, 50, 60, 80, 100], powder: [1, 2, 3, 4, 5, 6, 7, 10, 14, 21] };
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
 function rbStep(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
+// お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
+function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
   if (!CARDS.on || !S) return; rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
   let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
@@ -8207,6 +8216,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbg && E) { E.g = Math.max(1, Math.min(2000, E.g + +b.dataset.rbg)); rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
+  if (b.dataset.rbeq && ROBOT.pe && ROBOT.pe.eq) { const id = b.dataset.rbeq, k = ROBOT.pe.eq.indexOf(id); if (k >= 0) ROBOT.pe.eq.splice(k, 1); else ROBOT.pe.eq.push(id); rbRender(); return; }
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
   if (b.dataset.rbps && ROBOT.pe) { ROBOT.pe.d = rbStepMove(RB_STEPS.powder, ROBOT.pe.d, +b.dataset.rbps); rbRender(); return; }
   if (b.dataset.rbs && ROBOT.de && a && RB_STEPS[a.id]) { ROBOT.de.d = rbStepMove(RB_STEPS[a.id], ROBOT.de.d, +b.dataset.rbs); rbRender(); return; }
@@ -8230,6 +8240,9 @@ document.addEventListener('click', e => {
   if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d }; R.pwT = S.t; return done(); }
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
   if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); return done(); }
+  if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const r = buy(S, id), n = (SHOP_NM[id] || [id])[0]; if (r) ng.push(`${n}（${r}）`); else got.push(n); }
+    if (got.length) { addLog(S, `ロボ：${got.join('・')}を買って付けました。`, 'info'); rbTask('equip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3 }); } if (ng.length) addLog(S, `ロボ：${ng.join('・')}は買えませんでした。`, 'warn');
+    if (typeof renderAll === 'function') renderAll(true); return done(); }
   if (v === 'airok') { S.airPower = ROBOT.de.d / 100; addLog(S, `ロボ：エアポンプを${ROBOT.de.d}%にしました。`, 'info'); return done(); }
   if (v === 'wpumpok') { S.pumpPower = ROBOT.de.d / 100; addLog(S, `ロボ：水中ポンプを${ROBOT.de.d}%にしました。`, 'info'); return done(); }
   if (v === 'pumpfixok') { const r = buy(S, 'pump'); if (r) { toast(r); return; } addLog(S, 'ロボ：水中ポンプを買い直して付け替えました。', 'info'); rbTask('pump', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3.5 }); return done(); }
@@ -8309,9 +8322,10 @@ function rbRulesHtml(S) {
   row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   if (S.bsf) row('bsf', 'ミズアブ', R.autoBsf ? '30gで集める' : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf');
-  row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
+  row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
   if (S.eq.pump) row('wpump', '水中ポンプ', S.pumpOk ? Math.round((S.pumpPower || 1) * 100) + '%' : '故障', S.pumpOk ? '変える' : '', 'wpump');
+  row('equip', '設備・消耗品', '季節の初めに聞く', '今聞いて', 'equip');
   row('top', '足し水', '毎朝8時に減った分', '', '');
   row('wc', '水換え', R.wcD == null ? 'まだ' : R.wcD ? `${R.wcD}日おき 11時` : 'しない', R.wcD != null ? '変える' : '', 'wc');
   return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
@@ -8336,12 +8350,13 @@ document.addEventListener('click', e => {
 const RB_GONE_TILES = new Set(['strip', 'change', 'drain', 'top', 'lime', 'potash', 'iron', 'bsf', 'nh3', 'fetest', 'starter', 'feed1', 'feed3']); // ロボットがやる作業
 { const _dt = drawerTiles; drawerTiles = function (k) { const T = _dt(k); return S && rbOn(S) ? T.filter(t => !RB_GONE_TILES.has(t.id)) : T; }; }
 { const _eq = eqItems; eqItems = function () { const L = _eq(); return S && rbOn(S) ? L.filter(it => !['heater', 'feeder', 'air', 'pump'].includes(it.k)) : L; }; } // 温度と餌はロボットに頼む
-const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
+const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
 { const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
 { const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
   const pl = document.getElementById('cd-plots'); if (pl) pl.closest('section').style.display = m ? 'none' : ''; // 栽培槽：植える・採るはロボット
   const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
   const eqc = document.getElementById('cd-eq'); if (eqc) eqc.closest('section').style.display = m && !eqc.innerHTML.trim() ? 'none' : '';
+  const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
   const tl = document.getElementById('cd-tools'); if (tl) tl.closest('section').style.display = m && !tl.innerHTML.trim() ? 'none' : ''; // 道具が空なら枠ごと隠す
 } catch (e) { console.warn(e); } return r; }; }
 
