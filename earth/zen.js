@@ -252,6 +252,16 @@ function zenDraw(time) {
     box(x + 33, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + 35, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + 35, F - 11, 2, 2, ZR.red[1]); }
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
+  // 苗床：ベッドの下（2台目の脚のあいだ）の低い台に、セルトレイと小さな育成灯。種から育てている芽が伸びていく
+  if (L.beds.length) { const B = L.beds[Math.min(1, L.beds.length - 1)], nx = m(B.x) + 10, nw = 32, ny = F - 12, N = (typeof rbNurs === 'function' ? rbNurs(S) : []);
+    shadow(nx, nw, 0.25); box(nx, ny, nw, 3, ZR.steel); Rc(nx + 1, ny + 3, 1, F - ny - 3, ZR.steel[1]); Rc(nx + nw - 2, ny + 3, 1, F - ny - 3, ZR.steel[1]);
+    Rc(nx + 1, ny - 2, nw - 2, 2, '#1c2024'); Rc(nx + 1, ny - 2, nw - 2, 1, '#2a3036'); // 黒いセルトレイ
+    for (let i = 0; i < nw - 2; i += 2) Rc(nx + 1 + i, ny - 2, 1, 1, ZR.soil[2]);
+    Rc(nx + 2, F - 29, nw - 4, 1, ZR.steel[2]); // 育成灯（ベッドの底に吊る）
+    const on = N.length && S.ledOn !== false && !out; if (on) { lights.push([nx + 3, F - 28, nw - 6, 1, '#ff4fd8', 2]); }
+    N.slice(0, 6).forEach((x, k) => { const tot = rbSowOf(x.sp)[1] * 24, pr = Math.max(0, Math.min(1, 1 - (x.at - S.t) / tot)), sw = Math.floor((nw - 2) / Math.min(6, N.length)), sx = nx + 1 + k * sw;
+      for (let i = 0; i < sw - 1; i += 2) { const h = Math.round(pr * (3 + zenHash(i + k * 13 + 900) * 2)); if (h <= 0) continue;
+        Rc(sx + i, ny - 2 - h, 1, h, ZR.leaf[2]); Rc(sx + i, ny - 2 - h, 1, 1, ZR.leaf[pr > 0.6 ? 4 : 3]); if (pr > 0.5) Rc(sx + i + 1, ny - 1 - h, 1, 1, ZR.leaf[3]); } }); }
   for (const B of bedsSorted) { const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; ZEN.lit = lit ? Math.round((0.14 + 0.26 * n0) * 20) / 20 : 0; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; ZEN.lit = 0; } // LEDの下の株は夜でも色が見える
   // 育成LED：ベッドの上1.2mほどに吊るした細長い灯具。点いているときは下へ淡い光の帯と、夜はにじみ
   for (const B of L.beds) { if (!(S.bedLed && S.bedLed[B.i])) continue;
