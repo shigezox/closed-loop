@@ -8110,16 +8110,12 @@ function rbFront(Rc, x0, hipY, F, t, look) {
 }
 // 質問の札に出す顔（正面）。16×16のドット絵を一度だけ作る
 let RB_FACE = null;
-function rbFace() { // 質問枠の顔：角の丸い四角い頭（ヘルメット形）に、横長の暗いバイザーと小さな目。白い帯や丸い頭は包帯・骸骨に見えるので避ける
+function rbFace() { // 質問枠の顔：全景と同じ、平らな四角い頭に黒い点の目だけ（すっとんきょうな顔）
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  [[4, 8], [3, 10], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [3, 10]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[2]); R(x + w - 1, r + 1, 1, 1, P[1]); });
-  R(3, 11, 10, 1, P[1]); R(4, 12, 8, 1, P[1]); // あご下の影
-  R(4, 2, 3, 1, P[4]); // 頭の照り
-  R(3, 5, 10, 4, '#23292e'); R(4, 9, 8, 1, '#23292e'); R(3, 5, 10, 1, '#363e44'); // バイザー
-  R(5, 6, 2, 2, '#9fd8e6'); R(9, 6, 2, 2, '#9fd8e6'); R(5, 6, 1, 1, '#e6f8fc'); R(9, 6, 1, 1, '#e6f8fc'); // 目（小さく光る）
-  R(1, 5, 1, 4, RBP.j); R(14, 5, 1, 4, RBP.j); // 耳
-  R(6, 13, 4, 3, RBP.j); R(6, 13, 4, 1, RBP.j2); // 首
+  R(3, 1, 10, 11, P[3]); R(3, 1, 10, 1, P[4]); R(3, 1, 1, 11, P[2]); R(12, 1, 1, 11, P[1]); R(3, 11, 10, 1, P[1]); // 頭
+  R(5, 5, 2, 2, '#1c2024'); R(9, 5, 2, 2, '#1c2024'); // 目
+  R(6, 12, 4, 4, RBP.j); R(6, 12, 4, 1, RBP.j2); // 首
   RB_FACE = c.toDataURL(); return RB_FACE;
 }
 
@@ -8276,7 +8272,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="boltok">抜いて</button><button data-rb="boltwait">育ちきるまで待つ</button></div>`; }
   if (a.id === 'cool') { if (!ROBOT.de) ROBOT.de = { d: S.coolSet || 16 };
     return head + `<div class="q">井戸水クーラーは水温何℃を超えたら冷やしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／地下水 約${Math.round(gwT(S))}℃（これより冷たくはならない）／ポンプ150W</div></div>
-      ${rbStepper('rbs', ROBOT.de.d + '℃から')}
+      ${rbStepper('rbs', ROBOT.de.d + '℃を超えたら')}
       <div class="opts"><button class="go" data-rb="coolok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'led') { if (!ROBOT.de) ROBOT.de = { d: S.ledOn ? (S.ledFrom ?? 6) : 6, d2: S.ledOn ? (S.ledTo ?? 20) : 20, on: S.ledOn !== false };
     const D = ROBOT.de, hrs = D.d === D.d2 ? 24 : (D.d2 - D.d + 24) % 24;
@@ -8442,7 +8438,7 @@ function rbRulesHtml(S) {
   row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
   if (S.eq.pump) row('wpump', '水中ポンプ', S.pumpOk ? Math.round((S.pumpPower || 1) * 100) + '%' : '故障', S.pumpOk ? '変える' : '', 'wpump');
-  if (S.eq.wellcool) row('cool', '井戸水クーラー', R.cool == null ? 'まだ' : `水温${S.coolSet}℃から`, R.cool != null ? '変える' : '', 'cool');
+  if (S.eq.wellcool) row('cool', '井戸水クーラー', R.cool == null ? 'まだ' : `水温${S.coolSet}℃を超えたら`, R.cool != null ? '変える' : '', 'cool');
   if (S.eq.fan) row('fan', '冷却ファン', R.fan == null ? 'まだ' : `水温${S.fanSet}℃から`, R.fan != null ? '変える' : '', 'fan');
   if (S.eq.led) row('led', 'ベッドのLED', R.led == null ? 'まだ' : !S.ledOn ? 'つけない' : S.eq.timer ? `${ledWindow(S)[0]}時〜${ledWindow(S)[1]}時` : 'つけっぱなし', R.led != null ? '変える' : '', 'led');
   if (S.eq.circ) row('circ', 'サーキュレーター', S.circOff ? '止めている' : '回している', S.circOff ? '回して' : '止めて', 'circ');
