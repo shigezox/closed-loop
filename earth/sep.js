@@ -21,7 +21,7 @@ CARD_CAMS.splice(2, 0, { id: 'sep', name: '分離層', px: true, r: () => ({ x: 
   const on = sepShown(); c.hidden = !on; const st = $('stage'); st.style.display = on ? 'none' : ''; if (!on) return; // 場所を取らないように消す（visibility だと下に押し出される）
   const emp = document.getElementById('cd-visempty'), vis = document.getElementById('cd-vis');
   emp.hidden = true;
-  const vw = Math.min(innerWidth - 20, 640), maxH = Math.round(Math.min(innerHeight * 0.4, vw * 0.9));
+  const { vw, maxH } = cardsVis();
   let cw = vw, ch = Math.round(vw * SEPV.H / SEPV.W); if (ch > maxH) { ch = maxH; cw = Math.round(maxH * SEPV.W / SEPV.H); }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.marginTop = Math.max(0, Math.round((maxH - ch) / 2)) + 'px';
@@ -109,4 +109,4 @@ function sepDraw(time) {
 }
 (function sepLoop(time) { SEPV.raf = requestAnimationFrame(sepLoop); if (!SEPV.cv || SEPV.cv.hidden || !S) return; sepDraw(time); })(0);
 // 排泥したら（ボタンからでも）分離層の場面へ切り替えて、人の動きを見せる
-{ const _d = drainSludge; drainSludge = function (S2) { const r = _d.apply(this, arguments); if (S2 === S) SEPX.pending = true; if (S2 === S && typeof CARDS === 'object' && CARDS.on && isMain(S) && typeof cardsCamTo === 'function') { cardsCamTo('sep'); try { document.getElementById('cd-vis').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} } return r; }; }
+{ const _d = drainSludge; drainSludge = function (S2) { const r = _d.apply(this, arguments); if (S2 === S) SEPX.pending = true; if (S2 === S && typeof CARDS === 'object' && CARDS.on && isMain(S) && !(typeof rbOn === 'function' && rbOn(S)) && typeof cardsCamTo === 'function') { cardsCamTo('sep'); try { document.getElementById('cd-vis').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} } return r; }; }

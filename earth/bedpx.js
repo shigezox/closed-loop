@@ -18,7 +18,7 @@ function bedpxEnsure() {
   _fit(); if (!CARDS.on) return; bedpxEnsure(); const c = BEDV.cv; if (!c) return;
   const on = bedpxShown(); BEDV.wrap.hidden = !on; BEDV.wrap.style.display = on ? '' : 'none'; if (!on) return; $('stage').style.display = 'none';
   const vis = document.getElementById('cd-vis'); document.getElementById('cd-visempty').hidden = true;
-  const NB = Math.max(1, S.slots || 1), vw = Math.min(innerWidth - 20, 640), maxH = Math.round(Math.min(innerHeight * 0.4, vw * 0.9));
+  const NB = Math.max(1, S.slots || 1), { vw, maxH } = cardsVis();
   let cw = vw, ch = Math.round(vw * BEDV.H / BEDV.W); if (ch > maxH) { ch = maxH; cw = Math.round(maxH * BEDV.W / BEDV.H); }
   BEDV.off.width = BEDV.W * NB; BEDV.off.height = BEDV.H; BEDV.cw = cw;
   const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * NB * dpr); c.height = Math.round(ch * dpr); c.style.width = (cw * NB) + 'px'; c.style.height = ch + 'px';

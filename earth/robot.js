@@ -21,7 +21,28 @@ function rbTick(S) {
     if (R.quietWeigh) addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。`, 'info');
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; }
+  rbBeds(S, R, h); rbDrain(S, R, h);
   if (R.asks.length > n0) rbHalt();
+}
+// ベッド：育ち100％で抜いて売る（聞かない）。空いたら何を植えるか聞く（「同じものを」にしたら聞かずに植える）
+function rbBedX(i) { const L = ZEN.L || zenLayout(), B = L.beds[i]; return B ? B.x + 1.2 : rbHome(L); }
+function rbPlantBeds(S, beds, sp) { const ok = []; for (const i of beds) { if (S.plants[i]) continue; if (plant(S, i, sp)) break; ok.push(i); rbOf(S).lastSp[i] = sp; rbTask('plant', { tx: rbBedX(i), pose: 'crouch', dir: 1, dur: 2.5 }); } return ok; }
+function rbBeds(S, R, h) {
+  R.lastSp = R.lastSp || []; S.plants.forEach((p, i) => { if (p) R.lastSp[i] = p.sp; });
+  if (h === 9 || h === 15) S.plants.forEach((p, i) => { if (!p) return; const P = PLANT[p.sp];
+    const ready = P.type === 'fruit' ? p.ripe > 0 : p.g >= 1;
+    if (ready && !harvest(S, i)) rbTask('harvest', { tx: rbBedX(i), pose: 'lean', dir: 1, dur: 3 }); });
+  const empt = S.plants.map((p, i) => p ? -1 : i).filter(i => i >= 0); if (!empt.length) return;
+  if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
+    for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
+  }
+  if (S.plants.some(p => !p)) rbAsk(S, 'plant');
+}
+// 排泥：最初の2日が過ぎたら何日おきか聞く。決まったら10時に
+function rbDrain(S, R, h) {
+  if (!S.sep) return; if (R.t0 == null) R.t0 = S.t;
+  if (R.drainD == null) { if (S.t - R.t0 >= 48) rbAsk(S, 'drain'); return; }
+  if (h === 10 && S.t - (S.sep.lastDrain || 0) >= R.drainD * 24 - 1) { drainSludge(S); const L = ZEN.L || zenLayout(); rbTask('drain', { tx: L.sep + 0.75, pose: 'crouch', dir: -1, dur: 3.5 }); }
 }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
 function rbFeedHour(S, h) { if (rbOn(S) && S.rb) return !!(S.rb.feedT && S.rb.feedT.includes(h)); return h === 8 || h === 17; }
@@ -29,7 +50,7 @@ function rbFeedHour(S, h) { if (rbOn(S) && S.rb) return !!(S.rb.feedT && S.rb.fe
 function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length = 0; rbTick(S); ROBOT.q.length = 0; if (R.asks.length > n0) S._askStop = true; } // 留守中の巻き戻し：動きは見せず、聞かれたらそこで止める
 
 // ---- 作業の動き（見た目だけ。効き目は時刻ちょうどに出ている） ----
-function rbTask(kind) { if (typeof speed !== 'undefined' && speed > FF3 + 0.01) return; if (ROBOT.q.length < 4) ROBOT.q.push({ kind }); }
+function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > FF3 + 0.01) return; if (ROBOT.q.length < 8) ROBOT.q.push(Object.assign({ kind }, o || {})); }
 function rbHome(L) { return L.sep + 1.1; } // 待つ場所：分離層とベッドの間
 function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' || kind === 'weigh') return L.tanks[0] + 1.25; return rbHome(L); }
 function rbStep(dt) {
@@ -40,7 +61,8 @@ function rbStep(dt) {
   if (Math.abs(d) > 0.02) { ROBOT.x += Math.sign(d) * Math.min(Math.abs(d), v); ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
   else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
-  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.kind === 'feed' ? 4.2 : 2.5)) c.ph = 'back'; }
+  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
+  else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
 }
@@ -54,7 +76,7 @@ const RB_TORSO = [ // 肩(0)から腰(21)まで、各段の [後ろ, 前]（前�
 function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!rbOn(S)) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - (ROBOT.lt || now)); ROBOT.lt = now; rbStep(dt);
   const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
-  const c0 = ROBOT.cur, peek = c0 && c0.kind === 'peek' && c0.ph === 'work';
+  const c0 = ROBOT.cur, peek = !!(c0 && c0.ph === 'work' && c0.pose);
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : 0.6) : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3);
   const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 6;
@@ -201,6 +223,7 @@ body.cards .c-ask .face { width: 30px; height: 30px; image-rendering: pixelated;
 body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
 body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
+body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, 1fr); }
 body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
 body.cards .c-ask button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 4px 2px; font: 700 11px var(--f-num, ui-monospace, monospace); }
 body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
@@ -208,6 +231,7 @@ body.cards .c-ask button[aria-pressed="true"] { background: #ffc864; color: #1a1
 body.cards .c-ask .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } body.cards .c-ask .opts button { padding: 7px; font-size: 12px; }
 body.cards .c-ask .opts button.go { background: #ffc864; color: #1a1608; border-color: #ffc864; }
 body.cards .c-ask .num { font: 700 14px var(--f-num, ui-monospace, monospace); min-width: 44px; text-align: center; }
+body.cards .c-ask .sps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; } body.cards .c-ask .sps button { padding: 5px 2px; font-size: 12px; } body.cards .c-ask .sps small { display: block; font-size: 10px; font-weight: 400; opacity: .8; }
 body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-size: 11px; color: #9aa3a9; margin: 0 0 5px; }
 `; document.head.appendChild(st); }
 function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8, 17]).slice(), g: Math.max(1, Math.round(S.feederG || 10)) }; }
@@ -225,6 +249,18 @@ function rbHtml(S) {
     return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} 各${Math.round(S.feederG)}g</div></div>
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
+  if (a.id === 'plant') { const empt = S.plants.map((p, i) => p ? -1 : i).filter(i => i >= 0); if (!empt.length) { R.asks.shift(); return ''; }
+    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null }; const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
+    const sps = Object.keys(PLANT), cost = sp => PLANT[sp].seed * plantNOf(S, sp);
+    return head + `<div class="q">ベッドが${empt.length}台空いています。何を植えますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
+      <div><div class="row">ベッド ${empt.map(i => `<button data-rbbed="${i}" aria-pressed="${pe.beds.includes(i)}">${i + 1}</button>`).join('')}</div>
+      <div class="sps">${sps.map(sp => `<button data-rbsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S, sp)}株 ¥${cost(sp).toLocaleString()}</small></button>`).join('')}</div>
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から空いたら同じものを植えて</label></div>
+      <div class="opts"><button class="go" data-rb="plantok">植えて${pe.sp && pe.beds.length ? `（¥${(cost(pe.sp) * pe.beds.length).toLocaleString()}）` : ''}</button><button data-rb="later">今は空けておく</button></div>`; }
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 3 }; const P = S.sep || {};
+    return head + `<div class="q">分離層の排泥は何日おきにしますか？${more}<div class="fact">いま底に ヘドロ約${Math.round(P.solids || 0)}g／排泥は10時、水が30Lほど一緒に出ます</div></div>
+      <div class="row dd">${[1, 2, 3, 4, 5, 7, 10, 14].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d}日</button>`).join('')}</div>
+      <div class="opts"><button class="go" data-rb="drainok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   return '';
 }
 function rbRender() {
@@ -237,16 +273,23 @@ document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S) return; const R = rbOf(S), a = R.asks[0], E = ROBOT.edit;
   if (b.dataset.rbt && E) { const h = +b.dataset.rbt, i = E.times.indexOf(h); if (i >= 0) E.times.splice(i, 1); else { E.times.push(h); E.times.sort((x, y) => x - y); } rbRender(); return; }
   if (b.dataset.rbg && E) { E.g = Math.max(1, Math.min(2000, E.g + +b.dataset.rbg)); rbRender(); return; }
+  if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
+  if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
+  if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
-  const done = () => { R.asks.shift(); ROBOT.edit = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
+  const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
   if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に各${E.g}g、ですね。`, 'info'); return done(); }
-  if (v === 'later') { addLog(S, 'ロボ：わかりました。餌は出しません。また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; R.laterAt = S.t; save(); rbRender(); return; }
+  if (v === 'later') { addLog(S, a.id === 'feed' ? 'ロボ：わかりました。餌は出しません。また聞きます。' : a.id === 'plant' ? 'ロボ：わかりました。空けておきます。また聞きます。' : 'ロボ：わかりました。排泥はしません。また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
+  if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
+    const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; const ok = rbPlantBeds(S, beds, pe.sp); ROBOT.pe = null;
+    addLog(S, ok.length ? `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[pe.sp].short}を植えました。` : 'ロボ：お金が足りず、植えられませんでした。', ok.length ? 'info' : 'warn'); return done(); }
+  if (v === 'drainok') { R.drainD = ROBOT.de.d; ROBOT.de = null; addLog(S, `ロボ：排泥は${R.drainD}日おき、10時にします。`, 'info'); return done(); }
   if (v === 'keep') { const q = document.getElementById('rbquiet'); if (q && q.checked) R.quietWeigh = true; return done(); }
   if (v === 'change') { rbEditInit(S); rbRender(); return; }
   if (v === 'cancel') { ROBOT.edit = null; rbRender(); return; }
 });
 // 「今はやらない」を選んだら、半日は聞かない
-{ const _ask = rbAsk; rbAsk = function (S2, id, data) { const R = rbOf(S2); if (id === 'feed' && R.laterAt != null && S2.t - R.laterAt < 12) return; return _ask(S2, id, data); }; }
+{ const _ask = rbAsk; rbAsk = function (S2, id, data) { const R = rbOf(S2), lt = (R.later || {})[id]; if (lt != null && S2.t - lt < 12) return; return _ask(S2, id, data); }; }
 // 本編は全景だけ（左右の送りは無し）。全景を指で動かしたら、しばらくロボットを追わない
 { const _fit = fit; fit = function () {
   _fit(); if (!CARDS.on) return; const vis = document.getElementById('cd-vis'); if (!vis) return; const main = rbOn(S);

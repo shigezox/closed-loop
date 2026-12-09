@@ -36,9 +36,9 @@ CARD_CAMS.unshift({ id: 'zen', name: '全景', px: true, hide: () => !isMain(S),
   const on = zenShown(); ZEN.wrap.hidden = !on; ZEN.wrap.style.display = on ? '' : 'none'; if (!on) return; $('stage').style.display = 'none';
   const L = zenLayout(); ZEN.W = Math.ceil(L.len * ZEN.M); ZEN.off.width = ZEN.W; ZEN.off.height = ZEN.H; ZEN.L = L;
   const vis = document.getElementById('cd-vis'); document.getElementById('cd-visempty').hidden = true;
-  const vw = Math.min(innerWidth - 20, 640), maxH = Math.round(Math.min(innerHeight * 0.4, vw * 0.9));
+  const { vw, maxH } = cardsVis();
   let ch = Math.min(maxH, Math.round(vw * 0.55)), cw = Math.round(ch * ZEN.W / ZEN.H); if (cw < vw) { cw = vw; ch = Math.min(maxH, Math.round(vw * ZEN.H / ZEN.W)); cw = Math.round(ch * ZEN.W / ZEN.H); }
-  const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.margin = cw < vw ? '0 auto' : '0'; const pad = Math.round(ch * 0.09); ZEN.wrap.style.marginTop = pad + 'px'; vis.style.height = (ch + pad * 2) + 'px'; // 上下に少しだけ黒（締まる）
+  const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.margin = cw < vw ? '0 auto' : '0'; const pad = cardsLand() ? Math.max(0, Math.round((maxH - ch) / 2)) : Math.round(ch * 0.09); ZEN.wrap.style.marginTop = pad + 'px'; vis.style.height = (ch + pad * 2) + 'px'; // 上下に少しだけ黒（締まる）
 }; }
 // ---- 描く ----
 // ---- 色（2026-12-08 二版）：32色の縛りを外し、素材ごとに5段の色の階段を持つ。影は青紫へ、光は暖かい側へ色相をずらす ----

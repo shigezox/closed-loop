@@ -28,7 +28,7 @@ function ibcEnsure() {
   _fit(); if (!CARDS.on) return; ibcEnsure(); const c = IBCV.cv; if (!c) return;
   const on = ibcShown(); c.hidden = !on; if (!on) return; $('stage').style.display = 'none';
   const vis = document.getElementById('cd-vis'); document.getElementById('cd-visempty').hidden = true;
-  const vw = Math.min(innerWidth - 20, 640), maxH = Math.round(Math.min(innerHeight * 0.4, vw * 0.9));
+  const { vw, maxH } = cardsVis();
   let cw = vw, ch = Math.round(vw * IBCV.H / IBCV.W); if (ch > maxH) { ch = maxH; cw = Math.round(maxH * IBCV.W / IBCV.H); }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.marginTop = Math.max(0, Math.round((maxH - ch) / 2)) + 'px';

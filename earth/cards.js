@@ -9,8 +9,12 @@ var CARD_CAMS = [
 ];
 function cardsWanted() {
   try { const q = new URLSearchParams(location.search).get('ui'); if (q === 'cards') return true; if (q === 'pc') return false; } catch (e) {}
-  return innerHeight > innerWidth && Math.min(innerWidth, innerHeight) < 700;
+  return Math.min(innerWidth, innerHeight) < 700 && (innerHeight > innerWidth || cardsLand());
 }
+// スマホを横にしたら、ビジュアルだけを画面いっぱいに（2026-12-09）
+function cardsLand() { return innerWidth > innerHeight && innerHeight < 560; }
+function cardsVis() { const land = cardsLand(); document.body.classList.toggle('land', land);
+  if (land) return { vw: innerWidth, maxH: innerHeight }; const vw = Math.min(innerWidth - 20, 640); return { vw, maxH: Math.round(Math.min(innerHeight * 0.4, vw * 0.9)) }; }
 function cardsCss() {
   if (document.getElementById('cardscss')) return; const st = document.createElement('style'); st.id = 'cardscss'; st.textContent = `
 body.cards .dock, body.cards #rotate, body.cards #feedhandle, body.cards #wchip, body.cards header.top, body.cards .moneybox, body.cards #drawer, body.cards .dghost { display: none !important; }
@@ -44,6 +48,8 @@ body.cards .c-date .m { font: 700 16px var(--f-num, ui-monospace, monospace); te
 body.cards .c-speed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 body.cards .c-speed button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; padding: 11px 0; font: 700 14px var(--f-num, ui-monospace, monospace); }
 body.cards .c-speed button[aria-pressed="true"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; }
+body.cards.land #cards > * { display: none !important; } body.cards.land #cards > #cd-vis { display: block !important; position: fixed; inset: 0; z-index: 40; border-radius: 0; margin: 0; border: 0; height: 100vh !important; }
+body.cards.land #cards > #cd-ask:not([hidden]) { display: grid !important; position: fixed; z-index: 60; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(560px, 94vw); max-height: 70vh; overflow: auto; box-shadow: 0 6px 24px #000a; }
 body.cards .c-vis { padding: 0; overflow: hidden; position: relative; background: #000; touch-action: pan-y; }
 body.cards .c-vis #stage { position: relative !important; left: auto !important; top: auto !important; margin: 0 auto; }
 body.cards .c-vis .osd { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font: 700 11px var(--f-num, ui-monospace, monospace); color: #d8dde0; text-shadow: 0 1px 2px #000; pointer-events: none; }
@@ -130,7 +136,7 @@ function cardsEnable(on) {
   const cam = CARD_CAMS[CARDS.cam], vis = document.getElementById('cd-vis'), emp = document.getElementById('cd-visempty');
   const noScope = cam.id === 'scope' && !(S.eq.scope && S.scopeAt != null);
   const R = noScope ? { x: 0, y: 0, w: W, h: H } : cam.r();
-  const vw = Math.min(innerWidth - 20, 640), maxH = Math.round(Math.min(innerHeight * 0.4, vw * 0.9)), asp = R.w / R.h;
+  const { vw, maxH } = cardsVis(), asp = R.w / R.h;
   let cw = vw, ch = Math.round(vw / asp); if (ch > maxH) { ch = maxH; cw = Math.round(maxH * asp); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), sc = cw / R.w;
   vis.style.height = maxH + 'px';
