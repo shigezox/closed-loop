@@ -7797,12 +7797,12 @@ function rbTick(S) {
 }
 // ベッド：育ち100％で抜いて売る（聞かない）。空いたら何を植えるか聞く（「同じものを」にしたら聞かずに植える）
 function rbBedX(i) { const L = ZEN.L || zenLayout(), B = L.beds[i]; return B ? B.x + 1.2 : rbHome(L); }
-function rbPlantBeds(S, beds, sp) { const ok = []; for (const i of beds) { if (S.plants[i]) continue; if (plant(S, i, sp)) break; ok.push(i); rbOf(S).lastSp[i] = sp; rbTask('plant', { tx: rbBedX(i), pose: 'crouch', dir: 1, dur: 2.5 }); } return ok; }
+function rbPlantBeds(S, beds, sp) { const ok = []; for (const i of beds) { if (S.plants[i]) continue; if (plant(S, i, sp)) break; ok.push(i); rbOf(S).lastSp[i] = sp; rbTask('plant', { tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); } return ok; }
 function rbBeds(S, R, h) {
   R.lastSp = R.lastSp || []; S.plants.forEach((p, i) => { if (p) R.lastSp[i] = p.sp; });
   if (h === 9 || h === 15) S.plants.forEach((p, i) => { if (!p) return; const P = PLANT[p.sp];
     const ready = P.type === 'fruit' ? p.ripe > 0 : p.g >= 1;
-    if (ready && !harvest(S, i)) rbTask('harvest', { tx: rbBedX(i), pose: 'lean', dir: 1, dur: 3 }); });
+    if (ready && !harvest(S, i)) rbTask('harvest', { tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); });
   const empt = S.plants.map((p, i) => p ? -1 : i).filter(i => i >= 0); if (!empt.length) return;
   if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
     for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
@@ -7902,7 +7902,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
   const c0 = ROBOT.cur, peek = !!(c0 && c0.ph === 'work' && c0.pose);
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
-  const ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : 0.6) : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3);
+  const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3);
   const d = ROBOT.dir || -1, P = RBP.b, x0 = m(ROBOT.x), ph = ROBOT.walkT * 6;
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
   const idle = !c0 && wa < 0.05 && rc < 0.05 && ln < 0.05;
@@ -7929,7 +7929,9 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const T = r => [hb + Math.sin(ln) * (21 - r), hipY - Math.cos(ln) * (21 - r)];
   const [sfx, sY] = T(0);
   const arm = (p, far) => { const sw = -0.36 * Math.sin(p) * wa, hang = ln * (cr > 0.5 ? 0.7 : 1.1);
-    const ua = sw + rc * (far ? 0.7 : 1.15) + hang + Math.sin(t * 1.3) * 0.03, fa = ua + 0.2 + rc * (far ? 0.6 : 0.5) - cr * 0.5 + Math.sin(t * 3.2) * 0.08 * rc;
+    let ua = sw + rc * (far ? 0.7 : 1.15) + hang + Math.sin(t * 1.3) * 0.03, fa = ua + 0.2 + rc * (far ? 0.6 : 0.5) - cr * 0.5 + Math.sin(t * 3.2) * 0.08 * rc;
+    if (pl > 0.01) { const ph2 = t * 5 + (far ? Math.PI : 0), pk = Math.max(0, Math.sin(ph2)); // 手で植える：肘を曲げ、手先を培地へ交互に差し込む
+      ua += (-0.1 + 0.1 * pk - ua) * pl; fa += (1.95 - 0.4 * pk - fa) * pl; }
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
     dot(ex - 1, ey - 1, 2, 2, far ? '#202326' : RBP.j); dot(hx - 1, hy - 1, 3, 4, far ? '#202326' : RBP.j2); return [hx, hy]; };
