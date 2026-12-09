@@ -8107,7 +8107,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
     return head + `<div class="q">ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
-      <div class="row dd dd5">${[0, 10, 14, 18, 20, 22, 24, 26, 28, 30].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d ? d + '℃' : '切る'}</button>`).join('')}</div>
+      <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id.startsWith('buy_')) { const inv = a.id.slice(4), it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) { R.asks.shift(); return ''; }
     const left = inv === 'feed' ? `残り${rbKg(S.inv.feed || 0)}` : `残り${Math.round(S.inv[inv] || 0)}g`;
@@ -8147,6 +8147,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
   if (b.dataset.rbpd && ROBOT.pe) { ROBOT.pe.d = +b.dataset.rbpd; rbRender(); return; }
+  if (b.dataset.rbh && ROBOT.de) { ROBOT.de.d = Math.max(0, Math.min(32, ROBOT.de.d + +b.dataset.rbh)); if (ROBOT.de.d > 0 && ROBOT.de.d < 5) ROBOT.de.d = +b.dataset.rbh > 0 ? 5 : 0; rbRender(); return; } // 5℃より下は「切」
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
