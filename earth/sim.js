@@ -900,7 +900,7 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
   S.vol = keep;
   const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ
-  P.rot = 0; P.lastDrain = S.t; P.warned = false;
+  P.rot = 0; P.lastDrain = S.t; P.lastDrainOut = out; P.warned = false;
   S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
   addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
   return null;
