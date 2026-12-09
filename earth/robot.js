@@ -371,3 +371,30 @@ for (const id of ['ibc', 'sep', 'bsf']) { const c = CARD_CAMS.find(c => c.id ===
     if (tc.h) { e.preventDefault(); ZEN.wrap.scrollLeft = tc.sl - dx; ROBOT.follow = Date.now() + 5000; } }, { passive: false });
   document.addEventListener('touchend', () => { tc = null; }); }
 { const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) return; return _cc(d); }; }
+// ---- 決まりごと：答えたことの一覧。「変える」でもう一度聞いてもらう、「聞いて」で自動をやめる ----
+function rbRulesHtml(S) {
+  const R = rbOf(S), rows = [];
+  const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
+  row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} 各${Math.round(S.feederG)}g` : 'まだ', '変える', 'feed');
+  row('plant', '空いたベッド', R.replant ? '同じものを植える' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
+  row('drain', '排泥', R.drainD ? `${R.drainD}日おき 10時` : 'まだ', R.drainD ? '変える' : '', 'drain');
+  row('strip', '試験紙', R.stripD ? `${R.stripD}日おき 9時` : 'まだ', R.stripD ? '変える' : '', 'strip');
+  row('buystrip', '試験紙切れ', R.autoStrip ? '買う' : '聞く', R.autoStrip ? '聞いて' : '', 'autoStrip');
+  row('corpse', '死んだ魚', R.autoCorpse ? 'すぐ回収' : '聞く', R.autoCorpse ? '聞いて' : '', 'autoCorpse');
+  return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
+}
+function rbRulesRender() {
+  if (!CARDS.on || !S) return; let el = document.getElementById('cd-rules');
+  if (!el) { el = document.createElement('section'); el.className = 'card c-rules'; el.id = 'cd-rules'; const a = document.getElementById('cd-ask') || document.getElementById('cd-vis'); if (!a) return; a.after(el);
+    const st = document.createElement('style'); st.textContent = `body.cards .c-rules { padding: 6px 10px; } body.cards .c-rules summary { font-size: 12px; color: #9aa3a9; cursor: pointer; }
+body.cards .c-rules .rr { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 6px; align-items: center; font-size: 12px; padding: 3px 0; border-top: 1px solid #262c30; } body.cards .c-rules .k { color: #9aa3a9; }
+body.cards .c-rules button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 3px 8px; font-size: 11px; }`; document.head.appendChild(st); }
+  const html = rbOn(S) ? rbRulesHtml(S) : ''; if (html !== el._k) { el._k = html; el.innerHTML = html; el.hidden = !html; const d = el.querySelector('details'); if (d) d.addEventListener('toggle', () => { ROBOT.rulesOpen = d.open; }); }
+}
+setInterval(() => { try { rbRulesRender(); } catch (e) { console.warn(e); } }, 500);
+document.addEventListener('click', e => {
+  const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
+  if (['replant', 'autoStrip', 'autoCorpse'].includes(k)) { R[k] = false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
+  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainD || 3 } : k === 'strip' ? { d: R.stripD || 3 } : null; rbHalt(); }
+  save(); rbRulesRender(); rbRender();
+});
