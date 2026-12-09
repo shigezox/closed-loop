@@ -329,7 +329,14 @@ for (const id of ['ibc', 'sep', 'bsf']) { const c = CARD_CAMS.find(c => c.id ===
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;
-  document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; });
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; });
   document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 3) { ZEN.wrap.scrollLeft = dr.sl - dx; ROBOT.follow = Date.now() + 5000; } });
-  const up = () => { dr = null; }; document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
+  const up = () => { dr = null; }; document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  // 指：横に動いたら自分で送る（縦は画面のスクロールに任せる。横向きの全画面では縦も止める）
+  let tc = null;
+  document.addEventListener('touchstart', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek || e.touches.length !== 1) { tc = null; return; } const t = e.touches[0]; tc = { x: t.clientX, y: t.clientY, sl: ZEN.wrap.scrollLeft, h: null }; ROBOT.follow = Date.now() + 5000; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!tc) return; const t = e.touches[0], dx = t.clientX - tc.x, dy = t.clientY - tc.y;
+    if (tc.h == null && Math.abs(dx) + Math.abs(dy) > 6) tc.h = Math.abs(dx) > Math.abs(dy) || document.body.classList.contains('land');
+    if (tc.h) { e.preventDefault(); ZEN.wrap.scrollLeft = tc.sl - dx; ROBOT.follow = Date.now() + 5000; } }, { passive: false });
+  document.addEventListener('touchend', () => { tc = null; }); }
 { const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) return; return _cc(d); }; }
