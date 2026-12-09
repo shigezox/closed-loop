@@ -35,11 +35,11 @@ function doorCss() {
 }
 const DY = n => '¥' + Math.round(n).toLocaleString();
 function doorHtml() {
-  const ready = true, sel = DOOR.sel, cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
+  const ready = true, sel = Object.assign({}, DOOR.sel, DOOR_BIG), cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>設備を選ぶ</h1><p class="lead">庭の1トンタンクで魚を飼い、その水で野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。ここから12年を数える。</p></div>
+    <div><h1>設備を選ぶ</h1><p class="lead">1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。ここから12年を数える。</p></div>
     <h2>栽培の方式</h2>
     <div class="opts">
       ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}
@@ -54,14 +54,14 @@ function doorHtml() {
     </div>
     <h2>魚</h2>
     <div class="opts two">
-      ${opt('fish', 'tilapia', 'ティラピア 30匹', '暖かい水が好き。冬は加温。1匹¥300')}
-      ${opt('fish', 'trout', 'ニジマス 30匹', '冷たい水が好き。夏は井戸水で冷やさないと死ぬ。約30gの稚魚・1匹¥250')}
-      ${opt('fish', 'catfish', 'ナマズ 30匹', '丈夫で酸欠に強い。1匹¥200')}
+      ${opt('fish', 'tilapia', 'ティラピア 80匹', '暖かい水が好き。冬は加温。1匹¥300')}
+      ${opt('fish', 'trout', 'ニジマス 80匹', '冷たい水が好き。夏は井戸水で冷やさないと死ぬ。約30gの稚魚・1匹¥250')}
+      ${opt('fish', 'catfish', 'ナマズ 80匹', '丈夫で酸欠に強い。1匹¥200')}
     </div>
     <h2>置き場所</h2>
     <div class="opts two">
       ${opt('house', 'false', '軒下（露地）', '安い。冬は外気そのまま。ティラピアは冬を越せない')}
-      ${opt('house', 'true', 'パイプハウス 3坪', '＋' + DY(MAIN_KIT.house) + '。昼は日差しで暖まる。冬の加温がずっと楽')}
+      ${opt('house', 'true', 'パイプハウス 10坪', '＋' + DY(MAIN_KIT.house) + '。昼は日差しで暖まる。冬の加温がずっと楽')}
     </div>
     ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
@@ -81,8 +81,7 @@ function doorOpen() {
       if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; DOOR.sel[k] = v === 'true' ? true : v === 'false' ? false : v; el.innerHTML = doorHtml(); return; }
       if (b.dataset.d === 'skip') { DOOR.skip = true; el.innerHTML = doorHtml(); return; }
       if (b.dataset.d === 'close') return doorClose();
-      if (b.dataset.d === 'go') { const MX = /[?&]max\b/.test(location.search); if (MX) S.money += 600000; // 試験用：URLに ?max を付けると最大形（IBC2台・ベッド6台・80匹）で始まる
-        const r = startMain(S, MX ? Object.assign({}, DOOR.sel, { tanks: 2, beds: 6, n: 80 }) : DOOR.sel); if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('zen'); renderAll(true); toast('本編が始まった。'); if (typeof showTip === 'function') showTip('bigtank'); }
+      if (b.dataset.d === 'go') { const r = startMain(S, Object.assign({}, DOOR.sel, DOOR_BIG)); /* 増設はしない。はじめから IBC2台・ベッド6台・80匹（10坪ハウス一杯の形） */ if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('zen'); renderAll(true); toast('本編が始まった。'); if (typeof showTip === 'function') showTip('bigtank'); }
     }); }
   el.innerHTML = doorHtml(); el.hidden = false; el.scrollTop = 0; DOOR.open = true;
 }
@@ -98,5 +97,7 @@ setInterval(() => {
 }, 800);
 
 // 顕微鏡は初めの設備に入れる（お店には出さない）
+MAIN_KIT.house = 500000; // ベッド6台が入る10坪ハウス
+const DOOR_BIG = { tanks: 2, beds: 6, n: 80 };
 { const _mk = mainKitCost; mainKitCost = function (S, o) { return _mk(S, o) + 9800; }; }
 { const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
