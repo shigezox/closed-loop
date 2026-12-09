@@ -8406,7 +8406,8 @@ document.addEventListener('click', e => {
   _fit(); if (!CARDS.on) return; const vis = document.getElementById('cd-vis'); if (!vis) return; const main = rbOn(S);
   vis.querySelectorAll('.nav').forEach(b => b.hidden = main); const dots = vis.querySelector('.dots'); if (dots) dots.style.display = main ? 'none' : '';
   if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative';
-  if (ZEN.wrap && !ZEN.wrap._rb) { ZEN.wrap._rb = 1; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; ['touchstart', 'wheel', 'mousedown'].forEach(ev => ZEN.wrap.addEventListener(ev, () => { ROBOT.follow = Date.now() + 5000; }, { passive: true })); }
+  if (ZEN.wrap && !ZEN.wrap._rb) { ZEN.wrap._rb = 1; ZEN.wrap.style.touchAction = ZEN.cv.style.touchAction = vis.style.touchAction = 'pan-x pan-y'; ZEN.wrap.style.overscrollBehaviorX = 'contain'; // 指の横送りはブラウザに任せる（iPhone で自前の送りが効かなかった）
+    ZEN.wrap.addEventListener('scroll', () => { if (Date.now() - (ROBOT.touchT || 0) < 4000) ROBOT.follow = Date.now() + 5000; }, { passive: true }); ZEN.wrap.addEventListener('touchstart', () => { ROBOT.touchT = Date.now(); }, { passive: true }); ['touchstart', 'wheel', 'mousedown'].forEach(ev => ZEN.wrap.addEventListener(ev, () => { ROBOT.follow = Date.now() + 5000; }, { passive: true })); }
 }; }
 for (const id of ['ibc', 'bedpx', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) || (h0 ? h0() : false); } }
 // 聞かれている間は実時間のまま（答えるまで進まない）
@@ -8441,16 +8442,10 @@ for (const id of ['ibc', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c =>
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += '　（タップで全景へ）'; }; }
 // 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
 { let dr = null;
-  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; });
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; });
   document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 3) { ZEN.wrap.scrollLeft = dr.sl - dx; ROBOT.follow = Date.now() + 5000; } });
   const up = () => { dr = null; }; document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
-  // 指：横に動いたら自分で送る（縦は画面のスクロールに任せる。横向きの全画面では縦も止める）
-  let tc = null;
-  document.addEventListener('touchstart', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek || e.touches.length !== 1) { tc = null; return; } const t = e.touches[0]; tc = { x: t.clientX, y: t.clientY, sl: ZEN.wrap.scrollLeft, h: null }; ROBOT.follow = Date.now() + 5000; }, { passive: true });
-  document.addEventListener('touchmove', e => { if (!tc) return; const t = e.touches[0], dx = t.clientX - tc.x, dy = t.clientY - tc.y;
-    if (tc.h == null && Math.abs(dx) + Math.abs(dy) > 6) tc.h = Math.abs(dx) > Math.abs(dy) || document.body.classList.contains('land');
-    if (tc.h) { e.preventDefault(); ZEN.wrap.scrollLeft = tc.sl - dx; ROBOT.follow = Date.now() + 5000; } }, { passive: false });
-  document.addEventListener('touchend', () => { tc = null; }); }
+}
 { const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) return; return _cc(d); }; }
 // ---- 決まりごと：答えたことの一覧。「変える」でもう一度聞いてもらう、「聞いて」で自動をやめる ----
 function rbRulesHtml(S) {
