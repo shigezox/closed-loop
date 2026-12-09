@@ -1970,6 +1970,9 @@ const TIPS = [
   { id: 'cooling', cat: '光と温度', t: '冷却ファンとチラー',
     b: '冷却ファンは水面に風を当てて、気化熱で2〜4℃ほど下げます。安いですが蒸発が増えます。それ以上冷やしたいときは、冷蔵庫の仕組みで冷やす「チラー」（水槽用クーラー）を使いますが、高価で電気も食います。',
     game: '冷却ファンは設定温度を超えると回ります。チラーは段階②以降の予定。' },
+  { id: 'wellcool', cat: '光と温度', t: '井戸水クーラー（地下水で冷やす）',
+    b: '地下の水は1年じゅうほぼ同じ温度です（その土地の年平均気温より1〜2℃高いくらい）。寒い土地なら約11℃、暖かい土地なら約17℃、亜熱帯なら約25℃。打ち抜き井戸からくみ上げた水を、熱交換コイル（細い管を巻いたもの）に通して水槽の水の熱だけを移すので、井戸水と水槽の水は混ざりません。冷蔵庫の仕組みのチラーより電気がずっと少なくて済みますが、地下水より冷たくはできません。',
+    game: '設定した水温を超えると、くみ上げポンプ（150W）が回って冷やします。地下水の温度は土地で決まります。ニジマスのように冷たい水が好きな魚を夏に生かすのに使います。' },
   // ---- 虫と病気 ----
   { id: 'aphid', cat: '虫と病気', t: 'アブラムシ',
     b: '葉や茎の汁を吸う小さな虫。メスだけで子を産んで爆発的に増えます。春と秋に多い。ウイルス病を運ぶこともあります。',
@@ -8177,7 +8180,7 @@ body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10p
 body.cards .c-ask[hidden] { display: none; }
 body.cards .c-ask .face { width: 32px; height: 32px; image-rendering: pixelated; image-rendering: crisp-edges; grid-row: 1 / span 9; align-self: start; }
 body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
-body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; }
+body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; } body.cards .card .rbtip { display: inline; margin: 0 0 0 6px; padding: 0; min-height: 0; height: auto; width: auto; border: 0 !important; box-shadow: none !important; background: none !important; font-weight: normal; line-height: inherit; color: #8fc9d8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
 body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } body.cards .c-ask .row.dd button { padding: 4px 0; font-size: 12px; white-space: nowrap; }
 body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
@@ -8194,7 +8197,7 @@ body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-
 function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8, 17]).slice(), g: Math.max(1, Math.round(S.feederG || 10)) }; }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
-  const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">時</button></div>
     <div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div></div>`; };
@@ -8492,6 +8495,12 @@ function rbSayText(msg) {
   t = t.replace(/！$/, '。');
   return t || String(msg);
 }
+// 質問・ひと言から豆知識へ：言葉をタップすると、その項目を開く
+const RB_TIP = { feed: 'feedbudget', weigh: 'feeding', plant: 'feedratio', strip: 'cycle', corpse: 'corpse', restock: 'stocking', wc: 'waterchange', heat: 'heater', powder: 'kh', iron: 'ironways', bsf: 'bsf', fan: 'cooling', bolt: 'bolting', cool: 'wellcool', led: 'led', air: 'aeration', wpump: 'pump', pumpfix: 'pump', nh3: 'nh3', starter: 'bacteria', drain: 'solids' };
+const RB_SAY_TIP = [[/とう立ち/, 'bolting'], [/白点/, 'ich'], [/鼻上げ|水面で口/, 'gasp'], [/白く濁/, 'cloudy'], [/緑色|アオコ/, 'greenwater'], [/亜硝酸/, 'no2'], [/アンモニア/, 'nh3'], [/pH/, 'ph'], [/KH/, 'kh'], [/酸素/, 'do'], [/アブラムシ/, 'aphid'], [/黄色/, 'regreen'], [/チップバーン|葉先/, 'bolting'], [/水温/, 'temp'], [/死/, 'corpse'], [/分離層|ヘドロ/, 'solids'], [/鉄/, 'iron']];
+function rbTipBtn(id) { const t = typeof TIPS !== 'undefined' && TIPS.find(x => x.id === id); return t ? `<button class="rbtip" data-a="tip" data-id="${id}">${t.t.replace(/（.*$/, '')}とは？</button>` : ''; }
+function rbTipLink(askId) { return RB_TIP[askId] ? rbTipBtn(RB_TIP[askId]) : ''; }
+function rbSayTip(t) { const h = RB_SAY_TIP.find(([r]) => r.test(t)); return h ? rbTipBtn(h[1]) : ''; }
 { const _hs = holdShow; holdShow = function (msg) { // 絵の上ではなく、絵の下（質問と同じ所）にロボの顔つきで出す
   if (!(S && rbOn(S) && CARDS.on)) return _hs(msg);
   const hd = document.getElementById('cd-hold'); if (hd) hd.hidden = true;
@@ -8499,7 +8508,7 @@ function rbSayText(msg) {
   if (!document.getElementById('rbsay-css')) { const st = document.createElement('style'); st.id = 'rbsay-css';
     st.textContent = 'body.cards .c-say { display: flex; gap: 10px; align-items: center; padding: 8px 12px; cursor: pointer; } body.cards .c-say[hidden] { display: none; } body.cards .c-say .face { width: 32px; height: 32px; image-rendering: pixelated; flex: none; } body.cards .c-say span { font-size: 13px; line-height: 1.45; color: #dfe5e8; }';
     document.head.appendChild(st); }
-  el.innerHTML = `<img class="face" src="${rbFace()}" alt="ロボ"><span>${rbSayText(msg)}</span>`; el.hidden = false;
+  const st2 = rbSayText(msg); el.innerHTML = `<img class="face" src="${rbFace()}" alt="ロボ"><span>${st2}${rbSayTip(st2)}</span>`; el.hidden = false;
   clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 10000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }; }
