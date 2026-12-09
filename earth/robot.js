@@ -38,7 +38,7 @@ function rbStep(dt) {
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? home : rbTargetX(c.kind)) : home, d = tx - ROBOT.x, v = 1.2 * fast * dt;
   if (Math.abs(d) > 0.02) { ROBOT.x += Math.sign(d) * Math.min(Math.abs(d), v); ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
-  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = -1; if (speed <= FF2 + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
+  else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = -1; if (speed <= FF + 1e-6 && c.kind === 'feed') ROBOT.cut = { kind: 'feed', t0: performance.now() / 1000 }; }
   else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.kind === 'feed' ? 4.2 : 2.5)) c.ph = 'back'; }
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
