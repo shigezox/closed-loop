@@ -257,7 +257,7 @@ body.cards .c-ask .face { width: 30px; height: 30px; image-rendering: pixelated;
 body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
 body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
-body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, 1fr); }
+body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } body.cards .c-ask .row.dd button { padding: 4px 0; font-size: 12px; white-space: nowrap; }
 body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
 body.cards .c-ask button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 4px 2px; font: 700 11px var(--f-num, ui-monospace, monospace); }
 body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
@@ -317,7 +317,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
     return head + `<div class="q">ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
-      <div class="row dd">${[0, 10, 14, 18, 20, 22, 24, 26, 28, 30].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d ? d + '℃' : '切る'}</button>`).join('')}</div>
+      <div class="row dd dd5">${[0, 10, 14, 18, 20, 22, 24, 26, 28, 30].map(d => `<button data-rbd="${d}" aria-pressed="${ROBOT.de.d === d}">${d ? d + '℃' : '切る'}</button>`).join('')}</div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 3 }; const P = S.sep || {};
     return head + `<div class="q">分離層の排泥は何日おきにしますか？${more}<div class="fact">いま底に ヘドロ約${Math.round(P.solids || 0)}g／排泥は10時、水が30Lほど一緒に出ます</div></div>
