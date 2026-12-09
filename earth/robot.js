@@ -38,6 +38,17 @@ function rbPullBolted(S, beds) { let yen = 0, sold = 0, tossed = 0; const m0 = S
     if (harvest(S, i)) { uproot(S, i); tossed++; } else { if (S.plants[i]) uproot(S, i); sold++; }
     rbTask('harvest', { tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); }
   yen = S.money - m0; addLog(S, `ロボ：とう立ちした株を${beds.length}株抜きました。${sold ? `売ったのは${sold}株・¥${yen}。` : ''}${tossed ? `小さすぎて売れない${tossed}株は捨てました。` : ''}`, 'info'); }
+// 種から：苗床のトレイにまいて、育ったら空いたベッドへ植え替える（1株あたりの種代と、植えられるまでの日数）
+const RB_SOW = { lettuce: [2, 21], tomato: [30, 40], basil: [2, 28], chard: [3, 25], cress: [2, 20] };
+function rbSowOf(sp) { return RB_SOW[sp] || [Math.round(PLANT[sp].seed / 30), 25]; }
+function rbNurs(S) { return S.nurs || (S.nurs = []); }
+function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
+function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(sp)[1];
+  for (const i of beds) { if (rbNurs(S).some(x => x.bed === i)) continue; if (S.money < c) break; S.money -= c; ledger(S, 'seed', -c);
+    rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
+  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('plant', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
+  return ok; }
+function rbEmpty(S) { return S.plants.map((p, i) => !p && !rbNurs(S).some(x => x.bed === i) ? i : -1).filter(i => i >= 0); }
 function rbBeds(S, R, h) {
   R.lastSp = R.lastSp || []; S.plants.forEach((p, i) => { if (p) R.lastSp[i] = p.sp; });
   if (h === 9 || h === 15) S.plants.forEach((p, i) => { if (!p) return; const P = PLANT[p.sp];
@@ -45,11 +56,18 @@ function rbBeds(S, R, h) {
     if (ready && !harvest(S, i)) rbTask('harvest', { tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); });
   if (h === 9 || h === 15) { const bl = rbBolted(S).filter(i => !S.plants[i].rbBoltSeen); // とう立ち：決まりがあれば抜く、無ければ聞く
     if (bl.length) { if (R.autoBolt) rbPullBolted(S, bl); else rbAsk(S, 'bolt'); } }
-  const empt = S.plants.map((p, i) => p ? -1 : i).filter(i => i >= 0); if (!empt.length) return;
-  if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
+  if (h === 9) { const N = rbNurs(S), moved = {}; // 苗床で育った苗を、空いたベッドへ
+    for (const x of N.slice()) { if (x.at > S.t || S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
+    for (const sp in moved) addLog(S, `ロボ：苗床で育った${PLANT[sp].short}を、ベッド${moved[sp].map(i => i + 1).join('・')}に植えました。`, 'info');
+    if (R.replant && R.how === 'seed') { // 決まり「同じものを・種から」：レタスは収穫の少し前にまいておく（ベッドを空けない）
+      const ahead = S.plants.map((p, i) => p && PLANT[p.sp].type === 'head' && !N.some(x => x.bed === i) && (1 - p.g) * PLANT[p.sp].days <= rbSowOf(p.sp)[1] ? i : -1).filter(i => i >= 0), by = {};
+      ahead.forEach(i => { const sp = S.plants[i].sp; (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); } }
+  const empt = rbEmpty(S); if (!empt.length) return;
+  if (R.replant && R.how === 'seed') { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); }
+  else if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
     for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
   }
-  if (S.plants.some(p => !p)) rbAsk(S, 'plant');
+  if (rbEmpty(S).length) rbAsk(S, 'plant');
 }
 // 排泥：最初の2日が過ぎたら、ヘドロが何%たまったら抜くか聞く。決まったら計器がその%を超えたとき抜く（8〜18時）
 function rbSludgeP(S) { return S.sep ? Math.round(S.sep.solids / SEP_CAP_G * 100) : 0; }
@@ -341,14 +359,15 @@ function rbHtml(S) {
     return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} 各${Math.round(S.feederG)}g</div></div>
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
-  if (a.id === 'plant') { const empt = S.plants.map((p, i) => p ? -1 : i).filter(i => i >= 0); if (!empt.length) { R.asks.shift(); return ''; }
-    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null }; const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
-    const sps = Object.keys(PLANT), cost = sp => PLANT[sp].seed * plantNOf(S, sp);
-    return head + `<div class="q">ベッドが${empt.length}台空いています。何を植えますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
+  if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
+    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: R.how || 'seed' }; const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
+    const sps = Object.keys(PLANT), seed = pe.how === 'seed', cost = sp => seed ? rbSowCost(S, sp) : PLANT[sp].seed * plantNOf(S, sp);
+    return head + `<div class="q">ベッドが${empt.length}台空いています。何を植えますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}／${seed ? '種：苗床にまいて、育ったら植える（その間ベッドは空く）' : '苗：買ってすぐ植える'}</div></div>
       <div><div class="row">ベッド ${empt.map(i => `<button data-rbbed="${i}" aria-pressed="${pe.beds.includes(i)}">${i + 1}</button>`).join('')}</div>
-      <div class="sps">${sps.map(sp => `<button data-rbsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S, sp)}株 ¥${cost(sp).toLocaleString()}</small></button>`).join('')}</div>
+      <div class="row"><button data-rbhow="seed" aria-pressed="${seed}">種から</button><button data-rbhow="buy" aria-pressed="${!seed}">苗を買う</button></div>
+      <div class="sps">${sps.map(sp => `<button data-rbsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S, sp)}株 ¥${cost(sp).toLocaleString()}${seed ? `・${rbSowOf(sp)[1]}日` : ''}</small></button>`).join('')}</div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から空いたら同じものを植えて</label></div>
-      <div class="opts"><button class="go" data-rb="plantok">植えて${pe.sp && pe.beds.length ? `（¥${(cost(pe.sp) * pe.beds.length).toLocaleString()}）` : ''}</button><button data-rb="later">今は空けておく</button></div>`; }
+      <div class="opts"><button class="go" data-rb="plantok">${seed ? 'まいて' : '植えて'}${pe.sp && pe.beds.length ? `（¥${(cost(pe.sp) * pe.beds.length).toLocaleString()}）` : ''}</button><button data-rb="later">今は空けておく</button></div>`; }
   if (a.id === 'strip') { if (!ROBOT.de) ROBOT.de = { d: 3 };
     return head + `<div class="q">試験紙は何日おきに測りますか？${more}<div class="fact">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り${S.inv.strip || 0}枚／測るのは9時</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '日おき')}
@@ -453,6 +472,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S) return; const R = rbOf(S), a = R.asks[0], E = ROBOT.edit;
   if (b.dataset.rbt && E) { const h = +b.dataset.rbt, i = E.times.indexOf(h); if (i >= 0) E.times.splice(i, 1); else { E.times.push(h); E.times.sort((x, y) => x - y); } rbRender(); return; }
   if (b.dataset.rbg && E) { E.g = Math.max(1, Math.min(2000, E.g + +b.dataset.rbg)); rbRender(); return; }
+  if (b.dataset.rbhow && ROBOT.pe) { ROBOT.pe.how = b.dataset.rbhow; rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
   if (b.dataset.rbeq && ROBOT.pe && ROBOT.pe.eq) { const id = b.dataset.rbeq, k = ROBOT.pe.eq.indexOf(id); if (k >= 0) ROBOT.pe.eq.splice(k, 1); else ROBOT.pe.eq.push(id); rbRender(); return; }
@@ -467,7 +487,9 @@ document.addEventListener('click', e => {
   if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に各${E.g}g、ですね。`, 'info'); return done(); }
   if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。', restock: '買いません。', bsf: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
   if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
-    const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; const ok = rbPlantBeds(S, beds, pe.sp); ROBOT.pe = null;
+    const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; R.how = pe.how;
+    if (pe.how === 'seed') { const ok = rbSow(S, beds, pe.sp); ROBOT.pe = null; if (!ok.length) addLog(S, 'ロボ：お金が足りず、まけませんでした。', 'warn'); return done(); }
+    const ok = rbPlantBeds(S, beds, pe.sp); ROBOT.pe = null;
     addLog(S, ok.length ? `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[pe.sp].short}を植えました。` : 'ロボ：お金が足りず、植えられませんでした。', ok.length ? 'info' : 'warn'); return done(); }
   if (v === 'stripok') { R.stripD = ROBOT.de.d; ROBOT.de = null; addLog(S, `ロボ：試験紙は${R.stripD}日おき、9時に測ります。`, 'info'); return done(); }
   if (v === 'buystripok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoStrip = true; const r = buy(S, 'strip'); if (r) { toast(r); return; } addLog(S, 'ロボ：試験紙を買いました（25枚 ¥2,200）。', 'info'); return done(); }
@@ -558,7 +580,9 @@ function rbRulesHtml(S) {
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
   row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} 各${Math.round(S.feederG)}g` : 'まだ', '変える', 'feed');
   if (S.eq.heater) row('heat', 'ヒーター', R.heat == null ? 'まだ' : R.heat ? R.heat + '℃' : '切', R.heat != null ? '変える' : '', 'heat');
-  row('plant', '空いたベッド', R.replant ? '同じものを植える' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
+  row('plant', '空いたベッド', R.replant ? `同じものを${R.how === 'seed' ? '種から' : '苗で'}` : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
+  if (rbNurs(S).length) { const g = {}; rbNurs(S).forEach(x => { const st = x.at <= S.t ? 'ベッドが空いたら植える' : 'あと' + Math.ceil((x.at - S.t) / 24) + '日', k = x.sp + '|' + st; (g[k] = g[k] || { sp: x.sp, st, n: 0, b: [] }).n += x.n; g[k].b.push(x.bed + 1); });
+    row('nurs', '苗床', Object.values(g).map(o => `${PLANT[o.sp].short}${o.n}株（ベッド${o.b.join('・')}用）${o.st}`).join('<br>'), '', ''); }
   row('drain', '排泥', R.drainP ? `ヘドロ${R.drainP}%で` : 'まだ', R.drainP ? '変える' : '', 'drain');
   row('strip', '試験紙', R.stripD ? `${R.stripD}日おき 9時` : 'まだ', R.stripD ? '変える' : '', 'strip');
   row('nh3', 'アンモニア試薬', R.nh3 == null ? 'まだ' : R.nh3 ? '試験紙と一緒に測る' : '測らない', R.nh3 != null ? '変える' : '', 'nh3');
