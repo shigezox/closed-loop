@@ -252,7 +252,7 @@ document.addEventListener('click', e => {
   _fit(); if (!CARDS.on) return; const vis = document.getElementById('cd-vis'); if (!vis) return; const main = rbOn(S);
   vis.querySelectorAll('.nav').forEach(b => b.hidden = main); const dots = vis.querySelector('.dots'); if (dots) dots.style.display = main ? 'none' : '';
   if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative';
-  if (ZEN.wrap && !ZEN.wrap._rb) { ZEN.wrap._rb = 1; ['touchstart', 'wheel', 'mousedown'].forEach(ev => ZEN.wrap.addEventListener(ev, () => { ROBOT.follow = Date.now() + 5000; }, { passive: true })); }
+  if (ZEN.wrap && !ZEN.wrap._rb) { ZEN.wrap._rb = 1; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; ['touchstart', 'wheel', 'mousedown'].forEach(ev => ZEN.wrap.addEventListener(ev, () => { ROBOT.follow = Date.now() + 5000; }, { passive: true })); }
 }; }
 for (const id of ['ibc', 'bedpx', 'sep', 'bsf', 'scope']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) || (h0 ? h0() : false); } }
 // 聞かれている間は実時間のまま（答えるまで進まない）
@@ -284,3 +284,9 @@ function rbPeekEnd() { ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind =
   }, true); }
 for (const id of ['ibc', 'sep', 'bsf']) { const c = CARD_CAMS.find(c => c.id === id); if (c) { const h0 = c.hide; c.hide = () => isMain(S) ? ROBOT.peek !== id : (h0 ? h0() : false); } }
 { const _fit = fit; fit = function () { _fit(); if (!CARDS.on || !rbOn(S)) return; const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek) nm.textContent += '　（タップで全景へ）'; }; }
+// 全景を指・マウスで横に送る（枠が縦スクロール専用なので自前で動かす）。本編では左右スワイプの場面送りは使わない
+{ let dr = null;
+  document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target) || ROBOT.peek) return; dr = { x: e.clientX, sl: ZEN.wrap.scrollLeft, id: e.pointerId }; ZEN.wrap.style.touchAction = 'pan-y'; ZEN.cv.style.touchAction = 'pan-y'; });
+  document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 3) { ZEN.wrap.scrollLeft = dr.sl - dx; ROBOT.follow = Date.now() + 5000; } });
+  const up = () => { dr = null; }; document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
+{ const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) return; return _cc(d); }; }
