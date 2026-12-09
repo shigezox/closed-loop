@@ -37,7 +37,8 @@ CARD_CAMS.unshift({ id: 'zen', name: '全景', px: true, hide: () => !isMain(S),
   const L = zenLayout(); ZEN.W = Math.ceil(L.len * ZEN.M); ZEN.off.width = ZEN.W; ZEN.off.height = ZEN.H; ZEN.L = L;
   const vis = document.getElementById('cd-vis'); document.getElementById('cd-visempty').hidden = true;
   const { vw, maxH } = cardsVis();
-  let ch = Math.min(maxH, Math.round(vw * 0.55)), cw = Math.round(ch * ZEN.W / ZEN.H); if (cw < vw) { cw = vw; ch = Math.min(maxH, Math.round(vw * ZEN.H / ZEN.W)); cw = Math.round(ch * ZEN.W / ZEN.H); }
+  let ch = Math.min(maxH, Math.round(vw * 0.55)), cw = Math.round(ch * ZEN.W / ZEN.H); if (cw < vw * 1.5) { cw = vw; /* 少しだけはみ出す程度なら、横送りにせず幅に合わせて全部見せる（1槽1ベッドなど） */ ch = Math.min(maxH, Math.floor(vw * ZEN.H / ZEN.W)); cw = Math.min(vw, Math.round(ch * ZEN.W / ZEN.H)); }
+  ZEN.wrap.style.overflowX = cw > vw ? 'auto' : 'hidden';
   const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.margin = cw < vw ? '0 auto' : '0'; const pad = cardsLand() ? Math.max(0, Math.round((maxH - ch) / 2)) : Math.round(ch * 0.09); ZEN.wrap.style.marginTop = pad + 'px'; vis.style.height = (ch + pad * 2) + 'px'; // 上下に少しだけ黒（締まる）
 }; }
 // ---- 描く ----
@@ -253,7 +254,7 @@ function zenDraw(time) {
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
   // 苗床：ベッドの下（2台目の脚のあいだ）の低い台に、セルトレイと小さな育成灯。種から育てている芽が伸びていく
-  if (L.beds.length) { const B = L.beds[Math.min(1, L.beds.length - 1)], nx = m(B.x) + 10, nw = 32, ny = F - 12, N = (typeof rbNurs === 'function' ? rbNurs(S) : []);
+  if (L.beds.length) { const one = L.beds.length < 2, B = L.beds[one ? 0 : 1], nx = m(B.x) + (one ? 62 : 10), nw = one ? 24 : 32, /* ベッド1台のときは水槽を避けて右寄せ */ ny = F - 12, N = (typeof rbNurs === 'function' ? rbNurs(S) : []);
     shadow(nx, nw, 0.25); box(nx, ny, nw, 3, ZR.steel); Rc(nx + 1, ny + 3, 1, F - ny - 3, ZR.steel[1]); Rc(nx + nw - 2, ny + 3, 1, F - ny - 3, ZR.steel[1]);
     Rc(nx + 1, ny - 2, nw - 2, 2, '#1c2024'); Rc(nx + 1, ny - 2, nw - 2, 1, '#2a3036'); // 黒いセルトレイ
     for (let i = 0; i < nw - 2; i += 2) Rc(nx + 1 + i, ny - 2, 1, 1, ZR.soil[2]);
