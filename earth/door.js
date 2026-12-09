@@ -35,14 +35,11 @@ function doorCss() {
 }
 const DY = n => '¥' + Math.round(n).toLocaleString();
 function doorHtml() {
-  const conds = doorConds(S), ready = doorReady(S) || DOOR.skip, sel = DOOR.sel, cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
+  const ready = true, sel = DOOR.sel, cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>ここから先は本気の設備</h1><p class="lead">90cm水槽でやったことを、庭の1トンタンクでやる。分離層とサンプが付き、魚は30匹、ベッドは2m²。ここから12年を数える。</p></div>
-    <h2>扉の条件</h2>
-    <div class="box">${conds.map(c => `<div class="cond ${c.ok ? 'ok' : ''}"><i>${c.ok ? '✓' : ''}</i><div><b>${c.t}</b><small>${c.why}</small></div></div>`).join('')}</div>
-    ${ready ? '' : `<div class="fine">そろうと自動で開きます。${DOOR.skip ? '' : '慣れている人は <button data-d="skip">序章を飛ばす</button>'}</div>`}
+    <div><h1>設備を選ぶ</h1><p class="lead">庭の1トンタンクで魚を飼い、その水で野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。ここから12年を数える。</p></div>
     <h2>栽培の方式</h2>
     <div class="opts">
       ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}
@@ -71,10 +68,10 @@ function doorHtml() {
     <div class="box"><div class="sum">
       <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>
       <span class="k">開業資金（貯金を崩す）</span><span class="v">+${DY(MAIN_FUND)}</span>
-      <span class="k">設備一式・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
+      <span class="k">設備一式（顕微鏡も）・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
       <span class="k tot">始めたときの手元</span><span class="v tot">${DY(left)}</span>
     </div><div class="fine" style="margin-top:6px">ここから先は小遣いなし。野菜と魚の売上だけで回す。開業資金はリザルトで「投資の元手」として数える。</div></div>
-    <div class="btns"><button data-d="close">あとで</button><button data-d="go" class="pri" ${ready ? '' : 'disabled'}>この設備で始める</button></div>
+    <div class="btns"><button data-d="go" class="pri">この設備で始める</button></div>
   </div>`;
 }
 function doorOpen() {
@@ -96,5 +93,10 @@ document.addEventListener('click', e => { const b = e.target.closest('button[dat
 setInterval(() => {
   if (typeof S !== 'object' || !S) return;
   const cd = document.getElementById('cd-door'); if (cd) cd.hidden = isMain(S);
-  if (!DOOR.open && !S.doorSeen && doorReady(S) && !(typeof RESULT === 'object' && RESULT.open)) { S.doorSeen = true; save(); if (typeof setSpeed === 'function') setSpeed(RT); doorOpen(); }
+  if (cd) cd.hidden = true; // 練習は無くした：本編でなければ、すぐ設備選びを出す
+  if (!DOOR.open && !isMain(S) && !(typeof RESULT === 'object' && RESULT.open)) { if (typeof setSpeed === 'function') setSpeed(0); doorOpen(); }
 }, 800);
+
+// 顕微鏡は初めの設備に入れる（お店には出さない）
+{ const _mk = mainKitCost; mainKitCost = function (S, o) { return _mk(S, o) + 9800; }; }
+{ const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
