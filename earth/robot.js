@@ -437,7 +437,7 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
   if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
-    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: 'seed' }; pe.how = 'seed'; // 苗は売らない。種だけ（2026-12-10） const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
+    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: 'seed' }; const pe = ROBOT.pe; pe.how = 'seed'; /* 苗は売らない。種だけ（2026-12-10） */ pe.beds = pe.beds.filter(i => empt.includes(i));
     const sps = Object.keys(PLANT), seed = pe.how === 'seed', cost = sp => seed ? rbSowCost(S, sp) : PLANT[sp].seed * plantNOf(S, sp);
     return head + `<div class="q">ベッドが${empt.length}台空いています。何を植えますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}／${seed ? '種：苗床にまいて、育ったら植える（その間ベッドは空く）' : '苗：買ってすぐ植える'}</div></div>
       <div><div class="row">ベッド ${empt.map(i => `<button data-rbbed="${i}" aria-pressed="${pe.beds.includes(i)}">${i + 1}</button>`).join('')}</div>

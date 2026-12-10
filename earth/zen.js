@@ -5,6 +5,8 @@ const ZEN = { cv: null, g: null, off: null, og: null, W: 400, H: 124, M: 40, key
 const ZP = ['#0e1316', '#1a2328', '#26343b', '#3a4b53', '#56676e', '#7d8c92', '#a9b5b9', '#dfe6e8', '#12303a', '#1d4a57', '#2c6b78', '#4f97a0', '#241a14', '#3d2b1f', '#5c4330', '#86684a',
   '#1f3a24', '#2f5a31', '#4f8a3f', '#8cbf5a', '#6f7570', '#a8a796', '#c9783a', '#c99a7a', '#8e6650', '#3b4a6b', '#5d6f96', '#2a3a46', '#445866', '#d9533f', '#d8b552', '#f2f4f5'];
 function zenHash(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+// 据え付け中（setup.js）：0＝まだ無い 1＝箱が届いた 2＝据えた。setup が無ければいつも2
+function zb(k, i) { const s = typeof S === 'object' && S && S.setup; if (!s || s.done) return 2; i = i || 0; return i < (s.set[k] || 0) ? 2 : i < (s.box[k] || 0) ? 1 : 0; }
 // 並び（m）。段階で変わるので、台数から毎回組み立てる
 function zenLayout() {
   const NT = S.tanks || 1, NB = S.slots || 1, two = false, L = { NT, NB, tanks: [], beds: [], sumps: [] }; // ベッドは全部1列の横並び（2026-12-09。奥の2列は1台に見えたため）
@@ -183,27 +185,33 @@ function zenDraw(time) {
   // 骨の影が床に斜めに落ちる（晴れた昼）
   if (sunny && day > 0.4) for (let x = 6; x < Wd + 20; x += 20) for (let j = 0; j < Hd - F; j++) A(x + j * 0.8 - 10, F + j, 1, 1, 'rgba(10,8,14,0.22)');
   const mx = m(L.mach);
+  // 届いた箱（据え付け前）：木の箱にテープ
+  const crate = (x, w) => { const h = Math.max(10, Math.min(22, Math.round(w * 0.4))); shadow(x, w, 0.3); box(x, F - h, w, h, ZR.wood); Rc(x + 1, F - h + Math.round(h / 2), w - 2, 1, ZR.wood[1]); Rc(x + Math.round(w / 2) - 1, F - h, 2, h, '#c9b27a'); };
   // 3) 機械まわり
-  for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
-  if (S.eq.scope) { const sx = m(L.scope); shadow(sx, 20, 0.3); box(sx, F - 18, 22, 3, ZR.wood); for (const lx of [1, 19]) Rc(sx + lx, F - 15, 2, 15, ZR.steel[1]); // 机と顕微鏡（台・柱・腕・筒・ステージ）
+  if (zb('mach') === 1) crate(mx + 22, 30);
+  if (zb('mach') === 2) for (let i = 0; i < L.NT; i++) { const bx = mx + 22 + i * 13; shadow(bx, 11, 0.3); box(bx, F - 11, 11, 11, ZR.steel); Rc(bx + 3, F - 7, 6, 1, ZR.steel[0]); Rc(bx + 3, F - 5, 6, 1, ZR.steel[0]); }
+  if (S.eq.scope && zb('scope') === 1) crate(m(L.scope), 22);
+  if (S.eq.scope && zb('scope') === 2) { const sx = m(L.scope); shadow(sx, 20, 0.3); box(sx, F - 18, 22, 3, ZR.wood); for (const lx of [1, 19]) Rc(sx + lx, F - 15, 2, 15, ZR.steel[1]); // 机と顕微鏡（台・柱・腕・筒・ステージ）
     Rc(sx + 6, F - 20, 10, 2, '#2a2f33'); Rc(sx + 13, F - 31, 3, 11, '#2a2f33'); Rc(sx + 13, F - 31, 1, 11, '#4a5258'); Rc(sx + 8, F - 33, 4, 9, '#d9dee0'); Rc(sx + 8, F - 33, 1, 9, '#f2f5f5'); Rc(sx + 9, F - 35, 2, 2, '#2a2f33'); Rc(sx + 6, F - 24, 9, 1, '#3a4248'); Rc(sx + 12, F - 30, 3, 3, '#3a4248'); }
-  const px = mx + 22, py = F - 64; box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]);
+  const px = mx + 22, py = F - 64; if (zb('mach') === 2) { box(px, py, 20, 26, ZR.steel); Rc(px + 2, py + 2, 16, 8, ZR.steel[0]); Rc(px + 9, py + 26, 2, F - py - 37, ZR.steel[1]); }
   const lights = []; // 光る物は最後に、置き換えない色とにじみで
   const washes = [], diodes = []; // 育成LED：ハウス全体に回る赤紫のにじみ（フィルムの後に）と、赤・青の粒
   const led = (k, on, col) => { if (on) lights.push([px + 4 + k * 5, py + 5, 2, 2, col, 3]); else Rc(px + 4 + k * 5, py + 5, 2, 2, ZR.steel[1]); };
-  led(0, run, '#8cf06a'); led(1, S.heaterOn && !out, '#ff6a4a'); led(2, S.coolOn && !out, '#6ad4ff');
-  if (S.bsf) { const bx = mx + 2; shadow(bx, 18, 0.3); box(bx, F - 14, 18, 14, ZR.wood); Rc(bx + 2, F - 12, 14, 3, ZR.mud[1]); for (let i = 0; i < 4; i++) Rc(bx + 3 + i * 4, F - 8, 2, 1, ZR.wood[1]); }
+  if (zb('mach') === 2) { led(0, run, '#8cf06a'); led(1, S.heaterOn && !out, '#ff6a4a'); led(2, S.coolOn && !out, '#6ad4ff'); }
+  if (S.bsf && zb('bsf') === 1) crate(mx + 2, 18);
+  if (S.bsf && zb('bsf') === 2) { const bx = mx + 2; shadow(bx, 18, 0.3); box(bx, F - 14, 18, 14, ZR.wood); Rc(bx + 2, F - 12, 14, 3, ZR.mud[1]); for (let i = 0; i < 4; i++) Rc(bx + 3 + i * 4, F - 8, 2, 1, ZR.wood[1]); }
   if (S.eq.wellcool) { const wx = m(L.tanks[0]) - 12; box(wx, F - 20, 4, 20, ZR.steel); box(wx - 2, F - 22, 8, 3, ZR.steel); Rc(wx + 4, F - 18, m(0.12) + 12, 2, ZR.water[3]); Rc(wx + 4, F - 18, m(0.12) + 12, 1, ZR.water[4]); }
   // 4) 管（上に光る線）
   const pipeY = F - 56, pipe = (x, y, w, h) => { Rc(x, y, w, h, ZR.steel[3]); if (w > h) Rc(x, y, w, 1, ZR.steel[4]); else Rc(x, y, 1, h, ZR.steel[4]); };
   const lastSump = m(L.sumps[L.sumps.length - 1]) + 20;
-  pipe(m(L.tanks[0]) + m(0.6), pipeY, lastSump - (m(L.tanks[0]) + m(0.6)), 2);
-  for (const s of L.sumps) pipe(m(s) + 20, pipeY, 2, F - pipeY - 22);
+  if (zb('pipe') === 2) { pipe(m(L.tanks[0]) + m(0.6), pipeY, lastSump - (m(L.tanks[0]) + m(0.6)), 2);
+  for (const s of L.sumps) pipe(m(s) + 20, pipeY, 2, F - pipeY - 22); }
   // 5) IBC：半透明の白い樹脂。水の深さで色が変わり、魚が影として透ける。籠は鉄（光る縁と錆）
   const fishSp = S.mainFish || 'tilapia', alive = S.fish.filter(f => !f.dead), perTank = Math.ceil(alive.length / L.NT);
   const FC = fishSp === 'trout' ? ['#6f7a80', '#a9b2b4', '#c98a84'] : fishSp === 'catfish' ? ['#2c231d', '#4a3a2e', '#5e4a3a'] : ['#3f4a52', '#6a7880', '#8a969c'];
   const coldSlow = Math.max(0.15, Math.min(1, (S.T - 4) / 18)), WR = S.green > 0.3 ? ZR.algae : ZR.water;
   L.tanks.forEach((tx0, ti) => {
+    { const st = zb('tank', ti); if (st < 2) { if (st) crate(Math.round(m(tx0)), m(1.2)); return; } }
     const x = Math.round(m(tx0)), w = m(1.2), pal = 6, h = Math.round(m(1.02)), y = F - pal - h;
     shadow(x, w, 0.4);
     box(x - 1, F - pal, w + 2, 2, ZR.wood); for (const fx of [0, 0.44, 0.88]) box(x + w * fx, F - pal + 2, 6, pal - 2, ZR.wood, { grad: false });
@@ -238,7 +246,8 @@ function zenDraw(time) {
     pipe(x + w - 2, y + 10, (m(L.sep) - x - w) + 2, 2);
   });
   // 6) 分離層：灰色の樹脂の円筒＋コーン。側面に丸みの光
-  { const x = Math.round(m(L.sep)), w = m(0.6), base = F - 10, cy = base - 34;
+  if (zb('sep') === 1) crate(Math.round(m(L.sep)), m(0.6));
+  if (zb('sep') === 2) { const x = Math.round(m(L.sep)), w = m(0.6), base = F - 10, cy = base - 34;
     shadow(x + 4, w - 8, 0.3);
     g.drawImage(zenSprite('sep' + w, w, 34, P => {
       const cyl = (yy, hw) => { for (let i = -hw; i < hw; i++) { const u = (i + hw) / (hw * 2), r = u < 0.15 ? 4 : u < 0.35 ? 3 : u < 0.75 ? 2 : u < 0.9 ? 1 : 0; P(w / 2 + i, yy, 1, 1, ZR.steel[r]); } };
@@ -252,7 +261,7 @@ function zenDraw(time) {
     pipe(x + w, cy + 4, m(L.beds[0].x) - x - w, 2);
   }
   // バイオチップ槽：青いポリドラム缶（直径58cm×高さ90cm）。リブ2本、フタの締め輪、上からエアの細管。中は見えない
-  for (const dx of L.drums || []) { const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
+  for (const [di, dx] of (L.drums || []).entries()) { if (zb('drum', di) < 2) { if (zb('drum', di)) crate(Math.round(m(dx)), 23); continue; } const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
     shadow(x + 2, w - 4, 0.35);
     g.drawImage(zenSprite('drum2' + w + 'x' + h, w + 2, h, P => { const DB = ['#0d2440', '#16385f', '#1f4f86', '#2f6bb0', '#5e95d4'], c0 = (w + 2) / 2; // 樽のようにうっすら胴がふくらむ。横筋なし
       for (let j = 3; j < h; j++) { const dd = Math.min(j - 3, h - 1 - j), ins = dd < 1 ? 2 : dd < 4 ? 1 : 0, L = Math.round(c0 - w / 2) + ins - 1 + 1, Rr = Math.round(c0 + w / 2) - ins + 1; // 上下の角を丸く、胴はまっすぐ
@@ -264,12 +273,12 @@ function zenDraw(time) {
     Rc(x + 6, y - 7, 1, 7, '#2a2f33'); Rc(x + 6, y - 7, 3, 1, '#2a2f33'); // エアの細管
     if (airRunning(S) && !out) lights.push([x + 4, y - 3, 1, 1, '#9fd8e6', 1]); }
   // 7) サンプ（中の水が見える箱。縁に光）
-  for (const s of L.sumps) { const x = Math.round(m(s)), sw = 60, lv = Math.max(0, Math.min(1, sumpLevel(S) / S.sump.cap)), top = F - 1 - Math.round(21 * lv); shadow(x, sw, 0.35); box(x, F - 24, sw, 24, ZR.steel); Rc(x + 2, F - 22, sw - 4, 21, ZR.steel[0]); for (let j = top; j < F - 1; j++) Rc(x + 2, j, sw - 4, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, top, sw - 4, 1, WR[4]);
+  for (const s of L.sumps) { if (zb('sump') < 2) { if (zb('sump')) crate(Math.round(m(s)), 60); continue; } const x = Math.round(m(s)), sw = 60, lv = Math.max(0, Math.min(1, sumpLevel(S) / S.sump.cap)), top = F - 1 - Math.round(21 * lv); shadow(x, sw, 0.35); box(x, F - 24, sw, 24, ZR.steel); Rc(x + 2, F - 22, sw - 4, 21, ZR.steel[0]); for (let j = top; j < F - 1; j++) Rc(x + 2, j, sw - 4, 1, WR[j < F - 16 ? 3 : j < F - 8 ? 2 : 1]); Rc(x + 2, top, sw - 4, 1, WR[4]);
     box(x + sw - 11, F - 13, 6, 11, ZR.steel); if (run) lights.push([x + sw - 9, F - 11, 2, 2, '#8cf06a', 2]); else Rc(x + sw - 9, F - 11, 2, 2, ZR.red[1]); }
   // 8) ベッドと作物（後ろの列から）
   const bedsSorted = L.beds.slice().sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0));
   // 苗床：ベッドの下（2台目の脚のあいだ）の低い台に、セルトレイと小さな育成灯。種から育てている芽が伸びていく
-  if (L.beds.length) { const one = L.beds.length < 2, B = L.beds[one ? 0 : 1], nx = m(B.x) + (one ? 62 : 10), nw = one ? 24 : 32, /* ベッド1台のときは水槽を避けて右寄せ */ ny = F - 12, N = (typeof rbNurs === 'function' ? rbNurs(S) : []);
+  if (L.beds.length && zb('bed', 0) === 2) { const one = L.beds.length < 2, B = L.beds[one ? 0 : 1], nx = m(B.x) + (one ? 62 : 10), nw = one ? 24 : 32, /* ベッド1台のときは水槽を避けて右寄せ */ ny = F - 12, N = (typeof rbNurs === 'function' ? rbNurs(S) : []);
     shadow(nx, nw, 0.25); box(nx, ny, nw, 3, ZR.steel); Rc(nx + 1, ny + 3, 1, F - ny - 3, ZR.steel[1]); Rc(nx + nw - 2, ny + 3, 1, F - ny - 3, ZR.steel[1]);
     Rc(nx + 1, ny - 2, nw - 2, 2, '#1c2024'); Rc(nx + 1, ny - 2, nw - 2, 1, '#2a3036'); // 黒いセルトレイ
     for (let i = 0; i < nw - 2; i += 2) Rc(nx + 1 + i, ny - 2, 1, 1, ZR.soil[2]);
@@ -278,7 +287,7 @@ function zenDraw(time) {
     N.slice(0, 6).forEach((x, k) => { const tot = rbSowOf(x.sp)[1] * 24, pr = Math.max(0, Math.min(1, 1 - (x.at - S.t) / tot)), sw = Math.floor((nw - 2) / Math.min(6, N.length)), sx = nx + 1 + k * sw;
       for (let i = 0; i < sw - 1; i += 2) { const h = Math.round(pr * (3 + zenHash(i + k * 13 + 900) * 2)); if (h <= 0) continue;
         Rc(sx + i, ny - 2 - h, 1, h, ZR.leaf[2]); Rc(sx + i, ny - 2 - h, 1, 1, ZR.leaf[pr > 0.6 ? 4 : 3]); if (pr > 0.5) Rc(sx + i + 1, ny - 1 - h, 1, 1, ZR.leaf[3]); } }); }
-  for (const B of bedsSorted) { const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; ZEN.lit = lit ? Math.round((0.14 + 0.26 * n0) * 20) / 20 : 0; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; ZEN.lit = 0; } // LEDの下の株は夜でも色が見える
+  for (const B of bedsSorted) { if (zb('bed', B.i) < 2) { if (zb('bed', B.i)) crate(Math.round(m(B.x)) + 20, m(2.4) - 40); continue; } const n0 = ZG.n, lit = bedLedOn(S, B.i); if (lit) ZG.n = Math.round(n0 * 0.3 * 20) / 20; ZEN.lit = lit ? Math.round((0.14 + 0.26 * n0) * 20) / 20 : 0; zenBed(g, Rc, A, box, shadow, m(B.x), F, B.back, S.plants[B.i], B.i, t); ZG.n = n0; ZEN.lit = 0; } // LEDの下の株は夜でも色が見える
   // 育成LED：ベッドの上1.2mほどに吊るした細長い灯具。点いているときは下へ淡い光の帯と、夜はにじみ
   for (const B of L.beds) { if (!(S.bedLed && S.bedLed[B.i])) continue;
     const bx = Math.round(m(B.x)), by = Math.round(F - 42 - (B.back ? 10 : 0)), ly = by - 50 - (B.back ? 2 : 0), lw = Math.round(m(2.2)), lx = bx + Math.round(m(0.1)), on = bedLedOn(S, B.i);
