@@ -10,7 +10,7 @@ const SU_NAME = { tank: '魚のタンク', drum: 'バイオチップ槽', sep: '
 function suUsed(o) { return (o.tanks || 0) * 1.4 + (o.drums || (o.tanks ? 1 : 0)) * 0.7 + Math.max(0, (o.seps || 1) - 1) * 0.75 + (o.beds || 0) * 2.55; } // 土地の使い方（m）：タンク1.4・チップ槽0.7・分離層2台目から0.75・ベッド2.55
 function suLandLeft(o) { return LAND_M - LAND_FIXED - suUsed(o); }
 function suMax(o, k, cap) { let n = Math.max(1, o[k] || 1); const t = Object.assign({}, o); while (n < cap) { t[k] = n + 1; if (LAND_M - LAND_FIXED - suUsed(Object.assign(t, { beds: Math.max(1, t.beds || 1), tanks: Math.max(1, t.tanks || 1) })) < 0) break; n++; } return n; }
-function suMaxTanks(o) { return suMax(o, 'tanks', 6); }
+function suMaxTanks(o) { return suMax(o, 'tanks', 20); }
 function suMaxBeds(o) { return suMax(o, 'beds', 30); }
 
 // 答えどおりに組み立て直す
@@ -51,11 +51,11 @@ function suHtml() {
   if (su.q === 'shop') return head + `<div class="q">ハウスの入口の脇に、売り場を作ります。${left}</div>
     <div class="fact">棚（横2m・3段）${Y(SU_SHOP.shelf)}とレジ台（50cm）${Y(SU_SHOP.reg)}。採れた野菜を棚に並べ、来たお客さんにレジで渡します。</div>
     <div class="opts"><button class="go" data-su="shop">作って</button></div>`;
-  if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 4));
+  if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 20));
     return head + `<div class="q">分離層（100L）は何台にしますか？${left}</div>${step('s', o.seps + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.sep)}。魚の糞と食べ残しを沈めてためる。つなぐ台数が多いほど多く取れ、底がいっぱいになるまでの日数も延びる。</div>
     <div class="opts"><button class="go" data-su="sep">これで頼む</button></div>`; }
-  if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 12));
+  if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 40));
     return head + `<div class="q">バイオチップ槽（200Lのドラム缶）は何台にしますか？${left}</div>${step('d', o.drums + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.chips)}。中のプラスチックの粒に硝化菌が住み、アンモニアを亜硝酸・硝酸に変える。台数が多いほど菌の住める場所が増える。</div>
     <div class="opts"><button class="go" data-su="drum">これで頼む</button></div>`; }
@@ -86,8 +86,8 @@ document.addEventListener('click', e => {
   const su = S.setup, o = su.opts, d = b.dataset;
   if (d.sup) { const k = d.sup, v = d.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'house' || k === 'bed') { suApply(); } ROBOT.uiKey = null; rbRender(); return; }
   if (d.sut) { o.tanks = Math.max(1, Math.min(suMaxTanks(o), (o.tanks || 1) + +d.sut)); ROBOT.uiKey = null; rbRender(); return; }
-  if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 4), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
-  if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 12), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 20), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 40), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sub) { o.beds = Math.max(1, Math.min(suMaxBeds(o), (o.beds || 1) + +d.sub)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sun) { o.n = Math.max(10, Math.min(SU_PER_TANK * (o.tanks || 1), (o.n || 10) + 10 * +d.sun)); ROBOT.uiKey = null; rbRender(); return; }
   const v = d.su; if (!v) return;

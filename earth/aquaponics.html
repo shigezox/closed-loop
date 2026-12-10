@@ -8453,7 +8453,7 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: 3 };
+  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: 1 };
     return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button></div>`; }
@@ -8471,7 +8471,7 @@ function rbHtml(S) {
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
       ${pe.kind ? rbStepper('rbps', pe.d + '日おき') : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: 3 };
+  if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: 1 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
       <div class="opts"><button class="go" data-rb="ironok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
@@ -8479,7 +8479,7 @@ function rbHtml(S) {
     return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${BSF_KEEP}gは種として残す／集めるのは${Math.round(S.bsf.larvae - BSF_KEEP)}g（乾かすと餌 約${Math.round((S.bsf.larvae - BSF_KEEP) * 0.35)}g）</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${BSF_KEEP + 30}gたまったら集めて</label>
       <div class="opts"><button class="go" data-rb="bsfok">集めて</button><button data-rb="later">今はそのまま</button></div>`; }
-  if (a.id === 'fan') { if (!ROBOT.de) ROBOT.de = { d: R.fan != null ? S.fanSet : 18 };
+  if (a.id === 'fan') { if (!ROBOT.de) ROBOT.de = { d: R.fan != null ? S.fanSet : 10 };
     return head + `<div class="q">冷却ファンは水温何℃から回しますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '℃から')}
       <div class="opts"><button class="go" data-rb="fanok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
@@ -8489,7 +8489,7 @@ function rbHtml(S) {
     return head + `<div class="q">ベッド${bl.map(i => i + 1).join('・')}の${Object.entries(by).map(([k, n]) => k + n + '株').join('・')}がとう立ちしています。抜きますか？${more}<div class="fact">育ち 平均${g}％・品質 平均${q}${small ? `／${small}株は小さくて売れない` : ''}／明るい時間 1日${S.eq.led && S.ledOn ? (S.eq.timer ? ((S.ledTo - S.ledFrom + 24) % 24 || 24) : 24) : Math.round(dayLength(S))}時間</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次からとう立ちしたらすぐ抜いて</label>
       <div class="opts"><button class="go" data-rb="boltok">抜いて</button><button data-rb="boltwait">育ちきるまで待つ</button></div>`; }
-  if (a.id === 'cool') { if (!ROBOT.de) ROBOT.de = { d: R.cool != null ? S.coolSet : 10 };
+  if (a.id === 'cool') { if (!ROBOT.de) ROBOT.de = { d: R.cool != null ? S.coolSet : 5 };
     return head + `<div class="q">井戸水クーラーは水温何℃を超えたら冷やしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／地下水 約${Math.round(gwT(S))}℃（これより冷たくはならない）／ポンプ150W</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '℃を超えたら')}
       <div class="opts"><button class="go" data-rb="coolok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
@@ -8517,13 +8517,15 @@ function rbHtml(S) {
   if (a.id === 'starter') { if (!(S.inv.starter > 0)) { R.asks.shift(); return ''; }
     return head + `<div class="q">硝化菌スターターが${S.inv.starter}本あります。入れますか？${more}<div class="fact">1回に1本／いまのアンモニア ${S.nh3Test ? S.nh3Test.v + 'mg/L（' + Math.floor((S.t - S.nh3Test.t) / 24) + '日前）' : '測っていない'}</div></div>
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
-  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 10 }; const P = S.sep || {};
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 5 }; const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="opts"><button class="go" data-rb="drainok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   return '';
 }
-const RB_STEPS = { cool: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], fan: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], led: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], air: [20, 30, 40, 50, 60, 70, 80, 90, 100], wpump: [20, 30, 40, 50, 60, 70, 80, 90, 100], drain: [10, 20, 30, 40, 50, 60, 70, 80, 90], strip: [1, 2, 3, 4, 5, 6, 7, 10, 14], wc: [0, 3, 5, 7, 10, 14, 21, 30, 45, 60], iron: [0, 3, 5, 7, 10, 14, 21, 30], restock: [10, 20, 30, 40, 50, 60, 80, 100], powder: [1, 2, 3, 4, 5, 6, 7, 10, 14, 21] };
+const rbRange = (a, b, st) => Array.from({ length: Math.floor((b - a) / st) + 1 }, (_, i) => a + i * st);
+const RB_DAYS = [...rbRange(1, 14, 1), ...rbRange(16, 30, 2), ...rbRange(35, 95, 5), 99]; // 何日おき：1〜99日（2026-12-10 なるべく幅広く）
+const RB_STEPS = { cool: rbRange(5, 35, 1), fan: rbRange(10, 40, 1), led: rbRange(0, 23, 1), air: rbRange(10, 100, 10), wpump: rbRange(10, 100, 10), drain: rbRange(5, 100, 5), strip: RB_DAYS, wc: RB_DAYS, iron: RB_DAYS, restock: rbRange(10, 1000, 10), powder: RB_DAYS };
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
 function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
@@ -8537,7 +8539,7 @@ setInterval(() => { try { rbRender(); } catch (e) { console.warn(e); } }, 250);
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S) return; const R = rbOf(S), a = R.asks[0], E = ROBOT.edit;
   if (b.dataset.rbt && E) { const h = +b.dataset.rbt, i = E.times.indexOf(h); if (i >= 0) E.times.splice(i, 1); else { E.times.push(h); E.times.sort((x, y) => x - y); } rbRender(); return; }
-  if (b.dataset.rbg && E) { E.g = Math.max(1, Math.min(2000, E.g + +b.dataset.rbg)); rbRender(); return; }
+  if (b.dataset.rbg && E) { const g = E.g, st = g < 20 ? 1 : g < 100 ? 5 : g < 500 ? 10 : 50; E.g = Math.max(1, Math.min(5000, g + st * +b.dataset.rbg)); /* 大きいほど刻みを粗く */ rbRender(); return; }
   if (b.dataset.rbhow && ROBOT.pe) { ROBOT.pe.how = b.dataset.rbhow; rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
@@ -8707,7 +8709,7 @@ document.addEventListener('click', e => {
   if (k === 'circ' || k === 'uv') { const f = k + 'Off'; S[f] = !S[f]; addLog(S, `ロボ：${k === 'circ' ? 'サーキュレーターを' + (S[f] ? '止めました' : '回しました') : 'UV殺菌灯を' + (S[f] ? '消しました' : 'つけました')}。`, 'info'); }
   else if (k === 'never') { const nv = R.never || {}; if (nv.feed && R.feedT && !R.feedT.length) R.feedT = null; if (nv.heat && !R.heat) R.heat = null; if (nv.fan) R.fan = null; if (nv.cool) R.cool = null; R.never = {}; addLog(S, 'ロボ：わかりました。また聞きます。', 'info'); }
   else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
-  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 10 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 3 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD != null ? R.feD : 3 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
+  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
   save(); rbRulesRender(); rbRender();
 });
 
@@ -8764,6 +8766,12 @@ function rbNeverName(id) { if (id === 'buystrip') return '試験紙'; if (id ===
 // ---- 本編はPCの広い窓でもドットの画面（カード）にする。広げると線画の画面に戻っていた（2026-12-10） ----
 { const _cw = cardsWanted; cardsWanted = function () { try { if (new URLSearchParams(location.search).get('ui') === 'pc') return false; } catch (e) {} if (typeof S === 'object' && S && isMain(S)) return true; return _cw(); }; }
 { const _sm = startMain; startMain = function (S2, o) { const r = _sm(S2, o); setTimeout(() => { if (cardsWanted() && !CARDS.on) cardsEnable(true); }, 0); return r; }; }
+
+// −・＋は押しっぱなしで続けて動く（幅の広い選択肢のため。2026-12-10）
+{ let rt = null, rb = null; const stop = () => { clearTimeout(rt); clearInterval(rt); rt = null; rb = null; };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button'); if (!b || !/^[−＋+\-]$/.test(b.textContent.trim())) return; stop(); const sel = Object.keys(b.dataset).map(k => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${b.dataset[k]}"]`).join('');
+    rt = setTimeout(() => { rt = setInterval(() => { const x = document.querySelector('#cd-ask button' + sel); if (x) x.click(); else stop(); }, 90); }, 450); });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, stop, true); document.addEventListener('visibilitychange', stop); }
 
 // ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と5年ずつ。手持ち300万円、マイナスでおしまい =====
 // タイトル画面・クリア画面・ゲームオーバー画面もここ。進み具合は localStorage 'aq-stage'（セーブとは別。やり直しても残る）
@@ -8919,7 +8927,7 @@ const SU_NAME = { tank: '魚のタンク', drum: 'バイオチップ槽', sep: '
 function suUsed(o) { return (o.tanks || 0) * 1.4 + (o.drums || (o.tanks ? 1 : 0)) * 0.7 + Math.max(0, (o.seps || 1) - 1) * 0.75 + (o.beds || 0) * 2.55; } // 土地の使い方（m）：タンク1.4・チップ槽0.7・分離層2台目から0.75・ベッド2.55
 function suLandLeft(o) { return LAND_M - LAND_FIXED - suUsed(o); }
 function suMax(o, k, cap) { let n = Math.max(1, o[k] || 1); const t = Object.assign({}, o); while (n < cap) { t[k] = n + 1; if (LAND_M - LAND_FIXED - suUsed(Object.assign(t, { beds: Math.max(1, t.beds || 1), tanks: Math.max(1, t.tanks || 1) })) < 0) break; n++; } return n; }
-function suMaxTanks(o) { return suMax(o, 'tanks', 6); }
+function suMaxTanks(o) { return suMax(o, 'tanks', 20); }
 function suMaxBeds(o) { return suMax(o, 'beds', 30); }
 
 // 答えどおりに組み立て直す
@@ -8960,11 +8968,11 @@ function suHtml() {
   if (su.q === 'shop') return head + `<div class="q">ハウスの入口の脇に、売り場を作ります。${left}</div>
     <div class="fact">棚（横2m・3段）${Y(SU_SHOP.shelf)}とレジ台（50cm）${Y(SU_SHOP.reg)}。採れた野菜を棚に並べ、来たお客さんにレジで渡します。</div>
     <div class="opts"><button class="go" data-su="shop">作って</button></div>`;
-  if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 4));
+  if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 20));
     return head + `<div class="q">分離層（100L）は何台にしますか？${left}</div>${step('s', o.seps + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.sep)}。魚の糞と食べ残しを沈めてためる。つなぐ台数が多いほど多く取れ、底がいっぱいになるまでの日数も延びる。</div>
     <div class="opts"><button class="go" data-su="sep">これで頼む</button></div>`; }
-  if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 12));
+  if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 40));
     return head + `<div class="q">バイオチップ槽（200Lのドラム缶）は何台にしますか？${left}</div>${step('d', o.drums + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.chips)}。中のプラスチックの粒に硝化菌が住み、アンモニアを亜硝酸・硝酸に変える。台数が多いほど菌の住める場所が増える。</div>
     <div class="opts"><button class="go" data-su="drum">これで頼む</button></div>`; }
@@ -8995,8 +9003,8 @@ document.addEventListener('click', e => {
   const su = S.setup, o = su.opts, d = b.dataset;
   if (d.sup) { const k = d.sup, v = d.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'house' || k === 'bed') { suApply(); } ROBOT.uiKey = null; rbRender(); return; }
   if (d.sut) { o.tanks = Math.max(1, Math.min(suMaxTanks(o), (o.tanks || 1) + +d.sut)); ROBOT.uiKey = null; rbRender(); return; }
-  if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 4), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
-  if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 12), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 20), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 40), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sub) { o.beds = Math.max(1, Math.min(suMaxBeds(o), (o.beds || 1) + +d.sub)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sun) { o.n = Math.max(10, Math.min(SU_PER_TANK * (o.tanks || 1), (o.n || 10) + 10 * +d.sun)); ROBOT.uiKey = null; rbRender(); return; }
   const v = d.su; if (!v) return;
