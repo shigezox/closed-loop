@@ -6,7 +6,7 @@ const STAGES = [
   { climate: 'cold', name: '寒冷地', place: '夏も涼しく冬の長い町の郊外' },
 ];
 const STAGE_YEARS = 5;
-const TITLE_JA = 'めぐる水', TITLE_EN = 'Closed Loop: Earth';
+const TITLE_JA = '', TITLE_EN = 'Closed Loop: Earth'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
 function stageGet() { try { const o = JSON.parse(localStorage.getItem('aq-stage')); if (o && o.cur >= 0) return o; } catch (e) {} return { cur: 0, best: 0 }; }
 function stageSet(o) { try { localStorage.setItem('aq-stage', JSON.stringify(o)); } catch (e) {} }
 function stageIdx() { return Math.min(STAGES.length - 1, typeof S === 'object' && S && S.stageN != null ? S.stageN : stageGet().cur); }
@@ -51,7 +51,7 @@ function titleOpen() {
   const g = stageGet(); if (TITLE.pick == null) TITLE.pick = g.cur; const el = stageEl('title');
   const chips = g.best > 0 ? `<div class="chips">${STAGES.map((st, i) => `<button data-st="${i}" aria-pressed="${i === TITLE.pick}"${i > g.best ? ' disabled' : ''}>${i + 1}　${st.name}</button>`).join('')}</div>` : '';
   el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">
-    <h1 class="ttl">${TITLE_JA}</h1><div class="en">${TITLE_EN}</div>
+    <h1 class="ttl">${TITLE_JA || TITLE_EN}</h1>${TITLE_JA ? `<div class="en">${TITLE_EN}</div>` : ''}
     <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>
     <p>${STAGE_YEARS}年、お金を切らさずに回せばクリア。</p>
     <div class="stgl">${stageName(TITLE.pick)}　${STAGES[TITLE.pick].place}</div>${chips}
@@ -138,4 +138,4 @@ document.addEventListener('click', e => {
 
 // ---- 種だけ（苗は売らない）・カキ殻は漁港のもらい物で安く ----
 { const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'カキ殻 10kg（漁港のもらい物）'; it.price = 300; it.what = '入れっぱなしでpHを支える。軽トラのガソリン代だけ'; } }
-document.title = `${TITLE_JA}｜${TITLE_EN}`;
+document.title = TITLE_JA ? `${TITLE_JA}｜${TITLE_EN}` : TITLE_EN;
