@@ -627,6 +627,7 @@ function rationOf(f) {
   const r = Math.max(0.012, Math.min(0.08, 0.065 * Math.pow(f.w / 3, -0.33)));
   return f.w * r * 0.45;
 }
+function qHit(p, k, v) { p.q -= v; const c = p.qc || (p.qc = {}); c[k] = (c[k] || 0) + v; } // 品質を落とし、理由を覚えておく（収穫のときに見せる）
 function mkPlant(sp) { return { sp, g: 0.04, hp: 100, q: 100, age: 0, pest: 0, fruits: [], ripe: 0, rotted: 0, yellow: 0 }; }
 
 // ---- 時間 ----
@@ -822,7 +823,7 @@ function tick(S) {
     if (!f.sp) f.sp = 'goldfish';
     if (!f.sex) f.sex = rnd(S) < 0.5 ? 'm' : 'f';
     const appetite = fishAppetite(S.T, f.sp) * (f.brood > 0 ? 0.05 : 1); // 口で子育て中のメスはほぼ食べない
-    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * (f.hp > 30 ? 1 : 0.3) : 0;
+    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * Math.max(0.2, Math.min(1, f.hp / 70)) / (1 + (f.str || 0) * 3) : 0; // 弱った魚・水が合わず苦しい魚は食いが落ちる（食べ残しが増える）
     desire += f.want;
   }
   if (S.waste == null) S.waste = 0;
@@ -842,6 +843,7 @@ function tick(S) {
     const ration = rationOf(f);
     f.sat = Math.max(0, f.sat + (ration > 0 ? e / ration : 0) - appetite / 24);
     f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW);
+    f.satAvg = (f.satAvg == null ? 1 : f.satAvg) * (1 - 1 / 72) + (ration > 0 ? e * 24 / ration : 1) / 72; f.satAvg = Math.min(2, f.satAvg); // ここ3日ほど、1日の適量の何割を食べられたか
     f.hungryH = f.sat <= 0 ? (f.hungryH || 0) + 1 : 0;                       // 空腹が丸1日以上続いたときだけ痩せる（朝夕きっちりの量なら痩せない）
     if (f.hungryH > 24 && appetite > 0.2) {
       // 餌を切らされた魚：まず体の蓄え（脂肪・筋肉）を燃やして痩せる。水温が高いほど代謝が速い。
@@ -931,6 +933,8 @@ function tick(S) {
       ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
+      thin: (f.satAvg != null && f.satAvg < 0.35 && appetiteNow(S, f) > 0.2) ? 0.05 * (0.35 - f.satAvg) / 0.35 : 0, // 少なめの餌が何日も続くと、痩せて弱る
+      dirty: Math.min(0.4, Math.max(0, (S.wFood || 0) / vol - 0.002) * 40), // 底で腐る食べ残し：エラ・鰭が傷む（尾ぐされ）
       bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
     let dmg = 0;
@@ -939,12 +943,13 @@ function tick(S) {
     if (f.sp === 'goldfish' && bullies > 0) {
       f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
-    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 ? 0 : 0.12));          // 飢えている間は回復しない
+    f.str = dmg;
+    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 || (f.satAvg || 1) < 0.35 ? 0 : 0.12)); // 飢えている間・食べ足りない日が続く間は回復しない
     if (S.safe) f.hp = Math.max(f.hp, 35);                                   // 留守のあいだは死なない（弱ったところで時計が止まる）
     if (f.hp <= 0) {
       f.dead = true; f.hp = 0; S.stats.deaths++;
       f.deathWhy = fishDeathReason(S, f, sp, nh3, no2, ph);
-      if (f.w >= 2) addLog(S, `${sp.name}が1匹死にました（${f.w.toFixed(0)}g）。原因：${f.deathWhy}　死骸を回収しないと水が傷みます。`, 'bad');
+      if (f.w >= 2 || !f.born) addLog(S, `${sp.name}が1匹死にました（${f.w.toFixed(0)}g）。原因：${f.deathWhy}　死骸を回収しないと水が傷みます。`, 'bad');
       else S.fryDeaths = (S.fryDeaths || 0) + 1;
     }
   }
@@ -981,7 +986,7 @@ function tick(S) {
     p.cause = p.cause || {}; for (const k in p.cause) p.cause[k] *= 0.98; // 枯れた原因：古い出来事ほど薄れる（前は乾きだけが薄れず、数時間の停電がずっと最大の原因に残っていた）
     // 水が止まっても、ハイドロコーンが水を抱えているので最初の6時間は傷まない。その先は1時間ごとに弱る
     p.dryH = pump ? 0 : (p.dryH || 0) + 1;
-    if (!pump && p.dryH > 6) { p.hp -= 0.25; p.q -= 0.2; p.cause.dry = (p.cause.dry || 0) + 0.25; }
+    if (!pump && p.dryH > 6) { p.hp -= 0.25; qHit(p, 'dry', 0.2); p.cause.dry = (p.cause.dry || 0) + 0.25; }
     const fFeP = p.foliar > 0 ? Math.max(fFe, 0.95) : fFe; if (p.foliar > 0) p.foliar--;
     const wind = circRun(S) ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
     let rate = effMol / (P.dli * P.days) * Math.min(tf, fN) * (0.35 + 0.65 * fFeP) * plantPhF(P, ph) * (1 - p.pest * 0.7) * (p.hp / 100) * water * (1 + 0.1 * wind);
@@ -1006,11 +1011,18 @@ function tick(S) {
     S.fe = Math.max(0, S.fe - rate * P.feNeed * pn);
     S.ca = Math.max(0, caOf(S) - rate * P.nNeed * 0.25 * pn); // カルシウムは窒素の4分の1ほど吸う
     const fCa = Math.min(1, C.ca(S) / 20); p.caLow = fCa < 0.5;
-    if (fCa < 0.5 && p.g > 0.3) { p.q -= 0.03 * (1 - fCa * 2); if (!S.caWarned) { S.caWarned = true; addLog(S, P.type === 'fruit' ? `カルシウムが足りず、${P.short}の実の尻が黒く腐り始めた（尻腐れ）。消石灰か牡蠣殻で補う。` : `カルシウムが足りず、${P.short}の葉先が茶色く焼けてきた（チップバーン）。消石灰か牡蠣殻で補う。`, 'warn'); } } else if (fCa > 0.8) S.caWarned = false;
+    if (fCa < 0.5 && p.g > 0.3) { qHit(p, 'ca', 0.03 * (1 - fCa * 2)); if (!S.caWarned) { S.caWarned = true; addLog(S, P.type === 'fruit' ? `カルシウムが足りず、${P.short}の実の尻が黒く腐り始めた（尻腐れ）。消石灰か牡蠣殻で補う。` : `カルシウムが足りず、${P.short}の葉先が茶色く焼けてきた（チップバーン）。消石灰か牡蠣殻で補う。`, 'warn'); } } else if (fCa > 0.8) S.caWarned = false;
     if (P.type !== 'fruit' || p.g < 1) p.g += rate;
     // 品質
     // 鉄欠乏の黄化：鉄は植物の中で動かないので、いったん強く黄化した古い葉は根から鉄を吸っても元の緑には戻りにくい。
     // 葉面散布なら葉に直接入るので数日で戻る。残った黄色い葉は、新しい葉が出て入れ替わるにつれて目立たなくなる
+    // 足りない物があると品質が落ちる（2026-12-10 厳しく）。始めたばかりで魚の糞が少ないうちは窒素が足りず、薄い色の小さな株になる
+    // 足りない物ごとに「ここまでしか良くならない」底がある（全く無ければ品質30ほど）。底より上なら1日に1〜3点ずつ落ちる
+    if (molI > 0) { const qc = p.qc || (p.qc = {}), hit = (k, v, s) => { const fl = 100 - 70 * s; if (p.q > fl) p.q = Math.max(fl, p.q - v); qc[k] = (qc[k] || 0) + v; };
+      if (fN < 0.7) { hit('n', 0.12 * (1 - fN / 0.7), 1 - fN / 0.7); p.yellow = Math.min(1, p.yellow + 0.0012 * (1 - fN / 0.7)); p.yellowPeak = Math.max(p.yellowPeak || 0, p.yellow); } // 窒素不足：全体が薄い黄緑
+      if (fK < 0.6) hit('k', 0.08 * (1 - fK / 0.6), 0.7 * (1 - fK / 0.6));                     // カリウム不足：葉のふちが焼ける・実が小さい
+      const phF = plantPhF(P, ph); if (phF < 0.8) hit('ph', 0.06 * (1 - phF), 0.8 * (1 - phF)); // pHが合わず根が吸えない
+      if (fFeP < 0.5) hit('fe', 0.05 * (1 - fFeP), 0.6 * (1 - fFeP)); }
     p.feLow = fFeP < 0.5;
     if (fFeP < 0.5) { p.q -= 0.015 * (1 - fFeP); p.yellow = Math.min(1, p.yellow + 0.0025 * (1 - fFeP) * 2); p.yellowPeak = Math.max(p.yellowPeak || 0, p.yellow); } // 黄化は2〜3週間かけて進む
     else {
@@ -1019,13 +1031,13 @@ function tick(S) {
       if (p.yellowPeak) p.yellowPeak = Math.max(0, p.yellowPeak - rate * 1.5 - (p.foliar > 0 ? 0.004 : 0)); // 新しい葉に入れ替わると薄れる
     }
     if (P.bolt) {
-      if (Tc > P.bolt && p.g > 0.5) p.q -= 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
-      if (p.g > 1.25) { p.q -= 0.08; }
+      if (Tc > P.bolt && p.g > 0.5) qHit(p, 'heat', 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1)); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
+      if (p.g > 1.25) { p.q -= 0.08; p.over = true; } // 採り遅れて育ちすぎ（硬く苦い）
     }
-    if (Tc < P.tMin + 2) p.q -= 0.03; // 寒さ傷み
-    if (Tc > P.tMax) { p.q -= 0.05; p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
+    if (Tc < P.tMin + 2) qHit(p, 'cold', 0.03); // 寒さ傷み
+    if (Tc > P.tMax) { qHit(p, 'hot', 0.05); p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
     if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) + 0.03; }
-    if (p.pest > 0.3) { p.q -= 0.05; p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) + p.pest * 0.06; }
+    if (p.pest > 0.3) { qHit(p, 'pest', 0.05); p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) + p.pest * 0.06; }
     if (P.type === 'fruit') tomatoFruit(S, p, tf, fK, molI);
     if (P.life && p.age > P.life) { p.hp -= 0.08; p.cause.age = (p.cause.age || 0) + 0.08; }
     p.q = Math.max(0, Math.min(100, p.q)); p.hp = Math.min(100, p.hp + (p.hp < 100 && rate > 0 ? 0.02 : 0));
@@ -1100,9 +1112,12 @@ function fishDeathReason(S, f, sp, nh3, no2, ph) {
     ich: '白点病。水温を28℃前後に上げると治りやすくなります。',
     bully: 'ティラピアのオスに追い回されて弱った。ウィローモスで隠れ家を作るか、分けて飼いましょう。',
     starve: '餌不足で弱った。魚の大きさに合った量をあげましょう。',
+    thin: (f.satAvg || 0) < 0.05 ? '何日も餌をもらえず、痩せて弱った。' : '少なすぎる餌が何日も続き、痩せて弱った。小さい魚ほど体重のわりに多く食べる（稚魚は1日に体重の1割ほど、大きくなると2%ほど）。',
+    dirty: '食べ残しが底で腐り、エラや鰭が傷んだ（尾ぐされ）。食べきれる量だけあげ、残りは取り除きましょう。',
   };
   return (c[k] > 0.5 && R[k]) || '少しずつ弱っていた（いくつかの不調が重なった）。総合診断を確認しましょう。';
 }
+function appetiteNow(S, f) { return fishAppetite(S.T, f.sp); }
 function fishAppetite(T, spId) {
   const a = FISH[spId || 'goldfish'].aT;
   if (T < a[0]) return 0;
@@ -1141,7 +1156,7 @@ function breeding(S) {
       const surv = S.eggs.sep ? Math.round(S.eggs.n * 0.3) : Math.round(S.eggs.n * 0.15);
       const room = Math.max(0, MAX_FISH - alive.length);
       const n = Math.min(surv, room);
-      for (let i = 0; i < n; i++) S.fish.push(mkFish(0.3, 'goldfish'));
+      for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.3, 'goldfish'), { born: true }));
       addLog(S, n ? `金魚の稚魚が${n}匹生まれて、水槽に加わりました。` + (surv > room ? `（過密で${surv - room}匹は育ちませんでした）` : '') : '卵はすべて親に食べられてしまいました。', n ? 'good' : 'warn');
       if (n) S.stats.born = (S.stats.born || 0) + n;
       S.eggs = null;
@@ -1158,7 +1173,7 @@ function breeding(S) {
         const surv = Math.round(15 + rnd(S) * 45);
         const room = Math.max(0, MAX_FISH - S.fish.filter(x => !x.dead).length);
         const n = Math.min(surv, room);
-        for (let i = 0; i < n; i++) S.fish.push(mkFish(0.5, 'tilapia'));
+        for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true }));
         if (n) S.stats.born = (S.stats.born || 0) + n;
         addLog(S, `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `過密で${surv - room}匹は育ちませんでした。` : ''), n ? 'good' : 'warn');
       }
@@ -1534,7 +1549,7 @@ function harvest(S, i) {
     const yen = Math.round(P.price * priceMul(S, p.sp) * size * (0.4 + 0.6 * p.q / 100)) * pn;
     sell(S, yen, p.q);
     S.stats.harvested += pn; S.stats[p.sp] = (S.stats[p.sp] || 0) + pn;
-    if (P.type === 'cut') { p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${Math.round(p.q)}）。また伸びてきます。`, 'good'); }
+    if (P.type === 'cut') { p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${Math.round(p.q)}）。また伸びてきます。`, 'good'); p.qc = {}; p.over = false; } // 新しい葉は新しい理由で
     else { addLog(S, `${P.short}を収穫して ¥${yen} で売りました（品質${Math.round(p.q)}）。`, 'good'); S.plants[i] = null; }
   } else {
     if (p.ripe <= 0) return '熟した実がありません。';
@@ -9086,13 +9101,17 @@ function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S
 
 // ---- 収穫を、売る代わりに棚へ ----
 { const _s = sell; sell = function (S2, yen, q) { if (URI.cap) { URI.cap.push({ yen, q }); return; } return _s(S2, yen, q); }; }
-{ const _al = addLog; addLog = function (S2, msg, kind) { if (URI.cap && typeof msg === 'string') msg = msg.replace(/ ?¥[\d,]+ で売りました/, '売り場に並べました'); if (URI.capB && typeof msg === 'string') msg = msg.replace(/売ったのは(\d+)株・¥[-\d,]+。/, '売り場に回したのは$1株。'); return _al(S2, msg, kind); }; }
+// 品質が落ちた主なわけ（収穫のときに一言添える）
+const URI_QWHY = { n: '窒素不足で色が薄い', fe: '鉄不足で葉が黄色い', k: 'カリウム不足で葉のふちが傷んだ', ph: 'pHが合わず栄養を吸えなかった', ca: 'カルシウム不足で葉先が焼けた', heat: '暑さで葉先が焼け、苦くなった', cold: '寒さで傷んだ', hot: '暑すぎて傷んだ', pest: '虫に食われた', dry: '根が乾いて傷んだ' };
+function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] >= 3).sort((a, b) => c[b] - c[a]).slice(0, 2); const w = ks.map(k => URI_QWHY[k]); if (p.bolted) w.push('とう立ちして硬い'); else if (p.over) w.push('採り遅れて硬い'); return w.join('・'); }
+{ const _al = addLog; addLog = function (S2, msg, kind) { if (URI.cap && typeof msg === 'string') { msg = msg.replace(/ ?¥[\d,]+ で売りました/, '売り場に並べました'); if (URI.why) msg = msg.replace(/（品質(\d+)）/, `（品質$1。${URI.why}）`); } if (URI.capB && typeof msg === 'string') msg = msg.replace(/売ったのは(\d+)株・¥[-\d,]+。/, '売り場に回したのは$1株。'); return _al(S2, msg, kind); }; }
 { const _h = harvest; harvest = function (S2, i) {
   if (!uriOn(S2)) return _h(S2, i);
   const p = S2.plants[i]; if (!p) return _h(S2, i);
   const sp = p.sp, P = PLANT[sp], units = (P.type === 'fruit' ? p.ripe : 1) * (p.n || 1), mul = priceMul(S2, sp);
-  URI.cap = []; let r; try { r = _h(S2, i); } finally { const got = URI.cap; URI.cap = null;
-    if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; U.stock.push({ sp, n: units, q: g.q, base: g.yen / mul / units, t: S2.t }); } } }
+  const yel = Math.min(1, p.yellow || 0), why = uriWhy(p), qx = q => Math.max(0, Math.round(q * (1 - 0.5 * yel))); // 黄色い葉はお客さんの目にも悪い
+  URI.cap = []; URI.why = why; let r; try { r = _h(S2, i); } finally { const got = URI.cap; URI.cap = null; URI.why = '';
+    if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; U.stock.push({ sp, n: units, q: qx(g.q), base: g.yen / mul / units, t: S2.t }); } } }
   return r; }; }
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
