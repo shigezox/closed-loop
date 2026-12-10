@@ -74,19 +74,22 @@ function uriClose(S2, U) {
 // ---- 全景：お客さんが歩いてきて、ロボが応対する ----
 function uriWalkIn(S2, bought, fish) {
   if (typeof speed === 'undefined' || speed > FF2 || URI.cust.length >= 4) return;
-  URI.cust.push({ x: -0.6 - URI.cust.length * 0.2, st: 'in', w: 0, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
   const L = ZEN.L || zenLayout();
+  URI.cust.push({ x: -0.4 - URI.cust.length * 0.3, st: 'in', w: 0, bx: L.shop + 0.3 + Math.random() * 1.4, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
   if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 3 });
-  if (!ROBOT.q.some(c => c.kind === 'serve') && !(ROBOT.cur && ROBOT.cur.kind === 'serve')) ROBOT.q.push({ kind: 'serve', tx: L.shop + 1.4, dir: -1, pose: 'lean', dur: 2.2 });
+  if (!ROBOT.q.some(c => c.kind === 'serve') && !(ROBOT.cur && ROBOT.cur.kind === 'serve')) ROBOT.q.push({ kind: 'serve', tx: L.reg + 0.72, dir: -1, pose: 'lean', dur: 2.2 });
 }
+// お客さん：入口から入って棚の前で品物を見る → レジの向こう側に並ぶ → 袋を持って入口へ。ロボはレジの手前（右）で応対
 function uriStepCust(dt) {
-  const fast = speed === RT ? 1 : speed <= FF + 1e-6 ? 4 : 10, v = 0.9 * dt * fast;
-  URI.cust.forEach((c, i) => {
-    const slot = 0.65 - URI.cust.filter((o, j) => j < i && o.st !== 'out').length * 0.5;
-    if (c.st === 'in') { if (c.x < slot) { c.x = Math.min(slot, c.x + v); c.ph += v; } else { c.st = 'wait'; c.w = 0; } }
-    else if (c.st === 'wait') { c.w += dt * Math.min(2, fast); if (c.x < slot - 0.02) { c.x += v; c.ph += v; } if (c.w > 7) c.st = 'out'; /* 待つのは実時間で数秒（早送りでも見えるように） */ }
-    else { c.x -= v; c.ph += v; } });
-  URI.cust = URI.cust.filter(c => c.x > -1.2);
+  const fast = speed === RT ? 1 : speed <= FF + 1e-6 ? 4 : 10, v = 0.9 * dt * fast, slow = dt * Math.min(2, fast), L = ZEN.L || zenLayout();
+  const go = (c, to) => { const d = to - c.x; if (Math.abs(d) < 0.02) return true; c.x += Math.sign(d) * Math.min(Math.abs(d), v); c.ph += Math.min(Math.abs(d), v); c.dir = Math.sign(d); return false; };
+  let k = 0;
+  for (const c of URI.cust) {
+    if (c.st === 'in') { if (go(c, c.bx)) { c.st = 'look'; c.w = 0; } }
+    else if (c.st === 'look') { c.w += slow; c.dir = 1; if (c.w > 3) c.st = 'reg'; }
+    else if (c.st === 'reg' || c.st === 'pay') { const slot = L.reg - 0.22 - k * 0.45; k++; if (go(c, slot)) { if (c.st === 'reg') { c.st = 'pay'; c.w = 0; } c.dir = 1; } if (c.st === 'pay') { c.w += slow; if (c.w > 4 && k === 1) c.st = 'out'; } }
+    else { go(c, -1.3); c.dir = -1; } }
+  URI.cust = URI.cust.filter(c => c.x > -1.25);
 }
 // 服：外の気温で、半袖・上着・コート。熱帯は帽子が多い
 const URI_SHIRT = ['#e9e4d8', '#e8c95a', '#7fb0d6', '#d9735a', '#8fbf7a', '#c9a3d6', '#f0f0ee', '#5f7fa8'];
@@ -99,7 +102,7 @@ function uriPerson(Rc, x0, F, c, dir, outT, cl) {
   const coat = outT < 8, jacket = !coat && outT < 18, hot = outT >= 25 || cl === 'tropic';
   const skin = pick(URI_SKIN, 1), hair = pick(URI_HAIR, 2), top = coat || jacket ? pick(URI_COAT, 3) : pick(URI_SHIRT, 3), pants = hot && Math.abs(r(4)) < 0.5 ? pick(URI_PANTS, 5) : pick(URI_PANTS, 6);
   const tall = Math.round(Math.abs(r(7)) * 6), hipY = F - 29 - Math.round(tall / 2), sh = hipY - 23 - Math.round(tall / 2), hx = Math.round(x0);
-  const walk = c.st !== 'wait', ph = c.ph / 0.55 * Math.PI * 2, sw = walk ? Math.sin(ph) : 0;
+  const walk = c.st === 'in' || c.st === 'reg' || c.st === 'out', ph = c.ph / 0.55 * Math.PI * 2, sw = walk ? Math.sin(ph) : 0;
   const shorts = hot && Math.abs(r(8)) < 0.45;
   // 脚（2本。歩くと前後に開く）
   for (const s of [-1, 1]) { const off = Math.round(s * sw * 4); for (let y = hipY; y < F; y++) { const u = (y - hipY) / (F - hipY), lx = hx - 1 + Math.round(off * u) * dir;
@@ -114,29 +117,37 @@ function uriPerson(Rc, x0, F, c, dir, outT, cl) {
   if (coat && Math.abs(r(9)) < 0.6) { Rc(hx - 4, hy - 2, 10, 4, pick(['#a83a32', '#3a5a8a', '#d9d4c8', '#4a6a3a'], 10)); } // 毛糸の帽子
   else if (hot && Math.abs(r(9)) < 0.5) { Rc(hx - 6, hy + 1, 14, 1, '#d9c27a'); Rc(hx - 3, hy - 2, 8, 3, '#e6d08a'); Rc(hx - 3, hy, 8, 1, '#a8452f'); } // 麦わら帽子
 }
-// 売り場の台：木の台に箱が3つ、上に日よけ。並んでいる物の色で箱が埋まる。魚がいれば足元にクーラーボックス
+// 売り場：ハウスの入口を開けたところに簡単な棚（横2m・3段）とレジ台（50cm）。棚の箱は並んでいる物の色で埋まる。魚がいれば棚の下にクーラーボックス
 function uriStall(Rc, box, shadow, m, F, t) {
-  const L = ZEN.L || zenLayout(), x = Math.round(m(L.shop)), w = Math.round(m(1.2)), ty = F - 32, U = S.uri || { stock: [] };
-  shadow(x, w, 0.3);
-  for (const lx of [2, w - 4]) Rc(x + lx, ty + 4, 2, F - ty - 4, ZR.wood[1]); Rc(x + 3, F - 10, w - 6, 1, ZR.wood[1]); // 脚と下の桟
-  for (const lx of [0, w - 2]) Rc(x + lx, F - 76, 2, 44, ZR.wood[2]); // 柱
-  for (let i = 0; i < w + 8; i++) { const s = Math.floor(i / 5) % 2; Rc(x - 4 + i, F - 80, 1, 5, s ? '#e9e4d8' : '#2f6f5a'); Rc(x - 4 + i, F - 75, 1, 1 + (i % 5 === 2 ? 1 : 0), s ? '#c9c2b2' : '#1f4a3c'); } // 日よけ（緑と白のしま）
-  Rc(x + Math.round(w / 2) - 9, F - 72, 18, 8, '#efe9da'); Rc(x + Math.round(w / 2) - 9, F - 72, 18, 1, '#ffffff'); for (let i = 0; i < 4; i++) Rc(x + Math.round(w / 2) - 7 + i * 4, F - 69, 2, 3, '#2f6f5a'); // 「直売」の札（字の代わりに緑の印）
-  box(x - 2, ty, w + 4, 4, ZR.wood);
-  // 箱：品目ごとに1箱（多い順に3つ）
-  const by = {}; for (const l of U.stock) by[l.sp] = (by[l.sp] || 0) + l.n; const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const cw = Math.floor((w - 4) / 3);
-  for (let k = 0; k < 3; k++) { const cx = x + 2 + k * cw, cy = ty - 6; box(cx, cy, cw - 2, 6, ZR.wood, { grad: false }); const it = top[k]; if (!it) continue;
-    const [sp, n] = it, fill = Math.min(1, n / 30), hgt = 1 + Math.round(fill * 4);
-    const col = sp === 'tomato' ? ZR.red : sp === 'lettuce' ? ZR.leafY : ZR.leaf;
-    for (let i = 1; i < cw - 3; i++) { const hh = hgt + ((i * 7 + k) % 3 === 0 ? 1 : 0); for (let j = 0; j < hh; j++) Rc(cx + i, cy - j, 1, 1, col[(i + j) % 2 ? 3 : 2]); if (sp === 'chard' && i % 3 === 0) Rc(cx + i, cy, 1, 1, ZR.red[2]); }
-    Rc(cx + 2, cy + 2, 4, 2, '#f5f3ea'); } // 値札
-  if (bigFish(S).length) { const kx = x + w - 20, ky = F - 9; box(kx, ky, 14, 9, ZR.hdpe); Rc(kx, ky, 14, 2, '#4f86a8'); } // 魚：クーラーボックス
+  const L = ZEN.L || zenLayout(), U = S.uri || { stock: [] };
+  // 入口：開けた戸と枠
+  Rc(2, F - 82, 2, 82, ZR.steel[1]); Rc(14, F - 82, 2, 82, ZR.steel[1]); Rc(2, F - 82, 14, 2, ZR.steel[2]); Rc(4, F - 80, 2, 78, ZR.hdpe[3]); // 開けた戸（枠に寄せてある）
+  const st = typeof zb === 'function' ? zb('shelf') : 2, sr = typeof zb === 'function' ? zb('reg') : 2;
+  const x = Math.round(m(L.shop)), w = Math.round(m(2.0));
+  if (st === 1) { shadow(x + 10, 40, 0.3); box(x + 10, F - 16, 40, 16, ZR.wood); Rc(x + 29, F - 16, 2, 16, '#c9b27a'); }
+  if (st === 2) {
+    shadow(x, w, 0.3); const tiers = [F - 12, F - 26, F - 40];
+    for (const ux of [0, Math.round(w / 2) - 1, w - 2]) Rc(x + ux, F - 46, 2, 46, ZR.steel[2]); // 支柱
+    // 並んでいる物：品目ごとに箱を割り振る（多い物ほど箱が多い）
+    const by = {}; for (const l of U.stock) by[l.sp] = (by[l.sp] || 0) + l.n; const items = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    const NC = 12, tot = items.reduce((a, [, n]) => a + n, 0), slots = []; for (const [sp, n] of items) { const c = Math.max(1, Math.round(n / Math.max(1, tot) * Math.min(NC, items.length * 3))); for (let j = 0; j < c && slots.length < NC; j++) slots.push([sp, Math.min(1, n / (c * 8))]); }
+    const cw = Math.floor((w - 6) / 4);
+    tiers.forEach((ty, ti) => { box(x - 1, ty, w + 2, 2, ZR.wood, { grad: false });
+      for (let j = 0; j < 4; j++) { const cx = x + 3 + j * cw, cy = ty - 5, it = slots[ti * 4 + j]; Rc(cx, cy, cw - 3, 5, ZR.wood[2]); Rc(cx, cy, cw - 3, 1, ZR.wood[3]); Rc(cx + 1, cy + 2, cw - 5, 1, ZR.wood[1]);
+        if (!it) continue; const [sp, f] = it, hgt = 1 + Math.round(f * 4), col = sp === 'tomato' ? ZR.red : sp === 'lettuce' ? ZR.leafY : ZR.leaf;
+        for (let i = 1; i < cw - 4; i++) { const hh = hgt + ((i * 7 + j + ti) % 3 === 0 ? 1 : 0); for (let q = 0; q < hh; q++) Rc(cx + i, cy - q, 1, 1, col[(i + q) % 2 ? 3 : 2]); if (sp === 'chard' && i % 3 === 0) Rc(cx + i, cy, 1, 1, ZR.red[2]); }
+        Rc(cx + 2, ty + 2, 4, 2, '#f5f3ea'); } }); // 値札
+    if (bigFish(S).length) { const kx = x + w - 20; box(kx, F - 9, 15, 9, ZR.hdpe); Rc(kx, F - 9, 15, 2, '#4f86a8'); } // 魚：クーラーボックス
+  }
+  const rx = Math.round(m(L.reg)), rw = Math.round(m(0.5));
+  if (sr === 1) { shadow(rx, rw, 0.3); box(rx, F - 12, rw, 12, ZR.wood); Rc(rx + Math.round(rw / 2) - 1, F - 12, 2, 12, '#c9b27a'); }
+  if (sr === 2) { shadow(rx, rw, 0.3); box(rx, F - 34, rw, 34, ZR.wood); Rc(rx, F - 34, rw, 2, ZR.wood[4]); Rc(rx + 2, F - 28, rw - 4, 1, ZR.wood[1]);
+    Rc(rx + 9, F - 41, 9, 7, '#2a2f33'); Rc(rx + 10, F - 40, 5, 3, '#8fd0a0'); Rc(rx + 9, F - 41, 9, 1, '#4a5258'); Rc(rx + 2, F - 36, 6, 2, '#c9cfcc'); } // レジと釣り銭トレー
 }
 { const _zr = zenRobot; zenRobot = function (Rc, box, shadow, lights, m, F, t) {
   if (isMain(S)) { const now = performance.now() / 1000, dt = Math.min(0.1, now - (URI.lt || now)); URI.lt = now; uriStepCust(dt);
     uriStall(Rc, box, shadow, m, F, t); const oT = outdoorT(S), cl = S.climate;
-    for (const c of URI.cust) { shadow(m(c.x) - 5, 10, 0.25); uriPerson(Rc, m(c.x), F, c, c.st === 'out' ? -1 : 1, oT, cl); } }
+    for (const c of URI.cust) { shadow(m(c.x) - 5, 10, 0.25); uriPerson(Rc, m(c.x), F, c, c.dir || 1, oT, cl); } }
   return _zr(Rc, box, shadow, lights, m, F, t); }; }
 
 // ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
