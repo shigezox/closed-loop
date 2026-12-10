@@ -73,7 +73,7 @@ body.cards .plots button small { display: block; font-weight: 600; font-size: 10
 body.cards .plots button.ready { border-color: #2f7a36; background: #142016; } body.cards .plots button.empty { color: #5f656a; font-size: 22px; text-align: center; }
 body.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; background: #262a2e; border-radius: 2px; overflow: hidden; } body.cards .plots .bar i { display: block; height: 100%; background: #7fb046; }
 body.cards .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.cards .two button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; }
-body.cards .sheet { z-index: 20; max-height: 88vh; }
+body.cards .sheet { z-index: 20; max-height: 88vh; } body.cards .sheet:not(.open) { visibility: hidden; } @media (min-width: 900px) { body.cards #cards { padding-left: max(10px, calc(50vw - 520px)); padding-right: max(10px, calc(50vw - 520px)); } } /* PCの広い窓：はみ出す引き出しを隠し、真ん中に寄せる */
 body.cards #smenu { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
 body.cards .toast { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 `; document.head.appendChild(st); }
@@ -97,7 +97,7 @@ function cardsBuild() {
   root.addEventListener('click', e => {
 
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
+    if (b.dataset.sp) { if (S.hold) holdOff(); if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
     if (b.dataset.step) { if (e.detail === 0) cardsStep(b.dataset.k, +b.dataset.step); return; } // 指・マウスは押した瞬間（pointerdown）で動かす。キーボードだけここ
     if (b.dataset.hv) { let n = 0; for (let i = 0; i < S.slots; i++) if (S.plants[i] && plantCanH(i)) { act(() => harvest(S, i)); n++; } toast(n ? `${n}株を収穫した` : '収穫どきの株はない'); cardsRender(true); return; }
@@ -194,7 +194,7 @@ function cardsRender(force) {
       ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + 'mg'],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
       ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
-      ['水量', [S.vol / S.cap * 100], [0, 100], v => v < 90, v => Math.round(v) + '%'], // タンクの水位（蒸発で減る）
+      ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],

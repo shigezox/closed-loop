@@ -847,7 +847,7 @@ function newDay(S) {
     if ((swing > 3.5 || S.T < ichColdT(S)) && S.fish.some(f => !f.dead) && rnd(S) < (weak ? 0.12 : 0.04)) {
       S.ich = { on: true, cure: 0 };
       const nm = FISH[ichSp(S)].name;
-      addLog(S, ichSp(S) === 'trout' ? `${nm}の体に白い点…白点病です。ニジマスは水温を上げて治せない。水温を10〜16℃で揺らさずに保ち、魚の力で治るのを待つ（2週間ほど）。` : `${nm}の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。`, 'bad');
+      if (isMain(S)) addLog(S, `${nm}の体に白い点があります（白点病）。`, 'bad'); else addLog(S, ichSp(S) === 'trout' ? `${nm}の体に白い点…白点病です。ニジマスは水温を上げて治せない。水温を10〜16℃で揺らさずに保ち、魚の力で治るのを待つ（2週間ほど）。` : `${nm}の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。`, 'bad');
     }
   }
   const mkey = yearOf(S) * 12 + dt.m;

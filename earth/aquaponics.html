@@ -1255,7 +1255,7 @@ function newDay(S) {
     if ((swing > 3.5 || S.T < ichColdT(S)) && S.fish.some(f => !f.dead) && rnd(S) < (weak ? 0.12 : 0.04)) {
       S.ich = { on: true, cure: 0 };
       const nm = FISH[ichSp(S)].name;
-      addLog(S, ichSp(S) === 'trout' ? `${nm}の体に白い点…白点病です。ニジマスは水温を上げて治せない。水温を10〜16℃で揺らさずに保ち、魚の力で治るのを待つ（2週間ほど）。` : `${nm}の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。`, 'bad');
+      if (isMain(S)) addLog(S, `${nm}の体に白い点があります（白点病）。`, 'bad'); else addLog(S, ichSp(S) === 'trout' ? `${nm}の体に白い点…白点病です。ニジマスは水温を上げて治せない。水温を10〜16℃で揺らさずに保ち、魚の力で治るのを待つ（2週間ほど）。` : `${nm}の体に白い点…白点病です。水温を28℃前後に上げると治りやすくなります（塩浴は作物が傷むので使えません）。`, 'bad');
     }
   }
   const mkey = yearOf(S) * 12 + dt.m;
@@ -6321,7 +6321,7 @@ body.cards .plots button small { display: block; font-weight: 600; font-size: 10
 body.cards .plots button.ready { border-color: #2f7a36; background: #142016; } body.cards .plots button.empty { color: #5f656a; font-size: 22px; text-align: center; }
 body.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; background: #262a2e; border-radius: 2px; overflow: hidden; } body.cards .plots .bar i { display: block; height: 100%; background: #7fb046; }
 body.cards .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.cards .two button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; }
-body.cards .sheet { z-index: 20; max-height: 88vh; }
+body.cards .sheet { z-index: 20; max-height: 88vh; } body.cards .sheet:not(.open) { visibility: hidden; } @media (min-width: 900px) { body.cards #cards { padding-left: max(10px, calc(50vw - 520px)); padding-right: max(10px, calc(50vw - 520px)); } } /* PCの広い窓：はみ出す引き出しを隠し、真ん中に寄せる */
 body.cards #smenu { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
 body.cards .toast { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
 `; document.head.appendChild(st); }
@@ -6345,7 +6345,7 @@ function cardsBuild() {
   root.addEventListener('click', e => {
 
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sp) { if (S.hold) holdOff(); setSpeed(spOf(b)); cardsRender(true); return; }
+    if (b.dataset.sp) { if (S.hold) holdOff(); if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
     if (b.dataset.step) { if (e.detail === 0) cardsStep(b.dataset.k, +b.dataset.step); return; } // 指・マウスは押した瞬間（pointerdown）で動かす。キーボードだけここ
     if (b.dataset.hv) { let n = 0; for (let i = 0; i < S.slots; i++) if (S.plants[i] && plantCanH(i)) { act(() => harvest(S, i)); n++; } toast(n ? `${n}株を収穫した` : '収穫どきの株はない'); cardsRender(true); return; }
@@ -6442,7 +6442,7 @@ function cardsRender(force) {
       ['硝酸', days(fromL(tl, 'no3')), [0, 250], v => v > 150, v => Math.round(v) + 'mg'],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
       ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
-      ['水量', [S.vol / S.cap * 100], [0, 100], v => v < 90, v => Math.round(v) + '%'], // タンクの水位（蒸発で減る）
+      ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
@@ -7989,13 +7989,15 @@ function rbBio(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w,
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {})); }
 // 聞かれたら実時間に落とす（「次まで」もここで止まる）
-function rbHalt() { ROBOT.next = false; if (typeof setSpeed === 'function') setSpeed(RT); }
+function rbHalt() { ROBOT.next = false; if (typeof speed !== 'undefined' && speed > RT && !ROBOT.resume) ROBOT.resume = speed; if (typeof setSpeed === 'function') setSpeed(RT); } // 聞かれたら実時間に。答え終わったら元の速さへ戻す（rbRender）
+function rbResume() { const v = ROBOT.resume; if (!v || !S || !S.rb || S.rb.asks.length) return; ROBOT.resume = null; if (typeof speed !== 'undefined' && speed === RT) { setSpeed(v); if (typeof cardsRender === 'function') cardsRender(true); } }
 // ---- 毎時：決まりごとどおりに動き、決まっていないことは聞く ----
 function rbTick(S) {
   if (!rbOn(S)) return; const R = rbOf(S), n0 = R.asks.length, h = hourOf(S);
   if (R.feedT == null) rbAsk(S, 'feed');
   if (S.eq.pump && !S.pumpOk) rbAsk(S, 'pumpfix');
   if (S.eq.led && R.led == null) rbAsk(S, 'led'); if (S.eq.fan && R.fan == null) rbAsk(S, 'fan'); if (S.eq.wellcool && R.cool == null) rbAsk(S, 'cool'); // 買った設備は、最初に使い方を聞く
+  if (S.ich && !R.ichAsked) { R.ichAsked = true; if (S.eq.heater) { if (R.later) delete R.later.heat; R.asks = R.asks.filter(x => x.id !== 'heat'); ROBOT.de = null; rbAsk(S, 'heat'); } } else if (!S.ich) R.ichAsked = false; // 白点病：見たことだけ言って、ヒーターの温度を聞く
   if (S.eq.heater && R.heat == null) rbAsk(S, 'heat');
   else if (R.feedT.includes(h) && S.feederG > 0.005) rbTask('feed');
   // 7日ごとに魚を量る（事実を報告し、餌をこのままにするか聞く）
@@ -8448,7 +8450,7 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
-    return head + `<div class="q">ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
+    return head + `<div class="q">${S.ich ? '魚の体に白い点があります（白点病）。' : ''}ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
       <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id.startsWith('buy_')) { const inv = a.id.slice(4), it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) { R.asks.shift(); return ''; }
@@ -8518,7 +8520,7 @@ function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1"
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
-  if (!CARDS.on || !S) return; rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
+  if (!CARDS.on || !S) return; if (ROBOT.resume && S.rb && !S.rb.asks.length) setTimeout(rbResume, 0); rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
   let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
   const html = rbOn(S) ? rbHtml(S) : ''; if (html !== ROBOT.uiKey) { ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html; }
 }
@@ -8540,6 +8542,7 @@ document.addEventListener('click', e => {
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
   if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に各${E.g}g、ですね。`, 'info'); return done(); }
+  if (v === 'never') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${rbNeverName(a.id)}は買いません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
   if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。', restock: '買いません。', bsf: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
   if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
     const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; R.how = pe.how;
@@ -8667,6 +8670,7 @@ function rbRulesHtml(S) {
   row('equip', '設備・消耗品', '季節の初めに聞く', '今聞いて', 'equip');
   row('top', '足し水', '毎朝8時に減った分', '', '');
   row('wc', '水換え', R.wcD == null ? 'まだ' : R.wcD ? `${R.wcD}日おき 11時` : 'しない', R.wcD != null ? '変える' : '', 'wc');
+  { const nv = Object.keys(R.never || {}); if (nv.length) row('never', '買わないもの', nv.map(rbNeverName).join('・'), '聞いて', 'never'); }
   return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
 }
 function rbRulesRender() {
@@ -8681,6 +8685,7 @@ setInterval(() => { try { rbRulesRender(); } catch (e) { console.warn(e); } }, 5
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
   if (k === 'circ' || k === 'uv') { const f = k + 'Off'; S[f] = !S[f]; addLog(S, `ロボ：${k === 'circ' ? 'サーキュレーターを' + (S[f] ? '止めました' : '回しました') : 'UV殺菌灯を' + (S[f] ? '消しました' : 'つけました')}。`, 'info'); }
+  else if (k === 'never') { R.never = {}; addLog(S, 'ロボ：わかりました。切れたらまた聞きます。', 'info'); }
   else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
   else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 50 } : k === 'strip' ? { d: R.stripD || 3 } : k === 'wc' ? { d: R.wcD || 14 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD != null ? R.feD : 7 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 7 } : null; rbHalt(); }
   save(); rbRulesRender(); rbRender();
@@ -8730,6 +8735,15 @@ function rbSayTip(t) { const h = RB_SAY_TIP.find(([r]) => r.test(t)); return h ?
   clearTimeout(HOLDT); HOLDT = setTimeout(() => { el.hidden = true; }, 10000);
   if (typeof cardsRender === 'function') cardsRender(true);
 }; }
+
+// ---- 「買わない（もう聞かない）」：お金が無いとき、切れるたびに聞かれ続けないように（2026-12-10） ----
+const RB_NEVER = id => id === 'buystrip' || id === 'restock' || id.startsWith('buy_');
+function rbNeverName(id) { if (id === 'buystrip') return '試験紙'; if (id === 'restock') return '稚魚'; const it = id.startsWith('buy_') && typeof SHOP === 'object' ? SHOP.find(x => x.id === RB_BUY[id.slice(4)]) : null; return it ? it.name.replace(/（.*$/, '') : id; }
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; if (!h || !a || !RB_NEVER(a.id) || h.includes('data-rb="never"')) return h; return h.replace(/(<button data-rb="later">[^<]*<\/button>)/, '$1<button data-rb="never">買わない・もう聞かない</button>'); }; }
+{ const _ask = rbAsk; rbAsk = function (S2, id, data) { const R = rbOf(S2); if (R.never && R.never[id]) return; return _ask(S2, id, data); }; }
+// ---- 本編はPCの広い窓でもドットの画面（カード）にする。広げると線画の画面に戻っていた（2026-12-10） ----
+{ const _cw = cardsWanted; cardsWanted = function () { try { if (new URLSearchParams(location.search).get('ui') === 'pc') return false; } catch (e) {} if (typeof S === 'object' && S && isMain(S)) return true; return _cw(); }; }
+{ const _sm = startMain; startMain = function (S2, o) { const r = _sm(S2, o); setTimeout(() => { if (cardsWanted() && !CARDS.on) cardsEnable(true); }, 0); return r; }; }
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
