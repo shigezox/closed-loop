@@ -122,7 +122,7 @@ function yearSummary(S) { // いまの年（締める前）のまとめ。締め
   const sum = ks => ks.reduce((a, k) => a + (L[k] || 0), 0);
   return { y: y.y, days: y.days, money0: y.money0, money1: Math.round(S.money),
     sales: sum(['veg', 'fish']), veg: L.veg || 0, fishYen: L.fish || 0, allow: L.allow || 0,
-    run: -sum(['elec', 'water', 'wage', 'seed', 'supply']), invest: -sum(['equip', 'life', 'channel']), elec: -(L.elec || 0),
+    run: -sum(['elec', 'water', 'wage', 'rent', 'seed', 'supply']), invest: -sum(['equip', 'life', 'channel']), elec: -(L.elec || 0),
     harvested: d('harvested'), lettuce: d('lettuce'), tomato: d('tomato'), fishSold: d('fishSold'), tilapiaSold: d('tilapiaSold'), deaths: d('deaths'), born: d('born'),
     no2Days: y.no2Days, nh3Days: y.nh3Days, badDays: y.badDays || 0, drains: d('drains'), hotDays: y.hotDays, coldDays: y.coldDays, deadDays: y.deadDays, maxFish: y.maxFish, cap: S.cap, slots: S.slots };
 }
@@ -158,7 +158,7 @@ function shellMax(S) { return Math.max(1, Math.round(S.cap / 40)); }
 function payWage(S, hours) { const y = Math.round(WAGE * hours); S.money -= y; ledger(S, 'wage', -y); S.stats.wages = (S.stats.wages || 0) + y; S.stats.wageHours = (S.stats.wageHours || 0) + hours; return y; }
 const LEDGER = {
   in: { veg: '野菜の売上', fish: '魚の売上', allow: '毎月の小遣い', fund: '開業資金', other: 'その他の収入' },
-  out: { elec: '電気代', water: '水道代', wage: '人件費', seed: '苗代', supply: '餌・消耗品', equip: '機材・拡張', life: '魚・生き物', channel: '販路の登録' },
+  out: { elec: '電気代', water: '水道代', wage: '人件費', rent: '地代', seed: '苗代', supply: '餌・消耗品', equip: '機材・拡張', life: '魚・生き物', channel: '販路の登録' },
 };
 // 餌の出し入れ：在庫のうち「鉄入り」の割合を保ちながら使う
 function takeFeed(S, g) {
@@ -275,7 +275,7 @@ function sunPPFD(S) { // 屋外の光（μmol/m²/s）
   return peak * Math.sin(Math.PI * (h - rise) / L) * cloud;
 }
 function windowPPFD(S) { return sunPPFD(S) * (isMain(S) ? (S.house ? 0.75 : 0.95) : 0.28); } // 練習は南向きの窓越し。本編はハウスのフィルム越し（約75%）か露地
-function ledWindow(S) { return S.eq.timer ? [S.ledFrom ?? 6, S.ledTo ?? 20] : [0, 24]; } // タイマー無しは常時点灯
+function ledWindow(S) { return S.eq.timer ? [S.ledFrom ?? 0, S.ledTo ?? 0] : [0, 24]; } // タイマー無しは常時点灯
 function ledActive(S) { const h = hourOf(S), [a, b] = ledWindow(S); return S.eq.led && S.ledOn && !S.outage && (a < b ? (h >= a && h < b) : (h >= a || h < b)); }
 function ledHoursPerDay(S) { const [a, b] = ledWindow(S); return a < b ? b - a : 24 - a + b; }
 function ledPPFD(S) { return ledActive(S) ? (isMain(S) ? 0 : 320) : 0; } // 本編はベッドごと（bedLedPPFD）
@@ -911,14 +911,17 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
 function bsfTick(S) { // 毎日1回
   if (!S.bsf) return;
   const B = S.bsf, T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
-  const eat = B.food * 0.12 * act; B.food -= eat; B.larvae += eat * 0.15; B.act = act;
+  const pop = Math.min(1, 0.1 + (B.larvae || 0) / BSF_KEEP); // 幼虫が少ないと、食べる口も卵を産む親も少ない。0gだとほとんど増えない
+  const eat = B.food * 0.12 * act * pop; B.food -= eat; B.larvae += eat * 0.15; B.act = act;
 }
+const BSF_KEEP = 100; // 集めるとき、これだけは種として箱に残す（全部取ると増えなくなる）
+function bsfReady(S) { return !!S.bsf && S.bsf.larvae >= BSF_KEEP + 30; }
 function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3分の1）
   if (!S.bsf) return 'ミズアブの箱がありません。';
-  if (S.bsf.larvae < 30) return '幼虫はまだ少ない。';
-  const g = S.bsf.larvae; S.bsf.larvae = 0; const dry = g * 0.35;
+  if (!bsfReady(S)) return `幼虫はまだ少ない（${BSF_KEEP}gは種として残すので、${BSF_KEEP + 30}gから集められる）。`;
+  const g = S.bsf.larvae - BSF_KEEP; S.bsf.larvae = BSF_KEEP; const dry = g * 0.35;
   S.inv.feed += dry; S.stats.bsfFeed = (S.stats.bsfFeed || 0) + dry;
-  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん）。`, 'good');
+  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん。${BSF_KEEP}gは種として箱に残した）。`, 'good');
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
@@ -973,7 +976,7 @@ function startMain(S, o) {
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
-  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 0, act: 0 }; S.feederStock = 0;
+  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
   S.outdoor = true; S.house = !!o.house; S.ac = null; S.climate = CLIMATE[o.climate] ? o.climate : 'temperate';
   // 魚
   { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }

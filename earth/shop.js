@@ -1,0 +1,166 @@
+// ===== 売り場（2026-12-10）：採った野菜は棚に並べ、来たお客さんが買っていく。魚は注文があればロボがすくう =====
+// 値段は評判で上がる（評判100で3倍＝ブランド野菜）。評判は売った物の品質で上がり下がりし、毎日少しずつ忘れられる。
+// 来る人数は評判・曜日・天気で変わる。並べて2日たった葉物（実は5日）は、八百屋さんに半値で卸す。毎月1日に地代。
+const URI_RENT = 10000;              // 地代（月）
+const URI_HOURS = [9, 17];           // 開いている時間（9時〜17時台）
+const URI_HW = { 9: 0.6, 10: 1, 11: 1.3, 12: 0.9, 13: 0.8, 14: 1, 15: 1.3, 16: 1.1, 17: 0.6 }; // 時間ごとの来やすさ
+const URI_LIFE = { head: 48, cut: 48, fruit: 120 }; // 棚に置ける時間（h）
+const URI = { cap: null, cust: [], lt: 0, seq: 0 }; // cap：収穫を棚へ回している最中 / cust：全景を歩くお客さん（保存しない）
+function uriOn(S2) { return !!S2 && isMain(S2) && !(S2.setup && !S2.setup.done); }
+function uriOf(S2) { if (!S2.uri) S2.uri = { stock: [], n: 0, yen: 0, qa: 75, day: { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }, mon: null, prev: null }; return S2.uri; }
+function uriMul(S2) { return 1 + Math.max(0, S2.rep) / 50; } // 評判0で1倍、50で2倍、100で3倍
+function uriDow(S2) { return Math.floor(S2.t / 24) % 7; } // 5・6が土日
+function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S2))); }
+
+// ---- 収穫を、売る代わりに棚へ ----
+{ const _s = sell; sell = function (S2, yen, q) { if (URI.cap) { URI.cap.push({ yen, q }); return; } return _s(S2, yen, q); }; }
+{ const _al = addLog; addLog = function (S2, msg, kind) { if (URI.cap && typeof msg === 'string') msg = msg.replace(/ ?¥[\d,]+ で売りました/, '売り場に並べました'); if (URI.capB && typeof msg === 'string') msg = msg.replace(/売ったのは(\d+)株・¥[-\d,]+。/, '売り場に回したのは$1株。'); return _al(S2, msg, kind); }; }
+{ const _h = harvest; harvest = function (S2, i) {
+  if (!uriOn(S2)) return _h(S2, i);
+  const p = S2.plants[i]; if (!p) return _h(S2, i);
+  const sp = p.sp, P = PLANT[sp], units = (P.type === 'fruit' ? p.ripe : 1) * (p.n || 1), mul = priceMul(S2, sp);
+  URI.cap = []; let r; try { r = _h(S2, i); } finally { const got = URI.cap; URI.cap = null;
+    if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; U.stock.push({ sp, n: units, q: g.q, base: g.yen / mul / units, t: S2.t }); } } }
+  return r; }; }
+{ const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
+
+// ---- 1時間ごと：お客さん・売れ残り・地代 ----
+function uriPoisson(l) { let k = 0, p = Math.exp(-l), s = p; const u = Math.random(); while (u > s && k < 40) { k++; p *= l / k; s += p; } return k; }
+function uriHour(S2) {
+  const U = uriOf(S2), h = hourOf(S2), D = dateOf(S2);
+  // 月の締め：先月の売上と固定費を残して、今月を始める
+  const key = D.y + '-' + D.m;
+  if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
+    U.mon = { key, yen: 0, n: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
+    S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
+  if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.15); } // 評判は20を切ると忘れられない（ご近所は覚えている）
+  if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
+  if (h >= URI_HOURS[0] && h <= URI_HOURS[1]) {
+    const wk = uriDow(S2) >= 5 ? 1.5 : 1, wx = S2.weather === 'typhoon' ? 0.1 : S2.weather === 'rain' ? 0.6 : 1;
+    const perDay = (3 + Math.max(0, S2.rep) * 0.6) * wk * wx, k = uriPoisson(perDay * URI_HW[h] / 8.6);
+    for (let j = 0; j < k; j++) uriCustomer(S2, U);
+  }
+  if (h === 18) uriClose(S2, U);
+}
+function uriCustomer(S2, U) {
+  U.day.c++; const live = U.stock.filter(l => l.n > 0); let bought = 0, yen = 0, fish = false;
+  // 魚：出荷サイズがいれば、ときどき「1匹ください」
+  const big = bigFish(S2);
+  if (big.length && Math.random() < 0.12 + Math.max(0, S2.rep) / 1000) { const f = big[Math.floor(Math.random() * big.length)], y = Math.round(fishPrice(f) * (1 + Math.max(0, S2.rep) / 100));
+    S2.fish = S2.fish.filter(x => x !== f); S2.money += y; S2.stats.earned += y; S2.stats.fishSold++; ledger(S2, 'fish', y); if (isFood(f)) S2.stats.tilapiaSold = (S2.stats.tilapiaSold || 0) + 1;
+    yen += y; bought++; fish = true; U.day.fish++; }
+  if (live.length) { // 野菜：並んでいる物から1種類選んで、いくつか
+    const tot = live.reduce((a, l) => a + l.n, 0); let r = Math.random() * tot, lot = live[0]; for (const l of live) { r -= l.n; if (r <= 0) { lot = l; break; } }
+    const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
+    for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
+      S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y);
+      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 : -0.3; S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
+    U.stock = U.stock.filter(l => l.n > 0);
+  } else if (!fish) { U.day.miss++; S2.rep = Math.max(0, S2.rep - 0.05); } // 棚が空っぽ：がっかりして帰る
+  U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }
+  uriWalkIn(S2, bought > 0, fish);
+}
+function uriClose(S2, U) {
+  let ws = 0, wn = 0; const tossed = {};
+  U.stock = U.stock.filter(l => { if (S2.t - l.t < URI_LIFE[PLANT[l.sp].type]) return true; const y = Math.round(l.base * 0.5 * l.n); ws += y; wn += l.n; tossed[l.sp] = (tossed[l.sp] || 0) + l.n; return false; });
+  if (ws) { S2.money += ws; S2.stats.earned += ws; ledger(S2, 'veg', ws); }
+  const d = U.day, parts = [`今日のお客さんは${d.c}人。${d.n}点・¥${Math.round(d.yen).toLocaleString()} 売れた`];
+  if (d.fish) parts.push(`（魚${d.fish}匹をすくった）`); if (d.miss) parts.push(`。棚が空で帰った人が${d.miss}人`);
+  if (wn) parts.push(`。売れ残りの${Object.entries(tossed).map(([k, v]) => PLANT[k].short + v).join('・')}を八百屋さんに半値で卸した（¥${ws.toLocaleString()}）`);
+  if (d.c || wn) addLog(S2, '売り場：' + parts.join('') + '。', 'info');
+}
+{ const _t = tick; tick = function (S2) { _t(S2); try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } }; }
+
+// ---- 全景：お客さんが歩いてきて、ロボが応対する ----
+function uriWalkIn(S2, bought, fish) {
+  if (typeof speed === 'undefined' || speed > FF2 || URI.cust.length >= 4) return;
+  URI.cust.push({ x: -0.6 - URI.cust.length * 0.2, st: 'in', w: 0, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
+  const L = ZEN.L || zenLayout();
+  if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 3 });
+  if (!ROBOT.q.some(c => c.kind === 'serve') && !(ROBOT.cur && ROBOT.cur.kind === 'serve')) ROBOT.q.push({ kind: 'serve', tx: L.shop + 1.4, dir: -1, pose: 'lean', dur: 2.2 });
+}
+function uriStepCust(dt) {
+  const fast = speed === RT ? 1 : speed <= FF + 1e-6 ? 4 : 10, v = 0.9 * dt * fast;
+  URI.cust.forEach((c, i) => {
+    const slot = 0.65 - URI.cust.filter((o, j) => j < i && o.st !== 'out').length * 0.5;
+    if (c.st === 'in') { if (c.x < slot) { c.x = Math.min(slot, c.x + v); c.ph += v; } else { c.st = 'wait'; c.w = 0; } }
+    else if (c.st === 'wait') { c.w += dt * Math.min(2, fast); if (c.x < slot - 0.02) { c.x += v; c.ph += v; } if (c.w > 7) c.st = 'out'; /* 待つのは実時間で数秒（早送りでも見えるように） */ }
+    else { c.x -= v; c.ph += v; } });
+  URI.cust = URI.cust.filter(c => c.x > -1.2);
+}
+// 服：外の気温で、半袖・上着・コート。熱帯は帽子が多い
+const URI_SHIRT = ['#e9e4d8', '#e8c95a', '#7fb0d6', '#d9735a', '#8fbf7a', '#c9a3d6', '#f0f0ee', '#5f7fa8'];
+const URI_COAT = ['#3a3f4a', '#5a4632', '#6a2f2f', '#2f4a5a', '#4a4a3a', '#7a6a58'];
+const URI_PANTS = ['#2e3a5c', '#3b3b3b', '#6b5a44', '#44557d', '#d8d0bc'];
+const URI_SKIN = ['#ecc9aa', '#d9a989', '#c08b6c', '#94644f', '#6a4538'];
+const URI_HAIR = ['#1c1714', '#3a2a20', '#6b4c35', '#9a9a96', '#2a2320'];
+function uriPerson(Rc, x0, F, c, dir, outT, cl) {
+  const r = k => (Math.sin(c.seed * 12.9898 + k * 78.233) * 43758.5453) % 1, pick = (a, k) => a[Math.floor(Math.abs(r(k)) * a.length) % a.length];
+  const coat = outT < 8, jacket = !coat && outT < 18, hot = outT >= 25 || cl === 'tropic';
+  const skin = pick(URI_SKIN, 1), hair = pick(URI_HAIR, 2), top = coat || jacket ? pick(URI_COAT, 3) : pick(URI_SHIRT, 3), pants = hot && Math.abs(r(4)) < 0.5 ? pick(URI_PANTS, 5) : pick(URI_PANTS, 6);
+  const tall = Math.round(Math.abs(r(7)) * 6), hipY = F - 29 - Math.round(tall / 2), sh = hipY - 23 - Math.round(tall / 2), hx = Math.round(x0);
+  const walk = c.st !== 'wait', ph = c.ph / 0.55 * Math.PI * 2, sw = walk ? Math.sin(ph) : 0;
+  const shorts = hot && Math.abs(r(8)) < 0.45;
+  // 脚（2本。歩くと前後に開く）
+  for (const s of [-1, 1]) { const off = Math.round(s * sw * 4); for (let y = hipY; y < F; y++) { const u = (y - hipY) / (F - hipY), lx = hx - 1 + Math.round(off * u) * dir;
+      Rc(lx, y, 3, 1, shorts && u > 0.4 ? skin : pants); } Rc(hx - 1 + off * dir + (dir > 0 ? 0 : -1), F - 2, 4, 2, '#2a2422'); }
+  // 胴（コートは長い）
+  const bot = coat ? hipY + 10 : hipY + 1; Rc(hx - 4, sh, 9, bot - sh, top); Rc(hx - 4, sh, 9, 1, zenMix(top, '#ffffff', 0.25)); Rc(dir > 0 ? hx - 4 : hx + 4, sh + 1, 1, bot - sh - 1, zenMix(top, '#000000', 0.25));
+  // 腕：歩くと振る。待つときは前で手を組む／買い物袋
+  const ax = hx + (dir > 0 ? 1 : -1), arm = walk ? Math.round(-sw * 3) : 2; for (let y = sh + 1; y < sh + 19; y++) { const u = (y - sh) / 19; Rc(ax + Math.round(arm * u) * dir, y, 2, 1, u > 0.85 || (!coat && !jacket && u > 0.35) ? skin : top); }
+  if (c.st === 'out' && c.bought) { const bx = ax + arm * dir - 2, by = sh + 18; Rc(bx, by, 6, 7, c.fish ? '#dfe6e3' : '#f2f2ee'); Rc(bx, by, 6, 1, '#c9cfcc'); if (!c.fish) { Rc(bx + 1, by - 2, 2, 2, ZR.leaf[3]); Rc(bx + 3, by - 3, 2, 3, ZR.leaf[2]); } else Rc(bx + 1, by + 3, 4, 1, '#5f7f8f'); }
+  // 頭
+  const hy = sh - 10; Rc(hx - 3, hy, 8, 9, skin); Rc(hx - 3, hy, 8, 3, hair); Rc(dir > 0 ? hx - 3 : hx + 2, hy + 2, 3, 4, hair); Rc(hx + (dir > 0 ? 3 : -2), hy + 4, 1, 1, '#1c1714');
+  if (coat && Math.abs(r(9)) < 0.6) { Rc(hx - 4, hy - 2, 10, 4, pick(['#a83a32', '#3a5a8a', '#d9d4c8', '#4a6a3a'], 10)); } // 毛糸の帽子
+  else if (hot && Math.abs(r(9)) < 0.5) { Rc(hx - 6, hy + 1, 14, 1, '#d9c27a'); Rc(hx - 3, hy - 2, 8, 3, '#e6d08a'); Rc(hx - 3, hy, 8, 1, '#a8452f'); } // 麦わら帽子
+}
+// 売り場の台：木の台に箱が3つ、上に日よけ。並んでいる物の色で箱が埋まる。魚がいれば足元にクーラーボックス
+function uriStall(Rc, box, shadow, m, F, t) {
+  const L = ZEN.L || zenLayout(), x = Math.round(m(L.shop)), w = Math.round(m(1.2)), ty = F - 32, U = S.uri || { stock: [] };
+  shadow(x, w, 0.3);
+  for (const lx of [2, w - 4]) Rc(x + lx, ty + 4, 2, F - ty - 4, ZR.wood[1]); Rc(x + 3, F - 10, w - 6, 1, ZR.wood[1]); // 脚と下の桟
+  for (const lx of [0, w - 2]) Rc(x + lx, F - 76, 2, 44, ZR.wood[2]); // 柱
+  for (let i = 0; i < w + 8; i++) { const s = Math.floor(i / 5) % 2; Rc(x - 4 + i, F - 80, 1, 5, s ? '#e9e4d8' : '#2f6f5a'); Rc(x - 4 + i, F - 75, 1, 1 + (i % 5 === 2 ? 1 : 0), s ? '#c9c2b2' : '#1f4a3c'); } // 日よけ（緑と白のしま）
+  Rc(x + Math.round(w / 2) - 9, F - 72, 18, 8, '#efe9da'); Rc(x + Math.round(w / 2) - 9, F - 72, 18, 1, '#ffffff'); for (let i = 0; i < 4; i++) Rc(x + Math.round(w / 2) - 7 + i * 4, F - 69, 2, 3, '#2f6f5a'); // 「直売」の札（字の代わりに緑の印）
+  box(x - 2, ty, w + 4, 4, ZR.wood);
+  // 箱：品目ごとに1箱（多い順に3つ）
+  const by = {}; for (const l of U.stock) by[l.sp] = (by[l.sp] || 0) + l.n; const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const cw = Math.floor((w - 4) / 3);
+  for (let k = 0; k < 3; k++) { const cx = x + 2 + k * cw, cy = ty - 6; box(cx, cy, cw - 2, 6, ZR.wood, { grad: false }); const it = top[k]; if (!it) continue;
+    const [sp, n] = it, fill = Math.min(1, n / 30), hgt = 1 + Math.round(fill * 4);
+    const col = sp === 'tomato' ? ZR.red : sp === 'lettuce' ? ZR.leafY : ZR.leaf;
+    for (let i = 1; i < cw - 3; i++) { const hh = hgt + ((i * 7 + k) % 3 === 0 ? 1 : 0); for (let j = 0; j < hh; j++) Rc(cx + i, cy - j, 1, 1, col[(i + j) % 2 ? 3 : 2]); if (sp === 'chard' && i % 3 === 0) Rc(cx + i, cy, 1, 1, ZR.red[2]); }
+    Rc(cx + 2, cy + 2, 4, 2, '#f5f3ea'); } // 値札
+  if (bigFish(S).length) { const kx = x + w - 20, ky = F - 9; box(kx, ky, 14, 9, ZR.hdpe); Rc(kx, ky, 14, 2, '#4f86a8'); } // 魚：クーラーボックス
+}
+{ const _zr = zenRobot; zenRobot = function (Rc, box, shadow, lights, m, F, t) {
+  if (isMain(S)) { const now = performance.now() / 1000, dt = Math.min(0.1, now - (URI.lt || now)); URI.lt = now; uriStepCust(dt);
+    uriStall(Rc, box, shadow, m, F, t); const oT = outdoorT(S), cl = S.climate;
+    for (const c of URI.cust) { shadow(m(c.x) - 5, 10, 0.25); uriPerson(Rc, m(c.x), F, c, c.st === 'out' ? -1 : 1, oT, cl); } }
+  return _zr(Rc, box, shadow, lights, m, F, t); }; }
+
+// ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
+function uriCss() { if (document.getElementById('uri-css')) return; const st = document.createElement('style'); st.id = 'uri-css'; st.textContent = `
+body.cards .c-uri { padding: 10px 12px; }
+body.cards .c-uri .big { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+body.cards .c-uri .big span { display: flex; flex-direction: column; } body.cards .c-uri .big small { color: #8a969c; font-size: 11px; }
+body.cards .c-uri .big b { font: 700 20px/1.15 var(--f-num, ui-monospace, monospace); color: #f1f3f3; } body.cards .c-uri .big b small { font-size: 11px; color: #8a969c; margin-left: 2px; }
+body.cards .c-uri .mt { display: grid; grid-template-columns: 3em 1fr 2.4em; gap: 8px; align-items: center; margin: 3px 0; font-size: 12px; color: #c9d0d3; }
+body.cards .c-uri .mt i { height: 8px; background: #1f272b; border-radius: 4px; overflow: hidden; } body.cards .c-uri .mt u { display: block; height: 100%; background: #9cc48a; }
+body.cards .c-uri .mt.r u { background: #e3b75a; } body.cards .c-uri .mt span { text-align: right; font: 700 12px var(--f-num, ui-monospace, monospace); }
+body.cards .c-uri .sh, body.cards .c-uri .fx { font-size: 12px; color: #9aa6ab; margin-top: 6px; line-height: 1.5; } body.cards .c-uri .sh b { color: #d9dfe1; font-weight: 600; }`; document.head.appendChild(st); }
+function uriCard() {
+  let el = document.getElementById('cd-uri'); const on = CARDS.on && uriOn(S);
+  if (!el) { if (!on) return; const g = document.getElementById('cd-graph'); if (!g) return; uriCss(); el = document.createElement('section'); el.className = 'card c-uri'; el.id = 'cd-uri'; g.closest('section').before(el); }
+  el.hidden = !on; if (!on) return;
+  const U = uriOf(S), Y = n => '¥' + Math.round(n).toLocaleString(), mo = U.mon || { yen: 0, n: 0, e0: 0, w0: 0 };
+  const by = {}; for (const l of U.stock) { const b = by[l.sp] || (by[l.sp] = { n: 0, y: 0 }); b.n += l.n; b.y = Math.max(b.y, uriUnitYen(S, l)); }
+  const shelf = Object.entries(by).map(([sp, b]) => `<b>${PLANT[sp].short}</b> ${b.n}${PLANT[sp].type === 'fruit' ? '個' : '株'}（${Y(b.y)}）`).join('・') || '空っぽ';
+  const elec = (S.stats.elec || 0) - mo.e0, water = (S.stats.waterBill || 0) - mo.w0, open = hourOf(S) >= URI_HOURS[0] && hourOf(S) <= URI_HOURS[1];
+  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b>${Y(mo.yen)}</b></span><span><small>今月の出荷</small><b>${mo.n}<small>点</small></b></span><span><small>今日のお客さん</small><b>${U.day.c}<small>人</small></b></span></div>
+    <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
+    <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
+    <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
+    <div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}</div>`);
+}
+{ const _cr = cardsRender; cardsRender = function (...a) { const r = _cr.apply(this, a); try { uriCard(); } catch (e) { console.warn(e); } return r; }; }

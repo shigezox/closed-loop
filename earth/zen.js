@@ -10,7 +10,7 @@ function zb(k, i) { const s = typeof S === 'object' && S && S.setup; if (!s || s
 // 並び（m）。段階で変わるので、台数から毎回組み立てる
 function zenLayout() {
   const NT = S.tanks || 1, NB = S.slots || 1, two = false, L = { NT, NB, tanks: [], beds: [], sumps: [] }; // ベッドは全部1列の横並び（2026-12-09。奥の2列は1台に見えたため）
-  let x = 0.5;
+  L.shop = 1.0; let x = 2.7; // 左端は売り場（shop.js。台は1.0〜2.2m、お客さんはその左に立つ、ロボは右で応対）
   for (let i = 0; i < NT; i++) { L.tanks.push(x); x += 1.2 + (i < NT - 1 ? 0.2 : 0); }
   x += 0.3; L.sep = x; x += 0.6 + 0.25;
   L.drums = []; for (let i = 0; i < NT; i++) { L.drums.push(x); x += 0.58 + 0.12; } x += 0.25; // バイオチップ槽（青い200Lドラム缶、タンク1台に1本）

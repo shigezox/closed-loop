@@ -199,7 +199,7 @@ function cardsRender(force) {
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
       ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
-      ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（30gから集められる）
+      ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（100gは種として残し、130gから集められる）
       ['光', [light], [0, 800], () => false, v => Math.round(v) + 'µmol'],
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);

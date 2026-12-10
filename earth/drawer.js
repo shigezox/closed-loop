@@ -33,7 +33,7 @@ function drawerTiles(k) {
     T.push({ id: 'potash', ico: 'powder', label: `炭酸カリウム ${potashG(S)}g`, n: `KH+${(40 * potashG(S) / S.vol).toFixed(2)}・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= potashG(S), shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || `炭酸カリウムを${potashG(S)}g入れました`; } });
     T.push({ id: 'lime', ico: 'powder', label: `消石灰 ${limeG(S)}g`, n: `KH+${(76 * limeG(S) / S.vol).toFixed(2)}・Ca・残り${Math.round(inv.lime || 0)}g`, ok: (inv.lime || 0) >= limeG(S), shop: isMain(S) ? 'limebig' : 'lime', target: 'water', run: () => { SFX.pinch(); return doseLime(S) || `消石灰を${limeG(S)}g入れました`; } });
     T.push({ id: 'iron', ico: 'iron', label: `鉄キレート ${ironG(S)}g`, n: `残り${(inv.fe || 0).toFixed(1)}g`, ok: inv.fe >= ironG(S), shop: 'fe', target: 'water', run: () => { SFX.pinch(); return doseIron(S) || `鉄キレートを${ironG(S)}g入れました`; } });
-    if (S.bsf) T.push({ id: 'bsf', ico: 'feed', label: 'ミズアブの幼虫を集める', n: `幼虫 ${Math.round(S.bsf.larvae)}g・${S.bsf.act > 0 ? '食べている' : '冬は止まる'}`, ok: S.bsf.larvae >= 30, target: 'any', run: () => bsfCollect(S) || '幼虫を集めて餌にしました' });
+    if (S.bsf) T.push({ id: 'bsf', ico: 'feed', label: 'ミズアブの幼虫を集める', n: `幼虫 ${Math.round(S.bsf.larvae)}g・${S.bsf.act > 0 ? '食べている' : '冬は止まる'}`, ok: bsfReady(S), target: 'any', run: () => bsfCollect(S) || '幼虫を集めて餌にしました' });
     T.push({ id: 'starter', ico: 'starter', label: '硝化菌スターター', n: `残り${inv.starter || 0}本`, ok: inv.starter > 0, shop: 'starter', target: 'water', run: () => { SFX.pinch(); return doseStarter(S) || '硝化菌スターターを入れました'; } });
   }
   if (k === 'scope') {
@@ -186,12 +186,12 @@ function eqItems() {
   if (S.eq.fan) L.push({ k: 'fan', r: [T.x + T.w - 120, T.y - 6, 38, 30], label: () => `冷却ファン ${S.fanSet}℃で回る${S.fanOn ? '（運転中）' : ''}`, step: d => { S.fanSet = Math.max(18, Math.min(32, S.fanSet + d)); }, tap: () => { S.fanSet = S.fanSet >= 30 ? 22 : S.fanSet + 1; } });
   if (S.eq.wellcool && isMain(S)) L.push({ k: 'wellcool', r: [-9999, -9999, 0, 0], label: () => `井戸水クーラー ${S.coolSet || 16}℃を超えたら（地下水約${Math.round(gwT(S))}℃）${S.coolOn ? '・運転中' : ''}`, step: d => { S.coolSet = Math.max(8, Math.min(28, (S.coolSet || 16) + d)); }, tap: () => { S.coolSet = (S.coolSet || 16) >= 24 ? 12 : (S.coolSet || 16) + 2; } });
   if (S.eq.led) L.push({ k: 'led', r: [400, 36, 300, 32], label: () => { if (!S.ledOn) return 'LED 切'; const [a, b] = ledWindow(S); const nb = isMain(S) ? `・${bedLedN(S)}台${BED_LED_W * bedLedN(S)}W` : ''; return (S.eq.timer ? (a === b ? 'LED つけっぱなし（24h）' : `LED ${a}〜${b}時（${ledHoursPerDay(S)}h）`) : 'LED 点灯（タイマー無し・つけっぱなし）') + nb; },
-    step: d => { S.ledOn = d > 0; if (S.ledOn && S.ledFrom == null) { S.ledFrom = 6; S.ledTo = 20; } }, // −で切、＋で入。時刻は下の「点灯」「消灯」で1時間ずつ
+    step: d => { S.ledOn = d > 0; if (S.ledOn && S.ledFrom == null) { S.ledFrom = 0; S.ledTo = 0; } }, // −で切、＋で入。時刻は下の「点灯」「消灯」で1時間ずつ
     tap: () => { if (!S.eq.timer) { S.ledOn = !S.ledOn; return; } const P = [[6, 18], [6, 20], [6, 22]]; if (!S.ledOn) { S.ledOn = true; S.ledFrom = 6; S.ledTo = 18; return; }
       const i = P.findIndex(([a, b]) => a === (S.ledFrom ?? 6) && b === (S.ledTo ?? 20)); if (i < 0 || i === P.length - 1) { S.ledOn = false; return; } [S.ledFrom, S.ledTo] = P[i + 1]; } });
   if (S.eq.led && S.eq.timer && S.ledOn) { const hs = d => (d % 24 + 24) % 24; // 点灯・消灯の時刻はどちらも0〜23時を自由に（日をまたいでもよい。同じ時刻ならつけっぱなし）
-    L.push({ k: 'ledfrom', r: [-9999, -9999, 0, 0], label: () => `　点灯 ${ledWindow(S)[0]}時`, step: d => { S.ledFrom = hs((S.ledFrom ?? 6) + d); }, tap: () => { S.ledFrom = hs((S.ledFrom ?? 6) + 1); } });
-    L.push({ k: 'ledto', r: [-9999, -9999, 0, 0], label: () => `　消灯 ${ledWindow(S)[1]}時`, step: d => { S.ledTo = hs((S.ledTo ?? 20) + d); }, tap: () => { S.ledTo = hs((S.ledTo ?? 20) + 1); } }); }
+    L.push({ k: 'ledfrom', r: [-9999, -9999, 0, 0], label: () => `　点灯 ${ledWindow(S)[0]}時`, step: d => { S.ledFrom = hs((S.ledFrom ?? 0) + d); }, tap: () => { S.ledFrom = hs((S.ledFrom ?? 0) + 1); } });
+    L.push({ k: 'ledto', r: [-9999, -9999, 0, 0], label: () => `　消灯 ${ledWindow(S)[1]}時`, step: d => { S.ledTo = hs((S.ledTo ?? 0) + d); }, tap: () => { S.ledTo = hs((S.ledTo ?? 0) + 1); } }); }
   if (hasFeeder(S)) L.push({ k: 'feeder', r: [FEEDER_RECT.x - 6, FEEDER_RECT.y - 6, FEEDER_RECT.w + 12, FEEDER_RECT.h + 12], label: () => { const day = S.feederG * 2, st = S.inv.feed + (S.feederStock || 0); return `給餌器 1日${isMain(S) ? Math.round(day) : gStr(day)}g・在庫${st >= 1000 ? (st / 1000).toFixed(1) + 'kg' : Math.round(st) + 'g'}・あと約${day > 0 ? Math.floor(st / day) : '—'}日`; },
     step: d => { if (isMain(S)) { // 本編は1日の量を1g単位で（押しっぱなしで速く回る）。半端な値はまず整数にそろえる
         const D0 = S.feederG * 2, D = d > 0 ? Math.floor(D0 + 1e-6) + 1 : Math.ceil(D0 - 1e-6) - 1;
