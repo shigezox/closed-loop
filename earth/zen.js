@@ -12,8 +12,8 @@ function zenLayout() {
   const NT = S.tanks || 1, NB = S.slots || 1, two = false, L = { NT, NB, tanks: [], beds: [], sumps: [] }; // ベッドは全部1列の横並び（2026-12-09。奥の2列は1台に見えたため）
   L.shop = 1.0; let x = 2.7; // 左端は売り場（shop.js。台は1.0〜2.2m、お客さんはその左に立つ、ロボは右で応対）
   for (let i = 0; i < NT; i++) { L.tanks.push(x); x += 1.2 + (i < NT - 1 ? 0.2 : 0); }
-  x += 0.3; L.sep = x; x += 0.6 + 0.25;
-  L.drums = []; for (let i = 0; i < NT; i++) { L.drums.push(x); x += 0.58 + 0.12; } x += 0.25; // バイオチップ槽（青い200Lドラム缶、タンク1台に1本）
+  x += 0.3; const NS = S.sepN || 1, ND = S.drumN || NT; L.seps = []; for (let i = 0; i < NS; i++) { L.seps.push(x); x += 0.6 + (i < NS - 1 ? 0.15 : 0); } L.sep = L.seps[0]; x += 0.25; // 分離層（台数ぶん横に並べてつなぐ）
+  L.drums = []; for (let i = 0; i < ND; i++) { L.drums.push(x); x += 0.58 + 0.12; } x += 0.25; // バイオチップ槽（青い200Lドラム缶、タンク1台に1本）
   const cols = two ? Math.ceil(NB / 2) : NB;
   for (let i = 0; i < NB; i++) { const c = two ? i % cols : i, back = two && i >= cols; L.beds.push({ x: x + c * 2.55, back, i }); }
   L.bedEnd = x + cols * 2.55 - 0.15;
@@ -144,6 +144,7 @@ function zenSprite(key, w, h, draw) {
 // ---- 描く ----
 function zenDraw(time) {
   const g = ZEN.og, M = ZEN.M, Wd = ZEN.W, Hd = ZEN.H, F = 112, t = time * 0.001;
+  { const lk = [S.tanks, S.slots, S.sepN, S.drumN].join(); if (ZEN.lk !== lk) { ZEN.lk = lk; if (ZEN.L) { fit(); return; } } } // 台数が変わったら並びを作り直す（据え付けの途中など）
   const L = ZEN.L || zenLayout();
   const m = v => v * M;
   const sun = sunPPFD(S), day = Math.min(1, sun / 300), outT = outdoorT(S), cl = S.climate || 'temperate', hr = hourOf(S);
@@ -246,20 +247,20 @@ function zenDraw(time) {
     pipe(x + w - 2, y + 10, (m(L.sep) - x - w) + 2, 2);
   });
   // 6) 分離層：灰色の樹脂の円筒＋コーン。側面に丸みの光
-  if (zb('sep') === 1) crate(Math.round(m(L.sep)), m(0.6));
-  if (zb('sep') === 2) { const x = Math.round(m(L.sep)), w = m(0.6), base = F - 10, cy = base - 34;
+  for (const [si, sx0] of L.seps.entries()) { if (zb('sep', si) === 1) crate(Math.round(m(sx0)), m(0.6));
+  if (zb('sep', si) === 2) { const x = Math.round(m(sx0)), w = m(0.6), base = F - 10, cy = base - 34;
     shadow(x + 4, w - 8, 0.3);
     g.drawImage(zenSprite('sep' + w, w, 34, P => {
       const cyl = (yy, hw) => { for (let i = -hw; i < hw; i++) { const u = (i + hw) / (hw * 2), r = u < 0.15 ? 4 : u < 0.35 ? 3 : u < 0.75 ? 2 : u < 0.9 ? 1 : 0; P(w / 2 + i, yy, 1, 1, ZR.steel[r]); } };
       for (let j = 0; j < 20; j++) cyl(j, w / 2);
       const n = 14; for (let k = 0; k < n; k++) cyl(20 + k, Math.round(w / 2 - k * (w / 2 - 2) / n)); }), x, cy);
     // 中身は見えない（不透明）が、ヘドロの量は横の覗き窓で読む
-    const P = S.sep || { solids: 0, rot: 0 }, lvl = Math.min(1.2, P.solids / SEP_CAP_G);
+    const P = S.sep || { solids: 0, rot: 0 }, lvl = Math.min(1.2, P.solids / sepCap(S));
     Rc(x + w / 2 - 2, cy + 4, 4, 26, ZR.water[1]); const mh = Math.round(lvl * 22); Rc(x + w / 2 - 2, cy + 30 - mh, 4, mh, P.rot > 0.45 ? ZR.mud[0] : P.rot > 0.2 ? ZR.mud[2] : ZR.mud[3]); Rc(x + w / 2 - 2, cy + 4, 1, 26, ZR.water[3]);
     if (P.rot > 0.3) for (let k = 0; k < 3; k++) Rc(x + w / 2 - 1 + (k % 2), cy + 5 + ((t * 5 + k * 6) % (26 - mh)), 1, 1, '#9fb3a0');
     Rc(x + 2, cy + 20, 1, 24, ZR.steel[1]); Rc(x + w - 3, cy + 20, 1, 24, ZR.steel[1]); pipe(x + w / 2 - 1, base, 2, 10);
-    pipe(x + w, cy + 4, m(L.beds[0].x) - x - w, 2);
-  }
+    pipe(x + w, cy + 4, (si < L.seps.length - 1 ? m(L.seps[si + 1]) : m(L.beds[0].x)) - x - w, 2);
+  } }
   // バイオチップ槽：青いポリドラム缶（直径58cm×高さ90cm）。リブ2本、フタの締め輪、上からエアの細管。中は見えない
   for (const [di, dx] of (L.drums || []).entries()) { if (zb('drum', di) < 2) { if (zb('drum', di)) crate(Math.round(m(dx)), 23); continue; } const x = Math.round(m(dx)), w = 23, h = 36, y = F - h;
     shadow(x + 2, w - 4, 0.35);

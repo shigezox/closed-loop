@@ -72,7 +72,7 @@ function rbBeds(S, R, h) {
   if (rbEmpty(S).length) rbAsk(S, 'plant');
 }
 // 排泥：最初の2日が過ぎたら、ヘドロが何%たまったら抜くか聞く。決まったら計器がその%を超えたとき抜く（8〜18時）
-function rbSludgeP(S) { return S.sep ? Math.round(S.sep.solids / SEP_CAP_G * 100) : 0; }
+function rbSludgeP(S) { return S.sep ? Math.round(S.sep.solids / sepCap(S) * 100) : 0; }
 function rbDrain(S, R, h) {
   if (!S.sep) return; if (R.t0 == null) R.t0 = S.t;
   if (R.drainP == null && R.drainD != null) R.drainP = 50; // 日数で決めていたセーブは50%に

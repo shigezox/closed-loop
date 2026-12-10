@@ -57,8 +57,8 @@ function sepDraw(time) {
   for (let k = 0; k < 14; k++) { const ph = (sepHash(k) + (run ? t * 0.08 : 0)) % 1, y = 80 - ph * 55, side = k % 2 ? 1 : -1, x = cx + side * (inW(y) - 3 - (k % 3)); if (y > 25 && y < 82) R(x, y, 2, 1, P.waterL); }
   // ヘドロ：量で高さ、腐りで色。排泥中はみるみる減る
   const drainK = an && at > 2 && at < 4.5 ? Math.min(1, (at - 2) / 2.5) : (an && at >= 4.5 ? 1 : 0);
-  const shown = an ? solids + (1 - drainK) * (an.amt * SEP_CAP_G * 0.6) : solids;
-  const fill = Math.min(1.3, shown / SEP_CAP_G), mudH = Math.round(fill * 28);
+  const shown = an ? solids + (1 - drainK) * (an.amt * sepCap(S) * 0.6) : solids;
+  const fill = Math.min(1.3, shown / sepCap(S)), mudH = Math.round(fill * 28);
   const mudCol = rot < 0.2 ? P.mud0 : rot < 0.45 ? P.mud1 : rot < 0.75 ? P.mud2 : P.mud3;
   for (let y = 82; y > 82 - mudH && y > 24; y--) { const w = inW(y); R(cx - w, y, w * 2, 1, mudCol); if ((y + (t * 2 | 0)) % 7 === 0 && rot < 0.45) R(cx - w + 1, y, 1, 1, P.fleck); }
   if (mudH > 0) R(cx - inW(83 - mudH), 82 - mudH, inW(83 - mudH) * 2, 1, rot < 0.45 ? P.mud1 : P.mud3);
@@ -77,7 +77,7 @@ function sepDraw(time) {
   R(156, 64, 3, 32, '#3f4b57'); R(186, 64, 3, 32, '#3f4b57');
   // ---- 壁の計器 ----
   // ① ヘドロの目盛り（分離層の左）：縦の管に目盛り。8割を超えると赤
-  { const gx = 46, gy = 30, gh = 40, f = Math.min(1, shown / SEP_CAP_G); R(gx - 2, gy - 2, 9, gh + 4, '#1a2328'); R(gx, gy, 5, gh, '#0e1316');
+  { const gx = 46, gy = 30, gh = 40, f = Math.min(1, shown / sepCap(S)); R(gx - 2, gy - 2, 9, gh + 4, '#1a2328'); R(gx, gy, 5, gh, '#0e1316');
     const fh = Math.round(f * gh); R(gx, gy + gh - fh, 5, fh, f > 0.8 ? '#c9473a' : f > 0.5 ? '#cfa646' : '#5c4330');
     for (let k = 0; k <= 4; k++) R(gx + 5, gy + Math.round(k * gh / 4), 2, 1, k === 1 ? '#c9473a' : '#93a0a6'); }
   // ② 流量計（右上の壁）：丸い文字盤の針。ポンプが止まると0へ落ちる

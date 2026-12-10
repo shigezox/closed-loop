@@ -871,25 +871,26 @@ function newDay(S) {
 // ---- 分離層（沈殿槽）：本編だけ。魚タンクの糞と食べ残しが流れ込んで溜まる。週1の排泥で捨てる ----
 // 溜めたままにすると底が嫌気になって腐り、アンモニアと酸素消費が増える（硫化水素はアンモニアと酸欠にまとめて表す）
 const SEP_CAP_G = 600;   // 100Lの沈殿槽に溜められる固形物（乾燥重量g）の目安。超えた分は溢れてベッドへ流れる
+function sepCap(S) { return SEP_CAP_G * (S.sepN || 1); } // 分離層が何台あるか（並べてつなぐと、ためられる量が台数ぶん）
 function sepTick(S, pump, fTb) {
   S.sepO2 = 0;
   if (!isMain(S) || !S.sep) return;
   const P = S.sep;
   if (pump) { // 丸型タンクの中央排水：糞は1時間に15%、食べ残しの粒は8%が分離層へ
-    const k = S.pumpPower || 1, dp = (S.wPoop || 0) * 0.15 * k, df = (S.wFood || 0) * 0.08 * k;
+    const k = S.pumpPower || 1, N = S.sepN || 1, cp = 1 - Math.pow(0.85, N), cf = 1 - Math.pow(0.92, N), dp = (S.wPoop || 0) * cp * k, df = (S.wFood || 0) * cf * k; /* 2台目からは1台目で沈みきらなかった分を取る */
     S.wPoop -= dp; S.wFood -= df; S.waste = Math.max(0, (S.wFood || 0) + (S.wPoop || 0));
     P.solids += dp + df;
   }
   const fRot = Math.max(0.15, fTb);
   // 溜まりすぎ・放置で嫌気が進む。排泥で戻る
-  const fill = P.solids / SEP_CAP_G, days = (S.t - P.lastDrain) / 24;
+  const fill = P.solids / sepCap(S), days = (S.t - P.lastDrain) / 24;
   const press = Math.max(0, fill - 0.3) * 2 + Math.max(0, days - 7) / 7 * Math.min(1, fill / 0.1); // 放置の効きはヘドロが60g以上あるとき
   P.rot = Math.max(0, Math.min(1, P.rot + (press > 0 ? 0.004 * press * fRot : -0.01)));
   // 分解：好気なら少しずつ無機化。嫌気が進むと一気にアンモニアが出て酸素も食う
   const m = P.solids * (0.003 + 0.012 * P.rot) * fRot;
   P.solids -= m; S.tan += m * 48;
   S.sepO2 = P.solids * P.rot * 0.0015 * 900;
-  if (P.solids > SEP_CAP_G) { const over = P.solids - SEP_CAP_G; P.solids = SEP_CAP_G; S.bedSolids = (S.bedSolids || 0) + over; } // 溢れた分はベッドへ（目詰まりのもと）
+  if (P.solids > sepCap(S)) { const over = P.solids - sepCap(S); P.solids = sepCap(S); S.bedSolids = (S.bedSolids || 0) + over; } // 溢れた分はベッドへ（目詰まりのもと）
   if (P.rot > 0.3 && !P.warned) { P.warned = true; addLog(S, '分離層の底が腐り始めた（黒いヘドロ・泡）。排泥をしないとアンモニアが出て酸素も減る。', 'bad'); }
   if (P.rot < 0.1) P.warned = false;
 }
@@ -941,7 +942,7 @@ function doorConds(S) {
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
 function mainKitCost(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1;
-  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (NT > 1 ? 1.5 : 1) + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump + MAIN_KIT.chips * NT + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
+  let c = MAIN_KIT.tank * NT + MAIN_KIT.sep * (o.seps || (NT > 1 ? 1.5 : 1)) + MAIN_KIT.sump + MAIN_KIT.bed[o.bed] * NB + MAIN_KIT.pump + MAIN_KIT.chips * (o.drums || NT) + MAIN_KIT.heater + MAIN_KIT.pipes + MAIN_KIT.base + MAIN_KIT.meters + MAIN_KIT.feeder + MAIN_KIT.bsf + MAIN_KIT.backup;
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
@@ -972,7 +973,7 @@ function startMain(S, o) {
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
-  S.bedType = o.bed; S.chipL = 100 * NT; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
+  S.bedType = o.bed; S.chipL = 100 * (o.drums || NT); S.drumN = o.drums || NT; S.sepN = o.seps || 1; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;

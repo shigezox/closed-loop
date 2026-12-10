@@ -6,21 +6,23 @@ const LAND_FIXED = 3.85 + 2.2; // 通路・機械・顕微鏡の机・売り場�
 const SU_PER_TANK = 60;       // 1トンタンク1台に入れられる魚の数の上限
 const SU_KINDS = ['tank', 'drum', 'sep', 'sump', 'mach', 'pipe', 'bed', 'fish', 'bsf', 'scope']; // 据え付ける順
 const SU_NAME = { tank: '魚のタンク', drum: 'バイオチップ槽', sep: '分離層', sump: 'サンプ', mach: 'ポンプと計器', pipe: '配管', bed: '栽培ベッド', fish: '魚', bsf: 'ミズアブのコンポスト', scope: '顕微鏡' };
-function suLandLeft(o) { return LAND_M - LAND_FIXED - (o.tanks || 0) * 2.1 - (o.beds || 0) * 2.55; }
-function suMaxTanks(o) { return Math.max(1, Math.min(6, Math.floor((LAND_M - LAND_FIXED - Math.max(1, o.beds || 1) * 2.55) / 2.1))); }
-function suMaxBeds(o) { return Math.max(1, Math.floor((LAND_M - LAND_FIXED - (o.tanks || 1) * 2.1) / 2.55)); }
+function suUsed(o) { return (o.tanks || 0) * 1.4 + (o.drums || (o.tanks ? 1 : 0)) * 0.7 + Math.max(0, (o.seps || 1) - 1) * 0.75 + (o.beds || 0) * 2.55; } // 土地の使い方（m）：タンク1.4・チップ槽0.7・分離層2台目から0.75・ベッド2.55
+function suLandLeft(o) { return LAND_M - LAND_FIXED - suUsed(o); }
+function suMax(o, k, cap) { let n = Math.max(1, o[k] || 1); const t = Object.assign({}, o); while (n < cap) { t[k] = n + 1; if (LAND_M - LAND_FIXED - suUsed(Object.assign(t, { beds: Math.max(1, t.beds || 1), tanks: Math.max(1, t.tanks || 1) })) < 0) break; n++; } return n; }
+function suMaxTanks(o) { return suMax(o, 'tanks', 6); }
+function suMaxBeds(o) { return suMax(o, 'beds', 30); }
 
 // 答えどおりに組み立て直す
 function suApply() {
   const su = S.setup, o = su.opts, keep = { setup: su, stageN: S.stageN }; su.ans = su.ans || {};
   const S2 = newGame(); S2.money = 0; if (typeof S === 'object' && S && S.setup) S2.t = S.t; // 日時は止めずに引き継ぐ
-  startMain(S2, { tanks: o.tanks || 1, beds: o.beds || 1, bed: o.bed || 'media', fish: o.fish || 'tilapia', n: o.n || 1, house: !!o.house, keepFish: false });
+  startMain(S2, { tanks: o.tanks || 1, seps: o.seps || 1, drums: o.drums || 1, beds: o.beds || 1, bed: o.bed || 'media', fish: o.fish || 'tilapia', n: o.n || 1, house: !!o.house, keepFish: false });
   S2.bsf = o.bsf ? S2.bsf : null; S2.eq.scope = !!o.scope;
   // お金は答えたぶんだけ引く（まだ聞いていない物は払わない）
   const A = su.ans, full = MAIN_FUND - S2.money, F = MAIN_FISH[o.fish || 'tilapia'];
-  const part = { house: o.house ? MAIN_KIT.house : 0, bed: MAIN_KIT.bed[o.bed || 'media'] * (o.beds || 1), fish: (o.n || 1) * F.price + 6000, bsf: MAIN_KIT.bsf, scope: 9800 };
-  part.tank = full - part.house - part.bed - part.fish - part.bsf - part.scope;
-  S2.money = MAIN_FUND - (A.house ? part.house : 0) - (A.tank ? part.tank : 0) - (A.bed ? part.bed : 0) - (A.fish ? part.fish : 0) - (A.extra ? (o.bsf ? part.bsf : 0) + (o.scope ? part.scope : 0) : 0);
+  const part = { sep: MAIN_KIT.sep * (o.seps || 1), drum: MAIN_KIT.chips * (o.drums || 1), house: o.house ? MAIN_KIT.house : 0, bed: MAIN_KIT.bed[o.bed || 'media'] * (o.beds || 1), fish: (o.n || 1) * F.price + 6000, bsf: MAIN_KIT.bsf, scope: 9800 };
+  part.tank = full - part.sep - part.drum - part.house - part.bed - part.fish - part.bsf - part.scope;
+  S2.money = MAIN_FUND - (A.house ? part.house : 0) - (A.tank ? part.tank : 0) - (A.sep ? part.sep : 0) - (A.drum ? part.drum : 0) - (A.bed ? part.bed : 0) - (A.fish ? part.fish : 0) - (A.extra ? (o.bsf ? part.bsf : 0) + (o.scope ? part.scope : 0) : 0);
   S2.fishAll = S2.fish; if (!(su.set.fish > 0)) S2.fish = [];
   Object.assign(S2, keep); S2.rb = S2.rb || {}; S = S2; S.rb.asks = []; save();
 }
@@ -43,8 +45,16 @@ function suHtml() {
     <div class="opts"><button class="go" data-su="house">これで頼む</button></div>`;
   if (su.q === 'tank') { if (!o.tanks) o.tanks = 1; o.tanks = Math.min(o.tanks, suMaxTanks(o));
     return head + `<div class="q">魚のタンク（1トン）は何台にしますか？${left}</div>${step('t', o.tanks + '台')}
-    <div class="fact">1台 ${Y(MAIN_KIT.tank)}＋バイオチップ槽 ${Y(MAIN_KIT.chips)}＋ヒーター・ブロワー。分離層・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
+    <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
     <div class="opts"><button class="go" data-su="tank">これで頼む</button></div>`; }
+  if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 4));
+    return head + `<div class="q">分離層（100L）は何台にしますか？${left}</div>${step('s', o.seps + '台')}
+    <div class="fact">1台 ${Y(MAIN_KIT.sep)}。魚の糞と食べ残しを沈めてためる。つなぐ台数が多いほど多く取れ、底がいっぱいになるまでの日数も延びる。</div>
+    <div class="opts"><button class="go" data-su="sep">これで頼む</button></div>`; }
+  if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 12));
+    return head + `<div class="q">バイオチップ槽（200Lのドラム缶）は何台にしますか？${left}</div>${step('d', o.drums + '台')}
+    <div class="fact">1台 ${Y(MAIN_KIT.chips)}。中のプラスチックの粒に硝化菌が住み、アンモニアを亜硝酸・硝酸に変える。台数が多いほど菌の住める場所が増える。</div>
+    <div class="opts"><button class="go" data-su="drum">これで頼む</button></div>`; }
   if (su.q === 'bed') { if (!o.beds) o.beds = 1; o.beds = Math.min(o.beds, suMaxBeds(o));
     return head + `<div class="q">野菜を育てるベッドの方式と台数は？${left}</div>
     <div class="row">${pick('bed', 'media', 'メディア')}${pick('bed', 'nft', 'NFT')}${pick('bed', 'dwc', 'DWC')}</div>${step('b', o.beds + '台')}
@@ -72,12 +82,16 @@ document.addEventListener('click', e => {
   const su = S.setup, o = su.opts, d = b.dataset;
   if (d.sup) { const k = d.sup, v = d.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'house' || k === 'bed') { suApply(); } ROBOT.uiKey = null; rbRender(); return; }
   if (d.sut) { o.tanks = Math.max(1, Math.min(suMaxTanks(o), (o.tanks || 1) + +d.sut)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 4), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 12), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sub) { o.beds = Math.max(1, Math.min(suMaxBeds(o), (o.beds || 1) + +d.sub)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sun) { o.n = Math.max(10, Math.min(SU_PER_TANK * (o.tanks || 1), (o.n || 10) + 10 * +d.sun)); ROBOT.uiKey = null; rbRender(); return; }
   const v = d.su; if (!v) return;
   if (v === 'hello') { su.ans.house = true; o.house = true; suApply(); addLog(S, 'ロボ：パイプハウス（10坪）を建てました。', 'info'); return suNext('tank'); } // ハウスは建てるだけ（露地は無し。2026-12-10）
   if (v === 'house') { su.ans.house = true; o.house = !!o.house; suApply(); addLog(S, o.house ? 'ロボ：パイプハウスを建てました。' : 'ロボ：ハウスは建てず、軒下で始めます。', 'info'); return suNext('tank'); }
-  if (v === 'tank') { su.ans.tank = true; suApply(); suOrder([{ k: 'tank', n: o.tanks }, { k: 'drum', n: o.tanks }, { k: 'sep', n: 1 }, { k: 'sump', n: 1 }, { k: 'mach', n: 1 }, { k: 'pipe', n: 1 }]); return suNext('bed'); }
+  if (v === 'tank') { su.ans.tank = true; suApply(); suOrder([{ k: 'tank', n: o.tanks }, { k: 'sump', n: 1 }, { k: 'mach', n: 1 }, { k: 'pipe', n: 1 }]); return suNext('sep'); }
+  if (v === 'sep') { su.ans.sep = true; suApply(); suOrder([{ k: 'sep', n: o.seps }]); return suNext('drum'); }
+  if (v === 'drum') { su.ans.drum = true; suApply(); suOrder([{ k: 'drum', n: o.drums }]); return suNext('bed'); }
   if (v === 'bed') { su.ans.bed = true; suApply(); suOrder([{ k: 'bed', n: o.beds }]); return suNext('fish'); }
   if (v === 'fish') { su.ans.fish = true; suApply(); suOrder([{ k: 'fish', n: 1 }]); return suNext('extra'); }
   if (v === 'extra') { su.ans.extra = true; suApply(); const l = []; if (o.bsf) l.push({ k: 'bsf', n: 1 }); if (o.scope) l.push({ k: 'scope', n: 1 }); if (l.length) suOrder(l); return suNext('wait'); }
@@ -92,7 +106,7 @@ function suFinish() {
 }
 
 // ---- ロボの動き：注文（端末をいじる）→箱が届く→1つずつ据える ----
-function suTx(k, i) { const L = zenLayout(); return { tank: L.tanks[i] + 0.6, drum: L.drums[i] + 0.3, sep: L.sep + 0.3, sump: L.sumps[0] + 0.75, mach: L.mach + 0.6, pipe: (L.tanks[0] + L.sumps[0]) / 2 + 0.6, bed: (L.beds[i] || L.beds[0]).x + 1.2, fish: L.tanks[0] + 1.25, bsf: L.mach + 0.25, scope: L.scope - 0.25 }[k]; }
+function suTx(k, i) { const L = zenLayout(); return { tank: L.tanks[i] + 0.6, drum: L.drums[i] + 0.3, sep: (L.seps ? L.seps[i] || L.sep : L.sep) + 0.3, sump: L.sumps[0] + 0.75, mach: L.mach + 0.6, pipe: (L.tanks[0] + L.sumps[0]) / 2 + 0.6, bed: (L.beds[i] || L.beds[0]).x + 1.2, fish: L.tanks[0] + 1.25, bsf: L.mach + 0.25, scope: L.scope - 0.25 }[k]; }
 { const _st = rbStep; rbStep = function (dt) { const c = ROBOT.cur; _st(dt);
   if (c && c.su && !c.ok && (ROBOT.cur !== c || c.ph === 'done' || c.ph === 'back') && S.setup) { c.ok = 1; const su = S.setup;
     if (c.kind === 'order') { for (const x of c.list) su.box[x.k] = (su.box[x.k] || 0) + x.n; addLog(S, 'ロボ：' + c.list.map(x => SU_NAME[x.k] + (x.n > 1 ? x.n : '')).join('・') + ' が届きました。', 'info'); }
