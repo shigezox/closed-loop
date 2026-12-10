@@ -71,6 +71,7 @@ const CLIMATE = {
   // tsuyu: 長雨の時期（年のはじめから数えた日）、typh: 台風の来やすさと時期、snow: 冬の曇りがちな度合い
   cold: { name: '寒冷地（夏も涼しく、冬は長い）', short: '寒冷地', mean: 9.2, amp: 12.7, daily: 3.8, sunPeak: 1650, tsuyu: null, typh: [0.008, 225, 270], snow: 0.25 },
   temperate: { name: '温暖地（四季あり・水は豊富）', short: '温暖地', mean: 15.8, amp: 10.8, daily: 4.2, sunPeak: 1700, tsuyu: [158, 200], typh: [0.025, 213, 280], snow: 0 },
+  tropic: { name: '熱帯（一年中暑い・雨季がある）', short: '熱帯', mean: 27.2, amp: 1.2, daily: 4.0, sunPeak: 1950, tsuyu: [150, 230], typh: [0.02, 180, 300], snow: 0 }, // ステージ1（2026-12-10）。東南アジアの町の郊外くらい
   warm: { name: '亜熱帯（冬も暖かい・台風が多い）', short: '亜熱帯', mean: 23.3, amp: 6.0, daily: 3.0, sunPeak: 1850, tsuyu: [130, 172], typh: [0.05, 170, 290], snow: 0 },
 };
 
@@ -138,7 +139,7 @@ function yearDay(S) { // 毎日0時に呼ぶ。水の悪かった日を数え、
     (S.years ||= []).push(yearSummary(S));
     const n = S.years.length;
     addLog(S, `${n}年目が終わりました。売上 ¥${Math.round(S.years[n - 1].sales).toLocaleString()}・収穫 ${S.years[n - 1].harvested}回。`, 'info');
-    if (n === GOAL_YEARS && !S.goalDone) { S.goalDone = true; S.resultShow = true; addLog(S, `${GOAL_YEARS}年がひと区切り。まとめ（リザルト）を見られます。`, 'good'); }
+    // 区切りはステージ（stage.js）が決める
     yearOpen(S);
   }
 }
@@ -923,7 +924,8 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 60000, sep: 30000, sump: 45000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
-const MAIN_FUND = 1900000; // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
+const MAIN_FUND = 3000000; // ポケットマネー300万円（2026-12-10 ステージ制）。借り入れなし
+ // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
 // 序章→本編の扉。3つそろったら開く
 const DOOR_FEED_DAYS = 14;
 function doorConds(S) {
@@ -982,7 +984,7 @@ function startMain(S, o) {
   S.money -= n * price; ledger(S, 'life', -n * price);
   S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
-  addLog(S, `庭にIBC1トン${NT > 1 ? '×' + NT : ''}の魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}${NB}台（${(NB * 2.4).toFixed(1)}m²）を据えた${o.house ? '（パイプハウス3坪の中）' : '（軒下）'}。開業資金 ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。ここから12年。`, 'good');
+  addLog(S, `庭にIBC1トン${NT > 1 ? '×' + NT : ''}の魚タンク・分離層・サンプ・${{ media: 'メディアベッド', nft: 'NFT', dwc: 'DWC' }[o.bed]}${NB}台（${(NB * 2.4).toFixed(1)}m²）を据えた${o.house ? '（パイプハウス10坪の中）' : '（軒下）'}。手持ち ¥${MAIN_FUND.toLocaleString()} のうち ¥${(cost + n * price + 6000).toLocaleString()} を使った。`, 'good');
   addLog(S, '分離層には糞と食べ残しが溜まる。週に1回は底のバルブを開けて排泥する。放っておくと腐る。', 'warn');
   return null;
 }

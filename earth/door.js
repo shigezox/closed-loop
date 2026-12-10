@@ -5,7 +5,7 @@ function doorCss() {
   const st = document.createElement('style'); st.id = 'door-css'; st.textContent = `
 #door{position:fixed;inset:0;z-index:40;overflow:auto;background:#0f1517;color:#e6e9ea;font-family:system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #door .in{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-#door h1{margin:0;font-weight:700;font-size:22px;letter-spacing:.06em}
+#door h1{margin:0;font-weight:700;font-size:22px;letter-spacing:.06em;font-family:inherit}
 #door .lead{color:#b7c0c4;font-size:14px;line-height:1.7;margin:0}
 #door h2{margin:6px 0 0;font-size:12.5px;letter-spacing:.14em;color:#8a969c;font-weight:600;font-family:inherit}
 #door .box{background:#161e21;border:1px solid #243035;border-radius:12px;padding:10px 12px}
@@ -35,22 +35,16 @@ function doorCss() {
 }
 const DY = n => '¥' + Math.round(n).toLocaleString();
 function doorHtml() {
-  const ready = true, sel = Object.assign({}, DOOR.sel, DOOR_BIG), cost = mainKitCost(S, sel), left = S.money + MAIN_FUND - cost;
+  const ready = true, sel = Object.assign({}, DOOR.sel, DOOR_BIG), cost = mainKitCost(S, sel), left = MAIN_FUND - cost;
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>設備を選ぶ</h1><p class="lead">1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。ここから12年を数える。</p></div>
+    <div><h1>設備を選ぶ</h1><p class="lead">${stageName()}。1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。${STAGE_YEARS}年、お金を切らさずに回せばクリア。</p></div>
     <h2>栽培の方式</h2>
     <div class="opts">
       ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}
       ${opt('bed', 'nft', 'NFT', '塩ビ管に薄く流す。安くて軽い。停電で根がすぐ乾く。' + DY(MAIN_KIT.bed.nft))}
       ${opt('bed', 'dwc', 'DWC', '発泡板に浮かべる。葉物が速い。エアが止まると根腐れ。' + DY(MAIN_KIT.bed.dwc))}
-    </div>
-    <h2>土地</h2>
-    <div class="opts">
-      ${opt('climate', 'cold', '寒冷地', '夏も水が冷たい。ニジマス向き。冬は長く、加温と光が足りない')}
-      ${opt('climate', 'temperate', '温暖地', '四季がはっきり。夏は暑く冬は寒い。ナマズが楽')}
-      ${opt('climate', 'warm', '亜熱帯', '冬も暖かい。ティラピア向き。夏は葉物が育ちにくく、台風が多い')}
     </div>
     <h2>魚</h2>
     <div class="opts two">
@@ -66,11 +60,10 @@ function doorHtml() {
     ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
     <h2>お金</h2>
     <div class="box"><div class="sum">
-      <span class="k">いまの所持金</span><span class="v">${DY(S.money)}</span>
-      <span class="k">開業資金（貯金を崩す）</span><span class="v">+${DY(MAIN_FUND)}</span>
+            <span class="k">手持ち（ポケットマネー）</span><span class="v">+${DY(MAIN_FUND)}</span>
       <span class="k">設備一式（顕微鏡も）・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
       <span class="k tot">始めたときの手元</span><span class="v tot">${DY(left)}</span>
-    </div><div class="fine" style="margin-top:6px">ここから先は小遣いなし。野菜と魚の売上だけで回す。開業資金はリザルトで「投資の元手」として数える。</div></div>
+    </div><div class="fine" style="margin-top:6px">借り入れはなし。お金がマイナスになったらおしまい。</div></div>
     <div class="btns"><button data-d="go" class="pri">この設備で始める</button></div>
   </div>`;
 }

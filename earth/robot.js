@@ -61,11 +61,11 @@ function rbBeds(S, R, h) {
   if (h === 9) { const N = rbNurs(S), moved = {}; // 苗床で育った苗を、空いたベッドへ
     for (const x of N.slice()) { if (x.at > S.t || S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
     for (const sp in moved) addLog(S, `ロボ：苗床で育った${PLANT[sp].short}を、ベッド${moved[sp].map(i => i + 1).join('・')}に植えました。`, 'info');
-    if (R.replant && R.how === 'seed') { // 決まり「同じものを・種から」：レタスは収穫の少し前にまいておく（ベッドを空けない）
+    if (R.replant) { // 決まり「同じものを・種から」：レタスは収穫の少し前にまいておく（ベッドを空けない）
       const ahead = S.plants.map((p, i) => p && PLANT[p.sp].type === 'head' && !N.some(x => x.bed === i) && (1 - p.g) * PLANT[p.sp].days <= rbSowOf(p.sp)[1] ? i : -1).filter(i => i >= 0), by = {};
       ahead.forEach(i => { const sp = S.plants[i].sp; (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); } }
   const empt = rbEmpty(S); if (!empt.length) return;
-  if (R.replant && R.how === 'seed') { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); }
+  if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); }
   else if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
     for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
   }
@@ -437,11 +437,10 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
   if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
-    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: R.how || 'seed' }; const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
+    if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: 'seed' }; pe.how = 'seed'; // 苗は売らない。種だけ（2026-12-10） const pe = ROBOT.pe; pe.beds = pe.beds.filter(i => empt.includes(i));
     const sps = Object.keys(PLANT), seed = pe.how === 'seed', cost = sp => seed ? rbSowCost(S, sp) : PLANT[sp].seed * plantNOf(S, sp);
     return head + `<div class="q">ベッドが${empt.length}台空いています。何を植えますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}／${seed ? '種：苗床にまいて、育ったら植える（その間ベッドは空く）' : '苗：買ってすぐ植える'}</div></div>
       <div><div class="row">ベッド ${empt.map(i => `<button data-rbbed="${i}" aria-pressed="${pe.beds.includes(i)}">${i + 1}</button>`).join('')}</div>
-      <div class="row"><button data-rbhow="seed" aria-pressed="${seed}">種から</button><button data-rbhow="buy" aria-pressed="${!seed}">苗を買う</button></div>
       <div class="sps">${sps.map(sp => `<button data-rbsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S, sp)}株 ¥${cost(sp).toLocaleString()}${seed ? `・${rbSowOf(sp)[1]}日` : ''}</small></button>`).join('')}</div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から空いたら同じものを植えて</label></div>
       <div class="opts"><button class="go" data-rb="plantok">${seed ? 'まいて' : '植えて'}${pe.sp && pe.beds.length ? `（¥${(cost(pe.sp) * pe.beds.length).toLocaleString()}）` : ''}</button><button data-rb="later">今は空けておく</button></div>`; }
@@ -665,7 +664,7 @@ function rbRulesHtml(S) {
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
   row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} 各${Math.round(S.feederG)}g` : 'まだ', '変える', 'feed');
   if (S.eq.heater) row('heat', 'ヒーター', R.heat == null ? 'まだ' : R.heat ? R.heat + '℃' : '切', R.heat != null ? '変える' : '', 'heat');
-  row('plant', '空いたベッド', R.replant ? `同じものを${R.how === 'seed' ? '種から' : '苗で'}` : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
+  row('plant', '空いたベッド', R.replant ? '同じものを種から' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
   if (rbNurs(S).length) { const g = {}; rbNurs(S).forEach(x => { const st = x.at <= S.t ? 'ベッドが空いたら植える' : 'あと' + Math.ceil((x.at - S.t) / 24) + '日', k = x.sp + '|' + st; (g[k] = g[k] || { sp: x.sp, st, n: 0, b: [] }).n += x.n; g[k].b.push(x.bed + 1); });
     row('nurs', '苗床', Object.values(g).map(o => `${PLANT[o.sp].short}${o.n}株（ベッド${o.b.join('・')}用）${o.st}`).join('<br>'), '', ''); }
   row('drain', '排泥', R.drainP ? `ヘドロ${R.drainP}%で` : 'まだ', R.drainP ? '変える' : '', 'drain');
