@@ -10,7 +10,7 @@ const SHOP_NM = {
   vallis: ['水草（細い葉）', '魚の隠れ場所になる'], anubias: ['水草（丸い葉）', '魚の隠れ場所になる'], cover: ['流木', '魚の隠れ家になる'],
   pollinator: ['電動受粉器', 'トマトの実つきを助ける'],
   wellcool: ['井戸水クーラー', '地下水で冷やす。冷たさは土地しだい'], curtain: ['保温カーテン', '夜だけ閉じて暖房代を減らす'], heatpump: ['ヒートポンプ加温機', '水を温める電気が3分の1ほどに'],
-  bedled: ['育成LED（ベッド1台）', '150W。冬の光を補う。付けたベッドだけ'],
+  bedled: ['育成LED（ベッド1台）', '150W・タイマー付き。冬の光を補う。付けたベッドだけ'],
   feed: ['餌 200g', '浮く餌'], feed2: ['餌 2kg', '浮く餌'], feed10k: ['餌 10kg', '浮く餌・業務用'], feedfe: ['鉄入りの餌 500g', '鉄を少し足せる浮く餌'],
   strip: ['試験紙 25枚', 'pH・KH・亜硝酸・硝酸'], nh3: ['アンモニア試薬', '約20回分'], fetest: ['鉄の試薬', '約20回分'],
   k2co3: ['炭酸カリウム 500g', 'pHとKHを上げる'], k2co3big: ['炭酸カリウム 5kg', 'pHとKHを上げる・本編向け'], lime: ['消石灰 2kg', 'KHとカルシウム。効きが強い'], limebig: ['消石灰 20kg', 'KHとカルシウム。本編向け'], shellbig: ['牡蠣殻 10kg', '入れておくとpHが下がりにくい'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
@@ -20,7 +20,7 @@ const SHOP_NM = {
   bed: ['栽培ベッド増設', '苗4株ぶん増える'], tank120: ['120cm水槽', '約240Lに引越し'],
 };
 const SHOP_OFF = new Set(['tank120', 'feedsink', 'phctl', 'helper', 'robot', 'market', 'restaurant', 'net', 'predator', 'wormbin', 'outdoor', 'feeder', 'pondfeeder']);
-const SHOP_MAIN_OFF = new Set(['lime', 'shell', 'k2co3', 'thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed', 'fan', 'led']);
+const SHOP_MAIN_OFF = new Set(['lime', 'shell', 'k2co3', 'thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed', 'fan', 'led', 'timer']); // 本編のタイマーは育成LEDとセット
 const SHOP_PRO_OFF = new Set(['limebig', 'shellbig', 'k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40', 'wellcool', 'curtain', 'heatpump', 'bedled']);
 function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) return false; return isMain(S) ? !SHOP_MAIN_OFF.has(it.id) : !SHOP_PRO_OFF.has(it.id); }
 SHOP_TABS.length = 0; SHOP_TABS.push(['消耗品', '餌と消耗品'], ['機材', '機材'], ['生き物', '魚']);

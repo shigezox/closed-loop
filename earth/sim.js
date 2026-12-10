@@ -1357,7 +1357,7 @@ function buy(S, id) {
   if (it.cover) { S.coverN = coverN(S) + 1; S.eq.cover = true; }
   if (it.plant) plantN(S)[it.plant]++;
   if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp && it.sp !== 'goldfish' ? mkFish((it.w0 || 3) * (0.8 + 0.4 * rnd(S)), it.sp, it.sex) : mkFish(4.5 + rnd(S) * 1.5));
-  if (it.bedled) { S.bedLed = S.bedLed || Array(S.slots).fill(false); const k = S.bedLed.findIndex(v => !v); S.bedLed[k < 0 ? S.bedLed.length : k] = true; S.eq.led = true; }
+  if (it.bedled) { S.bedLed = S.bedLed || Array(S.slots).fill(false); const k = S.bedLed.findIndex(v => !v); S.bedLed[k < 0 ? S.bedLed.length : k] = true; S.eq.led = true; S.eq.timer = true; } // タイマーはLEDとセット
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
   if (it.channel) { S.channels[it.channel] = true; S.channel = it.channel; }
