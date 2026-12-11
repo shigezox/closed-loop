@@ -149,9 +149,13 @@ function rbPowder(S, R, h) {
   if (R.feD == null) { if (S.t - R.t0 >= 120) rbAsk(S, 'iron'); } else if (R.feD > 0 && h === 12 && S.t - (R.feT == null ? R.t0 : R.feT) >= R.feD * 24 - 1) {
     if (rbHave(S, R, 'fe', ironG(S)) && !doseIron(S)) { R.feT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } }
 }
-// ミズアブ：幼虫が30gたまったら集めて魚の餌に回すか聞く
-function rbBsf(S, R, h) { if (!bsfReady(S) || h !== 13) return;
+// ミズアブ：幼虫が30gたまったら集めて魚の餌に回すか聞く。糞砂が厚くなったら、ふるって取り出す（肥料として売る）か聞く
+function rbBsf(S, R, h) {
+  if (h === 14 && bsfFrassReady(S)) { if (R.autoFrass) { if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); } else rbAsk(S, 'frass'); }
+  if (!bsfReady(S) || h !== 13) return;
   if (R.autoBsf) { if (!bsfCollect(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else rbAsk(S, 'bsf'); }
+// 種として残す量を選ぶボタン（ミズアブの問いの中）
+function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><span style="align-self:center;font-size:11px;color:#9aa3a9">種に残す</span>${BSF_KEEPS.map(g => `<button data-rbbsfk="${g}" aria-pressed="${k === g}">${g}g</button>`).join('')}</div>`; }
 // 餌の在庫：1週間ぶんを切ったら買うか聞く
 function rbFeedStock(S, R, h) { if (h !== 7 || !R.feedT) return; const day = S.feederG * R.feedT.length, st = (S.inv.feed || 0) + (S.feederStock || 0); if (day > 0 && st < day * 7) rbHave(S, R, 'feed', day * 7 - (S.feederStock || 0)); }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
@@ -514,10 +518,15 @@ function rbHtml(S) {
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
       <div class="opts"><button class="go" data-rb="ironok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'bsf') { if (!bsfReady(S)) { R.asks.shift(); return ''; }
-    return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${BSF_KEEP}gは種として残す／集めるのは${Math.round(S.bsf.larvae - BSF_KEEP)}g（乾かすと餌 約${Math.round((S.bsf.larvae - BSF_KEEP) * 0.35)}g）</div></div>
-      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${BSF_KEEP + 30}gたまったら集めて</label>
-      <div class="opts"><button class="go" data-rb="bsfok">集めて</button><button data-rb="later">今はそのまま</button></div>`; }
+  if (a.id === 'bsf') { const ok = bsfReady(S), k = bsfKeep(S); if (!ok && !(ROBOT.de && ROBOT.de.bk)) { R.asks.shift(); return ''; }
+    return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${ok ? `${k}gは種として残す／集めるのは${Math.round(S.bsf.larvae - k)}g（乾かすと餌 約${Math.round((S.bsf.larvae - k) * 0.35)}g）` : `${k}g残すなら、あと${Math.ceil(k + 30 - S.bsf.larvae)}g育ってから集める`}／多く残すほど食べる口が多く、餌がたまりにくい</div></div>
+      ${rbKeepRow(S)}
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${k + 30}gたまったら集めて</label>
+      <div class="opts"><button class="go" data-rb="bsfok">${ok ? '集めて' : 'これで頼む'}</button><button data-rb="later">今はそのまま</button></div>`; }
+  if (a.id === 'frass') { if (!S.bsf || S.bsf.frass <= BSF_FRASS_BED + 50) { R.asks.shift(); return ''; } const kg = (S.bsf.frass - BSF_FRASS_BED) / 1000;
+    return head + `<div class="q">ミズアブの箱の底に糞砂（フンと食べかす）が${(S.bsf.frass / 1000).toFixed(1)}kgたまりました。ふるって取り出しますか？${more}<div class="fact">取り出すのは${kg.toFixed(1)}kg（敷き床に${BSF_FRASS_BED}gは残す）／肥料として ¥${Math.round(kg * BSF_FRASS_YEN).toLocaleString()} で売れる／ためたままだと箱が浅くなって、あふれやすい</div></div>
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から、たまったら取り出して</label>
+      <div class="opts"><button class="go" data-rb="frassok">取り出して</button><button data-rb="later">今はそのまま</button></div>`; }
   if (a.id === 'fan') { if (!ROBOT.de) ROBOT.de = { d: R.fan != null ? S.fanSet : 10 };
     return head + `<div class="q">冷却ファンは水温何℃から回しますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '℃から')}
@@ -595,6 +604,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbdd && ROBOT.de && a && a.id === 'drain') { ROBOT.de.dd = rbStepMove(RB_DRAIN_DAYS, ROBOT.de.dd || 0, +b.dataset.rbdd); rbRender(); return; }
   if (b.dataset.rbs && ROBOT.de && a && RB_STEPS[a.id]) { ROBOT.de.d = rbStepMove(RB_STEPS[a.id], ROBOT.de.d, +b.dataset.rbs); rbRender(); return; }
   if (b.dataset.rbh && ROBOT.de) { ROBOT.de.d = Math.max(0, Math.min(32, ROBOT.de.d + +b.dataset.rbh)); if (ROBOT.de.d > 0 && ROBOT.de.d < 5) ROBOT.de.d = +b.dataset.rbh > 0 ? 5 : 0; rbRender(); return; } // 5℃より下は「切」
+  if (b.dataset.rbbsfk && S.bsf) { S.bsf.keep = +b.dataset.rbbsfk; ROBOT.de = { bk: 1 }; rbRender(); return; }
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
@@ -602,7 +612,7 @@ document.addEventListener('click', e => {
   if (v === 'no') { const id = a.id; if (id === 'feed') { R.feedT = []; ROBOT.edit = null; } if (id === 'heat') { R.heat = 0; S.heaterSet = 0; } if (id === 'fan') S.fanSet = 99; if (id === 'cool') S.coolSet = 99; ROBOT.de = null; ROBOT.pe = null;
     (R.never = R.never || {})[id] = true; addLog(S, `ロボ：わかりました。${rbNoName(id)}はしません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
   if (v === 'never') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${rbNeverName(a.id)}は買いません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
-  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。1週間後に', restock: '買いません。', bsf: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
+  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。1週間後に', restock: '買いません。', bsf: 'そのままにします。', frass: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
   if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
     const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; R.how = pe.how;
     if (pe.how === 'seed') { const ok = rbSow(S, beds, pe.sp); ROBOT.pe = null; if (!ok.length) addLog(S, 'ロボ：お金が足りず、まけませんでした。', 'warn'); return done(); }
@@ -619,7 +629,8 @@ document.addEventListener('click', e => {
   if (v === 'buyok') { const inv = a.id.slice(4), q = document.getElementById('rbsame'); if (q && q.checked) (R.autoBuy = R.autoBuy || {})[inv] = true; const it = SHOP.find(x => x.id === RB_BUY[inv]); const r = buy(S, it.id); if (r) { toast(r); return; } addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return done(); }
   if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d }; R.pwT = S.t; return done(); }
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
-  if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); return done(); }
+  if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `ロボ：ミズアブは${bsfKeep(S)}g残して集めます。`, 'info'); return done(); }
+  if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
   if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n}${ok}台` : n); if (r) ng.push(`${n}（${r}）`); }
     if (got.length) { addLog(S, `ロボ：${got.join('・')}を買って付けました。`, 'info'); rbTask('equip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3 }); } if (ng.length) addLog(S, `ロボ：${ng.join('・')}は買えませんでした。`, 'warn');
     if (typeof renderAll === 'function') renderAll(true); return done(); }
@@ -642,7 +653,7 @@ document.addEventListener('click', e => {
 });
 // 「今はやらない」を選んだら、半日は聞かない
 // ---- 「しない（もう聞かない）」をどの質問にも（2026-12-10）。もともと「しない」がある質問（水換え・LED・アンモニア・とう立ち・量る）は除く ----
-const RB_NO_NAME = { feed: '餌やり', strip: '試験紙で測ること', corpse: '死んだ魚の回収', sell: '魚をまとめて卸すこと', heat: 'ヒーターを使うこと', powder: 'KHを上げる粉（消石灰・炭酸カリウム）を足すこと', iron: '鉄を足すこと', bsf: 'ミズアブの幼虫集め', fan: '冷却ファンを使うこと', cool: '井戸水クーラーを使うこと', air: 'エアの調整', wpump: '水中ポンプの調整', pumpfix: 'ポンプの買い直し', equip: '設備の買い足し', starter: '硝化菌スターター', drain: '排泥', plant: '植え付け' };
+const RB_NO_NAME = { feed: '餌やり', strip: '試験紙で測ること', corpse: '死んだ魚の回収', sell: '魚をまとめて卸すこと', heat: 'ヒーターを使うこと', powder: 'KHを上げる粉（消石灰・炭酸カリウム）を足すこと', iron: '鉄を足すこと', bsf: 'ミズアブの幼虫集め', frass: 'ミズアブの糞砂の取り出し', fan: '冷却ファンを使うこと', cool: '井戸水クーラーを使うこと', air: 'エアの調整', wpump: '水中ポンプの調整', pumpfix: 'ポンプの買い直し', equip: '設備の買い足し', starter: '硝化菌スターター', drain: '排泥', plant: '植え付け' };
 const RB_HAS_NO = ['wc', 'led', 'nh3', 'bolt', 'weigh'];
 function rbNoName(id) { return RB_NEVER(id) ? rbNeverName(id) : RB_NO_NAME[id] || id; }
 { const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; if (!h || !a || RB_NEVER(a.id) || RB_HAS_NO.includes(a.id) || !(a.id in RB_NO_NAME) || h.includes('data-rb="no"')) return h;
@@ -726,7 +737,8 @@ function rbRulesHtml(S) {
   row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   row('bolt', 'とう立ち', R.autoBolt ? 'すぐ抜く' : '聞く', R.autoBolt ? '聞いて' : '', 'autoBolt');
-  if (S.bsf) row('bsf', 'ミズアブ', R.autoBsf ? '30gで集める' : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf');
+  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k + 30}gで集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
+    row('frass', 'ミズアブの糞砂', R.autoFrass ? `${(BSF_FRASS_SIFT / 1000).toFixed(0)}kgたまったら取り出して売る` : '聞く', R.autoFrass ? '聞いて' : '', 'autoFrass'); }
   row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
   if (S.eq.pump) row('wpump', '水中ポンプ', S.pumpOk ? Math.round((S.pumpPower || 1) * 100) + '%' : '故障', S.pumpOk ? '変える' : '', 'wpump');
@@ -754,7 +766,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
   if (k === 'circ' || k === 'uv') { const f = k + 'Off'; S[f] = !S[f]; addLog(S, `ロボ：${k === 'circ' ? 'サーキュレーターを' + (S[f] ? '止めました' : '回しました') : 'UV殺菌灯を' + (S[f] ? '消しました' : 'つけました')}。`, 'info'); }
   else if (k === 'never') { const nv = R.never || {}; if (nv.feed && R.feedT && !R.feedT.length) R.feedT = null; if (nv.heat && !R.heat) R.heat = null; if (nv.fan) R.fan = null; if (nv.cool) R.cool = null; R.never = {}; addLog(S, 'ロボ：わかりました。また聞きます。', 'info'); }
-  else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
+  else if (k === 'bsfKeep') { if (S.bsf) { const L = BSF_KEEPS, i = L.indexOf(bsfKeep(S)); S.bsf.keep = L[(i + 1) % L.length]; addLog(S, `ロボ：ミズアブは${S.bsf.keep}g残して集めます。`, 'info'); } }
+  else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
   else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
   save(); rbRulesRender(); rbRender();
 });
@@ -787,7 +800,7 @@ function rbSayText(msg) {
   return t || String(msg);
 }
 // 質問・ひと言から豆知識へ：言葉をタップすると、その項目を開く
-const RB_TIP = { feed: 'feedbudget', weigh: 'feeding', plant: 'feedratio', strip: 'cycle', corpse: 'corpse', restock: 'stocking', wc: 'waterchange', heat: 'heater', powder: 'kh', iron: 'ironways', bsf: 'bsf', fan: 'cooling', bolt: 'bolting', cool: 'wellcool', led: 'led', air: 'aeration', wpump: 'pump', pumpfix: 'pump', nh3: 'nh3', starter: 'bacteria', drain: 'solids' };
+const RB_TIP = { frass: 'bsf', feed: 'feedbudget', weigh: 'feeding', plant: 'feedratio', strip: 'cycle', corpse: 'corpse', restock: 'stocking', wc: 'waterchange', heat: 'heater', powder: 'kh', iron: 'ironways', bsf: 'bsf', fan: 'cooling', bolt: 'bolting', cool: 'wellcool', led: 'led', air: 'aeration', wpump: 'pump', pumpfix: 'pump', nh3: 'nh3', starter: 'bacteria', drain: 'solids' };
 const RB_SAY_TIP = [[/とう立ち/, 'bolting'], [/白点/, 'ich'], [/鼻上げ|水面で口/, 'gasp'], [/白く濁/, 'cloudy'], [/緑色|アオコ/, 'greenwater'], [/亜硝酸/, 'no2'], [/アンモニア/, 'nh3'], [/pH/, 'ph'], [/KH/, 'kh'], [/酸素/, 'do'], [/アブラムシ/, 'aphid'], [/黄色/, 'regreen'], [/チップバーン|葉先/, 'bolting'], [/水温/, 'temp'], [/死/, 'corpse'], [/分離層|ヘドロ/, 'solids'], [/鉄/, 'iron']];
 function rbTipBtn(id) { const t = typeof TIPS !== 'undefined' && TIPS.find(x => x.id === id); return t ? `<button class="rbtip" data-a="tip" data-id="${id}">${t.t.replace(/（.*$/, '')}とは？</button>` : ''; }
 function rbTipLink(askId) { return RB_TIP[askId] ? rbTipBtn(RB_TIP[askId]) : ''; }

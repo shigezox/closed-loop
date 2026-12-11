@@ -944,7 +944,7 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
   S.vol = keep;
-  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ
+  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) bsfAdd(S, out * 3); // ヘドロ（湿った重さ）はミズアブの箱へ。ドロドロなので全部入る（多すぎるとあふれる）
   P.rot = 0; P.lastDrain = S.t; P.lastDrainOut = out; P.warned = false;
   S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
   addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
@@ -952,20 +952,59 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
 }
 // ---- アメリカミズアブ（BSF）：本編に最初から付く。分離層のヘドロと野菜くずを食べて幼虫になり、幼虫は魚の餌になる ----
 // ゲームでは羽化しない（本物は成虫に卵を産ませる場所が要る）。外が15℃を切ると動かない
+// 箱は30Lほどの樹脂コンテナ。底に糞砂（フラス＝幼虫のフンと食べ残しのかす。畑の肥料になる）、その上に入れた餌。
+// 食べる量は幼虫の重さに比例：体重1gあたり1日2.5gほど（湿った重さ。若い幼虫は自分の体重の何倍も食べる）。
+// 食べた分の15%が幼虫の体、30%が糞砂、残りは水と二酸化炭素になって抜ける。幼虫は暖かいと体重の2%を毎日使う（餌が無いとやせる）
+// 食べきれない餌は腐ってかさが減る（1日3%）
+// 中身（餌＋糞砂）が箱の縁 BSF_CAP を越えると、越えた分はあふれて外へこぼれる
+const BSF_KEEP = 100; // 集めるとき、これだけは種として箱に残す（全部取ると増えなくなる）。S.bsf.keep で 300g・500g にもできる
+const BSF_KEEPS = [100, 300, 500]; // 残す量の選択肢。多く残すほど食べる口が多い（餌がたまりにくい）が、1回に集められる量は減る
+const BSF_EAT = 2.5, BSF_CAP = 8000, BSF_FRASS_SIFT = 2000, BSF_FRASS_BED = 400, BSF_FRASS_YEN = 100; // 食べる量 g/幼虫g/日・箱の縁(g)・糞砂を取り出す目安・敷き床として残す糞砂・肥料として売る値段（円/kg）
+function bsfFix(B) { // 古いセーブ：糞砂・入る量の平均が無ければ作る
+  if (B.frass == null) B.frass = Math.min(BSF_FRASS_SIFT, BSF_FRASS_BED + Math.max(0, B.food || 0) * 0.1);
+  if (B.inAvg == null) B.inAvg = 0; if (B.fAfter == null) B.fAfter = B.food || 0;
+  return B;
+}
+function bsfKeep(S) { return S.bsf && S.bsf.keep > 0 ? S.bsf.keep : BSF_KEEP; } // 種として残す量（g）
+function bsfCap(S) { // 今の幼虫が1日に食べられる量（g）
+  const B = S.bsf; return B ? BSF_EAT * (B.act || 0) * Math.max(10, B.larvae || 0) : 0;
+}
+function bsfAdd(S, g, scraps) { // 餌を入れる。野菜くずは、4日で食べきれるくらいまでにして、残りは外の堆肥へ
+  const B = bsfFix(S.bsf);
+  if (scraps) { const room = Math.max(0, Math.max(600, bsfCap(S) * 4 + 300) - B.food), put = Math.min(g, room); S.stats.scrapOut = (S.stats.scrapOut || 0) + (g - put); g = put; }
+  B.food += g; return g;
+}
 function bsfTick(S) { // 毎日1回
   if (!S.bsf) return;
-  const B = S.bsf, T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
-  const pop = Math.min(1, 0.1 + (B.larvae || 0) / BSF_KEEP); // 幼虫が少ないと、食べる口も卵を産む親も少ない。0gだとほとんど増えない
-  const eat = B.food * 0.12 * act * pop; B.food -= eat; B.larvae += eat * 0.15; B.act = act;
+  const B = bsfFix(S.bsf), T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
+  const inp = Math.max(0, (B.food || 0) - B.fAfter); B.inAvg = B.inAvg * 0.9 + Math.min(1500, inp) * 0.1; // この1日に入った量（10日の平均）
+  B.act = act;
+  const eat = Math.min(B.food * 0.6, BSF_EAT * act * Math.max(10, B.larvae || 0)); // 幼虫の口の数で決まる。山の奥までは一度に届かない
+  const rot = (B.food - eat) * (act > 0 ? 0.03 : 0.01); // 食べ残しは腐ってかさが減る（寒いとゆっくり）
+  const keepUp = (B.larvae || 0) * 0.02 * act; // 生きているだけで使う分（暖かいほど）。多く残すと、食べた割に育ちが鈍る
+  B.food -= eat + rot; B.larvae = Math.max(Math.min(B.larvae || 0, 30), (B.larvae || 0) + eat * 0.15 - keepUp); B.frass += eat * 0.3 + rot * 0.4;
+  const over = B.food + B.frass - BSF_CAP; // 箱の縁を越えた分はあふれる
+  if (over > 0) { const sp = Math.min(B.food, over); B.food -= sp; B.spill = (B.spill || 0) + sp; B.spillT = S.t;
+    if (!B.spillLog || S.t - B.spillLog > 24 * 5) { B.spillLog = S.t; addLog(S, `ミズアブの箱があふれた（入りきらない餌 約${Math.round(sp / 100) / 10}kg が縁からこぼれた）。幼虫が食べきれる量より多く入っている。`, 'warn'); } }
+  B.fAfter = B.food;
 }
-const BSF_KEEP = 100; // 集めるとき、これだけは種として箱に残す（全部取ると増えなくなる）
-function bsfReady(S) { return !!S.bsf && S.bsf.larvae >= BSF_KEEP + 30; }
+function bsfFrassReady(S) { return !!S.bsf && bsfFix(S.bsf).frass >= BSF_FRASS_SIFT; } // 糞砂が箱の4分の1ほどの厚みになった
+function bsfSift(S) { // 糞砂をふるって取り出し（敷き床の分は残す）、袋に詰めて肥料として売る。取り出した量(g)を返す
+  const B = S.bsf && bsfFix(S.bsf); if (!B || B.frass <= BSF_FRASS_BED + 50) return 0;
+  const out = B.frass - BSF_FRASS_BED, yen = Math.round(out / 1000 * BSF_FRASS_YEN);
+  B.frass = BSF_FRASS_BED; B.siftT = S.t; S.stats.frass = (S.stats.frass || 0) + out;
+  if (yen > 0) { S.money += yen; S.stats.earned += yen; ledger(S, 'other', yen); }
+  addLog(S, `ミズアブの箱の糞砂 ${(out / 1000).toFixed(1)}kg をふるって取り出した（幼虫はふるいで箱へ戻した）。肥料として ¥${yen.toLocaleString()} で売れた。`, 'good');
+  return out;
+}
+function bsfReady(S) { return !!S.bsf && S.bsf.larvae >= bsfKeep(S) + 30; }
 function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3分の1）
   if (!S.bsf) return 'ミズアブの箱がありません。';
-  if (!bsfReady(S)) return `幼虫はまだ少ない（${BSF_KEEP}gは種として残すので、${BSF_KEEP + 30}gから集められる）。`;
-  const g = S.bsf.larvae - BSF_KEEP; S.bsf.larvae = BSF_KEEP; const dry = g * 0.35;
+  const B = bsfFix(S.bsf), keep = bsfKeep(S);
+  if (!bsfReady(S)) return `幼虫はまだ少ない（${keep}gは種として残すので、${keep + 30}gから集められる）。`;
+  const g = B.larvae - keep; B.larvae = keep; const dry = g * 0.35;
   S.inv.feed += dry; S.stats.bsfFeed = (S.stats.bsfFeed || 0) + dry;
-  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん。${BSF_KEEP}gは種として箱に残した）。`, 'good');
+  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん。${keep}gは種として箱に残した）。`, 'good');
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
@@ -1020,7 +1059,7 @@ function startMain(S, o) {
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
-  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
+  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0, frass: BSF_FRASS_BED, inAvg: 0, fAfter: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
   S.outdoor = true; S.house = !!o.house; S.ac = null; S.climate = CLIMATE[o.climate] ? o.climate : 'temperate';
   // 魚
   { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }
@@ -1164,7 +1203,7 @@ function harvest(S, i) {
   const P = PLANT[p.sp];
   if (S.eq.wormbin) S.wormFood = (S.wormFood || 0) + (P.type === 'fruit' ? 10 : 35); // 外葉や根はコンポストへ
   const pn = p.n || 1;
-  if (S.bsf) S.bsf.food += (P.type === 'fruit' ? 10 : 60) * (pn > 1 ? pn * 0.5 : 1); // 外葉や根はミズアブの箱へ
+  if (S.bsf) bsfAdd(S, (P.type === 'fruit' ? 10 : 60) * (pn > 1 ? pn * 0.5 : 1), true); // 外葉や根はミズアブの箱へ（入りきらない分は外の堆肥へ）
   if (P.type === 'head' || P.type === 'cut') {
     if (p.g < (P.type === 'cut' ? 0.9 : 0.6)) return 'まだ小さすぎます。';
     const size = Math.min(1.15, p.g);
@@ -1430,4 +1469,4 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { bsfCollect, bsfTick, isFood, doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { bsfCollect, bsfTick, bsfKeep, bsfCap, bsfSift, bsfAdd, bsfFrassReady, isFood, doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
