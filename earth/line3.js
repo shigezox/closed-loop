@@ -4,7 +4,36 @@
 // 見せる状態はドット絵と同じ（同じ S の値を読み、状態のまとめは bedpxState を使う）。見た目だけで、計算には触らない。セーブもしない。
 // 座標は 192×108 の升目。暗い背景に細い淡い線で描く。黄ばみ・寒さ・暑さ・枯れは線の色、しおれは垂れと線の細さ、
 // 害虫・斑・焼けはまばらな点。タップはほかのアップと同じく、どこでも全景へ戻る（ロボの「全景へ戻る」がそのまま受け取る）。
-const LB = { cv: null, g: null, W: 192, H: 108, last: 0, lt: 0, on0: 0, bg: null, bgk: '', wet: null, wetk: '', pl: null, plk: '', vig: null, balls: null };
+//
+// ---- 作物ごとの見た目の下調べ（2026-12-11。描き分けの根拠） ----
+// 共通：どれも地上に子葉を持ち上げる発芽（地上子葉型）。胚軸がかぎ形に曲がって土から出て、伸びて子葉を開く。本葉が数枚育つと子葉は黄ばんで落ちる。
+//  栄養の症状の出る場所：窒素不足＝古い（下・外の）葉から一様に黄色。鉄不足＝新しい葉が葉脈だけ緑を残して黄色（葉脈間黄化）。
+//  カリ不足＝古い葉のふちが茶色く焼け、点々と枯れる。カルシウム不足＝新しい葉の先・ふちが焼ける（チップバーン）、トマトは実の尻が黒く腐る。
+//  寒さ＝アントシアニンで紫がかる（トマトは葉裏）。暑さ＝色が褪せ、しおれる。乾き＝葉が垂れ、ふちが乾いて焼ける。
+//  アブラムシ＝伸びる先端と若い葉の裏に群れ、下の葉に甘露のてかり。寄生されると金色のふくらんだマミーになる。
+//  動き：茎の先は1〜3時間で円を描くように揺れながら伸びる（回旋運動）。多くの葉は昼夜で角度を変える（就眠運動）。
+//   ロゼットの葉（レタス・チャード）は夜に立ち上がる。トマトも葉の角度に日周のリズムがある。バジルは夜に葉が垂れる。
+// ・ロメインレタス：子葉はへら形（先が丸く元が細い）。本葉は短い茎に螺旋（約137.5°ずつ）につくロゼット。初めの本葉は丸い倒卵形、
+//   育つほど細長く立ち上がり、白く太い中肋、ふちが少し波打つ。外葉が古く開き、内葉が若く立つ。とう立ちすると茎が伸び、
+//   葉は細い披針形で茎を抱き、先に黄色い小さな頭花が円錐状につく。チップバーンは内側の若い葉のふち。
+// ・スイートバジル：子葉は幅の広い腎形で厚い。本葉は対生で、節ごとに90°回る十字対生。卵形で照りがあり、ふちが下へ反る（舟形）。
+//   茎は四角。摘むと残した節の両脇の芽が2本に伸びる。花は穂の先に白い小花が輪になって段々につく。10℃を下回ると黒い斑・黒ずみ。
+//   採り遅れると下葉が落ち、茎の元が茶色く木質化する。
+// ・スイスチャード：ビートの仲間。子葉は細長い帯形、胚軸は品種の色。本葉は根元から螺旋に出て、太い色つきの葉柄（赤・黄・白・橙・桃）、
+//   初めはへら形、やがて縮み（サボイ）の強い心形〜卵形の大きな葉。中肋も同じ色。外葉をかいて収穫するので切り株が残る。
+//   冬を越してからの長日でとう立ちし、緑の小花が穂に固まる。
+// ・空芯菜：ヒルガオ科。子葉は葉柄の先でV字に深く2裂する蝶形。初めの本葉は三角〜ややほこ形、互生。のちに長い葉柄の矢じり形。
+//   中空の茎は立ってから弓なりに倒れて這い、先は持ち上がる。先端の回旋が大きい（アサガオの仲間）。節が水に触れると根を出す。
+//   摘むと根元の節から何本も脇芽。寒さに弱く、黒ずんで黄ばむ。
+// ・クレソン（オランダガラシ）：アブラナ科。子葉は小さな腎形で先が少しくぼむ（アブラナ科の典型）。初めの本葉は丸い単葉、次に3小葉、
+//   やがて丸い小葉3〜9枚の奇数羽状複葉で、先の小葉がいちばん大きい。茎は中空で這ってから立ち上がり、節から白い根をたらす。
+//   暑さで黄ばみ、長日で白い十字の小花。水耕では鉄不足の黄化が出やすい。（ガーデンクレスの三裂の子葉とは別物）
+// ・中玉トマト：子葉は細長い披針形で毛がある。本葉は互生（2/5螺旋）の羽状複葉。初めは小葉3〜5枚、のちに鋸歯のある小葉が5〜9枚、
+//   その間に小さな小葉がはさまる。葉柄は持ち上がってから弓なりに垂れる。茎は毛深い。7〜9枚目の上に最初の花房、以後3葉ごと
+//   （房は葉と反対側）。花は黄色い星形で花弁が反り返る。実は緑→橙→赤。葉の付け根から脇芽。古い下葉は黄ばんで落とされる。
+// 個体差：植えた時刻・台・株の位置から決まる種（R）で、育ちの早さ・背丈・傾き・葉の向き（螺旋の始まり）・色味・チャードの茎の色を変える。
+//  毎コマ同じ値になるので、ちらつかない。
+const LB = { cv: null, g: null, W: 192, H: 108, last: 0, lt: 0, on0: 0, bg: null, bgk: '', wet: null, wetk: '', pl: null, plk: '', vig: null, balls: null, lite: null, tgp: 0, tg: 0, rt: 0, lbi: -1, gh: {}, amp: 1, breeze: 0 };
 function lbShown() { return CARDS.on && CARD_CAMS[CARDS.cam] && CARD_CAMS[CARDS.cam].id === 'lbed'; }
 function lbEnsure() {
   if (LB.cv) return; const vis = document.getElementById('cd-vis'); if (!vis) return;
@@ -29,144 +58,322 @@ CARD_CAMS.push({ id: 'lbed', name: '栽培槽', px: true, hide: () => !(isMain(S
 // ---- 部品 ----
 const lbC01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 function lbBi() { const NB = Math.max(1, S.slots || 1); return Math.max(0, Math.min(NB - 1, (typeof BEDV === 'object' && BEDV.bi) || 0)); }
-// 線の色：健康な緑から、黄ばみ・寒さの紫・暑さの褪せ・枯れの茶へ寄せる。育成LEDの下では赤紫がかる
-function lbCol(y, cold, hot, dead, lit) {
-  let c = zenMix('#8fc77e', '#e2d46c', lbC01(y));
+// 線の色：健康な緑から、黄ばみ・寒さの紫・暑さの褪せ・枯れの茶へ寄せる。育成LEDの下では赤紫がかる。hue は株ごとの色味の個体差（-1〜1）
+const LBCOL = new Map();
+function lbCol(y, cold, hot, dead, lit, hue) {
+  const q = v => Math.round(lbC01(v) * 40), key = q(y) + ',' + q(cold) + ',' + q(hot) + ',' + q(dead) + ',' + (lit ? 1 : 0) + ',' + Math.round((hue || 0) * 4);
+  let c = LBCOL.get(key); if (c) return c;
+  c = zenMix('#8fc77e', '#e2d46c', lbC01(y));
+  if (hue) c = zenMix(c, hue > 0 ? '#a8cf72' : '#74bb9a', Math.abs(Math.round(hue * 4) / 4) * 0.22);
   if (cold > 0.05) c = zenMix(c, '#ad8fd0', lbC01(cold) * 0.55);
   if (hot > 0.05) c = zenMix(c, '#dfe3d0', lbC01(hot) * 0.5);
   if (dead > 0.05) c = zenMix(c, '#a5794c', lbC01(dead) * 0.85);
   if (lit) c = zenMix(c, '#ff8fe6', 0.22);
-  return c;
+  if (LBCOL.size > 4000) LBCOL.clear(); LBCOL.set(key, c); return c;
 }
 const LB_BROWN = '#b07c48', LB_BROWN2 = '#8a5a34';
 function lbDot(g, x, y, r) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
-// 1枚の葉の輪郭。根元(x,y)から角度a（0＝真上、右が正）へ長さlen、幅wid。
-// o: { shape 'lance'|'oval'|'arrow', wilt しおれ, tip 葉先の焼け, k ふちの焼け, spot 斑, spotC 斑の色, vein 葉脈の色, crinkle 縮れ, seed, lw, al }
+// ---- 動き：ゲームの時刻（連続）・明るさの慣らし・育ちの補間 ----
+// 葉の開閉は「明るさ」を0.9時間の時定数で慣らした値で決める（日の出・LEDの点灯で一斉に跳ねないように）。
+// 回旋（茎の先が円を描いてさまよう動き）は1周1.7〜3時間。速く送りすぎて1周が一瞬になる速さでは振れ幅を絞る（ちらつき防止）。
+function lbClock(time) {
+  const run = typeof speed === 'number' && speed > 0 && !S.hold, tg = S.t + (run ? acc : 0), bi = lbBi(), lit = bedLedOn(S, bi);
+  const tgt = lbC01((typeof sunPPFD === 'function' ? sunPPFD(S) : 0) / 450 + (lit ? 0.85 : 0));
+  if (LB.lite == null || LB.lbi !== bi || !(tg >= LB.tgp) || tg - LB.tgp > 12) LB.lite = tgt;
+  else LB.lite += (tgt - LB.lite) * (1 - Math.exp(-(tg - LB.tgp) / 0.9));
+  LB.tgp = tg; LB.tg = tg; LB.lbi = bi; LB.rt = time / 1000;
+  LB.amp = run ? lbC01((2.4 / speed - 0.5) / 2) : 1;
+  LB.breeze = typeof circRun === 'function' && circRun(S) ? 1 : 0; // サーキュレーターの風：実時間でかすかに揺れる
+}
+// 植えた時刻（株の名札）。age と S.t は同じ刻みで進むので、植えてから変わらない
+function lbPid(p) { return Math.round(S.t - (p.age || 0) * 24); }
+// 育ちの補間：1時間ごとに跳ぶ g を、前の刻みの伸びの速さで刻みの間もなめらかに伸ばす（収穫で縮んだら止める）
+function lbGVis(p, bi) {
+  const pid = lbPid(p), h = LB.gh[bi];
+  if (!h || h.pid !== pid || h.sp !== p.sp) { LB.gh[bi] = { pid, sp: p.sp, g: p.g, t: S.t, rate: 0 }; return p.g; }
+  if (S.t !== h.t) { const d = S.t - h.t, r = (p.g - h.g) / d; h.rate = d > 0 && r >= 0 && r < 0.03 ? r : 0; h.g = p.g; h.t = S.t; }
+  else if (p.g !== h.g) { h.g = p.g; h.rate = 0; }
+  const a = typeof speed === 'number' && speed > 0 && !S.hold ? Math.min(1, acc) : 0;
+  return p.g + h.rate * a;
+}
+const lbSm = v => { v = lbC01(v); return v * v * (3 - 2 * v); };
+
+// ---- 葉の形（u＝葉身の根元0〜先1 での幅の割合） ----
+const LB_SH = {
+  spoon: u => Math.pow(u, 0.7) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 6))) / 0.74, // へら形（レタスの子葉）
+  obov: u => Math.pow(u, 0.55) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 3.2))) / 0.86, // 倒卵形（ロメインの本葉：先が広い）
+  round: u => Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)),                         // 円・腎形（バジルの子葉・クレソン）
+  ovate: u => Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.9),                  // 卵形（バジル・トマトの小葉）
+  strap: u => Math.pow(Math.sin(Math.PI * u), 0.45),                                 // 帯形（チャードの子葉）
+  lance: u => Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + u * 0.92)), 0.8),         // 披針形（トマトの子葉・とう立ちの葉）
+  cord: u => Math.pow(Math.sin(Math.PI * (0.2 + 0.8 * u)), 0.7),                     // 心形〜卵形（チャードの本葉：元が広い）
+  arrow: u => u < 0.1 ? 0.75 + u / 0.1 * 0.25 : Math.pow(Math.max(0, 1 - (u - 0.1) / 0.9), 0.85) // 矢じり形（空芯菜）
+};
+// 1枚の葉。根元(x,y)から角度a（0＝真上、右が正）へ長さlen（葉柄こみ）、幅wid。
+// o: shape, pet 葉柄の割合, petC/petW 葉柄の色と太さ, fold 夜の閉じ(0〜1：幅が細る), arch 先の垂れ, wilt しおれ,
+//    edge 'frill'(波打つふち)|'serr'(鋸歯), crinkle, savoy 縮み(チャード), cup 照りのある反り(バジル), notch 先のくぼみ, lobes 基部の耳(空芯菜),
+//    tip 葉先の焼け, k ふちの焼け, spot 斑, spotC, blot 黒い斑(バジルの低温障害), vein 葉脈の色, mid 中肋の色, seed, lw, al, simple 脈を省く
 function lbLeaf(g, x, y, a, len, wid, col, o) {
-  if (len < 0.6) return;
-  const wl = o.wilt || 0, sh = o.shape || 'lance', sd = o.seed || 0, dx = Math.sin(a), dy = -Math.cos(a);
-  const Tx = x + dx * len * (1 + wl * 0.15), Ty = y + dy * len + wl * len * 0.85, Cx = x + dx * len * 0.55, Cy = y + dy * len * 0.55 - wl * len * 0.05;
+  if (len < 0.35 || wid < 0.1) return;
+  const wl = o.wilt || 0, sd = o.seed || 0, dx = Math.sin(a), dy = -Math.cos(a), pet = o.pet || 0, shf = LB_SH[o.shape || 'lance'];
+  const arch = (o.arch || 0) + wl * 0.85, Tx = x + dx * len * (1 + wl * 0.1), Ty = y + dy * len + arch * len, Cx = x + dx * len * 0.55, Cy = y + dy * len * 0.55 - arch * len * 0.1;
   const P = u => [(1 - u) * (1 - u) * x + 2 * u * (1 - u) * Cx + u * u * Tx, (1 - u) * (1 - u) * y + 2 * u * (1 - u) * Cy + u * u * Ty];
-  const D = u => { const tx = 2 * (1 - u) * (Cx - x) + 2 * u * (Tx - Cx), ty = 2 * (1 - u) * (Cy - y) + 2 * u * (Ty - Cy), l = Math.hypot(tx, ty) || 1; return [-ty / l, tx / l]; };
-  const Wf = u => { let w = sh === 'oval' ? Math.sin(Math.PI * Math.min(1, u * 1.05)) : sh === 'arrow' ? (u < 0.12 ? 0.6 + u / 0.12 * 0.4 : Math.max(0, 1 - (u - 0.12) / 0.88) ** 0.9) : Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.9)) ** 0.8;
-    if (o.crinkle) w *= 1 + 0.12 * Math.sin(u * 19 + sd); return w * wid / 2; };
-  const N = 9, L = [], R = [];
-  for (let k = 0; k <= N; k++) { const u = k / N, p = P(u), n = D(u), w = Wf(u); L.push([p[0] + n[0] * w, p[1] + n[1] * w]); R.push([p[0] - n[0] * w, p[1] - n[1] * w]); }
-  const poly = L.concat(R.reverse()), lw = (o.lw || 0.42) * (1 - wl * 0.3), al = (o.al ?? 0.9);
-  g.globalAlpha = al * 0.07; g.fillStyle = col; lnShape(g, poly); g.fill();
+  const D = u => { const tx = 2 * (1 - u) * (Cx - x) + 2 * u * (Tx - Cx), ty = 2 * (1 - u) * (Cy - y) + 2 * u * (Ty - Cy), l = Math.hypot(tx, ty) || 1; return [-ty / l, tx / l, tx / l, ty / l]; };
+  const wh = wid / 2 * (1 - (o.fold || 0) * 0.5), serr = o.edge === 'serr', N = o.simple ? 6 : serr ? 14 : 10;
+  const Wf = u => { const v = (u - pet) / (1 - pet); let w = shf(lbC01(v)); if (o.edge === 'frill') w *= 1 + 0.13 * Math.sin(v * 23 + sd); if (o.crinkle) w *= 1 + 0.1 * Math.sin(v * 17 + sd * 1.7); return Math.max(0, w) * wh; };
+  const lw = (o.lw || 0.4) * (1 - wl * 0.3), al = o.al ?? 0.9, L = [], R = [];
+  for (let k = 0; k <= N; k++) { const u = pet + (1 - pet) * k / N, p = P(u), n = D(u); let w = Wf(u); if (serr && k > 1 && k < N) w *= k % 2 ? 1.12 : 0.84; if (o.notch && k === N) w = wh * 0.45;
+    L.push([p[0] + n[0] * w, p[1] + n[1] * w]); R.push([p[0] - n[0] * w, p[1] - n[1] * w]); }
+  if (o.lobes) { const p = P(pet), n = D(pet), w = Wf(pet) * 1.05, bl = len * (1 - pet) * 0.16 * o.lobes; L.unshift([p[0] + n[0] * w - n[2] * bl, p[1] + n[1] * w - n[3] * bl]); R.unshift([p[0] - n[0] * w - n[2] * bl, p[1] - n[1] * w - n[3] * bl]); }
+  const poly = L.concat(o.notch ? [P(1 - o.notch)] : [], R.reverse());
+  if (pet > 0) { const q = P(pet), m = P(pet * 0.5); g.globalAlpha = al; g.strokeStyle = o.petC || col; g.lineWidth = o.petW || lw; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(m[0], m[1], q[0], q[1]); g.stroke(); }
+  g.beginPath(); if (serr) poly.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); else lnShape(g, poly); g.closePath();
+  g.globalAlpha = al * 0.62; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al * 0.09; g.fillStyle = col; g.fill(); // 後ろの葉を隠す暗い面と、ごく薄い色
   g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = lw; g.stroke();
-  // 葉脈：中央の1本と、長い葉には脇の数本
-  g.globalAlpha = al * 0.55; g.strokeStyle = o.vein || col; g.lineWidth = lw * (o.vein ? 1.1 : 0.7); g.beginPath();
-  const m0 = P(0), m1 = P(0.45), m2 = P(0.9); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(m1[0], m1[1], m2[0], m2[1]);
-  if (len > 9) for (let k = 1; k < 3; k++) { const u = k / 3.2, p = P(u), q = P(u + 0.12), n = D(u), w = Wf(u) * 0.75; for (const s of [-1, 1]) { g.moveTo(p[0], p[1]); g.lineTo(q[0] + n[0] * w * s, q[1] + n[1] * w * s); } }
-  g.stroke();
-  // 葉先が茶色く枯れる（カルシウム・暑さ）
-  if ((o.tip || 0) > 0.05) { const u0 = 1 - 0.3 * Math.min(1, o.tip); g.globalAlpha = 0.9; g.strokeStyle = LB_BROWN; g.lineWidth = lw * 1.5; g.beginPath();
+  const bl = len * (1 - pet);
+  if (!o.simple || o.vein) { // 葉脈：中肋と、大きい葉は脇の脈
+    g.globalAlpha = al * (o.mid ? 0.8 : 0.5); g.strokeStyle = o.vein || o.mid || col; g.lineWidth = lw * (o.mid ? 1.3 : o.vein ? 1.1 : 0.7); g.beginPath();
+    const m0 = P(pet), m1 = P(pet + (1 - pet) * 0.45), m2 = P(pet + (1 - pet) * 0.88); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(m1[0], m1[1], m2[0], m2[1]); g.stroke();
+    if (bl > 5 && !o.simple) { g.globalAlpha = al * 0.45; g.strokeStyle = o.vein || col; g.lineWidth = lw * 0.65; g.beginPath(); const nv = bl > 12 ? 4 : 3;
+      for (let k = 1; k < nv; k++) { const u = pet + (1 - pet) * k / (nv + 0.3), p = P(u), q = P(Math.min(1, u + 0.13)), n = D(u), w = Wf(u) * 0.78; for (const s of [-1, 1]) { g.moveTo(p[0], p[1]); g.lineTo(q[0] + n[0] * w * s, q[1] + n[1] * w * s); } } g.stroke(); } }
+  if (o.savoy && bl > 5) { g.globalAlpha = al * 0.4; g.strokeStyle = col; g.lineWidth = lw * 0.6; g.beginPath(); // 縮み：葉脈の間の小さなふくらみ
+    for (let k = 0; k < 4; k++) { const u = pet + (1 - pet) * (0.22 + k * 0.17), p = P(u), q = P(u + 0.07), n = D(u), w = Wf(u); for (const s of [-1, 1]) { const ax = p[0] + n[0] * w * 0.3 * s, ay = p[1] + n[1] * w * 0.3 * s; g.moveTo(ax, ay); g.quadraticCurveTo(q[0] + n[0] * w * 0.55 * s, q[1] + n[1] * w * 0.55 * s, p[0] + n[0] * w * 0.75 * s, p[1] + n[1] * w * 0.75 * s); } } g.stroke(); }
+  if (o.cup && bl > 2.5) { const p0 = P(pet + (1 - pet) * 0.2), p1 = P(pet + (1 - pet) * 0.55), p2 = P(pet + (1 - pet) * 0.85), n = D(pet + (1 - pet) * 0.5), w = Wf(pet + (1 - pet) * 0.5); // 反った葉の照り
+    g.globalAlpha = al * 0.42; g.strokeStyle = '#e8f4e0'; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(p0[0] + n[0] * w * 0.3, p0[1] + n[1] * w * 0.3); g.quadraticCurveTo(p1[0] + n[0] * w * 0.75, p1[1] + n[1] * w * 0.75, p2[0] + n[0] * w * 0.2, p2[1] + n[1] * w * 0.2); g.stroke(); }
+  const tip = o.tip || 0;
+  if (tip > 0.05) { const u0 = 1 - (1 - pet) * 0.3 * Math.min(1, tip); g.globalAlpha = 0.9; g.strokeStyle = LB_BROWN; g.lineWidth = lw * 1.4; g.beginPath(); // 葉先・ふちの焼け（チップバーン）
     for (let k = 0; k <= 4; k++) { const u = u0 + (1 - u0) * k / 4, p = P(u), n = D(u), w = Wf(u); k ? g.lineTo(p[0] + n[0] * w, p[1] + n[1] * w) : g.moveTo(p[0] + n[0] * w, p[1] + n[1] * w); }
     for (let k = 4; k >= 0; k--) { const u = u0 + (1 - u0) * k / 4, p = P(u), n = D(u), w = Wf(u); g.lineTo(p[0] - n[0] * w, p[1] - n[1] * w); } g.stroke(); }
-  // ふちの焼け（カリ不足・乾き）と、まだらの斑（寒さ・pH）：まばらな点
-  if ((o.k || 0) > 0.05) { g.globalAlpha = 0.9; g.fillStyle = LB_BROWN; g.beginPath(); for (let k = 1; k < N; k++) for (const s of [0, 1]) if (l2H(sd * 31 + k * 7 + s * 3) < o.k * 1.1) { const q = (s ? R[N - k] : L[k]); lbDot(g, q[0], q[1], 0.36); } g.fill(); }
-  if ((o.spot || 0) > 0.05) { g.globalAlpha = 0.85; g.fillStyle = o.spotC || '#d8dcae'; g.beginPath(); for (let k = 0; k < 8; k++) if (l2H(sd * 53 + k * 11) < o.spot * 0.7) { const u = 0.2 + l2H(sd + k * 13) * 0.65, p = P(u), n = D(u), w = Wf(u) * (l2H(sd * 3 + k) * 1.4 - 0.7); lbDot(g, p[0] + n[0] * w, p[1] + n[1] * w, 0.3); } g.fill(); }
+  if ((o.k || 0) > 0.05) { g.globalAlpha = 0.9; g.fillStyle = LB_BROWN; g.beginPath(); for (let k = 1; k < N; k++) for (const s of [0, 1]) if (l2H(sd * 31 + k * 7 + s * 3) < o.k * 1.1) { const q = s ? R[N - k] : L[k + (o.lobes ? 1 : 0)]; if (q) lbDot(g, q[0], q[1], 0.34); } g.fill(); }
+  if ((o.spot || 0) > 0.05 && bl > 1.5) { g.globalAlpha = 0.85; g.fillStyle = o.spotC || '#d8dcae'; g.beginPath(); for (let k = 0; k < 7; k++) if (l2H(sd * 53 + k * 11) < o.spot * 0.7) { const u = pet + (1 - pet) * (0.2 + l2H(sd + k * 13) * 0.65), p = P(u), n = D(u), w = Wf(u) * (l2H(sd * 3 + k) * 1.4 - 0.7); lbDot(g, p[0] + n[0] * w, p[1] + n[1] * w, 0.28); } g.fill(); }
+  if ((o.blot || 0) > 0.1 && bl > 2) { g.globalAlpha = 0.9; g.fillStyle = '#251a1c'; g.strokeStyle = '#6e5058'; g.lineWidth = 0.18; g.beginPath(); // 低温で黒く抜ける斑（バジル）
+    for (let k = 0; k < 4; k++) if (l2H(sd * 41 + k * 5) < o.blot) { const u = pet + (1 - pet) * (0.3 + l2H(sd + k * 7) * 0.5), p = P(u), n = D(u), w = Wf(u) * (l2H(sd * 5 + k) - 0.5); lbDot(g, p[0] + n[0] * w, p[1] + n[1] * w, 0.35 + o.blot * 0.35); } g.fill(); g.stroke(); }
   g.globalAlpha = 1;
 }
-// アブラムシ（新芽に群がる緑の点）と、下の葉のてかり（甘露）。天敵の寄生バチがいれば金色の輪（マミー）
-function lbAphids(g, cx, ytop, h, st, seed) {
-  if (st.pest < 0.03) return; const nA = Math.round(st.pest * 16);
-  g.fillStyle = '#b4dc5c'; g.beginPath(); for (let k = 0; k < nA; k++) lbDot(g, cx - 2.5 + l2H(k + seed * 9) * 5, ytop + l2H(k * 5 + seed) * h * 0.4, 0.38); g.fill();
-  if (st.pest > 0.3) { g.fillStyle = 'rgba(238,246,216,.85)'; g.beginPath(); for (let k = 0; k < Math.round(st.pest * 8); k++) lbDot(g, cx - 4 + l2H(k * 3 + seed * 7) * 8, ytop + h * 0.5 + l2H(k * 13 + seed) * h * 0.45, 0.25); g.fill(); }
-  if (st.mummy) { g.strokeStyle = '#dcc088'; g.lineWidth = 0.3; g.beginPath(); for (let k = 0; k < 3; k++) lbDot(g, cx - 2 + l2H(k * 19 + seed) * 4.5, ytop + 1 + l2H(k * 23 + seed) * h * 0.35, 0.55); g.stroke(); }
+// 小葉（クレソン・トマトの小さな葉）：軽い楕円。まとめて描くので色ごとに1本のパスに積む
+function lbOv(g, x, y, rx, ry, a) { g.moveTo(x + Math.cos(a) * rx, y + Math.sin(a) * rx); g.ellipse(x, y, rx, ry, a, 0, 6.2832); } /* rx は葉の幅方向、ry は葉の向き（a は真上から右回り） */
+// 茎の折れ線：根元(x,y)から長さh。角度 th(u)（u＝0〜1）を積み上げる
+function lbStem(x, y, h, th, n) { const pts = [[x, y, th(0)]]; let px = x, py = y; n = n || 8; for (let k = 1; k <= n; k++) { const t = th((k - 0.5) / n); px += Math.sin(t) * h / n; py -= Math.cos(t) * h / n; pts.push([px, py, t]); } return pts; }
+function lbAt(pts, u) { const f = lbC01(u) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)), r = f - k, A = pts[k], B = pts[k + 1]; return [A[0] + (B[0] - A[0]) * r, A[1] + (B[1] - A[1]) * r, B[2]]; }
+// アブラムシ：新芽（tips）に群がり、若い葉の裏（unders）にも。下の葉に甘露のてかり。寄生バチがいれば金色の輪（マミー）
+function lbAphids(g, tips, unders, lows, st, seed) {
+  if (st.pest < 0.03 || !tips.length) return; const nA = Math.round(st.pest * 16);
+  g.fillStyle = '#b4dc5c'; g.beginPath();
+  for (let k = 0; k < nA; k++) { const onT = k % 3 !== 2 || !unders.length, q = onT ? tips[k % tips.length] : unders[k % unders.length]; lbDot(g, q[0] + (l2H(k + seed * 9) - 0.5) * (onT ? 2.4 : 3), q[1] + (onT ? (l2H(k * 5 + seed) - 0.2) * 2.2 : 0.5 + l2H(k * 5 + seed) * 0.7), 0.36); }
+  g.fill();
+  if (st.pest > 0.3 && lows.length) { g.fillStyle = 'rgba(238,246,216,.85)'; g.beginPath(); for (let k = 0; k < Math.round(st.pest * 8); k++) { const q = lows[k % lows.length]; lbDot(g, q[0] + (l2H(k * 3 + seed * 7) - 0.5) * 4, q[1] + (l2H(k * 13 + seed) - 0.5) * 1.5, 0.24); } g.fill(); }
+  if (st.mummy) { g.strokeStyle = '#dcc088'; g.lineWidth = 0.3; g.beginPath(); for (let k = 0; k < 3; k++) { const q = unders.length ? unders[(k * 2) % unders.length] : tips[0]; lbDot(g, q[0] + (l2H(k * 19 + seed) - 0.5) * 3, q[1] + 0.8, 0.55); } g.stroke(); }
 }
 function lbLine(g, pts) { g.beginPath(); pts.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); }
 
 // ---- 1株 ----
-function lbPlant(g, p, cx, by, gr, i, bi, st, lit) {
-  const sp = p.sp, v = 0.85 + l2H(i + bi * 31) * 0.3, seed = i * 13 + bi * 7, wilt = st.wilt, vary = l2H(i * 5 + bi * 3) * 0.3 - 0.15;
-  const Cold = lbCol(Math.min(1, st.nY * (1.1 + vary) + st.old * 0.5 + st.over * 0.35), st.cold, st.hot, Math.min(1, st.dead + st.old * 0.3), lit);
-  const Cnew = lbCol(Math.max(st.nY * 0.75, st.feY * (0.9 + vary)), st.cold * 0.7, st.hot, st.dead * 0.7, lit);
-  const Cmid = lbCol(Math.max(st.nY * 0.8, st.feY * 0.5), st.cold, st.hot, st.dead, lit), Cg = lbCol(0, 0, 0, st.dead * 0.5, lit), Cdead = lbCol(0.7, 0, 0, 1, lit);
-  const fev = st.feY > 0.15 ? lbCol(0, 0, 0, 0, lit) : null; /* 鉄不足：葉脈だけ緑のまま */
-  const spot = Math.max(st.cold * 0.8, st.ph), spotC = st.cold >= st.ph ? '#b892e0' : '#e0e4b0';
-  const al = 0.92 - st.dead * 0.35;
-  const oOld = { k: Math.max(st.k, st.dry * 0.8), wilt, spot, spotC, seed, al }, oNew = { vein: fev, tip: st.tip, k: Math.max(st.k * 0.5, st.dry * 0.5), wilt: wilt * 0.7, spot: spot * 0.6, spotC, seed: seed + 3, al };
+// gV＝なめらかにした育ち。cut＝摘んだあとの株（子葉は無く、切り株から伸び直す）
+function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
+  const sp = p.sp, pid = lbPid(p), R = k => l2H(pid * 0.618 + bi * 97.31 + i * 13.17 + k * 7.77);
+  const v = 0.86 + R(1) * 0.28, hue = R(2) * 2 - 1, wilt = st.wilt, vary = R(8) * 0.3 - 0.15;
+  let gI = gV * (0.88 + R(3) * 0.24); if (gV < 0.25) gI -= R(4) * 0.014 * (1 - gV * 4); // 芽の出る日も株ごとに少しずれる
+  // 動き：回旋（先がゆっくり円を描く）・夜の閉じ・実時間の風
+  const ph = R(5) * 6.283, Tn = 1.7 + R(6) * 1.3, nut = LB.amp * Math.sin(LB.tg / Tn * 6.283 + ph), nut2 = LB.amp * Math.cos(LB.tg / (Tn * 1.31) * 6.283 + ph * 1.7);
+  const brz = LB.breeze ? Math.sin(LB.rt * 1.9 + ph) * 0.05 + Math.sin(LB.rt * 3.3 + ph * 2) * 0.025 : 0;
+  const fold = lbC01((1 - LB.lite) * (0.8 + R(7) * 0.35)), turg = 1 - 0.05 * fold;
+  // 色：古い葉（窒素不足・老化で黄ばむ）、新しい葉（鉄不足で黄ばむ）、中間、茎、枯れ
+  const Cold = lbCol(Math.min(1, st.nY * (1.1 + vary) + st.old * 0.5 + st.over * 0.35), st.cold, st.hot, Math.min(1, st.dead + st.old * 0.3), lit, hue);
+  const Cnew = lbCol(Math.max(st.nY * 0.75, st.feY * (0.9 + vary)), st.cold * 0.7, st.hot, st.dead * 0.7, lit, hue);
+  const Cmid = lbCol(Math.max(st.nY * 0.8, st.feY * 0.5), st.cold, st.hot, st.dead, lit, hue), Cg = lbCol(0, 0, 0, st.dead * 0.5, lit, hue), Cdead = lbCol(0.7, 0, 0, 1, lit, 0);
+  const Csen = lbCol(Math.min(1, 0.55 + st.nY * 0.4), st.cold, 0, Math.min(1, 0.25 + st.dead), lit, 0);
+  const fev = st.feY > 0.15 ? lbCol(0, 0, 0, 0, lit, hue) : null; /* 鉄不足：葉脈だけ緑のまま */
+  const spot = Math.max(st.cold * 0.8, st.ph), spotC = st.cold >= st.ph ? '#b892e0' : '#e0e4b0', al = 0.92 - st.dead * 0.35;
+  const oOld = { k: Math.max(st.k, st.dry * 0.8), wilt, spot, spotC, al, fold }, oNew = { vein: fev, tip: st.tip, k: Math.max(st.k * 0.1, st.dry * 0.5), wilt: wilt * 0.7, spot: spot * 0.6, spotC, al, fold };
+  const oMid = { vein: fev && st.feY > 0.3 ? fev : null, tip: st.tip * 0.4, k: Math.max(st.k * 0.35, st.dry * 0.6), wilt, spot, spotC, al, fold };
+  const LF = (x, y, a, len, wid, C, o, ex) => lbLeaf(g, x, y, a, len, wid, C, Object.assign({}, o, ex));
+  const tips = [], unders = [], lows = [];
   g.lineCap = 'round'; g.lineJoin = 'round';
-  // とう立ち：花茎が伸びて花が咲く
-  if (p.bolted && (sp === 'lettuce' || sp === 'basil' || sp === 'chard')) {
-    const sh = (14 + gr * 14) * (0.8 + l2H(i + 7) * 0.4), fc = sp === 'lettuce' ? '#f0dc5a' : sp === 'basil' ? '#f4f0e8' : '#c8dc78', top = by - sh - 12;
-    g.strokeStyle = Cg; g.lineWidth = 0.5; g.globalAlpha = al; const pts = []; for (let k = 0; k <= 10; k++) pts.push([cx + Math.sin(k * 0.8) * 0.5, by - 8 - (sh + 4) * k / 10]); lbLine(g, pts);
-    for (let k = 0; k < 5; k++) { const d = k % 2 ? -1 : 1; lbLeaf(g, cx, by - 12 - k * sh / 5, d * 1.0, 2.2, 1.1, Cmid, { seed: seed + k, al }); }
-    g.fillStyle = fc; g.beginPath(); for (let k = 0; k < 7; k++) lbDot(g, cx - 2 + l2H(k + i * 3) * 4.5, top - l2H(k * 7 + i) * 5, 0.55); g.fill(); g.globalAlpha = 1;
-  }
-  if (sp === 'lettuce') { // ロメイン：根元から扇に立ち上がる細長い葉。外葉は古い葉、内葉は若い葉
-    const h = Math.max(3, (3 + Math.min(1.05, gr) * 38) * v * (1 + st.over * 0.25) * (p.bolted ? 0.75 : 1)), spread = (0.22 + l2H(i * 3 + bi) * 0.12) * Math.min(1, 0.4 + gr) * (1 + wilt * 0.8);
-    const seq = gr < 0.3 ? [0, -0.8, 0.8] : [-1.5, 1.5, -0.8, 0.8, 0];
-    if (st.over > 0.2 || st.old > 0.2) for (const d of [-1, 1]) lbLeaf(g, cx + d, by, d * 0.9, h * 0.32, 5, Cdead, { seed: seed + d, wilt: 0.7, k: 0.8, al: 0.7 }); // 枯れて垂れた下葉
-    seq.forEach((f, k) => { const outer = Math.abs(f) > 1; lbLeaf(g, cx, by, f * spread, h * (outer ? 0.6 : 0.8 + 0.2 * (1 - Math.abs(f) / 1.4)), Math.max(1.4, (outer ? 6 : 7.5) * Math.min(1, 0.35 + gr)), outer ? Cold : Cnew, Object.assign({}, outer ? oOld : oNew, { seed: seed + k * 5, crinkle: !outer })); });
-    lbAphids(g, cx, by - h, h, st, seed);
-  } else if (sp === 'basil') { // バジル：茎に卵形の葉が対で付き、下ほど大きい。下の対が古い葉、てっぺんは新芽
-    const h = Math.max(3, (3 + gr * 32) * v * (1 + st.over * 0.25)), nodes = Math.max(1, Math.floor(h / 4.5)), Wb = 1.5 + gr * 3.5;
-    g.strokeStyle = st.over > 0.3 ? LB_BROWN : Cg; g.lineWidth = st.over > 0.3 ? 0.65 : 0.5; g.globalAlpha = al; lbLine(g, [[cx, by], [cx + Math.sin(i) * 0.4, by - h * 0.5], [cx, by - h]]); g.globalAlpha = 1; // 採り遅れると茎が木のように硬くなる
-    for (let j = 0; j < nodes; j++) { const old = j < nodes / 3, young = j > nodes * 0.7, yy = by - 2.5 - j * 4.5, L = Math.max(1.2, Wb * (1 - j / (nodes + 1.5)) + 0.8);
-      if (old && st.over > 0.5) continue; // 下葉が落ちて茎だけ
-      const Cc = old ? Cold : young ? Cnew : Cmid, o = old ? oOld : young ? oNew : { k: st.dry * 0.6, wilt, spot, spotC, seed, vein: fev && st.feY > 0.3 ? fev : null, tip: st.tip * 0.5, al };
-      for (const d of [-1, 1]) lbLeaf(g, cx + d * 0.3, yy, d * (1.15 - j * 0.04), L * 2, L * 1.25, Cc, Object.assign({}, o, { shape: 'oval', seed: seed + j * 4 + d })); }
-    for (const d of [-1, 1]) lbLeaf(g, cx, by - h, d * 0.35, 1.8, 1.1, Cnew, Object.assign({}, oNew, { shape: 'oval' }));
-    if (st.cold > 0.15) { g.fillStyle = '#b892e0'; g.beginPath(); for (let k = 0; k < Math.round(st.cold * 6); k++) lbDot(g, cx - 4 + l2H(k * 7 + seed) * 8, by - 3 - l2H(k * 3 + seed) * h * 0.8, 0.45); g.fill(); } // 寒さの斑（バジルの低温障害）
-    lbAphids(g, cx, by - h - 2, h, st, seed);
-  } else if (sp === 'chard') { // チャード：赤や黄の太い茎に、縮れた大きな葉。外側の葉が古い
-    const h = Math.max(4, (4 + gr * 38) * v), stc = zenMix(i % 3 === 0 ? '#e9c454' : '#e46a58', LB_BROWN, st.dead * 0.6);
-    if (st.over > 0.3 || st.old > 0.3) lbLeaf(g, cx - 1.5, by, -1.2, h * 0.55, 8, Cdead, { seed, wilt: 0.8, k: 0.8, al: 0.7, crinkle: true }); // 枯れて垂れた外葉
-    [[-2, -0.4, true], [2, 0.4, true], [0, 0.05, false]].forEach(([dx, a, outer], k) => { const sl = h * 0.45, aw = a * (1 + wilt * 0.6);
-      g.strokeStyle = stc; g.lineWidth = 0.8; g.globalAlpha = al; lbLine(g, [[cx + dx * 0.4, by], [cx + dx * 0.4 + Math.sin(aw) * sl, by - Math.cos(aw) * sl]]); g.globalAlpha = 1; // 太い茎
-      lbLeaf(g, cx + dx * 0.4 + Math.sin(aw) * sl, by - Math.cos(aw) * sl, aw, h * 0.6, 10 * Math.min(1, 0.4 + gr), outer ? Cold : Cnew, Object.assign({}, outer ? oOld : oNew, { vein: stc, seed: seed + k * 7, crinkle: true })); });
-    lbAphids(g, cx, by - h, h, st, seed);
-  } else if (sp === 'kangkong') { // 空芯菜：中空の茎がしなって伸び、節ごとに矢じり形の細長い葉
-    const h = Math.max(3, (3 + gr * 36) * v), a0 = (i % 2 ? 0.35 : -0.35) * (1 + wilt * 0.8), pts = [];
-    for (let k = 0; k <= 16; k++) { const u = k / 16, j = u * h; pts.push([cx + Math.sin(a0 * u) * j * 0.8, by - j + wilt * u * u * h * 0.3]); }
-    g.strokeStyle = Cg; g.globalAlpha = al; g.lineWidth = 0.4; for (const off of [-0.45, 0.45]) lbLine(g, pts.map(q => [q[0] + off, q[1]])); // 中空の茎は2本の線で
-    g.lineWidth = 0.35; g.beginPath(); for (let k = 2; k < 16; k += 3) { const q = pts[k]; g.moveTo(q[0] - 0.6, q[1]); g.lineTo(q[0] + 0.6, q[1]); } g.stroke(); g.globalAlpha = 1; // 節
-    const nodes = Math.max(1, Math.floor(h / 5));
-    for (let j = 1; j <= nodes; j++) { const u = j / (nodes + 0.5), yy = by - u * h + wilt * u * u * h * 0.3, xx = cx + Math.sin(a0 * u) * u * h * 0.8, d = (j + i) % 2 ? 1 : -1, old = j === 1, young = j === nodes;
-      lbLeaf(g, xx, yy, d * (0.95 - u * 0.3) + a0 * u, (4 + gr * 7) * (young ? 0.7 : 1), 1.8 + gr * 1.8, old ? Cold : young ? Cnew : Cmid, Object.assign({}, old ? oOld : young ? oNew : { wilt, al }, { shape: 'arrow', seed: seed + j * 5 })); }
-    lbAphids(g, pts[16][0], by - h, h, st, seed);
-  } else if (sp === 'cress') { // クレソン：細い茎がびっしり。先に小さな丸い葉
-    const h = Math.max(1, (1 + gr * 14) * v);
-    for (let k = -3; k <= 3; k++) { const hh = Math.max(1, h + (l2H(i * 7 + k + bi * 3) - 0.5) * 4), x = cx + k * 1, lean = wilt * hh * 0.5 * (k < 0 ? -1 : 1);
-      g.strokeStyle = Cg; g.lineWidth = 0.3; g.globalAlpha = al * 0.8; g.beginPath(); g.moveTo(x, by); g.quadraticCurveTo(x, by - hh * 0.6, x + lean, by - hh + wilt * hh * 0.3); g.stroke();
-      const tx = x + lean, ty = by - hh + wilt * hh * 0.3, burnt = st.tip > 0.1 && l2H(k + i * 5) < st.tip;
-      g.globalAlpha = al; g.strokeStyle = burnt ? LB_BROWN : Cmid; g.lineWidth = 0.38; g.beginPath(); g.ellipse(tx, ty - 0.6, 1.0, 0.7, 0, 0, 7); g.stroke();
-      if (st.k > 0.2 && l2H(k * 3 + i) < st.k) { g.fillStyle = LB_BROWN; g.beginPath(); lbDot(g, tx + 0.9, ty - 0.6, 0.3); g.fill(); } }
+  // 芽生え前：地面から胚軸がかぎ形に曲がって出てくる（種皮をかぶったまま）
+  if (gI < 0.046 && !cut) { const e = lbC01((gI - 0.028) / 0.018); if (e <= 0) return; g.globalAlpha = al; g.strokeStyle = Cg; g.lineWidth = 0.38;
+    g.beginPath(); g.moveTo(cx, by); g.quadraticCurveTo(cx - 0.2, by - 1.6 * e, cx + 0.7 * e, by - 1.4 * e); g.stroke(); g.strokeStyle = 'rgba(190,170,130,.8)'; g.beginPath(); g.ellipse(cx + 0.8 * e, by - 1.1 * e, 0.55, 0.4, 0.6, 0, 6.283); g.stroke(); g.globalAlpha = 1; return; }
+  // 子葉：胚軸の先に2枚。夜は立ち上がって閉じる。本葉が育つと黄ばんで落ちる
+  const cots = (hyp, shape, len, wid, spread, y0, y1, ex) => {
+    if (cut) return; const yl = lbSm((gI - y0) / 0.12), gone = lbSm((gI - y1) / 0.07); if (gone >= 1) return;
+    const hx = cx + nut * 0.25 * hyp / 3 + brz, hy = by - hyp * (1 - wilt * 0.3), C = lbCol(Math.min(1, yl * 0.9 + st.nY * 0.5), st.cold, st.hot, Math.min(1, yl * 0.4 + gone * 0.5 + st.dead), lit, hue);
+    g.globalAlpha = al; g.strokeStyle = (ex && ex.hypC) || Cg; g.lineWidth = 0.4; g.beginPath(); g.moveTo(cx, by); g.quadraticCurveTo(cx + nut * 0.1, by - hyp * 0.5, hx, hy); g.stroke();
+    const sprd = spread * (1 - 0.45 * fold) + yl * 0.5 + gone * 0.6 + wilt * 0.6;
+    for (const d of [-1, 1]) { if (gone > 0.5 && d === (R(9) > 0.5 ? 1 : -1)) continue; // 片方が先に落ちる
+      if (ex && ex.butterfly) { const ax = hx + Math.sin(d * sprd) * len * 0.45, ay = hy - Math.cos(d * sprd) * len * 0.45; g.strokeStyle = C; g.lineWidth = 0.32; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ax, ay); g.stroke(); // 空芯菜：葉柄の先でV字に2裂
+        for (const s of [-1, 1]) LF(ax, ay, d * sprd + s * 0.42, len * 0.85, wid * 0.62, C, oMid, { shape: 'ovate', seed: d * 7 + s, al: al * (1 - gone), simple: true, arch: gone * 0.4 }); }
+      else LF(hx, hy, d * sprd, len, wid, C, oMid, Object.assign({ shape, seed: d * 5 + i, al: al * (1 - gone), simple: len < 4, arch: gone * 0.5 + yl * 0.1, tip: 0, k: 0 }, ex || {})); }
+    tips.push([hx, hy - 0.5]); };
+
+  if (sp === 'lettuce') {
+    // ロメイン：子葉はへら形。本葉はロゼット（短い茎に螺旋＝137.5°ずつ）。初めの本葉は丸い倒卵形、だんだん細長く立ち上がる。
+    // 外葉ほど開いて古く、内葉は立って若い。夜は内葉が少し立ち上がる。とう立ちすると茎が伸び、葉は細く茎を抱き、先に黄色い小花
+    const bolt = p.bolted ? lbSm((gI - 0.45) / 0.55) : 0, hb = bolt * (20 + R(10) * 10), Lmax = 30 * v * (1 + st.over * 0.22) * turg * (1 - bolt * 0.2);
+    cots(1.3 * lbSm((gI - 0.03) / 0.03), 'spoon', 1.6 + 1.4 * lbSm((gI - 0.03) / 0.08), 1.6 + 0.6 * lbSm((gI - 0.03) / 0.08), 1.05, 0.22, 0.34);
+    const kMax = Math.floor((gI - 0.075) / 0.042), kb = kMax - 7, items = [];
+    if (hb > 1) { const top = [cx + nut * 1.2 + brz * 4, by - hb - 4]; g.strokeStyle = Cg; g.lineWidth = 0.55; g.globalAlpha = al; g.beginPath(); g.moveTo(cx, by); g.quadraticCurveTo(cx + nut * 0.4, by - hb * 0.6, top[0], top[1]); g.stroke(); // 花茎
+      const nf = Math.round(lbSm((gI - 0.8) / 0.35) * 9); g.lineWidth = 0.3; g.beginPath(); const heads = [];
+      for (let k = 0; k < nf; k++) { const yy = top[1] + k * 1.6, d = k % 2 ? 1 : -1, ln = 2 + (k % 3), hx = top[0] + d * ln, hy = yy - 1.5; g.moveTo(top[0], yy); g.lineTo(hx, hy); heads.push([hx, hy]); } g.stroke();
+      g.fillStyle = '#f0dc5a'; g.beginPath(); for (const q of heads) lbDot(g, q[0], q[1], 0.5); g.fill(); tips.push(top); }
+    for (let k = Math.max(0, kMax - 11); k <= kMax + 1; k++) { const gk = 0.075 + k * 0.042, e = lbSm((gI - gk) / 0.24); if (e <= 0.02) continue;
+      const phi = k * 2.39996 + R(11) * 6.283; items.push({ k, e, age: gI - gk, s: Math.sin(phi), f: Math.cos(phi), rank: kMax - k }); }
+    items.sort((A, B) => A.f - B.f); // 奥の葉から先に描き、手前の葉で隠す
+    for (const it of items) {
+      const kk = Math.min(1, it.k / 7), up = hb > 1 && it.k > kb ? lbC01((it.k - kb) / Math.max(1, kMax + 1 - kb)) : 0, sen = lbC01((it.rank - 9.5) / 1.5) * (0.4 + 0.6 * lbC01(gI - 0.6));
+      const L = Lmax * (0.16 + 0.84 * kk) * it.e * (1 - up * 0.55) * (1 - sen * 0.15), wr = up > 0.1 ? 0.3 : 0.8 - 0.46 * kk;
+      const open = 0.06 + lbSm(it.age / 0.45) * (0.26 + R(20 + it.k) * 0.2 + (1 - lbSm(gI / 0.7)) * 0.4) + lbC01((it.rank - 6) / 4) * 0.25 + sen * 0.6 + up * 0.5;
+      const ang = open * (1 - 0.25 * fold * (it.rank < 6 ? 1 : 0.4)) + wilt * (it.rank > 3 ? 0.9 : 0.45), sd = Math.sign(it.s) || 1;
+      const a = sd * ang * (0.3 + 0.7 * Math.abs(it.s)) + (nut * 0.07 + nut2 * 0.03) * (it.rank < 4 ? 1 : 0.3) + brz, lenA = L * (0.7 + 0.3 * Math.abs(it.s));
+      const yb = by - hb * up, xb = cx + nut * 1.2 * up, C = sen > 0.3 ? Csen : it.rank > 6 ? Cold : it.rank <= 3 ? Cnew : Cmid, o = it.rank > 6 ? oOld : it.rank <= 3 ? oNew : oMid;
+      LF(xb, yb, a, lenA, L * wr, C, o, { shape: up > 0.1 ? 'lance' : 'obov', seed: pid + it.k * 5, edge: it.k >= 3 && up < 0.1 ? 'frill' : null, mid: up < 0.1 && L > 6 ? zenMix(C, '#eef2dc', 0.5) : null, arch: sen * 0.5 + (it.rank > 6 ? 0.08 : 0), tip: it.rank <= 4 && it.k > 4 ? st.tip : 0, simple: L < 4 });
+      if (it.rank <= 2) unders.push([xb + Math.sin(a) * lenA * 0.5, yb - Math.cos(a) * lenA * 0.5]); if (it.rank > 7) lows.push([xb + Math.sin(a) * lenA * 0.6, yb - Math.cos(a) * lenA * 0.4]); }
+    if (kMax >= 0) tips.push([cx + nut * 0.5, by - Math.max(2, Lmax * 0.3 * Math.min(1, gI)) - hb]);
+  } else if (sp === 'basil') {
+    // スイートバジル：子葉は幅の広い腎形で厚い。本葉は対生で、1節ごとに90°ずつ回る（十字対生）。卵形で照りがあり、ふちが下へ反る。
+    // 茎は四角く、育つと脇芽。摘むとその下の節から2本に分かれて伸び直す。夜は葉が垂れて「眠る」。とう立ちで先に白い花の輪が段々に。
+    // 10℃を割ると葉に黒い斑が抜け、黒ずんで垂れる。採り遅れると下葉が落ち、茎が茶色く木のようになる
+    cots(2.6 * lbSm((gI - 0.03) / 0.04), 'round', 1.6 + 1.6 * lbSm((gI - 0.03) / 0.07), 1.6 + 1.2 * lbSm((gI - 0.03) / 0.07), 1.3, 0.26, 0.42, { pet: 0.28 });
+    const shoot = (x0, y0, th0, gL, depth, kS, full) => {
+      const J = Math.min(9, Math.floor((gL - 0.07) / 0.12) + 1); if (J < 1) return [x0, y0]; let x = x0, y = y0, th = th0; const pts = [[x, y]], nodes = [];
+      for (let j = 0; j < J; j++) { const gj = 0.07 + j * 0.12, ej = full ? 1 : lbSm((gL - gj) / 0.26), il = (j === 0 && depth === 0 ? 1.4 : 1.0 + 3.6 * Math.min(1, j / 3)) * ej * v * (depth ? 0.85 : 1) + 0.4;
+        th += (nut * 0.05 + nut2 * 0.02) * (j / J) + brz * 0.4 + wilt * 0.05 * (th >= 0 ? 1 : -1); x += Math.sin(th) * il; y -= Math.cos(th) * il * (1 - wilt * 0.1); pts.push([x, y]); nodes.push([x, y, th, j, ej]); }
+      const woody = st.over > 0.3 && depth === 0; g.globalAlpha = al; g.strokeStyle = woody ? zenMix(Cg, LB_BROWN, 0.6) : Cg; g.lineWidth = (woody ? 0.7 : 0.5) * (depth ? 0.8 : 1); lbLine(g, pts);
+      for (const [nx, ny, nth, j, ej] of nodes) { if (st.over > 0.5 && j < J * 0.35 && depth === 0) continue; // 下葉が落ちて茎だけ
+        const old = j < J / 3 && J > 3, young = j >= J - 2, C = old ? Cold : young ? Cnew : Cmid, o = old ? oOld : young ? oNew : oMid;
+        const Lj = 9.5 * v * (j === 0 && depth === 0 ? 0.5 : j === 1 ? 0.78 : 1) * ej * turg * (depth ? 0.8 : 1), sd = pid + j * 4 + kS * 31, side = (j + depth) % 2 === 0;
+        const droop = 1.15 + fold * 0.5 - (young ? 0.45 : 0) + wilt * 0.7, ex = { shape: 'ovate', pet: 0.2, cup: true, arch: 0.05 + fold * 0.15, blot: st.cold * (young ? 0.6 : 1), simple: Lj < 3 };
+        if (side) for (const d of [-1, 1]) LF(nx, ny, nth + d * droop, Lj, Lj * 0.62, C, o, Object.assign({ seed: sd + d }, ex));
+        else { const d = (j >> 1) % 2 ? 1 : -1; LF(nx, ny, nth - d * 0.3 * droop, Lj * 0.5, Lj * 0.6, C, o, Object.assign({ seed: sd + 9, al: al * 0.6 }, ex)); LF(nx, ny, nth + d * 0.45 * droop, Lj * 0.62, Lj * 0.66, C, o, Object.assign({ seed: sd + 3 }, ex)); } // 手前と奥を向いた対は短く見える
+        if (young) unders.push([nx, ny + 0.4]); if (old) lows.push([nx + 2, ny + 1]); }
+      const top = pts[pts.length - 1]; tips.push(top); return top; };
+    let top;
+    if (cut) { // 摘んだ株：残した節の上で切れ、両脇の芽が2本に伸びる
+      const base = shoot(cx, by, (R(12) - 0.5) * 0.15, 0.31, 0, 0, true); g.strokeStyle = LB_BROWN; g.lineWidth = 0.5; g.beginPath(); g.moveTo(base[0] - 0.5, base[1] - 0.6); g.lineTo(base[0] + 0.5, base[1] - 0.6); g.stroke();
+      const gb = 0.07 + Math.max(0, gI - 0.42) * 1.1; for (const d of [-1, 1]) top = shoot(base[0], base[1], d * (0.32 + R(13 + d) * 0.15), gb, 1, d + 2);
+    } else { top = shoot(cx, by - 2.6 * lbSm((gI - 0.03) / 0.04), (R(12) - 0.5) * 0.12, gI, 0, 0);
+      if (gI > 0.6 && !p.bolted) for (const d of [-1, 1]) { const ng = 0.07 + (gI - 0.6) * 0.5; if (ng > 0.1) shoot(cx + d * 0.3, by - 7 - R(14) * 3, d * 0.75, ng, 1, d + 5); } } // 脇芽
+    if (p.bolted && top) { const ns = Math.round(lbSm((gI - 0.55) / 0.5) * 6); let y = top[1]; // 花穂：白い小花の輪が段々に
+      g.strokeStyle = Cg; g.lineWidth = 0.4; lbLine(g, [top, [top[0] + nut * 0.6, top[1] - ns * 1.8]]);
+      for (let k = 0; k < ns; k++) { y -= 1.8; const x = top[0] + nut * 0.6 * k / Math.max(1, ns); LF(x, y + 0.6, -1.2, 1.1, 0.8, Cmid, oMid, { shape: 'ovate', simple: true }); LF(x, y + 0.6, 1.2, 1.1, 0.8, Cmid, oMid, { shape: 'ovate', simple: true });
+        g.fillStyle = '#f4f0e8'; g.beginPath(); for (const d of [-1.2, -0.4, 0.4, 1.2]) lbDot(g, x + d, y, 0.35); g.fill(); } }
+  } else if (sp === 'chard') {
+    // スイスチャード：子葉は細長い帯形、胚軸は品種の色（赤・黄・白・橙・桃）。本葉は根元から螺旋に出て、太い色つきの葉柄の先に、
+    // 初めはへら形、やがて縮みの強い心形の大きな葉。中肋も茎と同じ色。外葉が古く開き、内葉は立つ。摘むと外葉の切り株が残る
+    const stc0 = ['#e46a58', '#e9c454', '#ece6d8', '#f0964a', '#e878a8'][Math.floor(R(15) * 5)], stc = zenMix(lit ? zenMix(stc0, '#ff8fe6', 0.15) : stc0, LB_BROWN, st.dead * 0.6);
+    cots(2.2 * lbSm((gI - 0.03) / 0.04), 'strap', 2.4 + 2.6 * lbSm((gI - 0.03) / 0.08), 0.95, 0.85, 0.3, 0.45, { hypC: zenMix(stc, '#7ab07a', 0.4) });
+    if (cut) { g.strokeStyle = stc; g.lineWidth = 0.75; g.globalAlpha = al; g.beginPath(); for (let k = 0; k < 3; k++) { const a = (k - 1) * 0.55 + (R(16 + k) - 0.5) * 0.3, l = 2 + R(18 + k) * 1.5; g.moveTo(cx, by); g.lineTo(cx + Math.sin(a) * l, by - Math.cos(a) * l); } g.stroke();
+      g.fillStyle = LB_BROWN; g.beginPath(); for (let k = 0; k < 3; k++) { const a = (k - 1) * 0.55 + (R(16 + k) - 0.5) * 0.3, l = 2 + R(18 + k) * 1.5; lbDot(g, cx + Math.sin(a) * l, by - Math.cos(a) * l, 0.4); } g.fill(); }
+    const g0 = cut ? -0.3 : 0.08, kMax = Math.floor((gI - g0) / 0.065), items = [];
+    if (p.bolted) { const hb = lbSm((gI - 0.5) / 0.5) * (26 + R(10) * 8), top = [cx + nut + brz * 3, by - hb]; g.strokeStyle = Cg; g.lineWidth = 0.6; g.globalAlpha = al; g.beginPath(); g.moveTo(cx, by); g.quadraticCurveTo(cx - nut * 0.4, by - hb * 0.5, top[0], top[1]); g.stroke();
+      g.fillStyle = '#c8dc78'; g.beginPath(); for (let k = 0; k < Math.round(hb / 2); k++) { const yy = top[1] + k * 1.8, d = k % 2 ? 1 : -1; lbDot(g, top[0] + d * 1.2, yy, 0.45); lbDot(g, top[0] + d * 0.4, yy - 0.6, 0.35); } g.fill(); tips.push(top); }
+    for (let k = Math.max(cut ? Math.ceil(0.3 / 0.065) + 1 : 0, kMax - 9); k <= kMax + 1; k++) { const gk = g0 + k * 0.065, e = lbSm((gI - gk) / 0.3); if (e <= 0.02) continue;
+      const phi = k * 2.39996 + R(11) * 6.283; items.push({ k, e, age: gI - gk, s: Math.sin(phi), f: Math.cos(phi), rank: kMax - k }); }
+    items.sort((A, B) => A.f - B.f);
+    for (const it of items) {
+      const kk = Math.min(1, it.k / 5), sen = lbC01((it.rank - 7) / 3), Pl = (2.5 + 13 * kk) * it.e * v, Bl = (2.5 + 17 * kk) * it.e * v * turg, L = Pl + Bl;
+      const open = 0.08 + lbSm(it.age / 0.5) * (0.4 + R(20 + it.k) * 0.35) + sen * 0.55, ang = open * (1 - 0.2 * fold * (it.rank < 5 ? 1 : 0.3)) + wilt * 0.8, sd = Math.sign(it.s) || 1;
+      const a = sd * ang * (0.3 + 0.7 * Math.abs(it.s)) + (nut * 0.06 + nut2 * 0.03) * (it.rank < 3 ? 1 : 0.3) + brz, lenA = L * (0.72 + 0.28 * Math.abs(it.s));
+      const C = sen > 0.3 ? Csen : it.rank > 5 ? Cold : it.rank <= 2 ? Cnew : Cmid, o = it.rank > 5 ? oOld : it.rank <= 2 ? oNew : oMid;
+      LF(cx, by, a, lenA, Bl * (0.78 - 0.18 * kk), C, o, { shape: it.k < 2 && !cut ? 'spoon' : 'cord', pet: Pl / L, petC: stc, petW: 0.5 + 0.45 * kk * it.e, vein: fev || stc, mid: stc, savoy: it.k >= 2 || cut, crinkle: it.k >= 2, seed: pid + it.k * 7, arch: 0.04 + sen * 0.5 + 0.08 * kk, simple: Bl < 3.5 });
+      if (it.rank <= 1) unders.push([cx + Math.sin(a) * lenA * 0.7, by - Math.cos(a) * lenA * 0.7]); if (it.rank > 5) lows.push([cx + Math.sin(a) * lenA * 0.7, by - Math.cos(a) * lenA * 0.5]); }
+    tips.push([cx + nut * 0.4, by - 2.5]);
+  } else if (sp === 'kangkong') {
+    // 空芯菜（ヨウサイ）：子葉は葉柄の先でV字に深く2裂（蝶形）。本葉は互生で、初めは三角〜ほこ形、のちに長い葉柄の矢じり形。
+    // 中空の茎は立ち上がってから外へ弓なりに倒れ、先は光へ持ち上がる。茎の先はよく回旋する（アサガオの仲間）。節が水に触れると根を出す。
+    // 摘むと根元の節から何本も脇芽。夜は葉が茎へ寄って閉じる。寒さで葉が黒ずみ黄ばむ
+    cots(2.6 * lbSm((gI - 0.03) / 0.04), 'round', 1.6 + 1.8 * lbSm((gI - 0.03) / 0.07), 1.3 + 1.1 * lbSm((gI - 0.03) / 0.07), 1.0, 0.24, 0.4, { butterfly: true });
+    const nS = cut ? 2 + (R(16) > 0.5 ? 1 : 0) : gI > 0.75 ? 2 : 1, s0 = i % 2 ? 1 : -1;
+    for (let s = 0; s < nS; s++) {
+      const gS = cut ? Math.max(0.05, gI - 0.3 - s * 0.06) : gI - s * 0.35, Ls = (cut ? 3 : 1) + gS * 32 * v; if (gS < 0.07 || Ls < 2) continue;
+      const side = s % 2 ? -s0 : s0, lean = side * (0.12 + R(17 + s) * 0.15), hy0 = cut ? 0 : 2.6;
+      if (cut && s === 0) { g.strokeStyle = LB_BROWN; g.lineWidth = 0.5; g.beginPath(); g.moveTo(cx - 0.6, by - 3); g.lineTo(cx + 0.6, by - 3); g.moveTo(cx, by); g.lineTo(cx, by - 3); g.stroke(); }
+      const pts = lbStem(cx + (cut ? side * 0.5 : 0), by - (cut ? 1.5 : 0), Ls, u => lean + side * 1.15 * lbSm(u / 0.75) * Math.min(1, Ls / 25) - side * 1.3 * Math.max(0, u - 0.72) + (nut * 0.6 + nut2 * 0.2) * u * u * u + brz * u + wilt * side * 0.6 * u, 14);
+      for (const q of pts) if (q[1] > by - 1) q[1] = by - 1 + (q[1] - by + 1) * 0.15; // 槽の縁で這う
+      g.globalAlpha = al; g.strokeStyle = Cg; g.lineWidth = 0.32; for (const off of [-0.38, 0.38]) lbLine(g, pts.map(q => [q[0] + Math.cos(q[2]) * off, q[1] + Math.sin(q[2]) * off])); // 中空の茎は2本の線で
+      const nN = Math.max(1, Math.floor(Ls / 4.3));
+      for (let m = 0; m < nN; m++) { const sA = (m + 0.7) * 4.3, u = sA / Ls; if (u > 0.97) break; const q = lbAt(pts, u), young = Ls - sA < 6, oldN = m === 0 && nN > 3, d = (m + i + s) % 2 ? 1 : -1;
+        g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); g.moveTo(q[0] - 0.5, q[1]); g.lineTo(q[0] + 0.5, q[1]); g.stroke(); // 節
+        const e = lbSm((Ls - sA) / 7), Ll = (2.5 + 6.5 * Math.min(1, gS * 1.4)) * v * e * turg, C = oldN ? Cold : young ? Cnew : Cmid, o = oldN ? oOld : young ? oNew : oMid;
+        LF(q[0], q[1], q[2] + d * (1.0 - 0.4 * fold) + wilt * d * 0.4, Ll, Ll * 0.42, C, o, { shape: 'arrow', lobes: gS > 0.2 ? 1 : 0.4, pet: 0.3, seed: pid + m * 5 + s * 17, arch: 0.12, simple: Ll < 3.5 });
+        if (q[1] > by - 2.5 && st.root < 0.6) { g.strokeStyle = 'rgba(225,220,200,.6)'; g.lineWidth = 0.25; g.beginPath(); for (let r = -1; r <= 1; r++) { g.moveTo(q[0], q[1] + 0.3); g.lineTo(q[0] + r * 0.8, q[1] + 1.6 + Math.abs(r) * 0.3); } g.stroke(); } // 節から出る根
+        if (young) unders.push([q[0], q[1] + 0.3]); if (oldN) lows.push([q[0] + d * 2, q[1]]); }
+      tips.push(pts[pts.length - 1]); }
+  } else if (sp === 'cress') {
+    // クレソン（オランダガラシ）：アブラナ科。子葉は小さな腎形で先が少しくぼむ。初めの本葉は丸い単葉、次に3小葉、やがて
+    // 丸い小葉が3〜9枚の羽状複葉（先の小葉がいちばん大きい）。中空の茎は這ってから立ち上がり、節から白い根をたらす。
+    // 暑さで黄ばみ、長日で茎の先に白い十字の小花。夜は小葉が少し立つ
+    cots(1.1 * lbSm((gI - 0.03) / 0.04), 'round', 1.1 + 0.6 * lbSm((gI - 0.03) / 0.06), 1.3 + 0.7 * lbSm((gI - 0.03) / 0.06), 1.0, 0.22, 0.36, { pet: 0.3, notch: 0.18 });
+    const nS = gI < 0.15 ? 1 : 2 + (R(16) > 0.4 ? 1 : 0) + (cut ? 1 : 0), flower = Math.max(st.over > 0.4 ? st.over : 0, p.bolted ? 1 : 0);
+    const bags = new Map(), bag = C => bags.get(C) || (bags.set(C, []), bags.get(C)); // 小葉は色ごとにまとめて1本のパスに
+    for (let s = 0; s < nS; s++) {
+      const gS = cut ? Math.max(0.06, gI - 0.25 + s * 0.03) : gI - s * 0.05, Ls = (cut ? 2 : 0.8) + gS * 22 * v; if (gS < 0.06) continue;
+      const side = (s + i) % 2 ? 1 : -1, lean = side * (0.15 + R(17 + s) * 0.45) * Math.min(1, gS * 3);
+      const pts = lbStem(cx + side * s * 0.4, by, Ls, u => lean * (1 - 0.9 * u) + (nut * 0.35 + nut2 * 0.15) * u * u + brz * u + wilt * side * 0.8 * u * u, 6);
+      g.globalAlpha = al * 0.9; g.strokeStyle = Cg; g.lineWidth = 0.32; lbLine(g, pts);
+      const nN = Math.max(1, Math.floor(Ls / 2.6));
+      for (let m = 0; m < nN; m++) { const sA = (m + 0.6) * 2.6, u = Math.min(0.96, sA / Ls), q = lbAt(pts, u), age = (Ls - sA) / 8, e = lbSm(age * 3 + 0.6), d = (m + s) % 2 ? 1 : -1;
+        const mat = Math.min(1, gS * 1.6) * lbC01(age * 1.6 + 0.1), nl = mat < 0.25 ? 0 : mat < 0.55 ? 1 : mat < 0.8 ? 2 : 3, rl = (0.9 + 3.6 * mat) * e * v, ra = q[2] + d * (0.75 - 0.3 * fold) + wilt * d * 0.5;
+        const ex = q[0] + Math.sin(ra) * rl, ey = q[1] - Math.cos(ra) * rl + wilt * rl * 0.5, oldN = m === 0 && nN > 3, burnt = st.tip > 0.1 && age < 0.5 && l2H(m + s * 7 + i * 5) < st.tip * 0.8;
+        const C = burnt ? LB_BROWN : oldN ? Cold : age < 0.25 ? Cnew : Cmid;
+        g.strokeStyle = Cg; g.lineWidth = 0.22; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(ex, ey); g.stroke();
+        const rt = (0.4 + 0.55 * mat) * e * turg; bag(C).push([ex, ey, rt * (0.92 - fold * 0.2), rt * 1.05, ra]);
+        for (let k = 1; k <= nl; k++) { const f = 1 - k / (nl + 0.8), lx = q[0] + (ex - q[0]) * f, ly = q[1] + (ey - q[1]) * f; for (const sg of [-1, 1]) { const la = ra + sg * (1.25 - fold * 0.4), rr = rt * (0.62 - 0.08 * k); bag(C).push([lx + Math.sin(la) * rr * 1.1, ly - Math.cos(la) * rr * 1.1, rr * (0.75 - fold * 0.2), rr, la]); } }
+        if (q[1] > by - 3 && st.root < 0.6 && m < 2) { g.strokeStyle = 'rgba(225,220,200,.55)'; g.lineWidth = 0.22; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] - d * 0.4, Math.min(by + 1.5, q[1] + 2)); g.stroke(); } // 節の根
+        if (age < 0.3) unders.push([ex, ey + 0.4]); if (oldN) lows.push([ex, ey]); }
+      const tp = pts[pts.length - 1]; tips.push(tp); for (const d of [-1, 1]) bag(Cnew).push([tp[0] + d * 0.45, tp[1] + 0.2, 0.32, 0.5, tp[2] + d * (0.5 - fold * 0.3)]); // 先の若い葉
+      if (flower > 0.2) { g.fillStyle = '#f2f0ea'; g.beginPath(); for (let k = 0; k < Math.round(flower * 5); k++) { const fx = tp[0] + (l2H(k + s * 9 + i) - 0.5) * 2.4, fy = tp[1] - 0.6 - l2H(k * 3 + s) * 1.6; lbDot(g, fx - 0.3, fy, 0.22); lbDot(g, fx + 0.3, fy, 0.22); lbDot(g, fx, fy - 0.3, 0.22); lbDot(g, fx, fy + 0.3, 0.22); } g.fill(); } }
+    for (const [C, a] of bags) { g.beginPath(); for (const q of a) lbOv(g, q[0], q[1], q[2], q[3], q[4]); g.globalAlpha = al * 0.6; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al; g.strokeStyle = C; g.lineWidth = 0.3; g.stroke(); }
     g.globalAlpha = 1;
-  } else if (sp === 'tomato') { // トマト：吊り紐に誘引したつる。左右交互の複葉。下の葉が古い。房に花と実
-    const h = Math.min(by - 12, (8 + Math.min(1, gr) * 70) * v);
+  } else if (sp === 'tomato') {
+    // 中玉トマト：子葉は細長い披針形で毛がある。本葉は互生（2/5の螺旋）の羽状複葉：初めは小葉3〜5枚、のちに鋸歯のある小葉5〜9枚の間に
+    // 小さな小葉がはさまる。葉は持ち上がってから弓なりに垂れ、夜は持ち上がる（葉の角度に日周のリズム）。茎は毛深く、吊り紐に誘引。
+    // 7〜9枚目の上に最初の花房、以後3葉ごと。花は黄色い星形で花弁が反り返る。実は緑→橙→赤。脇芽が葉の付け根から出る。
+    // 尻腐れは実の尻が黒く、カリ不足は古い葉のふちが焼け、寒さは葉裏が紫
+    const ce = lbSm((gI - 0.03) / 0.04);
+    cots(3.6 * ce, 'lance', 1.8 + 2.4 * lbSm((gI - 0.03) / 0.08), 0.85, 0.95, 0.36, 0.55, { hypC: zenMix(Cg, '#a07ab0', 0.25) });
+    const kMax = Math.floor((gI - 0.07) / 0.055), il = 3.25 * v, hyp = 3.6 * ce;
     g.strokeStyle = 'rgba(200,190,160,.35)'; g.lineWidth = 0.25; lbLine(g, [[cx + 1, 9], [cx + 1, by]]); // 吊り紐
-    const vine = []; for (let k = 0; k <= 24; k++) { const y = by - h * k / 24; vine.push([cx + Math.sin(k * 0.9) * 0.9, y]); }
-    g.strokeStyle = Cg; g.lineWidth = 0.6; g.globalAlpha = al; lbLine(g, vine); g.globalAlpha = 1;
-    const nL = Math.floor(h / 6);
-    for (let j = 0; j < nL; j++) { const d = j % 2 ? 1 : -1, ly = by - 6 - j * 5, Lseg = 9 + (j % 3 === 0 ? 3 : 0), old = j < nL * 0.35, Cc = old ? Cold : j > nL * 0.75 ? Cnew : Cmid, o = old ? oOld : oNew;
-      const ex = cx + d * Lseg, ey = ly + 1.5 + wilt * Lseg * 0.6, mx = cx + d * Lseg * 0.5, my = ly - 1 + wilt * Lseg * 0.2;
-      g.strokeStyle = Cg; g.lineWidth = 0.35; g.globalAlpha = al; g.beginPath(); g.moveTo(cx, ly); g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); g.globalAlpha = 1;
-      for (let k = 1; k <= 3; k++) { const u = k / 3.4, px = (1 - u) * (1 - u) * cx + 2 * u * (1 - u) * mx + u * u * ex, py = (1 - u) * (1 - u) * ly + 2 * u * (1 - u) * my + u * u * ey;
-        for (const s of [-1, 1]) lbLeaf(g, px, py, d * (1.57 + s * 0.9) * (1 - wilt * 0.3), 3, 1.8, Cc, Object.assign({}, o, { shape: 'oval', seed: seed + j * 9 + k * 2 + s, lw: 0.35 })); }
-      lbLeaf(g, ex, ey, d * (1.6 + wilt * 0.6), 3.2, 2, Cc, Object.assign({}, o, { shape: 'oval', seed: seed + j * 9, lw: 0.35 })); }
-    if (gr >= 1) { // 房：上に花、下ほど実が大きく色づく。実の数はいまの着果数と熟した数から
-      const fr = (p.fruits || []).slice().sort((a, b) => b - a), ripe = p.ripe || 0, over = (p.ripeAge || 0) > 24 * 5, nT = 5, fruits = [];
-      for (let k = 0; k < Math.min(ripe, 8); k++) fruits.push(1.1); for (const f of fr) if (fruits.length < 16) fruits.push(f);
-      for (let k = 0; k < nT; k++) { const ty = by - 15 - k * Math.max(7, (h - 25) / nT), tx = cx + (k % 2 ? 2.5 : -6);
-        g.strokeStyle = Cg; g.lineWidth = 0.3; lbLine(g, [[cx, ty - 1.5], [tx + 4, ty - 1]]); // 房の軸
-        const mine = fruits.filter((_, m) => m % nT === k);
-        if (k === nT - 1 || !mine.length) { g.strokeStyle = '#f0d24a'; g.lineWidth = 0.3; g.beginPath(); for (let m = 0; m < 3; m++) { const fx = tx + 1 + m * 1.6, fy = ty - 0.4; for (let q = 0; q < 5; q++) { const a = q / 5 * 6.283; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(a) * 0.7, fy + Math.sin(a) * 0.7); } } g.stroke(); continue; } // 花（黄色の星）
-        mine.forEach((f, m) => { const r = f > 1 ? 1.5 : 0.5 + Math.min(1, f) * 1.0, fx = tx + m * 3 - 1, fy = ty + (m % 2) * 1.6 + r;
-          const col = f > 1 ? (over ? '#a8443a' : '#ec5d4c') : f > 0.8 ? '#e8a656' : '#9ccc72';
+    if (kMax < 0) { tips.push([cx, by - hyp]); }
+    else {
+      const arc = [hyp]; for (let k = 0; k <= kMax + 1; k++) arc.push(arc[k] + il * (0.35 + 0.65 * Math.min(1, k / 6)) * lbSm((gI - (0.07 + k * 0.055)) / 0.2 + 0.25));
+      const h = Math.min(by - 12, arc[arc.length - 1] + 1), pts = lbStem(cx, by, h, u => (nut * 0.12 + nut2 * 0.04) * u * u * u + Math.sin(u * 9 + ph) * 0.04 + brz * u, 16);
+      g.globalAlpha = al; g.strokeStyle = Cg; g.lineWidth = 0.65; lbLine(g, pts); g.globalAlpha = al * 0.4; g.lineWidth = 0.18; g.beginPath(); // 茎の毛
+      for (let k = 0; k < h / 1.3; k++) { const q = lbAt(pts, k * 1.3 / h), d = k % 2 ? 1 : -1; g.moveTo(q[0] + d * 0.3, q[1]); g.lineTo(q[0] + d * 0.75, q[1] - 0.35); } g.stroke(); g.globalAlpha = 1;
+      const fr = (p.fruits || []).slice().sort((A, B) => B - A), ripe = p.ripe || 0, overR = (p.ripeAge || 0) > 24 * 5, fruits = [];
+      if (gI >= 1 || fr.length || ripe) { for (let k = 0; k < Math.min(ripe, 8); k++) fruits.push(1.1); for (const f of fr) if (fruits.length < 16) fruits.push(f); }
+      const trusses = []; for (let k = 7; k <= kMax; k += 3) if (arc[k + 1] < h) trusses.push(k);
+      const bagF = [];
+      for (let k = Math.max(0, kMax - 12); k <= kMax + 1; k++) { const gk = 0.07 + k * 0.055, e = lbSm((gI - gk) / 0.22); if (e <= 0.02 || arc[k + 1] > h + 0.5) continue;
+        const q = lbAt(pts, arc[k + 1] / h), rank = kMax - k, s = Math.sin(k * 2.513 + R(11) * 6.283), d = Math.sign(s) || 1, sen = lbC01((rank - 9) / 2.5);
+        const C = sen > 0.3 ? Csen : rank > 7 ? Cold : rank <= 2 ? Cnew : Cmid, o = rank > 7 ? oOld : rank <= 2 ? oNew : oMid;
+        const Rk = (3 + 11 * Math.min(1, k / 5)) * e * v * (0.6 + 0.4 * Math.abs(s)) * turg, ang = q[2] + d * (0.55 + 0.55 * lbSm((gI - gk) / 0.3) - 0.35 * fold + wilt * 0.5 + sen * 0.4);
+        const ex = q[0] + Math.sin(ang) * Rk, ey = q[1] - Math.cos(ang) * Rk + (0.25 + wilt * 0.6 + sen * 0.4) * Rk * 0.6, mx = q[0] + Math.sin(ang) * Rk * 0.55, my = q[1] - Math.cos(ang) * Rk * 0.55 - Rk * 0.08;
+        g.globalAlpha = al; g.strokeStyle = Cg; g.lineWidth = 0.35; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+        const np = k < 1 ? 1 : k < 3 ? 2 : 3, lf = (1.1 + 2.5 * Math.min(1, k / 4)) * e * turg, ra = Math.atan2(ex - mx, -(ey - my)), ex2 = { shape: 'ovate', pet: 0.12, edge: lf > 2 ? 'serr' : null, lw: 0.32, simple: true, vein: fev, seed: pid + k * 9 };
+        for (let m = 1; m <= np; m++) { const u = m / (np + 0.7), px = (1 - u) * (1 - u) * q[0] + 2 * u * (1 - u) * mx + u * u * ex, py = (1 - u) * (1 - u) * q[1] + 2 * u * (1 - u) * my + u * u * ey;
+          for (const sg of [-1, 1]) LF(px, py, ra + sg * (1.2 - fold * 0.35) + wilt * d * 0.3, lf * (0.75 + 0.25 * u), lf * 0.55, C, o, Object.assign({}, ex2, { seed: ex2.seed + m * 2 + sg }));
+          if (k >= 3 && m < np) { const u2 = u + 0.5 / (np + 0.7), p2x = (1 - u2) * (1 - u2) * q[0] + 2 * u2 * (1 - u2) * mx + u2 * u2 * ex, p2y = (1 - u2) * (1 - u2) * q[1] + 2 * u2 * (1 - u2) * my + u2 * u2 * ey; bagF.push([p2x + Math.cos(ra) * 0.6 * d, p2y + Math.sin(ra) * 0.6, 0.3, 0.45, ra]); } } // 間の小さな小葉
+        LF(ex, ey, ra + wilt * d * 0.3, lf * 1.15, lf * 0.62, C, o, ex2); // 先の小葉
+        if (rank <= 2) unders.push([mx, my + 0.5]); if (rank > 7) lows.push([ex, ey]);
+        if (k >= 4 && k % 3 === 1 && rank > 2 && R(30 + k) < 0.45 && st.over < 0.5) { const sa = q[2] + d * 0.5, sl = 2.5 * lbSm((gI - gk - 0.1) / 0.3); if (sl > 0.5) { g.strokeStyle = Cg; g.lineWidth = 0.3; const sx = q[0] + Math.sin(sa) * sl, sy = q[1] - Math.cos(sa) * sl; lbLine(g, [[q[0], q[1]], [sx, sy]]); LF(sx, sy, sa - 0.5, sl * 0.7, sl * 0.4, Cnew, oNew, { shape: 'ovate', simple: true }); LF(sx, sy, sa + 0.6, sl * 0.6, sl * 0.4, Cnew, oNew, { shape: 'ovate', simple: true }); } } } // 脇芽
+      if (bagF.length) { g.beginPath(); for (const b of bagF) lbOv(g, b[0], b[1], b[2], b[3], b[4]); g.strokeStyle = Cmid; g.lineWidth = 0.25; g.globalAlpha = al * 0.8; g.stroke(); g.globalAlpha = 1; }
+      // 花房：花は葉の反対側へ。下の房ほど早く、実は下の房から大きく色づく
+      trusses.forEach((k, ti) => { const q = lbAt(pts, (arc[k + 1] + 1.2) / h), d = Math.sin(k * 2.513 + R(11) * 6.283) > 0 ? -1 : 1, tx = q[0] + d * 3.5, ty = q[1] + 1.2, open = lbSm((gI - (0.07 + k * 0.055) - 0.05) / 0.15);
+        g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[0] + d * 2, q[1] - 1, tx, ty); g.stroke();
+        const mine = fruits.filter((_, m) => m % Math.max(1, trusses.length) === ti);
+        if (!mine.length) { if (open < 0.05) return; g.strokeStyle = '#f0d24a'; g.lineWidth = 0.28; g.beginPath(); const nfl = 2 + (k % 3); // 花：黄色い星、花弁は反り返る
+          for (let m = 0; m < nfl; m++) { const fx = tx + d * m * 1.4, fy = ty + 0.6 + (m % 2) * 0.8; g.moveTo(fx, fy - 0.4); g.lineTo(fx, fy); for (let r = 0; r < 5; r++) { const a = r / 5 * 6.283 + 1.57, rr = 0.75 * open; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr * 0.6 - rr * 0.35); } } g.stroke(); return; }
+        mine.forEach((f, m) => { const r = f > 1 ? 1.5 : 0.5 + Math.min(1, f) * 1.0, fx = tx + d * (m * 2.8 - 0.6), fy = ty + (m % 2) * 1.4 + r;
+          const col = f > 1 ? (overR ? '#a8443a' : '#ec5d4c') : f > 0.8 ? '#e8a656' : '#9ccc72';
+          g.globalAlpha = 0.6; g.fillStyle = '#0b1215'; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.fill(); g.globalAlpha = 1;
           g.strokeStyle = col; g.lineWidth = f > 1 ? 0.55 : 0.42; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.stroke();
           g.globalAlpha = 0.5; g.lineWidth = 0.25; g.beginPath(); g.arc(fx, fy, r * 0.6, -2.4, -1.6); g.stroke(); g.globalAlpha = 1; // 照り
-          g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); g.moveTo(fx - 0.5, fy - r); g.lineTo(fx + 0.5, fy - r); g.stroke(); // へた
+          g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); for (let r2 = 0; r2 < 5; r2++) { const a = r2 / 5 * 6.283 - 1.57; g.moveTo(fx, fy - r); g.lineTo(fx + Math.cos(a) * 0.7, fy - r + Math.sin(a) * 0.35 + 0.2); } g.stroke(); // がく
           if (st.ber > 0.1 && r >= 1 && l2H(m + k * 7) < st.ber) { g.strokeStyle = '#1e140a'; g.lineWidth = 0.7; g.beginPath(); g.arc(fx, fy, r * 0.75, 0.5, 2.6); g.stroke(); } // 尻腐れ：実の尻が黒い
-          if (over && f > 1 && (m + k) % 2 === 0) { g.strokeStyle = '#f0d49a'; g.lineWidth = 0.25; lbLine(g, [[fx - 0.2, fy - r * 0.6], [fx + 0.3, fy], [fx, fy + r * 0.5]]); } }); } // 熟れすぎ：割れ
-    }
-    lbAphids(g, cx, by - h, h * 0.5, st, seed);
+          if (overR && f > 1 && (m + k) % 2 === 0) { g.strokeStyle = '#f0d49a'; g.lineWidth = 0.25; lbLine(g, [[fx - 0.2, fy - r * 0.6], [fx + 0.3, fy], [fx, fy + r * 0.5]]); } }); }); // 熟れすぎ：割れ
+      tips.push(pts[pts.length - 1]); }
   }
+  lbAphids(g, tips, unders, lows, st, pid + i * 7);
+  g.globalAlpha = 1;
 }
-
 // ---- 静かな背景：部屋・LEDの棒・槽の線・粒（乾いた色）。大きさ・型・昼の明るさが変わったときだけ描き直す ----
 function lbBallsList() {
   if (LB.balls) return LB.balls; const a = [];
@@ -204,33 +411,33 @@ function lbBg(b, type, sun, fix) {
   }
 }
 // ---- 株と根の層。状態が変わったときだけ描き直す ----
-function lbPlantsLayer(b, p, bi, st, type, lit, sol) {
+function lbPlantsLayer(b, p, bi, st, type, lit, sol, gV, cut) {
   const by = type === 'dwc' ? 63.4 : type === 'nft' ? 69.6 : 66;
-  const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 22, tomato: 3, kangkong: 6 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, p.g));
+  const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 11, tomato: 3, kangkong: 6 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, gV)), pid = lbPid(p);
   let rc = type === 'dwc' ? '#eee8d6' : '#d8d0b4'; if (st.root > 0.05) rc = zenMix(rc, '#8a5e30', st.root); if (sol > 0.1) rc = zenMix(rc, '#7a603a', sol * 0.6);
   const ry0 = by + 1, ry1 = type === 'nft' ? 79 : type === 'dwc' ? 92 : 91;
   for (let i = 0; i < n; i++) {
-    const cx = 16 + (i + 0.5) * (160 / n) + (l2H(i + bi * 17) - 0.5) * 1.5;
+    const cx = 16 + (i + 0.5) * (160 / n) + (l2H(i + bi * 17 + pid * 0.37) - 0.5) * (type === 'media' ? 3 : 1.2);
     // 根：育ちに応じて長く。白＝健康、乾くと茶色く縮む、泥をかぶると茶色。培地の中は粒の陰で途切れて見える
-    if (p.sp !== 'cress') { const rl = (ry1 - ry0) * Math.min(1, 0.2 + gr * 0.8) * (1 - st.root * 0.4);
+    if (p.sp !== 'cress') { const rl = (ry1 - ry0) * Math.min(1, 0.08 + gr * 0.92) * (1 - st.root * 0.4) * (0.85 + l2H(pid + i * 3) * 0.3);
       b.strokeStyle = rc; b.lineWidth = type === 'dwc' ? 0.3 : 0.36; b.globalAlpha = type === 'media' ? 0.8 : 0.75; if (type === 'media') b.setLineDash([2.2, 0.8]);
-      const ns = type === 'dwc' ? 7 : 4;
+      const ns = Math.max(1, Math.min(type === 'dwc' ? 7 : 4, Math.round(gr * (type === 'dwc' ? 14 : 9))));
       for (let r = 0; r < ns; r++) { const off = (r - (ns - 1) / 2) * (type === 'dwc' ? 0.9 : 1.2), len = rl * (1 - Math.abs(off) * 0.08) * (0.85 + l2H(i * 7 + r) * 0.3), pts = [];
         for (let k = 0; k <= 10; k++) { const u = k / 10, y = ry0 + len * u; let x = cx + off * (1 + u * 1.5) + Math.sin(u * 6 + r * 2 + i) * 0.6; if (type === 'nft' && y > ry1 - 0.6) { pts.push([x, ry1 - 0.6]); break; } pts.push([x, y]); }
         lbLine(b, pts);
-        if (type !== 'nft' && len > 8) { const q = pts[5]; b.beginPath(); b.moveTo(q[0], q[1]); b.lineTo(q[0] + (r % 2 ? 1.6 : -1.6), q[1] + 2.4); b.stroke(); } } // ひげ根
+        if (type !== 'nft' && len > 8 && ns > 2) { const q = pts[5]; b.beginPath(); b.moveTo(q[0], q[1]); b.lineTo(q[0] + (r % 2 ? 1.6 : -1.6), q[1] + 2.4); b.stroke(); } } // ひげ根
       b.setLineDash([]);
       if (type === 'nft' && rl > ry1 - ry0 - 1) { b.lineWidth = 0.4; lbLine(b, [[cx - 4, ry1 - 0.5], [cx + 4, ry1 - 0.6]]); } // 管の底を這う根のマット
       b.globalAlpha = 1;
       if (type !== 'media') { b.strokeStyle = 'rgba(170,180,186,.55)'; b.lineWidth = 0.35; b.beginPath(); b.moveTo(cx - 2.4, by - 0.6); b.lineTo(cx + 2.4, by - 0.6); b.lineTo(cx + 1.6, by + 2); b.lineTo(cx - 1.6, by + 2); b.closePath(); b.stroke(); } } // 網カップ
-    lbPlant(b, p, cx, by, gr, i, bi, st, lit);
+    lbPlant(b, p, cx, by, i, bi, st, lit, gV, cut);
   }
   if (type === 'dwc') { b.strokeStyle = 'rgba(220,226,228,.6)'; b.lineWidth = 0.45; b.strokeRect(10, 62.4, 172, 2.6); } // いかだ
 }
 
 // ---- 1コマ ----
 function lbDraw(time) {
-  const c = LB.cv, G = LB.g, t = time / 1000; LB.lt = t;
+  const c = LB.cv, G = LB.g, t = time / 1000; LB.lt = t; lbClock(time);
   const sc = c.width / LB.W, bi = lbBi(), NB = Math.max(1, S.slots || 1), p = S.plants[bi], type = S.bedType || 'media';
   const run = pumpRunning(S), air = airRunning(S), lit = bedLedOn(S, bi), fix = !!(S.bedLed && S.bedLed[bi]), sol = bedpxSol();
   const sun = Math.min(1, (typeof sunPPFD === 'function' ? sunPPFD(S) : 0) / 700);
@@ -274,10 +481,14 @@ function lbDraw(time) {
   }
   // ---- 株と根 ----
   if (p) {
-    const st = bedpxState(p), q = v => Math.round(v * 20);
-    const sig = [c.width, type, bi, p.sp, Math.round(p.g * 100), lit ? 1 : 0, q(sol), p.bolted ? 1 : 0, p.ripe || 0, (p.ripeAge || 0) > 24 * 5 ? 1 : 0, Math.round((p.fruits || []).reduce((a, v) => a + v, 0) * 2), (p.fruits || []).length,
+    const st = bedpxState(p), q = v => Math.round(v * 20), P = PLANT[p.sp], gV = lbGVis(p, bi), cut = !!P.regrow && p.age > P.days * 0.9 && p.g < 0.95;
+    // 動きの鍵：ゲームの1分ごと（実時間では1分半に1回、早送りでは毎コマ）と、明るさの慣らし、風があれば実時間0.1秒ごと
+    const base = [c.width, type, bi, p.sp, cut ? 1 : 0, lbPid(p), lit ? 1 : 0, q(sol), p.bolted ? 1 : 0, p.ripe || 0, (p.ripeAge || 0) > 24 * 5 ? 1 : 0, Math.round((p.fruits || []).reduce((a, v) => a + v, 0) * 2), (p.fruits || []).length,
       ...Object.keys(st).map(k => typeof st[k] === 'number' ? q(st[k]) : st[k] ? 1 : 0)].join(',');
-    G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.drawImage(lbLayer(sig, 'pl', sc, b => lbPlantsLayer(b, p, bi, st, type, lit, sol)), 0, 0); G.restore();
+    // 動きの鍵：ゲームの1.5分ごと（実時間なら1分半に1回）・明るさの慣らし・育ち・風（実時間0.1秒ごと）。動きだけの描き直しは0.1秒に1回まで
+    let sig = base + '|' + [Math.round(LB.tg * 40), Math.round(LB.lite * 60), Math.round(LB.amp * 10), LB.breeze ? Math.floor(time / 100) : 0, Math.round(gV * 1000)].join(':');
+    if (LB.plk && sig !== LB.plk && LB.plBase === base && time - LB.plT < 95 && time >= LB.plT) sig = LB.plk; else if (sig !== LB.plk) { LB.plBase = base; LB.plT = time; }
+    G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.drawImage(lbLayer(sig, 'pl', sc, b => lbPlantsLayer(b, p, bi, st, type, lit, sol, gV, cut)), 0, 0); G.restore();
     if (PLANT[p.sp].type === 'fruit' && (p.ripeAge || 0) > 24 * 6 && p.ripe > 0) { G.strokeStyle = '#a8443a'; G.lineWidth = 0.45; G.beginPath(); for (let k = 0; k < 3; k++) { const fx = 30 + k * 52 + l2H(k + bi) * 10, y = (type === 'nft' ? 69 : 61.4); G.moveTo(fx + 1.2, y); G.arc(fx, y, 1.2, 0, 7); } G.stroke(); } // 落ちて腐りかけた実
   }
   // 夜は暗く、停電はさらに暗い（LEDが点いていれば明るい）
