@@ -53,9 +53,12 @@ const PLANT = {
   cress: { name: 'クレソン', short: 'クレソン', type: 'cut', dli: 10, days: 28, tOpt: [12, 20], tMin: 2, tMax: 27, ph: [6.0, 6.5, 7.5, 8.2],
     nNeed: 360, kNeed: 180, feNeed: 2, price: 130, seed: 70, life: 180, regrow: 0.4,
     note: '川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。' },
+  kangkong: { name: '空芯菜（エンサイ）', short: '空芯菜', type: 'cut', dli: 14, days: 25, tOpt: [25, 33], tMin: 10, tMax: 38, ph: [5.3, 5.8, 7.0, 7.8],
+    nNeed: 450, kNeed: 220, feNeed: 3, price: 100, seed: 40, life: 180, regrow: 0.55,
+    note: '熱帯アジアの水辺の葉物。茎が中空。30℃を超えてもぐんぐん伸び、摘めばすぐ脇芽が出る。寒さにとても弱い。ティラピアと水温が合う。' },
 };
 // 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
-const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8 };
+const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8, kangkong: 50 };
 function plantNOf(S, sp) { return isMain(S) ? (BED_N[sp] || 1) : 1; }
 function seedCost(S, sp) { return PLANT[sp].seed * plantNOf(S, sp); }
 function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る

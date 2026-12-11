@@ -464,7 +464,7 @@ function drawBed(b, time) {
     const glow = typeof plantGlow === 'function' ? plantGlow(i) : 0; // 収穫できる株にマウスを乗せると外周に沿って光る（トマトは実だけ）
     if (glow && PLANT[p.sp].type !== 'fruit') { ctx.shadowColor = `rgba(170,255,190,${0.9 * glow})`; ctx.shadowBlur = 10 + 6 * glow; }
     if (p.g < 0.12) drawSeedling(cx, base, p, time);
-    else ({ lettuce: drawLettuce, tomato: drawTomato, basil: drawBasil, chard: drawChard, cress: drawCress }[p.sp] || drawLettuce)(cx, base, p, time, i);
+    else ({ lettuce: drawLettuce, tomato: drawTomato, basil: drawBasil, chard: drawChard, cress: drawCress, kangkong: drawKangkong }[p.sp] || drawLettuce)(cx, base, p, time, i);
     ctx.restore(); ctx.shadowBlur = 0; ctx.shadowColor = 'rgba(0,0,0,0)';
     if (p.g >= 0.12) plantBadge(cx, base, p, time);
   }
@@ -788,6 +788,21 @@ function drawChard(cx, base, p, time, idx) {
     ctx.restore();
   }
   pestsDots(cx, base - hgt * 0.6, p, 16, hgt * 0.35);
+}
+// 空芯菜：中空の太い茎がしなって伸び、矢じり形の細長い葉が互い違いに付く
+function drawKangkong(cx, base, p, time, idx) {
+  const g = Math.min(1.35, p.g), hgt = (10 + 80 * g) * (0.85 + 0.25 * PV.r(1)), n = 3 + Math.floor(g * 3);
+  for (let i = 0; i < n; i++) {
+    const a = (i / Math.max(1, n - 1) - 0.5) * 0.9 * (1 + 0.4 * (1 - PV.perk)) + (PV.r(10 + i) - 0.5) * 0.2 + PV.sway(i), L = hgt * (0.75 + 0.25 * PV.r(20 + i));
+    const col = toHex(leafColor(p, Math.abs(i / Math.max(1, n - 1) - 0.5) * 2));
+    ctx.save(); ctx.translate(cx, base); ctx.rotate(a);
+    ctx.strokeStyle = lerpC(col, '#c8e6a0', 0.45); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(a * 18, -L * 0.5, a * 30, -L); ctx.stroke();
+    for (let k = 1; k <= 3 + Math.floor(g * 2); k++) { const u = k / (4 + g * 2), x = a * 30 * u * u, y = -L * u, d = k % 2 ? 1 : -1;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(d * (1.0 - u * 0.4)); ctx.fillStyle = col;
+      const ll = 10 + g * 12, lw = 2.5 + g * 1.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-lw * 1.6, -ll * 0.12); ctx.lineTo(-lw, -ll * 0.3); ctx.quadraticCurveTo(-lw, -ll * 0.7, 0, -ll); ctx.quadraticCurveTo(lw, -ll * 0.7, lw, -ll * 0.3); ctx.lineTo(lw * 1.6, -ll * 0.12); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  pestsDots(cx, base - hgt * 0.6, p, 14, hgt * 0.35);
 }
 // クレソン：低く広がる、小さな丸い葉の茂み
 function drawCress(cx, base, p, time) {

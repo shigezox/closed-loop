@@ -372,7 +372,7 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   if (!p) return;
   const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35;
   const LR = yel ? ZR.leafY : ZR.leaf, o = back ? -1 : 0, Lc = i => LR[Math.max(0, Math.min(4, i + o))];
-  const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
+  const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4, kangkong: 12 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
     const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
     if (p.bolted && (sp === 'lettuce' || sp === 'basil' || sp === 'chard') && i % 2 === 0) { // とう立ち：株の真ん中から花茎がひょろっと伸びる（レタスは黄色、バジルは白、チャードは緑の穂）
@@ -399,6 +399,11 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
     else if (sp === 'chard') { const h = Math.max(3, Math.round((3 + gr * 14) * v)), st = i % 3 === 0 ? ZR.gold : ZR.red;
       Rc(cx - 1, by - h * 0.55, 1, h * 0.55, st[2]); Rc(cx + 1, by - h * 0.5, 1, h * 0.5, st[3]); Rc(cx, by - h * 0.45, 1, h * 0.45, st[1]);
       Rc(cx - 3 + sway, by - h, 6, Math.round(h * 0.55), Lc(1)); Rc(cx - 2 + sway, by - h, 4, Math.round(h * 0.42), Lc(2)); Rc(cx - 2 + sway, by - h, 2, Math.round(h * 0.25), Lc(3)); Rc(cx - 2 + sway, by - h, 1, 1, Lc(4)); }
+    else if (sp === 'kangkong') { // 空芯菜：明るい緑の中空の茎が斜めに伸び、矢じり形の細長い葉が互い違いに付く
+      const h = Math.max(2, Math.round((2 + gr * 12) * v)), lean = (i % 2 ? 1 : -1) * Math.round(gr * 3);
+      for (let k = 0; k < h; k++) Rc(cx + Math.round(lean * k / h) + (k > h * 0.7 ? sway : 0), by - 1 - k, 1, 1, Lc(k % 3 ? 3 : 2));
+      for (let j = 2; j < h; j += 3) { const d = (j / 3 + i) % 2 ? 1 : -1, x = cx + Math.round(lean * j / h) + (j > h * 0.7 ? sway : 0), y = by - 1 - j; Rc(d > 0 ? x + 1 : x - 3, y, 3, 1, Lc(2)); Rc(d > 0 ? x + 2 : x - 2, y - 1, 1, 1, Lc(1)); }
+      Rc(cx + lean + sway, by - h - 1, 1, 1, Lc(4)); }
     else if (sp === 'cress') { // クレス：細い茎がびっしり立つ低いじゅうたん。先に小さな双葉
       const h = Math.max(1, Math.round((1 + gr * 6) * v));
       for (let k = -1; k <= 1; k++) { const hh = Math.max(1, h + Math.round((zenHash(i * 5 + k + idx * 3) - 0.5) * 2)); Rc(cx + k, by - hh, 1, hh, k ? Lc(1) : Lc(2)); Rc(cx + k, by - hh - 1, 1, 1, Lc(k === 0 ? 4 : 3)); }

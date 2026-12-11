@@ -461,9 +461,12 @@ const PLANT = {
   cress: { name: 'クレソン', short: 'クレソン', type: 'cut', dli: 10, days: 28, tOpt: [12, 20], tMin: 2, tMax: 27, ph: [6.0, 6.5, 7.5, 8.2],
     nNeed: 360, kNeed: 180, feNeed: 2, price: 130, seed: 70, life: 180, regrow: 0.4,
     note: '川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。' },
+  kangkong: { name: '空芯菜（エンサイ）', short: '空芯菜', type: 'cut', dli: 14, days: 25, tOpt: [25, 33], tMin: 10, tMax: 38, ph: [5.3, 5.8, 7.0, 7.8],
+    nNeed: 450, kNeed: 220, feNeed: 3, price: 100, seed: 40, life: 180, regrow: 0.55,
+    note: '熱帯アジアの水辺の葉物。茎が中空。30℃を超えてもぐんぐん伸び、摘めばすぐ脇芽が出る。寒さにとても弱い。ティラピアと水温が合う。' },
 };
 // 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
-const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8 };
+const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8, kangkong: 50 };
 function plantNOf(S, sp) { return isMain(S) ? (BED_N[sp] || 1) : 1; }
 function seedCost(S, sp) { return PLANT[sp].seed * plantNOf(S, sp); }
 function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
@@ -1974,6 +1977,9 @@ const TIPS = [
   { id: 'chard', cat: '作物', t: 'スイスチャード（不断草）',
     b: 'ホウレンソウの仲間で、赤・黄・オレンジ・ピンクの茎がきれいな葉物。暑さにも寒さにも強く、「不断草（ふだんそう）」の名前どおり、外葉をかき取りながら長い間収穫できます。pH7以上でも育ちやすく、アクアポニックス向きです。',
     game: '外葉をかくと生育50%まで戻り、また伸びてきます。pHの好みが高め（6.2〜7.2）なので、魚とバクテリアに合わせやすい作物です。' },
+  { id: 'kangkong', cat: '作物', t: '空芯菜（エンサイ・ヨウサイ）',
+    b: '東南アジアや中国南部の水辺に育つアサガオの仲間。茎の中が空洞なので「空芯菜」。暑さと湿気が大好きで、日本の真夏でも元気に伸びます。逆に寒さにはとても弱く、10℃あたりで止まります。シャキシャキの茎をニンニクで炒めるのが定番。ティラピアと同じ暖かい水が好きなので、南国のアクアポニックスでよく組み合わされます。',
+    game: '摘むと生育55%まで戻り、すぐまた伸びてきます。25〜33℃がいちばん育ち、38℃まで耐えます。' },
   { id: 'cress', cat: '作物', t: 'クレソン（オランダガラシ）',
     b: '清流の水辺に生える植物で、流れる水とpH7以上が好き。少ない光でも育ちますが、暑さに弱く、夏は傷みやすいです。ピリッとした辛みがあり、肉料理の付け合わせに使われます。冷たい水が好きなチョウザメやマスと水温が合います。',
     game: '摘むと生育40%まで戻ります。光は少なくても育ちますが、27℃を超えると傷みます。' },
@@ -4887,7 +4893,7 @@ function drawBed(b, time) {
     const glow = typeof plantGlow === 'function' ? plantGlow(i) : 0; // 収穫できる株にマウスを乗せると外周に沿って光る（トマトは実だけ）
     if (glow && PLANT[p.sp].type !== 'fruit') { ctx.shadowColor = `rgba(170,255,190,${0.9 * glow})`; ctx.shadowBlur = 10 + 6 * glow; }
     if (p.g < 0.12) drawSeedling(cx, base, p, time);
-    else ({ lettuce: drawLettuce, tomato: drawTomato, basil: drawBasil, chard: drawChard, cress: drawCress }[p.sp] || drawLettuce)(cx, base, p, time, i);
+    else ({ lettuce: drawLettuce, tomato: drawTomato, basil: drawBasil, chard: drawChard, cress: drawCress, kangkong: drawKangkong }[p.sp] || drawLettuce)(cx, base, p, time, i);
     ctx.restore(); ctx.shadowBlur = 0; ctx.shadowColor = 'rgba(0,0,0,0)';
     if (p.g >= 0.12) plantBadge(cx, base, p, time);
   }
@@ -5211,6 +5217,21 @@ function drawChard(cx, base, p, time, idx) {
     ctx.restore();
   }
   pestsDots(cx, base - hgt * 0.6, p, 16, hgt * 0.35);
+}
+// 空芯菜：中空の太い茎がしなって伸び、矢じり形の細長い葉が互い違いに付く
+function drawKangkong(cx, base, p, time, idx) {
+  const g = Math.min(1.35, p.g), hgt = (10 + 80 * g) * (0.85 + 0.25 * PV.r(1)), n = 3 + Math.floor(g * 3);
+  for (let i = 0; i < n; i++) {
+    const a = (i / Math.max(1, n - 1) - 0.5) * 0.9 * (1 + 0.4 * (1 - PV.perk)) + (PV.r(10 + i) - 0.5) * 0.2 + PV.sway(i), L = hgt * (0.75 + 0.25 * PV.r(20 + i));
+    const col = toHex(leafColor(p, Math.abs(i / Math.max(1, n - 1) - 0.5) * 2));
+    ctx.save(); ctx.translate(cx, base); ctx.rotate(a);
+    ctx.strokeStyle = lerpC(col, '#c8e6a0', 0.45); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(a * 18, -L * 0.5, a * 30, -L); ctx.stroke();
+    for (let k = 1; k <= 3 + Math.floor(g * 2); k++) { const u = k / (4 + g * 2), x = a * 30 * u * u, y = -L * u, d = k % 2 ? 1 : -1;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(d * (1.0 - u * 0.4)); ctx.fillStyle = col;
+      const ll = 10 + g * 12, lw = 2.5 + g * 1.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-lw * 1.6, -ll * 0.12); ctx.lineTo(-lw, -ll * 0.3); ctx.quadraticCurveTo(-lw, -ll * 0.7, 0, -ll); ctx.quadraticCurveTo(lw, -ll * 0.7, lw, -ll * 0.3); ctx.lineTo(lw * 1.6, -ll * 0.12); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  pestsDots(cx, base - hgt * 0.6, p, 14, hgt * 0.35);
 }
 // クレソン：低く広がる、小さな丸い葉の茂み
 function drawCress(cx, base, p, time) {
@@ -7881,7 +7902,7 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
   if (!p) return;
   const sp = p.sp, gr = Math.max(0.05, Math.min(1.3, p.g)), yel = (p.yellow || 0) > 0.35;
   const LR = yel ? ZR.leafY : ZR.leaf, o = back ? -1 : 0, Lc = i => LR[Math.max(0, Math.min(4, i + o))];
-  const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4 }[sp] || 10;
+  const vis = { lettuce: 12, basil: 14, chard: 9, cress: 20, tomato: 4, kangkong: 12 }[sp] || 10;
   for (let i = 0; i < vis; i++) {
     const cx = Math.round(x + 4 + (i + 0.5) * (w - 8) / vis + (zenHash(i + idx * 13) - 0.5) * 2), by = y, v = 0.85 + zenHash(i + idx * 31) * 0.3, sway = Math.round(Math.sin(t * 0.6 + i) * 0.6);
     if (p.bolted && (sp === 'lettuce' || sp === 'basil' || sp === 'chard') && i % 2 === 0) { // とう立ち：株の真ん中から花茎がひょろっと伸びる（レタスは黄色、バジルは白、チャードは緑の穂）
@@ -7908,6 +7929,11 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
     else if (sp === 'chard') { const h = Math.max(3, Math.round((3 + gr * 14) * v)), st = i % 3 === 0 ? ZR.gold : ZR.red;
       Rc(cx - 1, by - h * 0.55, 1, h * 0.55, st[2]); Rc(cx + 1, by - h * 0.5, 1, h * 0.5, st[3]); Rc(cx, by - h * 0.45, 1, h * 0.45, st[1]);
       Rc(cx - 3 + sway, by - h, 6, Math.round(h * 0.55), Lc(1)); Rc(cx - 2 + sway, by - h, 4, Math.round(h * 0.42), Lc(2)); Rc(cx - 2 + sway, by - h, 2, Math.round(h * 0.25), Lc(3)); Rc(cx - 2 + sway, by - h, 1, 1, Lc(4)); }
+    else if (sp === 'kangkong') { // 空芯菜：明るい緑の中空の茎が斜めに伸び、矢じり形の細長い葉が互い違いに付く
+      const h = Math.max(2, Math.round((2 + gr * 12) * v)), lean = (i % 2 ? 1 : -1) * Math.round(gr * 3);
+      for (let k = 0; k < h; k++) Rc(cx + Math.round(lean * k / h) + (k > h * 0.7 ? sway : 0), by - 1 - k, 1, 1, Lc(k % 3 ? 3 : 2));
+      for (let j = 2; j < h; j += 3) { const d = (j / 3 + i) % 2 ? 1 : -1, x = cx + Math.round(lean * j / h) + (j > h * 0.7 ? sway : 0), y = by - 1 - j; Rc(d > 0 ? x + 1 : x - 3, y, 3, 1, Lc(2)); Rc(d > 0 ? x + 2 : x - 2, y - 1, 1, 1, Lc(1)); }
+      Rc(cx + lean + sway, by - h - 1, 1, 1, Lc(4)); }
     else if (sp === 'cress') { // クレス：細い茎がびっしり立つ低いじゅうたん。先に小さな双葉
       const h = Math.max(1, Math.round((1 + gr * 6) * v));
       for (let k = -1; k <= 1; k++) { const hh = Math.max(1, h + Math.round((zenHash(i * 5 + k + idx * 3) - 0.5) * 2)); Rc(cx + k, by - hh, 1, hh, k ? Lc(1) : Lc(2)); Rc(cx + k, by - hh - 1, 1, 1, Lc(k === 0 ? 4 : 3)); }
@@ -8126,7 +8152,7 @@ function bedpxPlantsLayer(bi, t) {
   const W2 = BEDV.W * 2, H2 = BEDV.H * 2, P = bedpxPix(W2, H2), R = P.R;
   if (p) {
     const top = type === 'nft' ? 70 : 64, by = (top - 1) * 2 + 1;
-    const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 22, tomato: 3 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, p.g));
+    const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 22, tomato: 3, kangkong: 6 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, p.g));
     // 根：育ちに応じて長く。白＝健康、乾くと茶色く縮む、泥をかぶると茶色
     let rc = type === 'dwc' ? BP.root[2] : type === 'nft' ? BP.root[1] : BP.root[0]; if (st.root > 0.05) rc = zenMix(rc, '#6b4a26', st.root); if (sol > 0.1) rc = zenMix(rc, '#6a5232', sol * 0.6);
     const rc2 = zenMix(rc, '#000000', 0.25);
@@ -8223,6 +8249,15 @@ function bedpxPlant(R, p, cx, by, gr, i, bi, st, lit, dark) {
     [[-4, -0.4, true], [4, 0.4, true], [0, 0.05, false]].forEach(([dx, a, outer], k) => { const sx = Math.sin(a), sl = Math.round(h * 0.45), aw = a * (1 + wilt * 0.6);
       for (let j = 0; j < sl; j++) R(cx + dx + Math.sin(aw) * j, by - j, 2, 1, stc[j % 6 ? 2 : 3]); // 太い茎
       bedpxLeaf(R, cx + dx + Math.sin(aw) * sl, by - sl, aw, Math.round(h * 0.6), Math.round(20 * Math.min(1, 0.4 + gr)), outer ? Lold : Lnew, Object.assign({}, outer ? oOld : oNew, { vein: (outer || !fev) ? stc[3] : stc[3], seed: seed + k * 7, crinkle: true })); });
+    bedpxAphids(R, cx, by - h, h, st, seed);
+  } else if (sp === 'kangkong') { // 空芯菜：太く明るい中空の茎がしなって伸び、節ごとに矢じり形の細長い葉
+    const h = Math.max(6, Math.round((6 + gr * 60) * v)), a0 = (i % 2 ? 0.35 : -0.35) * (1 + wilt * 0.8), stc = bedpxPal(0, st.cold, st.hot, st.dead, dark, lit);
+    let x = cx, y = by;
+    for (let j = 0; j < h; j++) { const u = j / h, a = a0 * u; x = cx + Math.sin(a) * j * 0.8; y = by - j + wilt * u * u * h * 0.3; R(Math.round(x), Math.round(y), 2, 1, stc[j % 7 ? 3 : 4]); if (j % 7 === 0) R(Math.round(x), Math.round(y), 2, 1, stc[1]); } // 中空の茎（節で色が締まる）
+    const nodes = Math.max(1, Math.floor(h / 10));
+    for (let j = 1; j <= nodes; j++) { const u = j / (nodes + 0.5), yy = by - u * h + wilt * u * u * h * 0.3, xx = cx + Math.sin(a0 * u) * u * h * 0.8, d = (j + i) % 2 ? 1 : -1, old = j === 1, young = j === nodes;
+      bedpxLeaf(R, xx + d, yy, d * (0.9 - u * 0.3) + a0 * u, Math.round((8 + gr * 14) * (young ? 0.7 : 1)), Math.round(4 + gr * 4), old ? Lold : young ? Lnew : stc, Object.assign({}, old ? oOld : young ? oNew : { wilt, seed: seed + j }, { seed: seed + j * 5 })); }
+    R(Math.round(x) - 1, Math.round(y) - 2, 3, 2, Lnew[3]);
     bedpxAphids(R, cx, by - h, h, st, seed);
   } else if (sp === 'cress') { // クレス：細い茎がびっしり。先に小さな丸い葉
     const h = Math.max(2, Math.round((2 + gr * 24) * v)), Lc = bedpxPal(Math.max(st.nY, st.feY * 0.8), st.cold, st.hot, st.dead, dark, lit);
@@ -8653,7 +8688,7 @@ function rbPullBolted(S, beds) { let yen = 0, sold = 0, tossed = 0; const m0 = S
     rbTask('harvest', { sp: p.sp, tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); }
   yen = S.money - m0; addLog(S, `ロボ：とう立ちした株を${beds.length}株抜きました。${sold ? `売ったのは${sold}株・¥${yen}。` : ''}${tossed ? `小さすぎて売れない${tossed}株は捨てました。` : ''}`, 'info'); }
 // 種から：苗床のトレイにまいて、育ったら空いたベッドへ植え替える（1株あたりの種代と、植えられるまでの日数）
-const RB_SOW = { lettuce: [2, 21], tomato: [30, 40], basil: [2, 28], chard: [3, 25], cress: [2, 20] };
+const RB_SOW = { lettuce: [2, 21], tomato: [30, 40], basil: [2, 28], chard: [3, 25], cress: [2, 20], kangkong: [2, 25] };
 function rbSowOf(sp) { return RB_SOW[sp] || [Math.round(PLANT[sp].seed / 30), 25]; }
 function rbNurs(S) { return S.nurs || (S.nurs = []); }
 function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
@@ -8932,6 +8967,8 @@ function cutVeg(g, poly, sp, x, y, s, dark) {
       poly([x + dx * s - 1, y - (h + 2) * s, x + dx * s, y - (h + 13) * s, x + dx * s + 1, y - (h + 2) * s], C(c)); } return; }
   if (sp === 'basil') { px(x - 1, y - 24 * s, 2, 24 * s, C('#2f6634')); for (let j = 0; j < 4; j++) { const yy = y - (5 + j * 5.5) * s, w = (7 - j) * s; for (const d of [-1, 1]) poly([x, yy, x + d * w, yy - 3 * s, x + d * (w + 2 * s), yy + 1 * s, x + d * w * 0.6, yy + 3 * s], C(j % 2 ? '#56913e' : '#4f8a3f')); }
     poly([x - 3 * s, y - 24 * s, x, y - 29 * s, x + 3 * s, y - 24 * s], C('#97c45a')); return; }
+  if (sp === 'kangkong') { for (const [dx, lean] of [[-4, -0.25], [0, 0.05], [4, 0.3]]) { for (let j = 0; j < 26; j++) px(x + dx * s + Math.sin(lean) * j * s, y - j * s, 2, s, C(j % 6 ? '#8fc46a' : '#5f9a44'));
+      for (let j = 6; j < 26; j += 6) { const d = (j / 6) % 2 ? 1 : -1, xx = x + dx * s + Math.sin(lean) * j * s, yy = y - j * s; poly([xx, yy, xx + d * 4 * s, yy + 1 * s, xx + d * 10 * s, yy - 4 * s, xx + d * 3 * s, yy - 2 * s], C('#3f7a3a')); } } return; }
   if (sp === 'cress') { for (let i = 0; i < 14; i++) { const a = -1.2 + i / 13 * 2.4, h = (8 + scpxHash(i + 70) * 6) * s; px(x + Math.sin(a) * h, y - Math.cos(a) * h, 3, 2, C(i % 2 ? '#56913e' : '#97c45a')); px(x + Math.sin(a) * h * 0.5, y - Math.cos(a) * h * 0.5, 1, h * 0.5, C('#cfd8b0')); } return; }
   if (sp === 'tomato') { px(x - 1, y - 60, 2, 60, C('#3f6b33')); for (let j = 0; j < 6; j++) { const yy = y - 8 - j * 9, d = j % 2 ? 1 : -1; poly([x, yy, x + d * 14, yy - 5, x + d * 16, yy, x + d * 6, yy + 3], C('#336833')); }
     return; }

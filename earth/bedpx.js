@@ -194,7 +194,7 @@ function bedpxPlantsLayer(bi, t) {
   const W2 = BEDV.W * 2, H2 = BEDV.H * 2, P = bedpxPix(W2, H2), R = P.R;
   if (p) {
     const top = type === 'nft' ? 70 : 64, by = (top - 1) * 2 + 1;
-    const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 22, tomato: 3 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, p.g));
+    const n = ({ lettuce: 7, basil: 8, chard: 5, cress: 22, tomato: 3, kangkong: 6 })[p.sp] || 6, gr = Math.max(0.05, Math.min(1.3, p.g));
     // 根：育ちに応じて長く。白＝健康、乾くと茶色く縮む、泥をかぶると茶色
     let rc = type === 'dwc' ? BP.root[2] : type === 'nft' ? BP.root[1] : BP.root[0]; if (st.root > 0.05) rc = zenMix(rc, '#6b4a26', st.root); if (sol > 0.1) rc = zenMix(rc, '#6a5232', sol * 0.6);
     const rc2 = zenMix(rc, '#000000', 0.25);
@@ -291,6 +291,15 @@ function bedpxPlant(R, p, cx, by, gr, i, bi, st, lit, dark) {
     [[-4, -0.4, true], [4, 0.4, true], [0, 0.05, false]].forEach(([dx, a, outer], k) => { const sx = Math.sin(a), sl = Math.round(h * 0.45), aw = a * (1 + wilt * 0.6);
       for (let j = 0; j < sl; j++) R(cx + dx + Math.sin(aw) * j, by - j, 2, 1, stc[j % 6 ? 2 : 3]); // 太い茎
       bedpxLeaf(R, cx + dx + Math.sin(aw) * sl, by - sl, aw, Math.round(h * 0.6), Math.round(20 * Math.min(1, 0.4 + gr)), outer ? Lold : Lnew, Object.assign({}, outer ? oOld : oNew, { vein: (outer || !fev) ? stc[3] : stc[3], seed: seed + k * 7, crinkle: true })); });
+    bedpxAphids(R, cx, by - h, h, st, seed);
+  } else if (sp === 'kangkong') { // 空芯菜：太く明るい中空の茎がしなって伸び、節ごとに矢じり形の細長い葉
+    const h = Math.max(6, Math.round((6 + gr * 60) * v)), a0 = (i % 2 ? 0.35 : -0.35) * (1 + wilt * 0.8), stc = bedpxPal(0, st.cold, st.hot, st.dead, dark, lit);
+    let x = cx, y = by;
+    for (let j = 0; j < h; j++) { const u = j / h, a = a0 * u; x = cx + Math.sin(a) * j * 0.8; y = by - j + wilt * u * u * h * 0.3; R(Math.round(x), Math.round(y), 2, 1, stc[j % 7 ? 3 : 4]); if (j % 7 === 0) R(Math.round(x), Math.round(y), 2, 1, stc[1]); } // 中空の茎（節で色が締まる）
+    const nodes = Math.max(1, Math.floor(h / 10));
+    for (let j = 1; j <= nodes; j++) { const u = j / (nodes + 0.5), yy = by - u * h + wilt * u * u * h * 0.3, xx = cx + Math.sin(a0 * u) * u * h * 0.8, d = (j + i) % 2 ? 1 : -1, old = j === 1, young = j === nodes;
+      bedpxLeaf(R, xx + d, yy, d * (0.9 - u * 0.3) + a0 * u, Math.round((8 + gr * 14) * (young ? 0.7 : 1)), Math.round(4 + gr * 4), old ? Lold : young ? Lnew : stc, Object.assign({}, old ? oOld : young ? oNew : { wilt, seed: seed + j }, { seed: seed + j * 5 })); }
+    R(Math.round(x) - 1, Math.round(y) - 2, 3, 2, Lnew[3]);
     bedpxAphids(R, cx, by - h, h, st, seed);
   } else if (sp === 'cress') { // クレス：細い茎がびっしり。先に小さな丸い葉
     const h = Math.max(2, Math.round((2 + gr * 24) * v)), Lc = bedpxPal(Math.max(st.nY, st.feY * 0.8), st.cold, st.hot, st.dead, dark, lit);

@@ -49,7 +49,7 @@ function rbPullBolted(S, beds) { let yen = 0, sold = 0, tossed = 0; const m0 = S
     rbTask('harvest', { sp: p.sp, tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); }
   yen = S.money - m0; addLog(S, `ロボ：とう立ちした株を${beds.length}株抜きました。${sold ? `売ったのは${sold}株・¥${yen}。` : ''}${tossed ? `小さすぎて売れない${tossed}株は捨てました。` : ''}`, 'info'); }
 // 種から：苗床のトレイにまいて、育ったら空いたベッドへ植え替える（1株あたりの種代と、植えられるまでの日数）
-const RB_SOW = { lettuce: [2, 21], tomato: [30, 40], basil: [2, 28], chard: [3, 25], cress: [2, 20] };
+const RB_SOW = { lettuce: [2, 21], tomato: [30, 40], basil: [2, 28], chard: [3, 25], cress: [2, 20], kangkong: [2, 25] };
 function rbSowOf(sp) { return RB_SOW[sp] || [Math.round(PLANT[sp].seed / 30), 25]; }
 function rbNurs(S) { return S.nurs || (S.nurs = []); }
 function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
@@ -328,6 +328,8 @@ function cutVeg(g, poly, sp, x, y, s, dark) {
       poly([x + dx * s - 1, y - (h + 2) * s, x + dx * s, y - (h + 13) * s, x + dx * s + 1, y - (h + 2) * s], C(c)); } return; }
   if (sp === 'basil') { px(x - 1, y - 24 * s, 2, 24 * s, C('#2f6634')); for (let j = 0; j < 4; j++) { const yy = y - (5 + j * 5.5) * s, w = (7 - j) * s; for (const d of [-1, 1]) poly([x, yy, x + d * w, yy - 3 * s, x + d * (w + 2 * s), yy + 1 * s, x + d * w * 0.6, yy + 3 * s], C(j % 2 ? '#56913e' : '#4f8a3f')); }
     poly([x - 3 * s, y - 24 * s, x, y - 29 * s, x + 3 * s, y - 24 * s], C('#97c45a')); return; }
+  if (sp === 'kangkong') { for (const [dx, lean] of [[-4, -0.25], [0, 0.05], [4, 0.3]]) { for (let j = 0; j < 26; j++) px(x + dx * s + Math.sin(lean) * j * s, y - j * s, 2, s, C(j % 6 ? '#8fc46a' : '#5f9a44'));
+      for (let j = 6; j < 26; j += 6) { const d = (j / 6) % 2 ? 1 : -1, xx = x + dx * s + Math.sin(lean) * j * s, yy = y - j * s; poly([xx, yy, xx + d * 4 * s, yy + 1 * s, xx + d * 10 * s, yy - 4 * s, xx + d * 3 * s, yy - 2 * s], C('#3f7a3a')); } } return; }
   if (sp === 'cress') { for (let i = 0; i < 14; i++) { const a = -1.2 + i / 13 * 2.4, h = (8 + scpxHash(i + 70) * 6) * s; px(x + Math.sin(a) * h, y - Math.cos(a) * h, 3, 2, C(i % 2 ? '#56913e' : '#97c45a')); px(x + Math.sin(a) * h * 0.5, y - Math.cos(a) * h * 0.5, 1, h * 0.5, C('#cfd8b0')); } return; }
   if (sp === 'tomato') { px(x - 1, y - 60, 2, 60, C('#3f6b33')); for (let j = 0; j < 6; j++) { const yy = y - 8 - j * 9, d = j % 2 ? 1 : -1; poly([x, yy, x + d * 14, yy - 5, x + d * 16, yy, x + d * 6, yy + 3], C('#336833')); }
     return; }
