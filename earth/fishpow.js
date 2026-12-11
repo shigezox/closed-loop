@@ -80,11 +80,12 @@ document.addEventListener('click', e => {
   const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
   const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
 
-// ===== 親として残す：出荷しても、大きい順にオスとメスを残す（2026-12-11） =====
+// ===== 親として残す：出荷しても、大人になったばかりの若いオスとメスを残す（2026-12-11） =====
 // オス1に対してメス3くらい（口で子育てするので、メスが多いほど増える）。残す魚は売らない・減らさない
 const KEEP_MAX = 30;
 function keepSet(S2) { const R = S2.rb, n = R ? R.keepN || 0 : 0; if (!n) return null;
-  const al = S2.fish.filter(f => !f.dead), by = sx => al.filter(f => f.sex === sx).sort((a, b) => b.w - a.w);
+  const al = S2.fish.filter(f => !f.dead), mw = (fishSp(al[0] || {}) || {}).matureW || 100; // 親は「大人になったばかりの若い魚」から選ぶ。いちばん大きい魚は出荷に回す（2026-12-11）
+  const by = sx => { const L = al.filter(f => f.sex === sx); return [...L.filter(f => f.w >= mw).sort((a, b) => a.w - b.w), ...L.filter(f => f.w < mw).sort((a, b) => b.w - a.w)]; };
   const M = by('m'), F = by('f'); let nm = n >= 2 ? Math.max(1, Math.round(n / 4)) : 0, nf = n - nm;
   if (F.length < nf) { nm += nf - F.length; nf = F.length; } if (M.length < nm) { nf = Math.min(F.length, nf + nm - M.length); nm = M.length; }
   return new Set([...M.slice(0, nm), ...F.slice(0, nf)]); }
@@ -101,7 +102,7 @@ function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ 
 // 決まりごと：親として残す
 RB_NO_NAME.keep = '親として残す魚';
 { const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大きい順に、オス1にメス3くらいで残します${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
 { const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2)) return h; const n = (S2.rb && S2.rb.keepN) || 0;
   const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
   const i = h.indexOf('<span class="k">魚を減らす</span>'); if (i < 0) return h.replace('</details>', row + '</details>'); const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }

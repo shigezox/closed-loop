@@ -4,8 +4,9 @@
 // 魚・餌・泡・フン・底の山は、昔の線画版の水槽から移したもの。見た目だけで、計算には触らない。セーブもしない。
 const LN = { cv: null, g: null, W: 400, H: 225, last: 0, lt: 0, on0: 0, st: new WeakMap(), pel: [], poops: [], puffs: [], rip: [], spl: [], lastFood: null, lastFoodS: null, gc: new WeakMap(), ms: 0, n: 0, sm: null };
 const LN_PIPE = 372;
-// 大きさの物差し：画面の横幅400がIBCの内のり（約1.15m）よりやや広い範囲＝手前の面で1cm≈3.2画素。体長は体重から（ティラピア 3g≈5.5cm、100g≈18cm、500g≈30cm）
-const LN_PXCM = 3.2; // 吸い込み管のx（右の壁ぎわ）
+// 大きさの物差し：水深（約85cm）が画面の水の高さ（約196画素）に入る＝1cm≈2.3画素。魚の絵は口から尾の先まで体長の1.32倍あるので、その分を割り戻す
+// 体長は体重から（ティラピア 3g≈5.6cm、100g≈18cm、500g≈31cm、800g≈36cm）。2026-12-11：前の3.2画素は尾の分を数えておらず大きすぎた
+const LN_PXCM = 2.3 / 1.32; // 吸い込み管のx（右の壁ぎわ）
 function lnShown() { return CARDS.on && CARD_CAMS[CARDS.cam] && CARD_CAMS[CARDS.cam].id === 'ucam'; }
 function lnEnsure() {
   if (LN.cv) return; const vis = document.getElementById('cd-vis'); if (!vis) return;
