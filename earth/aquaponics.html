@@ -7277,8 +7277,10 @@ function ibcDraw(time) {
 }
 (function ibcLoop(time) { requestAnimationFrame(ibcLoop); if (!IBCV.cv || IBCV.cv.hidden || !S || !isMain(S)) return; if (time - IBCV.last < 66) return; IBCV.last = time; ibcDraw(time); })(0);
 
-// 重さ対策（2026-12-11）：カードの絵（全景・アップ）を見ているあいだ、隠れている練習の部屋の絵は描かない
-{ const _d = draw; draw = function (time) { if (typeof CARDS === 'object' && CARDS.on && $('stage').style.display === 'none') return; return _d(time); }; }
+// 練習の部屋の絵を本編から切り離す（2026-12-11）：本編では描かない・出さない（重さと、ちらっと見える不具合の元）
+{ const _d = draw; draw = function (time) { if (typeof S === 'object' && S && isMain(S)) return; if (typeof CARDS === 'object' && CARDS.on && $('stage').style.display === 'none') return; return _d(time); }; }
+{ const st = document.createElement('style'); st.textContent = 'body.mainmode #stage{display:none!important}'; document.head.appendChild(st);
+  const upd = () => { try { document.body.classList.toggle('mainmode', !!(typeof S === 'object' && S && isMain(S))); } catch (e) { } }; upd(); setInterval(upd, 200); }
 
 // ===== 本編の全景 — ドット絵（2026-12-08）。カンプ docs/comp/全景_最大_IBC2台_10坪.png を本番に =====
 // 真横から見たパイプハウス。1m＝40ドット。色は素材ごとの5段の階段（影は青紫、光は暖色へずらす）＋網点。夜は色そのものを夜の色へ置き換える。並びは左から IBC（1〜2台）→分離層→ベッド（1・2・6台）→機械まわり。
@@ -9448,7 +9450,7 @@ RB_NO_NAME.kengaku = '社会科見学を受けること'; RB_NO_NAME.kenshu = '�
 { const _h = rbHtml; rbHtml = function (S2) {
   const R = rbOf(S2), a = R.asks[0]; if (!a || !TOUR_K[a.id]) return _h(S2); const K = TOUR_K[a.id];
   if (tourOf(S2).next || tourOf(S2).cur) { R.asks.shift(); return _h(S2); }
-  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const who = K.kid ? `近くの小学校から、社会科見学の申し込みがありました（児童${a.n}人・先生2人）。` : `就農を考えている人たち${a.n}人から、研修の申し込みがありました。`;
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${who}受けますか？${more}<div class="fact">あさって${K.h}時から${K.dur}時間／${K.kid ? '見学料' : '研修費'} 1人¥${K.fee.toLocaleString()}（計¥${(K.fee * a.n).toLocaleString()}）／今の評判 ${Math.round(S2.rep)}／ここまで ${tourOf(S2).n[a.id]}回</div></div>
     <label class="q2"><input type="checkbox" id="rbsame"> 次回から申し込みが来たら受けて</label>
@@ -9555,7 +9557,7 @@ RB_NO_NAME.expand = '増設の相談';
 { const _h = rbHtml; rbHtml = function (S2) {
   const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'expand') return _h(S2);
   const A = ROBOT.xp || (ROBOT.xp = {}), o = xpWith(S2, A), yen = xpCost(S2, A), any = XP_KINDS.some(K => A[K.k]);
-  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const more = rbTipLink('expand') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const rows = XP_KINDS.map(K => { const n = A[K.k] || 0, can = xpCanAdd(S2, A, K), now = xpNow(S2)[K.key];
     return `<div class="row"><button data-rbx="${K.k}" data-v="-1"${n ? '' : ' disabled'}>−</button><span class="num">${K.short} +${n}（今${now}・${xpMan(K.price(S2))}）</span><button data-rbx="${K.k}" data-v="1"${can ? '' : ' disabled'}>＋</button></div>`; }).join('');
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${a.manual ? '何を増やしますか？' : '季節が変わりました。設備を何か増やしますか？'}${more}<div class="fact">土地の残り ${Math.max(0, suLandLeft(o)).toFixed(1)}m（横幅${LAND_M}m）／手持ち ¥${Math.round(S2.money).toLocaleString()}</div></div>
@@ -9687,6 +9689,8 @@ body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 { const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
+// 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
+Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
 
 // ===== 一緒にデバッグ（2026-12-11）=====
 // 公開ページで開いたときだけ、いまの状態・出来事・エラーをページの保存場所（db）に書く。手元のファイルでは何もしない。

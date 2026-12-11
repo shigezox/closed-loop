@@ -63,7 +63,7 @@ RB_NO_NAME.kengaku = '社会科見学を受けること'; RB_NO_NAME.kenshu = '�
 { const _h = rbHtml; rbHtml = function (S2) {
   const R = rbOf(S2), a = R.asks[0]; if (!a || !TOUR_K[a.id]) return _h(S2); const K = TOUR_K[a.id];
   if (tourOf(S2).next || tourOf(S2).cur) { R.asks.shift(); return _h(S2); }
-  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const who = K.kid ? `近くの小学校から、社会科見学の申し込みがありました（児童${a.n}人・先生2人）。` : `就農を考えている人たち${a.n}人から、研修の申し込みがありました。`;
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${who}受けますか？${more}<div class="fact">あさって${K.h}時から${K.dur}時間／${K.kid ? '見学料' : '研修費'} 1人¥${K.fee.toLocaleString()}（計¥${(K.fee * a.n).toLocaleString()}）／今の評判 ${Math.round(S2.rep)}／ここまで ${tourOf(S2).n[a.id]}回</div></div>
     <label class="q2"><input type="checkbox" id="rbsame"> 次回から申し込みが来たら受けて</label>

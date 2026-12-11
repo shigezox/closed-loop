@@ -33,7 +33,7 @@ RB_NO_NAME.expand = '増設の相談';
 { const _h = rbHtml; rbHtml = function (S2) {
   const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'expand') return _h(S2);
   const A = ROBOT.xp || (ROBOT.xp = {}), o = xpWith(S2, A), yen = xpCost(S2, A), any = XP_KINDS.some(K => A[K.k]);
-  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  const more = rbTipLink('expand') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const rows = XP_KINDS.map(K => { const n = A[K.k] || 0, can = xpCanAdd(S2, A, K), now = xpNow(S2)[K.key];
     return `<div class="row"><button data-rbx="${K.k}" data-v="-1"${n ? '' : ' disabled'}>−</button><span class="num">${K.short} +${n}（今${now}・${xpMan(K.price(S2))}）</span><button data-rbx="${K.k}" data-v="1"${can ? '' : ' disabled'}>＋</button></div>`; }).join('');
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${a.manual ? '何を増やしますか？' : '季節が変わりました。設備を何か増やしますか？'}${more}<div class="fact">土地の残り ${Math.max(0, suLandLeft(o)).toFixed(1)}m（横幅${LAND_M}m）／手持ち ¥${Math.round(S2.money).toLocaleString()}</div></div>

@@ -217,5 +217,7 @@ function ibcDraw(time) {
 }
 (function ibcLoop(time) { requestAnimationFrame(ibcLoop); if (!IBCV.cv || IBCV.cv.hidden || !S || !isMain(S)) return; if (time - IBCV.last < 66) return; IBCV.last = time; ibcDraw(time); })(0);
 
-// 重さ対策（2026-12-11）：カードの絵（全景・アップ）を見ているあいだ、隠れている練習の部屋の絵は描かない
-{ const _d = draw; draw = function (time) { if (typeof CARDS === 'object' && CARDS.on && $('stage').style.display === 'none') return; return _d(time); }; }
+// 練習の部屋の絵を本編から切り離す（2026-12-11）：本編では描かない・出さない（重さと、ちらっと見える不具合の元）
+{ const _d = draw; draw = function (time) { if (typeof S === 'object' && S && isMain(S)) return; if (typeof CARDS === 'object' && CARDS.on && $('stage').style.display === 'none') return; return _d(time); }; }
+{ const st = document.createElement('style'); st.textContent = 'body.mainmode #stage{display:none!important}'; document.head.appendChild(st);
+  const upd = () => { try { document.body.classList.toggle('mainmode', !!(typeof S === 'object' && S && isMain(S))); } catch (e) { } }; upd(); setInterval(upd, 200); }
