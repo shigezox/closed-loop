@@ -8806,6 +8806,10 @@ function rbStrip(S, R, h) {
   if (h !== 9 || S.t - (R.stripT == null ? -1e9 : R.stripT) < R.stripD * 24 - 1) return;
   if ((S.inv.strip || 0) <= 0) { if (R.autoStrip && !buy(S, 'strip')) addLog(S, 'ロボ：試験紙を買いました（25枚 ¥2,200）。', 'info'); else { rbAsk(S, 'buystrip'); return; } }
   if (testStrip(S)) return; R.stripT = S.t; // 結果は計器の帯に出る（報告は出さない）
+  { const L = S.testLog || [], k = S.test.kh, k0 = L.length > 1 ? L[L.length - 2].kh : null; // KHの知らせ（2026-12-11）：4以下で、前回より下がったら事実だけ伝える。2以下なら粉を聞き直す
+    if (k <= 4 && (k0 == null || k < k0 || k <= 1)) { const pw = R.pw && R.pw.kind ? `いまの粉は${{ lime: `消石灰${limeG(S) * (R.pw.m || 1)}g`, k2co3: `炭酸カリウム${potashG(S) * (R.pw.m || 1)}g`, alt: '消石灰と炭酸カリウムを交互に' }[R.pw.kind]}、${R.pw.d}日おき` : 'KHの粉はまだ決めていません';
+      if (S.t - (R.khSaidT ?? -1e9) >= 24 * 3 || k <= 1) { R.khSaidT = S.t; addLog(S, `ロボ：試験紙のKHが${k}です${k0 != null ? `（前回${k0}）` : ''}。pH ${S.test.ph}。${pw}。`, k <= 2 ? 'bad' : 'warn'); }
+      if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7) { R.khAskT = S.t; rbAsk(S, 'powder'); } } }
   if (R.nh3 && rbHave(S, R, 'nh3test', 1)) testNH3(S); // アンモニアも（決めていれば）
   if (R.feTest && (S.inv.fetest || 0) <= 0 && S.money >= 1800 && !buy(S, 'fetest')) addLog(S, 'ロボ：鉄の試薬を買いました（約20回分 ¥1,800）。', 'info'); // 決まり「鉄も測る」：切れたら買う
   if ((S.inv.fetest || 0) > 0 && R.feTest !== false) testFe(S); // 鉄の試薬は買ってあれば一緒に（「測らない」にしたら使わない）
@@ -8851,8 +8855,8 @@ function rbHave(S, R, inv, amt) {
 function rbPowder(S, R, h) {
   if (R.t0 == null) R.t0 = S.t;
   if (R.pw == null) { if (S.t - R.t0 >= 96) rbAsk(S, 'powder'); } else if (R.pw.kind && h === 12 && S.t - (R.pwT == null ? R.t0 : R.pwT) >= R.pw.d * 24 - 1) {
-    const kind = R.pw.kind === 'alt' ? ((R.pwN = (R.pwN || 0) + 1) % 2 ? 'lime' : 'k2co3') : R.pw.kind, inv = kind, amt = kind === 'lime' ? limeG(S) : potashG(S);
-    if (rbHave(S, R, inv, amt)) { if (!(kind === 'lime' ? doseLime(S) : dosePotash(S))) { R.pwT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } } }
+    const kind = R.pw.kind === 'alt' ? ((R.pwN = (R.pwN || 0) + 1) % 2 ? 'lime' : 'k2co3') : R.pw.kind, inv = kind, amt = (kind === 'lime' ? limeG(S) : potashG(S)) * (R.pw.m || 1);
+    if (rbHave(S, R, inv, amt)) { let er = null; for (let i = 0; i < (R.pw.m || 1) && !er; i++) er = kind === 'lime' ? doseLime(S) : dosePotash(S); if (!er) { R.pwT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } } }
   if (R.feD == null) { if (S.t - R.t0 >= 120) rbAsk(S, 'iron'); } else if (R.feD > 0 && h === 12 && S.t - (R.feT == null ? R.t0 : R.feT) >= R.feD * 24 - 1) {
     if (rbHave(S, R, 'fe', ironG(S)) && !doseIron(S)) { R.feT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } }
 }
@@ -9218,10 +9222,10 @@ function rbHtml(S) {
     return head + `<div class="q">${it.name.replace(/ [0-9.]+k?g$/, '')}が足りません。買いますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／${left}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から足りなくなったら買って</label>
       <div class="opts"><button class="go" data-rb="buyok">買って</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = { kind: 'lime', d: 1 }; const pe = ROBOT.pe, T = S.test;
+  if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = R.pw && R.pw.kind ? { kind: R.pw.kind, d: R.pw.d, m: R.pw.m || 1 } : { kind: 'lime', d: 1, m: 1 }; const pe = ROBOT.pe, T = S.test;
     return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g</div></div>
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
-      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') : ''}
+      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい</button>`).join('')}</div>` : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: 1 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
@@ -9309,6 +9313,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbledn && ROBOT.pe) { ROBOT.pe.ledN = (ROBOT.pe.ledN || 1) + +b.dataset.rbledn; ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbeq && ROBOT.pe && ROBOT.pe.eq) { const id = b.dataset.rbeq, k = ROBOT.pe.eq.indexOf(id); if (k >= 0) ROBOT.pe.eq.splice(k, 1); else ROBOT.pe.eq.push(id); rbRender(); return; }
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
+  if (b.dataset.rbpm && ROBOT.pe) { ROBOT.pe.m = +b.dataset.rbpm; rbRender(); return; }
   if (b.dataset.rbps && ROBOT.pe) { ROBOT.pe.d = rbStepMove(RB_STEPS.powder, ROBOT.pe.d, +b.dataset.rbps); rbRender(); return; }
   if (b.dataset.rbs2 && ROBOT.de && a && a.id === 'led') { ROBOT.de.d2 = rbStepMove(RB_STEPS.led, ROBOT.de.d2, +b.dataset.rbs2); rbRender(); return; }
   if (b.dataset.rbdd && ROBOT.de && a && a.id === 'drain') { ROBOT.de.dd = rbStepMove(RB_DRAIN_DAYS, ROBOT.de.dd || 0, +b.dataset.rbdd); rbRender(); return; }
@@ -9337,7 +9342,7 @@ document.addEventListener('click', e => {
   if (v === 'wcok') { R.wcD = ROBOT.de.d; R.wcT = S.t; addLog(S, R.wcD ? `ロボ：水換えは${R.wcD}日おき、11時にします。` : 'ロボ：水換えはしません。', 'info'); return done(); }
   if (v === 'heatok') { R.heat = ROBOT.de.d; S.heaterSet = R.heat; addLog(S, R.heat ? `ロボ：ヒーターを${R.heat}℃にしました。` : 'ロボ：ヒーターを切りました。', 'info'); return done(); }
   if (v === 'buyok') { const inv = a.id.slice(4), q = document.getElementById('rbsame'); if (q && q.checked) (R.autoBuy = R.autoBuy || {})[inv] = true; const it = SHOP.find(x => x.id === RB_BUY[inv]); const r = buy(S, it.id); if (r) { toast(r); return; } addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return done(); }
-  if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d }; R.pwT = S.t; return done(); }
+  if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d, m: ROBOT.pe.m || 1 }; R.pwT = S.t; return done(); }
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
   if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `ロボ：ミズアブは${bsfKeep(S)}g残して集めます。`, 'info'); return done(); }
   if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
@@ -9445,7 +9450,7 @@ function rbRulesHtml(S) {
   row('corpse', '死んだ魚', R.autoCorpse ? 'すぐ回収' : '聞く', R.autoCorpse ? '聞いて' : '', 'autoCorpse');
   row('sell', '大きくなった魚', R.autoSell ? '売る' : '聞く', R.autoSell ? '聞いて' : '', 'autoSell');
   row('restock', '魚が減ったら', R.fishTarget ? `${R.fishTarget}匹まで買い足す` : '聞く', R.fishTarget ? '聞いて' : '', 'fishTarget');
-  row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
+  row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき${(R.pw.m || 1) > 1 ? ` ${R.pw.m}すくい` : ''} 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   row('bolt', 'とう立ち', R.autoBolt ? 'すぐ抜く' : '聞く', R.autoBolt ? '聞いて' : '', 'autoBolt');
   if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k + 30}gで集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
