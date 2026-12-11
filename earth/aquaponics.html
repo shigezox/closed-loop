@@ -10441,7 +10441,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) monFl
 // ドット絵＝目で見た断面、線画＝カメラの映像。切り替わるときは映像が粗いモザイクから鮮明になる（つながる途中のように）。
 // 魚・餌・泡・フン・底の山は、昔の線画版の水槽から移したもの。見た目だけで、計算には触らない。セーブもしない。
 const LN = { cv: null, g: null, W: 400, H: 225, last: 0, lt: 0, on0: 0, st: new WeakMap(), pel: [], poops: [], puffs: [], rip: [], spl: [], lastFood: null, lastFoodS: null, gc: new WeakMap(), ms: 0, n: 0, sm: null };
-const LN_PIPE = 372; // 吸い込み管のx（右の壁ぎわ）
+const LN_PIPE = 372;
+// 大きさの物差し：画面の横幅400がIBCの内のり（約1.15m）よりやや広い範囲＝手前の面で1cm≈3.2画素。体長は体重から（ティラピア 3g≈5.5cm、100g≈18cm、500g≈30cm）
+const LN_PXCM = 3.2; // 吸い込み管のx（右の壁ぎわ）
 function lnShown() { return CARDS.on && CARD_CAMS[CARDS.cam] && CARD_CAMS[CARDS.cam].id === 'ucam'; }
 function lnEnsure() {
   if (LN.cv) return; const vis = document.getElementById('cd-vis'); if (!vis) return;
@@ -10802,7 +10804,7 @@ function lnScene(g, t, dt, sc) {
   const shown = []; LN.rip.length = 0; let area = 0;
   for (let i = 0; i < nShow; i++) { if (area > LN.W * (BOT - surf) * 0.9) break; /* 大きい魚ばかりなら写る数を減らす */ const f = alive[Math.floor(i * alive.length / nShow)];
     let a = LN.st.get(f); if (!a) { a = { x: 40 + Math.random() * (LN_PIPE - 80), y: surf + 20 + Math.random() * (BOT - surf - 50), vx: (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 14), ph: Math.random() * 6, z: 0.35 + Math.random() * 0.65, tough: Math.random(), pi: (Math.random() * 997) | 0 }; LN.st.set(f, a); }
-    const L = Math.max(8, Math.min(150, fishLen(f) * 2.4)) * (0.55 + 0.45 * a.z); a.L = L; a.vx = Math.sign(a.vx || 1) * (12 + (a.pi % 14)) * (0.6 + L / 120);
+    const L = Math.max(8, Math.min(180, fishLen(f) * LN_PXCM)) * (0.55 + 0.45 * a.z); a.L = L; a.vx = Math.sign(a.vx || 1) * (12 + (a.pi % 14)) * (0.6 + L / 120);
     lnMove(f, a, L, t, dt, E); shown.push({ f, a, L }); area += L * L * 0.3;
   }
   shown.sort((p, q) => p.a.z - q.a.z);
@@ -10814,7 +10816,7 @@ function lnScene(g, t, dt, sc) {
   }
   // 死んだ魚：腹を上にして水面に
   S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
-    const L = Math.max(8, Math.min(150, fishLen(f) * 2.4)) * 0.9; a.x += Math.sin(t * 0.3 + j) * 2 * dt; lnFish(g, a.x, surf + L * 0.12, L, a.vx, f, a, 0.05, 0, lit, LN.dev); });
+    const L = Math.max(8, Math.min(180, fishLen(f) * LN_PXCM)) * 0.9; a.x += Math.sin(t * 0.3 + j) * 2 * dt; lnFish(g, a.x, surf + L * 0.12, L, a.vx, f, a, 0.05, 0, lit, LN.dev); });
   // つついて舞い上がった粒
   for (let i = LN.puffs.length - 1; i >= 0; i--) { const p = LN.puffs[i]; p.life -= dt * 1.2; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= Math.pow(0.1, dt); p.vx *= Math.pow(0.1, dt); if (p.life <= 0) { LN.puffs.splice(i, 1); continue; }
     g.fillStyle = p.c ? `rgba(55,46,36,${(p.life * 0.8).toFixed(2)})` : `rgba(140,95,45,${(p.life * 0.8).toFixed(2)})`; g.fillRect(p.x, p.y, 2.2, 2.2); }
