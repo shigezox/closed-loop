@@ -10842,6 +10842,8 @@ function lnScene(g, t, dt, sc) {
     if (waste > 150) { g.fillStyle = 'rgba(70,60,30,.55)'; g.beginPath(); const m = Math.min(24, Math.floor((waste - 150) / 8)); // 腐敗ガスの泡
       for (let i = 0; i < m; i++) { const px = 20 + ((i * 89.1) % (LN_PIPE - 60)), py0 = pileTop(px), span = Math.max(10, py0 - surf), yy = py0 - ((t * (14 + i % 7) + i * 31) % span), r = 1.5 + (i % 3), x2 = px + Math.sin(t * 2 + i) * 3; g.moveTo(x2 + r, yy); g.arc(x2, yy, r, 0, 7); } g.fill(); }
   }
+  // カキ殻：砕いたカキ殻（1〜3cmの薄いかけら）をネット袋に詰めて、タンクの底の左に沈めてある（10kg＝1袋）。lnShell
+  lnShell(g, t, BOT, ti, NT, waste);
   // 吸い込み管（右）：底の口からフンと食べ残しを吸って、上の管で分離層へ。ポンプが動くと流れが見える
   const PX = LN_PIPE, mouthY = BOT - 10;
   if (run && waste > 0.3) { // 床の上をすべって口へ寄っていく粒
@@ -10975,6 +10977,45 @@ function lnScene(g, t, dt, sc) {
 }
 (function lnLoop(time) { requestAnimationFrame(lnLoop); if (!LN.cv || LN.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - LN.last < 30) return; LN.last = time;
   const t0 = performance.now(); lnDraw(time); const ms = performance.now() - t0; LN.ms = LN.ms ? LN.ms * 0.95 + ms * 0.05 : ms; LN.n++; })(0);
+
+// ===== カキ殻の袋（2026-12-11）=====
+// 実物：カキ殻は砕いて1〜3cmの薄い板状のかけらにしたもの。外側は灰色〜紫がかった茶色で、木の年輪のような成長の筋（層）が重なり、
+// 縁は薄く欠けてぎざぎざ。内側は白くつやがない。玉ねぎ袋のような菱形の目のネット袋（オレンジや白）に詰めて、口を結んで沈める。
+// 水の中では表面に菌の膜がついて薄茶色にくすみ、pHが7を切ると少しずつ溶けて角が丸く、白っぽく粉をふいたようになる。袋は中身が減るとしぼむ。
+function lnShell(g, t, BOT, ti, NT, waste) {
+  const kg = (S.shell || 0) / 1000; if (kg <= 0.01) return;
+  const bags = Math.ceil(kg / 10 - 1e-6), mine = []; for (let i = ti; i < bags; i += NT) mine.push(i); if (!mine.length) return;
+  const H = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const film = Math.min(0.55, 0.18 + waste / 300); // 菌の膜・沈殿でくすむ
+  mine.forEach((bi, j) => {
+    const fill = bi === bags - 1 ? Math.max(0.15, (kg - (bags - 1) * 10) / 10) : 1; // 最後の袋は溶けた分だけしぼむ
+    const w = 46 + 26 * Math.sqrt(fill), h = 18 + 20 * Math.sqrt(fill), cx = 96 + j * 72 + w / 2, by = BOT;
+    const sway = Math.sin(t * 0.7 + bi) * 0.6;
+    // 袋の形：底は平ら、上はなだらかに盛り上がる（中身がかけらなのでごつごつ）
+    const pts = []; for (let k = 0; k <= 18; k++) { const u = k / 18, x = cx - w / 2 + u * w, top = by - h * Math.pow(Math.sin(Math.PI * u), 0.7) * (0.9 + 0.1 * H(bi * 31 + k)); pts.push([x, top]); }
+    g.save(); g.beginPath(); g.moveTo(cx - w / 2, by); for (const [x, y] of pts) g.lineTo(x, y); g.lineTo(cx + w / 2, by); g.closePath();
+    g.fillStyle = 'rgba(20,30,32,.45)'; g.fill(); g.clip();
+    // かけら：奥から手前へ重ねる。外側（灰紫〜茶、成長の筋）と内側（白）が混ざる
+    const n = Math.round(26 + 34 * fill);
+    for (let q = 0; q < n; q++) { const r = H(bi * 97 + q), r2 = H(bi * 53 + q * 7), r3 = H(q * 13 + bi), x = cx - w / 2 + 3 + r * (w - 6), y = by - 2 - r2 * h * 0.95;
+      const sz = 4 + r3 * 5.5, ang = r * 6.28, ins = r2 > 0.62, nv = 6, P = [];
+      for (let v = 0; v < nv; v++) { const a = ang + v / nv * 6.28, rr = sz * (v % 2 ? 0.55 + 0.25 * H(q + v * 3) : 0.85 + 0.2 * H(q * 2 + v)); P.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.62]); } // 平たく、縁はぎざぎざ
+      const base = ins ? '#e4e1d6' : ['#9d9488', '#8f8492', '#a89a86', '#7e7a74'][q % 4];
+      g.fillStyle = lerpC(base, '#7a6a48', film * (0.6 + 0.4 * r3)); g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const p of P) g.lineTo(p[0], p[1]); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(30,32,30,.55)'; g.lineWidth = 0.7; g.stroke();
+      if (!ins) { g.strokeStyle = 'rgba(235,230,215,.35)'; g.lineWidth = 0.5; g.beginPath(); for (let l = 1; l <= 2; l++) { const k2 = 0.35 * l; g.moveTo(P[0][0] + (x - P[0][0]) * k2, P[0][1] + (y - P[0][1]) * k2); g.quadraticCurveTo(x, y - sz * 0.15 * l, P[3][0] + (x - P[3][0]) * k2, P[3][1] + (y - P[3][1]) * k2); } g.stroke(); } // 成長の筋（層）
+      else { g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x - sz * 0.15, y - sz * 0.1, sz * 0.3, sz * 0.12, ang, 0, 6.28); g.fill(); } }
+    // ネット：菱形の目（オレンジ）。袋の形に沿って斜めに2方向
+    g.strokeStyle = 'rgba(214,120,52,.75)'; g.lineWidth = 0.8; g.beginPath();
+    for (let x0 = cx - w / 2 - h; x0 < cx + w / 2 + h; x0 += 7) { g.moveTo(x0, by); g.lineTo(x0 + h * 1.1, by - h * 1.1); g.moveTo(x0, by - h * 1.1); g.lineTo(x0 + h * 1.1, by); } g.stroke();
+    g.restore();
+    g.strokeStyle = 'rgba(214,120,52,.9)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(cx - w / 2, by); for (const [x, y] of pts) g.lineTo(x, y); g.lineTo(cx + w / 2, by); g.stroke(); // 袋のふち
+    // 口を結んだ所と、ひもの端（水の流れで少しゆれる）
+    const kx = pts[9][0], ky = pts[9][1]; g.fillStyle = '#c86a2e'; g.beginPath(); g.ellipse(kx, ky - 1.5, 3, 2.2, 0, 0, 6.28); g.fill();
+    g.strokeStyle = 'rgba(214,120,52,.85)'; g.lineWidth = 1; g.beginPath(); g.moveTo(kx, ky - 3); g.quadraticCurveTo(kx + 4 + sway * 2, ky - 9, kx + 2 + sway * 4, ky - 15); g.moveTo(kx, ky - 3); g.quadraticCurveTo(kx - 3 + sway, ky - 8, kx - 5 + sway * 3, ky - 11); g.stroke();
+    if (S.ph != null ? S.ph < 7 : (typeof pH === 'function' && pH(S) < 7)) { g.fillStyle = 'rgba(240,240,232,.5)'; for (let q = 0; q < 5; q++) { const ph2 = (t * 0.25 + q / 5 + bi * 0.13) % 1; g.fillRect(kx - 12 + q * 6 + Math.sin(t + q) * 2, ky - 4 - ph2 * 20, 1.2, 1.2); } } // 溶けているとき：白い粉がかすかに舞う
+  });
+}
 
 // ===== 分離層・バイオチップ槽・コンポスト（ミズアブ）の線画（本編、2026-12-11） =====
 // 本編でロボットが覗き込むアップを、ドット絵から線画（なめらかな線とグラデーション）に替える。水中カメラ（line.js）と同じ作り：
@@ -12416,6 +12457,10 @@ function dataRows(S) {
     ['死んだ', st.deaths || 0, [0, Math.max(10, st.deaths || 0)], () => false, n],
     ...(tankN(S) > 1 ? [['タンク'], ...Array.from({ length: tankN(S) }, (_, i) => { const L = alive.filter(f => tankOf(S, f) === i), w = L.reduce((a, f) => a + f.w, 0);
       return [`タンク${i + 1}`, L.length, [0, Math.max(1, alive.length)], () => false, v => v ? `${v}匹 ${rbW(w / v)}` : '空き']; })] : []), // 平均の重さ
+    ...((S.shell || 0) > 0 || S._shD ? [['カキ殻'],
+      ['残り', S.shell || 0, [0, Math.max(10000, S.shell || 0)], v => v < 2000, g],
+      ['溶けた/日', S._shD || 0, [0, Math.max(20, (S._shD || 0) * 2)], () => false, v => v.toFixed(0) + 'g'], // pHが7を切ると溶けてKHを補う
+      ['もつ日数', S._shD > 0.5 ? (S.shell || 0) / S._shD : null, [0, 365], v => v < 30, v => v > 999 ? '999日+' : Math.floor(v) + '日']] : []),
     ['汚れ'],
     ['濁り', (S.cloud || 0) * 100, [0, 60], v => v > 30, pc],
     ['緑の水', (S.green || 0) * 100, [0, 60], v => v > 30, pc],
@@ -12460,6 +12505,9 @@ const RR_GROUPS = [
   const sum = d.querySelector('summary'); d.innerHTML = ''; d.appendChild(sum);
   for (const [g, rs] of box) { if (!rs.length) continue; const hd = document.createElement('div'); hd.className = 'rg'; hd.textContent = g; d.appendChild(hd); rs.forEach(r => d.appendChild(r)); }
   rest.forEach(e => d.appendChild(e)); return t.innerHTML; }; }
+
+// カキ殻の1日に溶けた量（買い足した日は数えない）
+{ const _n = newDay; newDay = function (S2) { _n(S2); const v = S2.shell || 0; if (S2._shY != null && S2._shY >= v) S2._shD = S2._shY - v; S2._shY = v; }; }
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない

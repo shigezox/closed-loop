@@ -32,6 +32,10 @@ function dataRows(S) {
     ['死んだ', st.deaths || 0, [0, Math.max(10, st.deaths || 0)], () => false, n],
     ...(tankN(S) > 1 ? [['タンク'], ...Array.from({ length: tankN(S) }, (_, i) => { const L = alive.filter(f => tankOf(S, f) === i), w = L.reduce((a, f) => a + f.w, 0);
       return [`タンク${i + 1}`, L.length, [0, Math.max(1, alive.length)], () => false, v => v ? `${v}匹 ${rbW(w / v)}` : '空き']; })] : []), // 平均の重さ
+    ...((S.shell || 0) > 0 || S._shD ? [['カキ殻'],
+      ['残り', S.shell || 0, [0, Math.max(10000, S.shell || 0)], v => v < 2000, g],
+      ['溶けた/日', S._shD || 0, [0, Math.max(20, (S._shD || 0) * 2)], () => false, v => v.toFixed(0) + 'g'], // pHが7を切ると溶けてKHを補う
+      ['もつ日数', S._shD > 0.5 ? (S.shell || 0) / S._shD : null, [0, 365], v => v < 30, v => v > 999 ? '999日+' : Math.floor(v) + '日']] : []),
     ['汚れ'],
     ['濁り', (S.cloud || 0) * 100, [0, 60], v => v > 30, pc],
     ['緑の水', (S.green || 0) * 100, [0, 60], v => v > 30, pc],
@@ -76,3 +80,6 @@ const RR_GROUPS = [
   const sum = d.querySelector('summary'); d.innerHTML = ''; d.appendChild(sum);
   for (const [g, rs] of box) { if (!rs.length) continue; const hd = document.createElement('div'); hd.className = 'rg'; hd.textContent = g; d.appendChild(hd); rs.forEach(r => d.appendChild(r)); }
   rest.forEach(e => d.appendChild(e)); return t.innerHTML; }; }
+
+// カキ殻の1日に溶けた量（買い足した日は数えない）
+{ const _n = newDay; newDay = function (S2) { _n(S2); const v = S2.shell || 0; if (S2._shY != null && S2._shY >= v) S2._shD = S2._shY - v; S2._shY = v; }; }
