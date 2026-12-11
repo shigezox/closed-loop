@@ -157,7 +157,7 @@ function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length 
 
 // ---- 作業の動き（見た目だけ。効き目は時刻ちょうどに出ている） ----
 function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > FF3 + 0.01) return; if (ROBOT.q.length < 8) ROBOT.q.push(Object.assign({ kind }, o || {})); }
-function rbHome(L) { return L.sep + 1.1; } // 待つ場所：分離層とベッドの間
+function rbHome(L) { return L.reg != null ? L.reg + 0.72 : L.sep + 1.1; } // 待つ場所：レジの前（売り場の応対と同じ所。2026-12-11）。売り場が無ければ分離層とベッドの間
 function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' || kind === 'weigh') return L.tanks[0] + 1.25; return rbHome(L); }
 function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 4;
