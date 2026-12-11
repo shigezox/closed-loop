@@ -114,12 +114,18 @@ function rbBuyFry(S, n) { let k = 0; for (let i = 0; i < Math.ceil(n / 10); i++)
 function rbFish(S, R, h) {
   if (h === 9 && bigFish(S).length >= (S.uri ? 20 : 1)) { /* 売り場があると魚はお客さんの注文ですくう。まとめて卸すか聞くのは、増えすぎたときだけ */ if (R.autoSell) { sellBigFish(S); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } else rbAsk(S, 'sell'); }
   const n = rbAlive(S); if (R.fishN == null) R.fishN = n;
-  if (n < R.fishN) { if (R.fishTarget && n < R.fishTarget) { const k = rbBuyFry(S, R.fishTarget - n); if (k) addLog(S, `ロボ：稚魚を${k}匹買って入れました。`, 'info'); } else if (!R.fishTarget) rbAsk(S, 'restock'); }
+  if (R.fishTarget && n < R.fishTarget && (n < R.fishN || h === 10)) { const k = rbBuyFry(S, R.fishTarget - n); if (k) addLog(S, `ロボ：稚魚を${k}匹買って入れました。`, 'info'); } // 決めた数を下回っていれば、あとから決めても翌朝には買い足す
+  else if (!R.fishTarget && (n < R.fishN || (n === 0 && h === 10))) rbAsk(S, 'restock'); // 全滅したままなら毎朝聞く
   R.fishN = rbAlive(S);
 }
 // 水換え：3日目に何日おきか聞く（しない、も選べる）。決まったら11時に4分の1を換える
 function rbWc(S, R, h) {
   if (R.t0 == null) R.t0 = S.t;
+  // 酸欠の非常時：エアもポンプも止まって酸素が尽きかけたら、予定を待たずに換える（水換えを「しない」にしていたらしない）
+  if (R.wcD !== 0 && rbAlive(S) > 0 && !airRunning(S) && !pumpRunning(S) && S.DO < 1.5 && S.t - (R.wcEmT ?? -99) >= 3) {
+    if (S.inv.dechlor > 0) { const d0 = S.DO, L = Math.round(S.vol * 0.25); waterChange(S); R.wcEmT = S.t; R.wcT = S.t; addLog(S, `ロボ：酸素が足りないので、予定を待たずに水を約${L}L換えました（酸素 ${d0.toFixed(1)}→${S.DO.toFixed(1)}mg/L）。`, 'warn'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); return; }
+    else if (S.t - (R.wcEmNoT ?? -99) >= 24) { R.wcEmNoT = S.t; addLog(S, 'ロボ：酸素が足りません。カルキ抜きが無いので水を換えられません。', 'bad'); }
+  }
   if (R.wcD == null) { if (S.t - R.t0 >= 72) rbAsk(S, 'wc'); return; }
   if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); }
 }

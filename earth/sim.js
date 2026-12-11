@@ -502,7 +502,7 @@ function tick(S) {
   // --- 透明度：白濁（漂う細菌の大発生）とアオコ（緑の植物プランクトン） ---
   const mature = Math.min(1, S.aob / Math.max(1, Math.min(bioCap(S) * 0.5, Math.max((S.nInAvg || 0) * 1.5, 1.5 * S.vol)))); // 菌が今の汚れの量に追いついたら「熟れた」（大きな設備で住みかが余っていても、いつまでも未熟にならないように）
   const organic = (decay + cdec + S.food * 0.02) * 40 / Math.max(40, S.vol); // その時間に腐り始めた有機物(g)を、40Lあたりの濃さに直す
-  S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
+  S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * Math.max(0.04, 1 - mature) - (S.cloud || 0) * 0.02 * (0.4 + mature))); // 菌が熟れれば、ふつうの餌と糞くらいでは白く濁らない（腐った泥が溜まっていると濁り続ける）
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
   const tilaBio = S.fish.filter(f => !f.dead && f.sp === 'tilapia').reduce((a, f) => a + f.w, 0) / 1000; // kg
   S.green = Math.max(0, Math.min(1, (S.green || 0) + 0.0012 * tankLight * Math.min(1, no3cNow(S) / 40) * (S.T > 15 ? 1 : 0.3) - (S.green || 0) * (0.0015 + (S.eq.shade ? 0.004 : 0) + (uvRun(S) ? 0.02 : 0) + tilaBio * 0.004)));
@@ -1085,7 +1085,9 @@ function waterChange(S) {
   S.cloud = (S.cloud || 0) * 0.7; S.green = (S.green || 0) * 0.75;
   S.food *= 0.5; S.waste = (S.waste || 0) * 0.5; S.wFood = (S.wFood || 0) * 0.5; S.wPoop = (S.wPoop || 0) * 0.5; S.vol -= L;
   if (S.test) S.test.wc = S.t; if (S.nh3Test) S.nh3Test.wc = S.t; // 前の測定は「水換え前」の値になる。測り直すまで画面の数字は変わらない
+  const v0 = S.vol, d0 = S.DO;
   const r = tapWater(S, S.cap - S.vol);
+  if (S.vol > v0) S.DO = (d0 * v0 + doSat(S.T) * (S.vol - v0)) / S.vol; // 新しい水は酸素をたっぷり含んでいる。足した割合のぶんだけ上がる（エアが無ければまた下がる）
   return r || null;
 }
 function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム+565mg

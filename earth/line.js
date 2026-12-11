@@ -170,8 +170,14 @@ function lnMove(f, a, L, t, dt, E) {
     a.pitch = (a.pitch || 0) + (Math.max(-0.35, Math.min(0.35, dyv / (L * 1.2))) - (a.pitch || 0)) * Math.min(1, 0.1 * k);
     a.sp01 = (a.sp01 ?? 0.3) + (Math.min(1, mv / (L * 0.9)) - (a.sp01 ?? 0.3)) * Math.min(1, 0.12 * k);
     a.wagPhase = (a.wagPhase || 0) + dt * (f.dead ? 0 : (3 + 11 * a.sp01) * (a.mode === 'glide' ? 0.25 : 1));
-    const dn = a.vx < 0 ? -1 : 1;
-    if (dn !== (a.lastDir ?? dn)) { const quick = a.mode === 'dart' || a.rush, r = Math.random(); a.turnRate = quick ? 16 + r * 12 : r < 0.3 ? 9 + r * 10 : r < 0.75 ? 3.5 + r * 2 : 1.6 + r; a.turnKick = quick ? 0.5 + Math.random() * 0.35 : 0; if (quick) a.wagPhase += 1.2; }
+    // 向きは簡単には変えない：逆向きの速さがはっきり出て、しばらく続き、前の切り返しから間があいたときだけ（2026-12-11）
+    if (a.dirS == null) a.dirS = a.vx < 0 ? -1 : 1;
+    a.turnCd = Math.max(0, (a.turnCd || 0) - dt);
+    const want = Math.abs(a.vx) > L * 0.35 ? (a.vx < 0 ? -1 : 1) : a.dirS;
+    a.oppT = want !== a.dirS ? (a.oppT || 0) + dt : 0;
+    if (want !== a.dirS && a.oppT > ((a.mode === 'dart' || a.rush) ? 0.25 : 0.4) && a.turnCd <= 0) { a.dirS = want; a.oppT = 0; a.turnCd = (a.mode === 'dart' || a.rush) ? 1.2 : 1.8; }
+    const dn = a.dirS;
+    if (dn !== (a.lastDir ?? dn)) { const quick = a.mode === 'dart' || a.rush, r = Math.random(); a.turnRate = quick ? 7 + r * 4 : r < 0.3 ? 5 + r * 4 : r < 0.75 ? 3 + r * 2 : 1.6 + r; a.turnKick = quick ? 0.5 + Math.random() * 0.35 : 0; if (quick) a.wagPhase += 1.2; }
     a.lastDir = dn; a.face = (a.face ?? dn) + (dn - (a.face ?? dn)) * Math.min(1, dt * (a.turnRate || 7)); a.turnKick = (a.turnKick || 0) * Math.max(0, 1 - dt * 5);
     a.bank = Math.max(-0.75, Math.min(0.75, (a.pitch || 0) * 0.6 + (1 - Math.abs(a.face)) * (0.45 + a.turnKick * 0.6)));
     a.gill = (a.gill || 0) + dt * (1.6 + 3.5 * (1 - Math.min(1, (S.DO || 6) / 6)) + 2 * a.sp01);
@@ -185,7 +191,7 @@ function lnMove(f, a, L, t, dt, E) {
   if (forage) { // 底の食べ残しをつつく：頭を下げてついばみ、つつくたびに粒が舞う
     if (a.fx == null || Math.random() < 0.12 * dt) a.fx = xLo + ((tough * 977 + t * 3) % Math.max(1, xHi - xLo));
     const dx = a.fx - a.x; if (Math.abs(dx) > 4) { a.vx = Math.sign(dx) * Math.abs(a.vx); a.x += a.vx * act * 1.2 * dt; } else a.x += Math.sin(t * 0.8 + a.ph) * 0.15 * k;
-    const dir = a.vx < 0 ? -1 : 1, mx = a.x + dir * Math.cos(a.tilt) * L * 0.5, peck = Math.max(0, Math.sin(t * 6 + a.ph * 3));
+    const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)), mx = a.x + dir * Math.cos(a.tilt) * L * 0.5, peck = Math.max(0, Math.sin(t * 6 + a.ph * 3));
     const ty = E.pileTop(mx) - Math.sin(Math.max(0, a.tilt)) * L * 0.5 - 1 - 6 * (1 - peck);
     a.y += (ty - a.y) * Math.min(1, (Math.abs(a.y - ty) > 20 ? 0.03 : 0.2) * k);
     if (peck > 0.97 && Math.abs(a.y - ty) < 3 && LN.puffs.length < 90 && Math.random() < 0.5 * k) for (let j = 0; j < 3; j++) LN.puffs.push({ x: mx + (Math.random() - 0.5) * 6, y: E.pileTop(mx) - 1, vx: (Math.random() - 0.5) * 10, vy: -8 - Math.random() * 10, life: 1, c: Math.random() < E.pf ? 1 : 0 });
@@ -194,7 +200,7 @@ function lnMove(f, a, L, t, dt, E) {
     a.x += a.vx * act * 0.18 * dt + Math.sin(t * 1.7 + a.ph) * 0.15 * k;
     if (a.x < xLo) { a.x = xLo; a.vx = Math.abs(a.vx); } if (a.x > xHi) { a.x = xHi; a.vx = -Math.abs(a.vx); }
     const ty = E.surf + Math.sin(-a.tilt) * L * 0.5 + 1 + Math.max(0, Math.sin(t * 2.3 + a.ph)) * 3; a.y += (ty - a.y) * Math.min(1, 0.06 * k);
-    const dir = a.vx < 0 ? -1 : 1, mx = a.x + dir * Math.cos(a.tilt) * L * 0.5; if (a.y - E.surf < L * 0.6) LN.rip.push({ x: mx, ph: a.ph });
+    const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)), mx = a.x + dir * Math.cos(a.tilt) * L * 0.5; if (a.y - E.surf < L * 0.6) LN.rip.push({ x: mx, ph: a.ph });
     a.mouth = 0.35 + 0.65 * Math.abs(Math.sin((t + a.ph) * 7));
   } else {
     const sleep = E.sleep, night = sleep > 0.3;
@@ -220,11 +226,12 @@ function lnMove(f, a, L, t, dt, E) {
     } else if (a.mode === 'bubble') { a.vx = Math.sign(a.bx - a.x || 1) * Math.abs(a.vx); a.tilt = 0; }
     // 餌：腹がすいていれば、決めた粒へ突進して口を開けて食べる
     const pel = hungry && E.pel.length ? E.pel[a.pi % E.pel.length] : null;
-    if (pel) { const dir = a.vx < 0 ? -1 : 1, up = pel.y < E.surf + 10, mx = a.x + dir * Math.cos(a.tilt) * L * 0.47, my = a.y + Math.sin(a.tilt) * L * 0.47; // 水面の粒には頭を上げて食いつく
-      a.vx = Math.sign(pel.x - mx || 1) * Math.abs(a.vx); a.x += a.vx * act * 2 * dt; ty = up ? E.surf + L * 0.42 : pel.y; rate = 0.07; a.rush = true; mult *= 0.6;
+    if (pel) { const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)), up = pel.y < E.surf + 10, mx = a.x + dir * Math.cos(a.tilt) * L * 0.47, my = a.y + Math.sin(a.tilt) * L * 0.47; // 水面の粒には頭を上げて食いつく
+      if (Math.abs(pel.x - mx) > L * 0.15) a.vx = Math.sign(pel.x - mx) * Math.abs(a.vx); a.x += a.vx * act * 2 * dt * (Math.sign(a.vx) === a.dirS ? 1 : 0.3); ty = up ? E.surf + L * 0.42 : pel.y; rate = 0.07; a.rush = true; mult *= 0.6;
       a.tilt += ((up && Math.abs(pel.x - mx) < L ? -0.5 : 0) - a.tilt) * Math.min(1, 0.12 * k);
       if (Math.abs(pel.x - mx) < L * 0.2 + 3 && Math.abs(pel.y - my) < L * 0.15 + 5) { pel.eaten = true; a.gulp = 0.25; } a.mouth = Math.abs(pel.x - mx) < L * 0.8 ? 0.7 : 0.2; }
     if ((a.gulp = Math.max(0, (a.gulp || 0) - dt)) > 0) a.mouth = 1;
+    if (a.dirS && Math.sign(a.vx) !== a.dirS) mult *= 0.35; // 頭と逆へは、後ずさりのようにゆっくり
     a.x += a.vx * act * mult * dt;
     if (a.x < xLo) { a.x = xLo; a.vx = Math.abs(a.vx); } if (a.x > xHi) { a.x = xHi; a.vx = -Math.abs(a.vx); }
     ty = Math.max(a.rush ? E.surf + L * 0.4 : yLo, Math.min(yHi, ty)); a.y += (ty - a.y) * Math.min(1, rate * k) + (a.mode === 'hover' ? Math.sin(t * 1.3 + a.ph) * 0.12 * k : 0);
@@ -361,9 +368,9 @@ function lnScene(g, t, dt, sc) {
   shown.sort((p, q) => p.a.z - q.a.z);
   if (lit > 0.25) { g.fillStyle = `rgba(15,25,22,${(0.16 * lit).toFixed(3)})`; g.beginPath(); for (const { a, L } of shown) { const d = Math.max(0, BOT - a.y), sx = a.x + d * 0.1, rx = L * 0.42 * (1 + d / 300); g.moveTo(sx + rx, BOT + 1); g.ellipse(sx, BOT + 1, rx, L * 0.06, 0, 0, 7); } g.fill(); } // 底に落ちる影
   for (const { f, a, L } of shown) {
-    lnFish(g, a.x, a.y, L, a.vx < 0 ? -1 : 1, f, a, a.tilt || 0, a.mouth || 0, lit, LN.dev);
+    lnFish(g, a.x, a.y, L, (a.dirS ?? (a.vx < 0 ? -1 : 1)), f, a, a.tilt || 0, a.mouth || 0, lit, LN.dev);
     // フン：よく食べた魚ほど出す。尻の後ろに細い糸がぶら下がり、切れて沈む
-    if (LN.poops.length < 60 && Math.random() < dt * 0.04 * ((f.sat || 0) > 0.2 ? 1 : 0.15) * Math.min(1, L / 40 + 0.3)) { const dir = a.vx < 0 ? -1 : 1; LN.poops.push({ a, dx: L * 0.4, dy: L * 0.16, x: a.x - dir * L * 0.4, y: a.y + L * 0.16, L: 2 + L * 0.14, hang: 0.6 + Math.random() * 0.8, ph: Math.random() * 6, z: a.z }); }
+    if (LN.poops.length < 60 && Math.random() < dt * 0.04 * ((f.sat || 0) > 0.2 ? 1 : 0.15) * Math.min(1, L / 40 + 0.3)) { const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)); LN.poops.push({ a, dx: L * 0.4, dy: L * 0.16, x: a.x - dir * L * 0.4, y: a.y + L * 0.16, L: 2 + L * 0.14, hang: 0.6 + Math.random() * 0.8, ph: Math.random() * 6, z: a.z }); }
   }
   // 死んだ魚：腹を上にして水面に
   S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
@@ -374,7 +381,7 @@ function lnScene(g, t, dt, sc) {
   // フンの糸：魚にぶら下がる → 切れて沈む → ポンプが動いていれば底で吸い込み口へ流される
   g.lineCap = 'round';
   for (let i = LN.poops.length - 1; i >= 0; i--) { const q = LN.poops[i];
-    if (q.hang > 0) { q.hang -= dt; const dir = q.a.vx < 0 ? -1 : 1; q.x = q.a.x - dir * q.dx; q.y = q.a.y + q.dy; }
+    if (q.hang > 0) { q.hang -= dt; const dir = q.a.dirS ?? (q.a.vx < 0 ? -1 : 1); q.x = q.a.x - dir * q.dx; q.y = q.a.y + q.dy; }
     else { q.y += 12 * dt; q.x += Math.sin(t * 1.5 + q.ph) * 6 * dt; q.age = (q.age || 0) + dt; if (run && q.y > BOT - 60) q.x += Math.min(30, (PX - q.x) * 0.25) * dt; }
     if (q.y >= pileTop(q.x) - 2 || (run && q.x > PX - 10 && q.y > mouthY - 6) || q.age > 14) { LN.poops.splice(i, 1); continue; }
     g.strokeStyle = 'rgba(52,50,38,.9)'; g.lineWidth = 1.2 * (0.6 + 0.4 * q.z); g.beginPath();
