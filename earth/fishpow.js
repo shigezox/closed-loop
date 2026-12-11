@@ -57,7 +57,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
-    <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 引き取ってもらう（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
+    <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
 }; }
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
@@ -67,7 +67,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbcr) { const n = rbAlive(S), st = E.d < 20 ? 1 : E.d < 100 ? 5 : 10; E.d = Math.max(1, Math.min(n - 1, E.d + st * +b.dataset.rbcr)); return stop(); }
   const v = b.dataset.rb;
   if (v === 'crowdok') { const L = crowdPick(S, E.d, E.cw); let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of L) { const p = fishPrice(f); if (!sellFishById(S, f.id)) yen += p; } } finally { addLog = al; } // 1匹ずつの記録はまとめる
-    addLog(S, `ロボ：${E.cw === 'big' ? '大きい' : '小さい'}魚から${L.length}匹すくって、¥${yen.toLocaleString()} で引き取ってもらいました。残り${rbAlive(S)}匹。`, 'info');
+    addLog(S, `ロボ：${E.cw === 'big' ? '大きい' : '小さい'}魚から${L.length}匹すくって出荷しました（¥${yen.toLocaleString()}）。残り${rbAlive(S)}匹。`, 'info');
     rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.crowdAt = rbAlive(S); R.crowdD = crowdDens(S); R.fishN = rbAlive(S); }
   else if (v === 'crowdkeep') { R.crowdAt = rbAlive(S); R.crowdD = crowdDens(S); addLog(S, `ロボ：わかりました。${R.crowdAt}匹のままにします。`, 'info'); }
   else return;
