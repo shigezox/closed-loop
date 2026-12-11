@@ -11458,8 +11458,9 @@ function l2Bsf(g, t, dt, sc) {
   // ---- 湯気：盛んに食べていると箱の上がほんのり揺らぐ ----
   if (!cold && act > 0.3 && nL > 75 && food > 30) { g.lineWidth = 0.6; for (let k = 0; k < 6; k++) { const ph = (H(k + 600) + t * 0.15) % 1, x = pileX - 18 + k * 7; g.strokeStyle = `rgba(225,225,215,${(0.18 * (1 - ph)).toFixed(3)})`; g.beginPath(); g.moveTo(x, Y0 - 2 - ph * 12); g.bezierCurveTo(x + 1.5, Y0 - 4 - ph * 12, x - 1.5, Y0 - 6 - ph * 12, x + Math.sin(t + k), Y0 - 8 - ph * 12); g.stroke(); } }
   // 陽炎：暑すぎ
-  if (hot > 0) { g.lineWidth = 0.35; for (let k = 0; k < 14; k++) { const ph = (H(k + 1600) + t * 0.4) % 1, x0 = X0 + 2 + k * 9 + Math.sin(t * 2 + k * 1.7) * 1.5, y0 = Y0 - 3 - ph * 22; g.strokeStyle = `rgba(255,175,105,${(0.5 * hot * Math.sin(Math.PI * ph)).toFixed(3)})`; g.beginPath();
-    for (let j = 0; j <= 8; j++) { const x = x0 + j, y = y0 + Math.sin(j * 1.2 + t * 9 + k) * 0.45; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } } // 揺らぐ細い波
+  if (hot > 0) { g.fillStyle = lnRad(g, 86, Y0 - 3, 46, [[0, `rgba(255,160,90,${(0.16 * hot).toFixed(3)})`], [1, 'rgba(255,160,90,0)']]); g.fillRect(0, 0, 192, Y0 - 3); // 箱の上の熱気
+    g.lineWidth = 0.3; for (let k = 0; k < 9; k++) { const x0 = X0 + 8 + k * 14 + Math.sin(t * 0.7 + k) * 2; g.strokeStyle = `rgba(255,200,150,${(0.15 * hot).toFixed(3)})`; g.beginPath();
+      for (let j = 0; j <= 12; j++) { const y = Y0 - 3 - j * 2, x = x0 + Math.sin(j * 0.9 - t * 6 + k) * (0.4 + j * 0.06); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } } // 陽炎：立ちのぼる揺らぎ
   // 臭気：ゆらぐ黄緑の筋と小バエ
   if (sour > 0.15) {
     g.lineWidth = 0.55; for (let k = 0; k < 3; k++) { const ph = (t * 0.25 + k / 3) % 1, x0 = pileX - 18 + k * 18; g.strokeStyle = `rgba(180,190,90,${(0.55 * Math.min(1, sour + 0.3) * (1 - ph)).toFixed(3)})`; g.beginPath(); for (let j = 0; j <= 10; j++) { const y = top - 3 - ph * 16 - j * 0.9, x = x0 + Math.sin(j * 0.9 + t * 2 + k) * 2; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
