@@ -1618,7 +1618,7 @@ function harvest(S, i) {
     const yen = Math.round(P.price * priceMul(S, p.sp) * size * (0.4 + 0.6 * p.q / 100)) * pn;
     sell(S, yen, p.q);
     S.stats.harvested += pn; S.stats[p.sp] = (S.stats[p.sp] || 0) + pn;
-    if (P.type === 'cut') { p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${Math.round(p.q)}）。また伸びてきます。`, 'good'); p.qc = {}; p.over = false; } // 新しい葉は新しい理由で
+    if (P.type === 'cut') { const q0 = Math.round(p.q); p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${q0}）。また伸びてきます。`, 'good'); p.qc = {}; p.over = false; } // 新しい葉は新しい理由で
     else { addLog(S, `${P.short}を収穫して ¥${yen} で売りました（品質${Math.round(p.q)}）。`, 'good'); S.plants[i] = null; }
   } else {
     if (p.ripe <= 0) return '熟した実がありません。';
@@ -9287,8 +9287,9 @@ function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1"
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
   if (!CARDS.on || !S) return; if (ROBOT.resume && S.rb && !S.rb.asks.length) setTimeout(rbResume, 0); rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
-  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
-  const html = rbOn(S) ? rbHtml(S) : ''; if (html !== ROBOT.uiKey) { const q0 = el.querySelector('.q') && el.querySelector('.q').textContent, sc = [...el.querySelectorAll('.eqs')].map(e => e.scrollTop); ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html;
+  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; ROBOT.uiKey = null; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
+  const html = rbOn(S) ? rbHtml(S) : ''; if (!html && rbOn(S) && S.rb && S.rb.asks.length && !rbHtml(S)) { console.warn('ask without card', S.rb.asks[0]); S.rb.asks.shift(); } // 出せない質問が残って、早送りだけ止まることがないように
+  if (html !== ROBOT.uiKey || (html && el.hidden) || (html && !el.innerHTML)) { const q0 = el.querySelector('.q') && el.querySelector('.q').textContent, sc = [...el.querySelectorAll('.eqs')].map(e => e.scrollTop); ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html;
     if (q0 && el.querySelector('.q') && el.querySelector('.q').textContent.slice(0, 12) === q0.slice(0, 12)) el.querySelectorAll('.eqs').forEach((e, i) => { if (sc[i]) e.scrollTop = sc[i]; }); } // 同じ質問のまま描き直すときは、一覧のスクロール位置を保つ（下の方を押すと上へ戻されていた）
 }
 setInterval(() => { try { rbRender(); } catch (e) { console.warn(e); } }, 250);
@@ -9883,7 +9884,7 @@ function uriHour(S2) {
   if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
     U.mon = { key, yen: 0, n: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
     S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
-  if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.15); } // 評判は20を切ると忘れられない（ご近所は覚えている）
+  if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.3); } // 評判は20を切ると忘れられない（ご近所は覚えている）
   if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
   if (h >= URI_HOURS[0] && h <= URI_HOURS[1]) {
     const wk = uriDow(S2) >= 5 ? 1.5 : 1, wx = S2.weather === 'typhoon' ? 0.1 : S2.weather === 'rain' ? 0.6 : 1;
@@ -9904,7 +9905,7 @@ function uriCustomer(S2, U) {
     const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
     for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y);
-      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 : -0.3; S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
+      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
   } else if (!fish) { U.day.miss++; S2.rep = Math.max(0, S2.rep - 0.05); } // 棚が空っぽ：がっかりして帰る
   U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }
@@ -12263,8 +12264,15 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
 // 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
 function capRun(S2, R) {
-  const cap = R.capKg * 1000; let bio = fishBiomass(S2); if (bio <= cap) return;
-  const L = crowdPick(S2, 1e9, R.capCw || 'small'), sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
+  const cap = R.capKg * 1000; if (fishBiomass(S2) <= cap) return;
+  // 先に売り場の水槽へ（稚魚・成魚）。出荷で先取りしてしまわないように
+  if (R.fryShop && typeof fryMove === 'function') { const n = fryMove(S2); if (n) addLog(S2, `ロボ：稚魚${n}匹を売り場の水槽に移しました（水槽に${fryN(S2)}匹）。`, 'info'); }
+  if (R.bigShop && typeof bigMove === 'function') { const n = bigMove(S2); if (n) addLog(S2, `ロボ：売れる大きさの魚${n}匹を売り場の水槽に並べました（水槽に${bigN(S2)}匹）。`, 'info'); }
+  let bio = fishBiomass(S2); if (bio <= cap) return;
+  let L = crowdPick(S2, 1e9, R.capCw || 'small');
+  if (bio - L.reduce((a, f) => a + f.w, 0) > cap) return; // 親と卵持ちだけで上限を超えている：毎朝ぜんぶ売ってしまわない
+  if (R.bigShop) { const nearly = f => f.w >= fishSp(f).sellMinW * 0.75 && f.w < fishSp(f).sellMinW; L = L.filter(f => !nearly(f)).concat(L.filter(nearly)); } // もうすぐ売り場に並ぶ大きさの魚は最後に回す
+  const sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
   if (!sel.length) return; let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of sel) { const p = fishPrice(f); if (!sellFishById(S2, f.id)) yen += p; } } finally { addLog = al; }
   addLog(S2, `ロボ：総重量が${R.capKg}kgを超えたので、${R.capCw === 'big' ? '大きい' : '小さい'}魚から${sel.length}匹出荷しました（¥${yen.toLocaleString()}・残り${(fishBiomass(S2) / 1000).toFixed(1)}kg）。`, 'info');
   if (fishBiomass(S2) > cap) addLog(S2, `ロボ：残りは親として残す魚と卵を抱えたメスなので、これ以上は減らせません。`, 'info');

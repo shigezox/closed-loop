@@ -37,7 +37,7 @@ function uriHour(S2) {
   if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
     U.mon = { key, yen: 0, n: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
     S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
-  if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.15); } // 評判は20を切ると忘れられない（ご近所は覚えている）
+  if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.3); } // 評判は20を切ると忘れられない（ご近所は覚えている）
   if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
   if (h >= URI_HOURS[0] && h <= URI_HOURS[1]) {
     const wk = uriDow(S2) >= 5 ? 1.5 : 1, wx = S2.weather === 'typhoon' ? 0.1 : S2.weather === 'rain' ? 0.6 : 1;
@@ -58,7 +58,7 @@ function uriCustomer(S2, U) {
     const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
     for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y);
-      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 : -0.3; S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
+      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
   } else if (!fish) { U.day.miss++; S2.rep = Math.max(0, S2.rep - 0.05); } // 棚が空っぽ：がっかりして帰る
   U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }

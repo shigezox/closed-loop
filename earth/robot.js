@@ -583,8 +583,9 @@ function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1"
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
   if (!CARDS.on || !S) return; if (ROBOT.resume && S.rb && !S.rb.asks.length) setTimeout(rbResume, 0); rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
-  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
-  const html = rbOn(S) ? rbHtml(S) : ''; if (html !== ROBOT.uiKey) { const q0 = el.querySelector('.q') && el.querySelector('.q').textContent, sc = [...el.querySelectorAll('.eqs')].map(e => e.scrollTop); ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html;
+  let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; ROBOT.uiKey = null; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
+  const html = rbOn(S) ? rbHtml(S) : ''; if (!html && rbOn(S) && S.rb && S.rb.asks.length && !rbHtml(S)) { console.warn('ask without card', S.rb.asks[0]); S.rb.asks.shift(); } // 出せない質問が残って、早送りだけ止まることがないように
+  if (html !== ROBOT.uiKey || (html && el.hidden) || (html && !el.innerHTML)) { const q0 = el.querySelector('.q') && el.querySelector('.q').textContent, sc = [...el.querySelectorAll('.eqs')].map(e => e.scrollTop); ROBOT.uiKey = html; el.innerHTML = html; el.hidden = !html;
     if (q0 && el.querySelector('.q') && el.querySelector('.q').textContent.slice(0, 12) === q0.slice(0, 12)) el.querySelectorAll('.eqs').forEach((e, i) => { if (sc[i]) e.scrollTop = sc[i]; }); } // 同じ質問のまま描き直すときは、一覧のスクロール位置を保つ（下の方を押すと上へ戻されていた）
 }
 setInterval(() => { try { rbRender(); } catch (e) { console.warn(e); } }, 250);

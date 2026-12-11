@@ -46,8 +46,15 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
 // 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
 function capRun(S2, R) {
-  const cap = R.capKg * 1000; let bio = fishBiomass(S2); if (bio <= cap) return;
-  const L = crowdPick(S2, 1e9, R.capCw || 'small'), sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
+  const cap = R.capKg * 1000; if (fishBiomass(S2) <= cap) return;
+  // 先に売り場の水槽へ（稚魚・成魚）。出荷で先取りしてしまわないように
+  if (R.fryShop && typeof fryMove === 'function') { const n = fryMove(S2); if (n) addLog(S2, `ロボ：稚魚${n}匹を売り場の水槽に移しました（水槽に${fryN(S2)}匹）。`, 'info'); }
+  if (R.bigShop && typeof bigMove === 'function') { const n = bigMove(S2); if (n) addLog(S2, `ロボ：売れる大きさの魚${n}匹を売り場の水槽に並べました（水槽に${bigN(S2)}匹）。`, 'info'); }
+  let bio = fishBiomass(S2); if (bio <= cap) return;
+  let L = crowdPick(S2, 1e9, R.capCw || 'small');
+  if (bio - L.reduce((a, f) => a + f.w, 0) > cap) return; // 親と卵持ちだけで上限を超えている：毎朝ぜんぶ売ってしまわない
+  if (R.bigShop) { const nearly = f => f.w >= fishSp(f).sellMinW * 0.75 && f.w < fishSp(f).sellMinW; L = L.filter(f => !nearly(f)).concat(L.filter(nearly)); } // もうすぐ売り場に並ぶ大きさの魚は最後に回す
+  const sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
   if (!sel.length) return; let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of sel) { const p = fishPrice(f); if (!sellFishById(S2, f.id)) yen += p; } } finally { addLog = al; }
   addLog(S2, `ロボ：総重量が${R.capKg}kgを超えたので、${R.capCw === 'big' ? '大きい' : '小さい'}魚から${sel.length}匹出荷しました（¥${yen.toLocaleString()}・残り${(fishBiomass(S2) / 1000).toFixed(1)}kg）。`, 'info');
   if (fishBiomass(S2) > cap) addLog(S2, `ロボ：残りは親として残す魚と卵を抱えたメスなので、これ以上は減らせません。`, 'info');

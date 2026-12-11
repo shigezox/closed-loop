@@ -1210,7 +1210,7 @@ function harvest(S, i) {
     const yen = Math.round(P.price * priceMul(S, p.sp) * size * (0.4 + 0.6 * p.q / 100)) * pn;
     sell(S, yen, p.q);
     S.stats.harvested += pn; S.stats[p.sp] = (S.stats[p.sp] || 0) + pn;
-    if (P.type === 'cut') { p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${Math.round(p.q)}）。また伸びてきます。`, 'good'); p.qc = {}; p.over = false; } // 新しい葉は新しい理由で
+    if (P.type === 'cut') { const q0 = Math.round(p.q); p.g = P.regrow; p.q = Math.min(100, p.q + 10); addLog(S, `${P.short}を摘んで ¥${yen} で売りました（品質${q0}）。また伸びてきます。`, 'good'); p.qc = {}; p.over = false; } // 新しい葉は新しい理由で
     else { addLog(S, `${P.short}を収穫して ¥${yen} で売りました（品質${Math.round(p.q)}）。`, 'good'); S.plants[i] = null; }
   } else {
     if (p.ripe <= 0) return '熟した実がありません。';
