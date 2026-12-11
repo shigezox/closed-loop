@@ -439,6 +439,8 @@ const FISH_INFO = {
   tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
 };
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
+// 本編はIBC1トンが何本もある。1本あたり60匹まで（成魚500gなら1トン30kg＝ふつうの密度）
+function maxFish(S) { return typeof isMain === 'function' && isMain(S) ? 60 * Math.max(1, S.tanks || 1) : MAX_FISH; }
 
 // nNeed: 育ちきるまでに吸う窒素(mg)。レタス1株（約300g）≒600mg など実物の含有量から
 // type: head＝1回で丸ごと収穫 / cut＝摘んでもまた伸びる / fruit＝実を何度も収穫
@@ -1162,7 +1164,7 @@ function breeding(S) {
     if (!S.eggs.sep) S.eggs.n = Math.floor(S.eggs.n * (alive.some(f => f.sp === 'tilapia' && f.w >= 30) ? 0.3 : 0.45)); // 親（とティラピア）が食べる
     if (S.eggs.days >= 5) {
       const surv = S.eggs.sep ? Math.round(S.eggs.n * 0.3) : Math.round(S.eggs.n * 0.15);
-      const room = Math.max(0, MAX_FISH - alive.length);
+      const room = Math.max(0, maxFish(S) - alive.length);
       const n = Math.min(surv, room);
       for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.3, 'goldfish'), { born: true }));
       addLog(S, n ? `金魚の稚魚が${n}匹生まれて、水槽に加わりました。` + (surv > room ? `（過密で${surv - room}匹は育ちませんでした）` : '') : '卵はすべて親に食べられてしまいました。', n ? 'good' : 'warn');
@@ -1179,11 +1181,11 @@ function breeding(S) {
       f.brood--;
       if (f.brood === 0) {
         const surv = Math.round(15 + rnd(S) * 45);
-        const room = Math.max(0, MAX_FISH - S.fish.filter(x => !x.dead).length);
+        const room = Math.max(0, maxFish(S) - S.fish.filter(x => !x.dead).length);
         const n = Math.min(surv, room);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true }));
         if (n) S.stats.born = (S.stats.born || 0) + n;
-        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${MAX_FISH}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${MAX_FISH}匹）。`, n ? 'good' : 'warn');
+        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${maxFish(S)}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
       }
     } else if (males && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;
