@@ -33,6 +33,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
     <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
   </div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
+    <div class="set"><label>音楽</label><button class="btn" data-a="mus">${typeof MUS === 'object' && MUS.on ? 'オン' : 'オフ'}</button></div>
     <div class="set" style="display:block"><label>別の端末へ</label><p class="fine">「コードをコピー」で今のデータを文字にします。別の端末でこのページを開き、下の欄に貼って「読み込む」を押すと続きから遊べます。</p>
     <div class="row2"><button class="btn" data-a="xcopy">コードをコピー</button><button class="btn" data-a="xload">読み込む</button></div>
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード" style="width:100%;margin-top:6px"></textarea></div>
