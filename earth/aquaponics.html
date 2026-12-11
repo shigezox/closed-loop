@@ -1183,7 +1183,7 @@ function breeding(S) {
         const n = Math.min(surv, room);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true }));
         if (n) S.stats.born = (S.stats.born || 0) + n;
-        addLog(S, `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `過密で${surv - room}匹は育ちませんでした。` : ''), n ? 'good' : 'warn');
+        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${MAX_FISH}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${MAX_FISH}匹）。`, n ? 'good' : 'warn');
       }
     } else if (males && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;
