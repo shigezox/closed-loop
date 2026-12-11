@@ -6344,7 +6344,7 @@ body.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px;
 body.cards .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.cards .two button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; }
 body.cards .sheet { z-index: 20; max-height: 88vh; } body.cards .sheet:not(.open) { visibility: hidden; } @media (min-width: 900px) { body.cards #cards { padding-left: max(10px, calc(50vw - 520px)); padding-right: max(10px, calc(50vw - 520px)); } } /* PCの広い窓：はみ出す引き出しを隠し、真ん中に寄せる */
 body.cards #smenu { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
-body.cards .toast { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
+body.cards .toast { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } /* 上は電池バーと日付があるので、下に出す */
 `; document.head.appendChild(st); }
 function cardsBuild() {
   if (document.getElementById('cards')) return; cardsCss();
@@ -9101,6 +9101,12 @@ document.addEventListener('click', e => { const b = e.target.closest('#title but
 document.addEventListener('click', e => { const b = e.target.closest('button[data-a="reset"]'); if (!b || typeof confirmKey === 'undefined' || confirmKey !== 'reset') return; setTimeout(() => { if (!isMain(S)) { if (typeof TITLE === 'object') TITLE.done = true; suBegin(); } }, 0); }, true);
 // 押せないボタンは薄く（据え付けが終わるまでの「世話を始めて」など）
 { const st = document.createElement('style'); st.textContent = 'body.cards .c-ask button:disabled { opacity: .35; }'; document.head.appendChild(st); }
+// 据え付けのあいだは、ほかの層（見学・魚の数・増設など）もロボに質問させない。早送りも止めない（2026-12-11：「ロボが聞いています」で早送りできず、据え付けが進まなかった）
+{ const _a = rbAsk; rbAsk = function (S2, id, data) { if (S2 && S2.setup && !S2.setup.done) return; return _a(S2, id, data); }; }
+{ const _ss = setSpeed; setSpeed = function (v) { if (typeof S === 'object' && S && S.setup && !S.setup.done && S.rb && S.rb.asks.length) S.rb.asks.length = 0; return _ss(v); }; }
+// 据え付けのあいだは、速さボタンはロボの手の速さにだけ効く。時計は実時間のまま（最速で据え付けると1か月たっていた）
+{ let last = 0; const _t = tick; tick = function (S2) { if (S2 && S2.setup && !S2.setup.done && S2 === S) { const now = performance.now(); if (now - last < 3600 * 1000 * 0.98) return; last = now; } return _t(S2); }; }
+{ const _st = rbStep; rbStep = function (dt) { const k = (typeof S === 'object' && S && S.setup && !S.setup.done && speed > RT) ? (speed >= NEXT ? 8 : speed >= FF3 ? 6 : speed >= FF2 ? 4 : 2) : 1; return _st(dt * k); }; }
 
 // ===== 売り場（2026-12-10）：採った野菜は棚に並べ、来たお客さんが買っていく。魚は注文があればロボがすくう =====
 // 値段は評判で上がる（評判100で3倍＝ブランド野菜）。評判は売った物の品質で上がり下がりし、毎日少しずつ忘れられる。
@@ -9650,7 +9656,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 }; }
 // ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
-  const st = rbDead(S2) ? '切れて止まっている' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
+  const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
 { const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + html; return _p(id, html); }; }
 { const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }

@@ -29,7 +29,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 }; }
 // ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
-  const st = rbDead(S2) ? '切れて止まっている' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
+  const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
 { const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + html; return _p(id, html); }; }
 { const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }

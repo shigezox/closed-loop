@@ -154,3 +154,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#title but
 document.addEventListener('click', e => { const b = e.target.closest('button[data-a="reset"]'); if (!b || typeof confirmKey === 'undefined' || confirmKey !== 'reset') return; setTimeout(() => { if (!isMain(S)) { if (typeof TITLE === 'object') TITLE.done = true; suBegin(); } }, 0); }, true);
 // 押せないボタンは薄く（据え付けが終わるまでの「世話を始めて」など）
 { const st = document.createElement('style'); st.textContent = 'body.cards .c-ask button:disabled { opacity: .35; }'; document.head.appendChild(st); }
+// 据え付けのあいだは、ほかの層（見学・魚の数・増設など）もロボに質問させない。早送りも止めない（2026-12-11：「ロボが聞いています」で早送りできず、据え付けが進まなかった）
+{ const _a = rbAsk; rbAsk = function (S2, id, data) { if (S2 && S2.setup && !S2.setup.done) return; return _a(S2, id, data); }; }
+{ const _ss = setSpeed; setSpeed = function (v) { if (typeof S === 'object' && S && S.setup && !S.setup.done && S.rb && S.rb.asks.length) S.rb.asks.length = 0; return _ss(v); }; }
+// 据え付けのあいだは、速さボタンはロボの手の速さにだけ効く。時計は実時間のまま（最速で据え付けると1か月たっていた）
+{ let last = 0; const _t = tick; tick = function (S2) { if (S2 && S2.setup && !S2.setup.done && S2 === S) { const now = performance.now(); if (now - last < 3600 * 1000 * 0.98) return; last = now; } return _t(S2); }; }
+{ const _st = rbStep; rbStep = function (dt) { const k = (typeof S === 'object' && S && S.setup && !S.setup.done && speed > RT) ? (speed >= NEXT ? 8 : speed >= FF3 ? 6 : speed >= FF2 ? 4 : 2) : 1; return _st(dt * k); }; }

@@ -75,7 +75,7 @@ body.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px;
 body.cards .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.cards .two button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; }
 body.cards .sheet { z-index: 20; max-height: 88vh; } body.cards .sheet:not(.open) { visibility: hidden; } @media (min-width: 900px) { body.cards #cards { padding-left: max(10px, calc(50vw - 520px)); padding-right: max(10px, calc(50vw - 520px)); } } /* PCの広い窓：はみ出す引き出しを隠し、真ん中に寄せる */
 body.cards #smenu { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
-body.cards .toast { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
+body.cards .toast { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } /* 上は電池バーと日付があるので、下に出す */
 `; document.head.appendChild(st); }
 function cardsBuild() {
   if (document.getElementById('cards')) return; cardsCss();
