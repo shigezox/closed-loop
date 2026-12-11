@@ -8071,7 +8071,7 @@ const BEDPAL = new Map();
 function bedpxPal(y, cold, hot, dead, dark, lit) {
   const q = v => Math.round(bedpxC01(v) * 10), key = q(y) + ',' + q(cold) + ',' + q(hot) + ',' + q(dead) + ',' + q(dark) + ',' + (lit ? 1 : 0);
   let a = BEDPAL.get(key); if (a) return a;
-  a = ZR.leaf.map((c, i) => { let v = zenMix(c, ZR.leafY[Math.min(4, i + 1)], q(y) / 10); // 黄ばみは明るく薄い色へ if (cold > 0.05) v = zenMix(v, BP.cold[i], q(cold) / 20 + 0.1);
+  a = ZR.leaf.map((c, i) => { let v = zenMix(c, ZR.leafY[Math.min(4, i + 1)], q(y) / 10); /* 黄ばみは明るく薄い色へ */ if (cold > 0.05) v = zenMix(v, BP.cold[i], q(cold) / 20 + 0.1);
     if (hot > 0.05) v = zenMix(v, BP.pale[i], q(hot) / 20); if (dead > 0.05) v = zenMix(v, BP.brown[i], q(dead) / 10 * 0.8);
     if (lit) v = zenMix(v, '#ff6ef0', 0.15); if (dark > 0.05) v = zenMix(v, '#0b1013', q(dark) / 10 * 0.5); return v; });
   BEDPAL.set(key, a); return a;
@@ -11053,7 +11053,7 @@ function l2Draw(time) {
 (function l2Loop(time) { requestAnimationFrame(l2Loop); if (!L2.cv || L2.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - L2.last < 30) return; L2.last = time; l2Draw(time); })(0);
 
 // =====================================================================
-// 分離層：左に魚タンクの端 → 管 → 分離層（円筒＋円すいの断面）→ 管 → 右に栽培槽の端。底のバルブの下に排泥バケツ、壁に計器2つ
+// 分離層：左に魚タンクの端 → 管 → 分離層（円筒＋円すいの断面）→ 管 → 右にバイオチップ槽の端。底のバルブの下に排泥バケツ、壁に計器2つ
 // 読める状態：ヘドロの量（高さ）・腐り（黒さ・ガスの泡・浮きかす）・流れ込む糞と食べ残し・溢れ・水の濁り・内壁のぬめり・ポンプの流れ・排泥
 // =====================================================================
 const L2S_CX = 92, L2S_TOP = 22, L2S_SURF = 24, L2S_CYL = 62, L2S_TIP = 84, L2S_CAP = 55;
@@ -11082,14 +11082,16 @@ function l2SepBg(b, N) {
   // 流入管：魚タンクの上から、分離層の真ん中を下へ
   l2PipeH(b, 30, 92, 12, 2.1); l2PipeV(b, 92, 12, 52, 2.1); l2Elbow(b, 92, 12, 2.1);
   b.fillStyle = '#2a3034'; b.fillRect(89.4, 50.8, 5.2, 1.6); // 口のつば
-  // 出口の管：右上から栽培槽へ
+  // 出口の管：右上からバイオチップ槽へ（栽培槽はその先）
   l2PipeH(b, 116, 160, 26, 2); l2PipeV(b, 160, 26, 44, 2); l2Elbow(b, 160, 26, 2);
-  // 右：栽培槽の端（枠と培地）
-  l2Shadow(b, 172, 97, 22);
-  b.fillStyle = lnLin(b, 0, 44, 0, 64, [[0, '#56636e'], [1, '#2f3942']]); b.fillRect(150, 44, 44, 20);
-  b.fillStyle = lnLin(b, 0, 46, 0, 62, [[0, '#6b4f3c'], [1, '#3e2c22']]); b.fillRect(152, 46, 42, 16);
-  b.fillStyle = 'rgba(150,120,95,.5)'; for (let i = 0; i < 70; i++) { b.beginPath(); b.arc(152.5 + l2H(i + 40) * 41, 46.5 + l2H(i + 90) * 15, 0.45 + l2H(i + 7) * 0.5, 0, 7); b.fill(); }
-  b.fillStyle = '#3f4b57'; b.fillRect(156, 64, 2.4, 32); b.fillRect(186, 64, 2.4, 32);
+  // 右：バイオチップ槽の端（青い200Lドラムの断面。水とチップ）
+  l2Shadow(b, 176, 97, 24);
+  b.fillStyle = lnLin(b, 0, 40, 0, 96, [[0, '#2c4a5a'], [1, '#0f1e28']]); b.fillRect(155, 40, 45, 56);
+  b.fillStyle = lnLin(b, 150, 0, 155, 0, [[0, '#5e95d4'], [0.35, '#2f6bb0'], [1, '#16385f']]); b.fillRect(150, 34, 5, 64);
+  b.fillStyle = lnLin(b, 0, 96, 0, 100, [[0, '#16385f'], [1, '#0b1f36']]); b.fillRect(150, 96, 50, 3);
+  for (const ry of [56, 80]) { b.fillStyle = lnLin(b, 0, ry - 1.6, 0, ry + 1.6, [[0, '#4a86c8'], [0.5, '#2a5f9c'], [1, '#123158']]); b.beginPath(); b.roundRect(148.5, ry - 1.6, 2.4, 3.2, 1); b.fill(); }
+  b.fillStyle = '#1c2024'; b.fillRect(148, 32, 52, 2.4);
+  b.fillStyle = 'rgba(120,170,185,.35)'; b.fillRect(155, 40, 45, 0.6); // 水面
   // 計器の枠：左にヘドロの目盛り管、右上に流量計
   b.fillStyle = '#121a1e'; b.beginPath(); b.roundRect(43.5, 27.5, 10, 45, 1.6); b.fill(); b.strokeStyle = 'rgba(160,175,180,.25)'; b.lineWidth = 0.4; b.stroke();
   b.fillStyle = lnLin(b, 46, 0, 51, 0, [[0, '#0a0f12'], [0.5, '#141c20'], [1, '#0a0f12']]); b.fillRect(46, 30, 5, 40);
@@ -11169,7 +11171,7 @@ function l2Sep(g, t, dt, sc) {
       else { g.strokeStyle = q % 3 ? '#4a3420' : '#6b4c2c'; g.lineWidth = 0.55; g.beginPath(); g.moveTo(x, y - 0.9); g.quadraticCurveTo(x + 0.4, y, x - 0.1, y + 0.9 + (q % 2) * 0.4); g.stroke(); } }
     g.strokeStyle = 'rgba(207,227,230,.45)'; g.lineWidth = 0.3; g.beginPath(); for (let q = 0; q < 3; q++) { const a = tr * 3 + q * 2.1; g.ellipse(cx, 53.4, 3.6 + q * 0.7, 1.1, 0, a, a + 1.6); } g.stroke(); // 口のまわりの渦
   } else if (sep) { const dp = (t * 0.4) % 1; g.fillStyle = l2A('#7fbcc4', 0.8 * (1 - dp)); g.beginPath(); g.ellipse(cx, 53 + dp * 4, 0.45, 0.6 + dp * 0.3, 0, 0, 7); g.fill(); } // 止まっている：口からしずくが垂れるだけ
-  // ---- 溢れ：満杯で、ヘドロの雲が上がって右上の出口から栽培槽へ ----
+  // ---- 溢れ：満杯で、ヘドロの雲が上がって右上の出口からバイオチップ槽へ ----
   if (over) {
     g.fillStyle = 'rgba(70,50,30,.32)'; for (let q = 0; q < 8; q++) { const ph = (l2H(q + 560) + tr * 0.05) % 1; g.beginPath(); g.ellipse(cx - 14 + l2H(q + 570) * 30 + ph * 6, mudTop - ph * (mudTop - L2S_SURF - 3), 4 + l2H(q + 580) * 4, 2.2, 0, 0, 7); g.fill(); }
     for (let q = 0; q < 26; q++) { const ph = (l2H(q + 500) + tr * (0.12 + 0.08 * l2H(q + 520))) % 1, y = mudTop - ph * (mudTop - 25), x = cx - 20 + l2H(q + 540) * 35 + ph * ph * 14; g.fillStyle = q % 2 ? '#5a4128' : '#3a2a1c'; g.beginPath(); g.arc(x, y, 0.45 + (q % 3) * 0.2, 0, 7); g.fill(); }
@@ -11200,18 +11202,15 @@ function l2Sep(g, t, dt, sc) {
   if (run) { g.strokeStyle = inPoop + inFood > 1 ? 'rgba(150,130,90,.7)' : 'rgba(170,225,232,.6)'; g.lineWidth = 0.6; g.beginPath();
     for (let q = 0; q < 3; q++) { const ph = (tr * 0.5 + q / 3) % 1, x = 32 + ph * 56; g.moveTo(x, 11.4); g.lineTo(x + 3, 11.4); } for (let q = 0; q < 2; q++) { const ph = (tr * 0.6 + q / 2) % 1, y = 16 + ph * 33; g.moveTo(91.4, y); g.lineTo(91.4, y + 3); } g.stroke();
     const oc = over ? 'rgba(120,88,50,.8)' : 'rgba(170,225,232,.6)'; g.strokeStyle = oc; g.beginPath(); for (let q = 0; q < (over ? 3 : 2); q++) { const ph = (tr * 0.6 + q / 3) % 1, x = 118 + ph * 38; g.moveTo(x, 25.4); g.lineTo(x + 3, 25.4); } g.stroke();
-    // 管の先から栽培槽へ落ちる水
-    g.strokeStyle = over ? 'rgba(110,80,45,.85)' : 'rgba(180,228,235,.7)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(160, 44); g.quadraticCurveTo(160.4 + Math.sin(t * 9) * 0.15, 45.2, 160.2, 46.4); g.stroke();
-    g.strokeStyle = 'rgba(200,235,240,.4)'; g.lineWidth = 0.3; g.beginPath(); const sp2 = (t * 2) % 1; g.ellipse(160.2, 46.4, 1 + sp2 * 2, 0.4 + sp2 * 0.4, 0, Math.PI, 0); g.stroke();
+    // 管の先からバイオチップ槽へ落ちる水
+    g.strokeStyle = over ? 'rgba(110,80,45,.85)' : 'rgba(180,228,235,.7)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(160, 44); g.lineTo(160.2, 44); g.moveTo(160, 37); g.quadraticCurveTo(160.4 + Math.sin(t * 9) * 0.15, 38.6, 160.2, 40); g.stroke();
+    g.strokeStyle = 'rgba(200,235,240,.4)'; g.lineWidth = 0.3; g.beginPath(); const sp2 = (t * 2) % 1; g.ellipse(160.2, 40.2, 1 + sp2 * 2, 0.4 + sp2 * 0.4, 0, Math.PI, 0); g.stroke();
   }
-  // 栽培槽に流れ着いたヘドロ（目詰まりのもと）：黒っぽいしみ
-  { const nb = Math.min(14, Math.round(Math.sqrt(S.bedSolids || 0) * 0.9)); for (let q = 0; q < nb; q++) { g.fillStyle = q % 2 ? 'rgba(30,20,14,.85)' : 'rgba(55,40,28,.85)'; g.beginPath(); g.ellipse(153 + l2H(q + 900) * 38, 46.6 + (q % 4) * 0.6, 1.2 + (q % 3) * 0.8, 0.6, 0, 0, 7); g.fill(); } }
-  // 葉もの（ゆれる）
-  for (const [lx, h, s] of [[163, 11, 1], [173, 15, -1], [184, 9, 1]]) { const sw = Math.sin(t * 0.6 + lx) * 0.6;
-    g.strokeStyle = '#3c7a3a'; g.lineWidth = 0.55; g.beginPath(); g.moveTo(lx, 46); g.quadraticCurveTo(lx + sw * 0.5, 46 - h * 0.5, lx + sw, 46 - h); g.stroke();
-    for (const [f, ang, L] of [[0.95, -0.5 * s, 4.6], [0.98, 0.6 * s - 3.14, 4], [0.6, 0.5 * s, 4], [0.55, -0.6 * s - 3.14, 3.6], [0.3, -0.3 * s, 3]]) { const px = lx + sw * f, py = 46 - h * f; g.save(); g.translate(px, py); g.rotate(ang + sw * 0.15 - 0.4);
-      g.fillStyle = lnLin(g, 0, 0, L, 0, [[0, '#3f7f35'], [1, '#8cc35e']]); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.3, -L * 0.6, L * 1.05, -L * 0.45, L, 0); g.bezierCurveTo(L * 0.9, L * 0.35, L * 0.3, L * 0.3, 0, 0); g.fill();
-      g.strokeStyle = 'rgba(210,240,190,.45)'; g.lineWidth = 0.2; g.beginPath(); g.moveTo(0.3, 0); g.quadraticCurveTo(L * 0.5, -L * 0.08, L * 0.92, -0.1); g.stroke(); g.restore(); } }
+  // バイオチップ：エアで回る白い車輪。溢れたヘドロは水を濁らせる
+  if (over) { g.fillStyle = 'rgba(80,58,34,.35)'; g.fillRect(155, 40.6, 45, 55.4); }
+  for (let q = 0; q < 34; q++) { const sp = 0.03 + 0.03 * l2H(q + 940), ph = (l2H(q + 950) + t * sp) % 1, x = 158 + l2H(q + 960) * 39 + Math.sin(t * 0.8 + q) * 2, y = 43 + ((q % 2 ? ph : 1 - ph)) * 50;
+    g.strokeStyle = over ? '#8a7a5c' : '#d8e2dc'; g.lineWidth = 0.5; g.beginPath(); g.arc(x, y, 1.2, 0, 7); g.moveTo(x - 1.2, y); g.lineTo(x + 1.2, y); g.moveTo(x, y - 1.2); g.lineTo(x, y + 1.2); g.stroke(); }
+  g.fillStyle = 'rgba(210,235,240,.55)'; for (let q = 0; q < 10; q++) { const ph = (l2H(q + 980) + t * 0.35) % 1; g.beginPath(); g.arc(172 + l2H(q + 990) * 22 + Math.sin(t * 3 + q) * 0.6, 94 - ph * 53, 0.35 + ph * 0.3, 0, 7); g.fill(); }
   // ---- 壁の計器 ----
   { const f = fill, gy = 30, gh = 40, fh = f * gh; // ① ヘドロの目盛り：8割を超えると赤
     g.fillStyle = lnLin(g, 46, 0, 51, 0, [[0, f > 0.8 ? '#8f2e25' : f > 0.5 ? '#9c7a2c' : '#3f2e22'], [0.45, f > 0.8 ? '#e0584a' : f > 0.5 ? '#e0b85a' : '#7a5a40'], [1, f > 0.8 ? '#8f2e25' : f > 0.5 ? '#9c7a2c' : '#3f2e22']]); g.fillRect(46, gy + gh - fh, 5, fh);

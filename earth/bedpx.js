@@ -88,7 +88,7 @@ const BEDPAL = new Map();
 function bedpxPal(y, cold, hot, dead, dark, lit) {
   const q = v => Math.round(bedpxC01(v) * 10), key = q(y) + ',' + q(cold) + ',' + q(hot) + ',' + q(dead) + ',' + q(dark) + ',' + (lit ? 1 : 0);
   let a = BEDPAL.get(key); if (a) return a;
-  a = ZR.leaf.map((c, i) => { let v = zenMix(c, ZR.leafY[Math.min(4, i + 1)], q(y) / 10); // 黄ばみは明るく薄い色へ if (cold > 0.05) v = zenMix(v, BP.cold[i], q(cold) / 20 + 0.1);
+  a = ZR.leaf.map((c, i) => { let v = zenMix(c, ZR.leafY[Math.min(4, i + 1)], q(y) / 10); /* 黄ばみは明るく薄い色へ */ if (cold > 0.05) v = zenMix(v, BP.cold[i], q(cold) / 20 + 0.1);
     if (hot > 0.05) v = zenMix(v, BP.pale[i], q(hot) / 20); if (dead > 0.05) v = zenMix(v, BP.brown[i], q(dead) / 10 * 0.8);
     if (lit) v = zenMix(v, '#ff6ef0', 0.15); if (dark > 0.05) v = zenMix(v, '#0b1013', q(dark) / 10 * 0.5); return v; });
   BEDPAL.set(key, a); return a;
