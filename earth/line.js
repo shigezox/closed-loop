@@ -27,12 +27,14 @@ function lnEnsure() {
 window.addEventListener('click', e => {
   if (typeof S !== 'object' || !S || !CARDS.on || typeof ROBOT !== 'object' || !isMain(S)) return;
   const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
-  if (ROBOT.peek === 'ucam') { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'ibc'; cardsCamTo('ibc'); return; }
+  if (ROBOT.peek === 'ucam') { e.stopPropagation(); e.preventDefault(); if (typeof rbPeekEnd === 'function') rbPeekEnd(); else cardsCamTo('zen'); return; }
   if (ROBOT.peek === 'ibc' && IBCV.cv && !IBCV.cv.hidden && IBCV.surf) {
     const r = IBCV.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * IBCV.W, y = (e.clientY - r.top) / r.height * IBCV.H;
     if (y > IBCV.surf + 1 && y < IBCV.bot + 1 && x > 22 && x < 170) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'ucam'; cardsCamTo('ucam'); }
   }
 }, true);
+// 本編の魚タンクは線画だけ（2026-12-11 繁田さん）：ドット絵の断面へ行くところを、水中カメラへ振り替える
+{ const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'ibc' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'ucam'; id = 'ucam'; } return _c(id); }; }
 // ドット絵の方にも、沈めてあるカメラを小さく描く（ここをのぞける、の手がかり）
 { const _d = ibcDraw; ibcDraw = function (time) {
   _d(time); const c = IBCV.cv, G = IBCV.g; if (!c || !IBCV.surf) return; const s = c.width / IBCV.W, R = (x, y, w, h, col) => { G.fillStyle = col; G.fillRect(Math.round(x * s), Math.round(y * s), Math.ceil(w * s), Math.ceil(h * s)); };
