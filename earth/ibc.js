@@ -37,9 +37,13 @@ function ibcEnsure() {
 }; }
 // 魚1匹：横向きのドット。len＝体長(px)、dir＝1で右向き、mouth＝口を開ける
 // o: { ph 体のうねりの位相, amp うねりの強さ(px), tilt 頭の上げ下げ(-1〜1), sq 向きを変える途中の縮み(0〜1) }
+const IBC_PALE = new Map();
+function ibcPale(P, a) { const q = Math.round(a * 10) / 10, key = P, m = IBC_PALE.get(key) || new Map(); IBC_PALE.set(key, m); if (m.has(q)) return m.get(q);
+  const mix = c => { if (typeof c !== 'string' || c[0] !== '#' || c.length !== 7) return c; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), gy = (v[0] + v[1] + v[2]) / 3 * 0.9 + 25; return '#' + v.map(x => Math.round(x + (gy - x) * q).toString(16).padStart(2, '0')).join(''); };
+  const o = {}; for (const k in P) o[k] = mix(P[k]); m.set(q, o); return o; } // 弱った魚は色があせる
 function ibcFish(R, x, y, len, dir, sp, t, k, mouth, o) {
-  o = o || {}; const P = IBC_FISH[sp] || IBC_FISH.goldfish, sq = o.sq == null ? 1 : o.sq;
-  const L0 = Math.max(4, Math.round(len * (0.35 + 0.65 * sq))), h = Math.max(3, Math.round(len * (sp === 'catfish' ? 0.24 : 0.34)));
+  o = o || {}; const P0 = IBC_FISH[sp] || IBC_FISH.goldfish, sq = o.sq == null ? 1 : o.sq, P = o.pale > 0.05 ? ibcPale(P0, o.pale) : P0;
+  const L0 = Math.max(4, Math.round(len * (0.35 + 0.65 * sq))), h = Math.max(3, Math.round(len * (sp === 'catfish' ? 0.24 : 0.34) * (1 - 0.38 * (o.thin || 0)))); // やせると体が薄くなる
   const tail = Math.max(2, Math.round(L0 * 0.22)), body = L0 - tail, ph = o.ph == null ? t * 9 + k : o.ph, amp = o.amp == null ? 0.6 : o.amp, tilt = o.tilt || 0, ymin = o.ymin == null ? -1e9 : o.ymin, ymax = o.ymax == null ? 1e9 : o.ymax;
   // 体の中心線：尾へ行くほど大きくうねる（頭はほとんど動かない）＋頭の上げ下げで全体を傾ける
   const yo = i => { const u = i / L0; return Math.round(amp * Math.pow(u, 1.6) * Math.sin(ph - u * 5.5) + tilt * (i - L0 * 0.35) * 0.45); };
@@ -54,6 +58,7 @@ function ibcFish(R, x, y, len, dir, sp, t, k, mouth, o) {
     if (h >= 14 && i > 2) for (let j = 2; j < half - 1; j += 2) if ((i + j + (j >> 1)) % 4 === 0) px(i, cy - half + j, 1, 1, P.d); // うろこ（背の側に細かく）
   }
   if (P.dots && L0 > 8) for (let j = 0; j < 3 + (L0 > 20 ? 3 : 0); j++) { const i = Math.round(body * (0.25 + j * (L0 > 20 ? 0.11 : 0.2))); px(i, cyAt(i) - Math.max(1, h / 2 - 1) | 0, 1, 1, P.d); }
+  if (o.ich > 0 && L0 >= 6) { const n = Math.round((L0 / 3) * o.ich); for (let j = 0; j < n; j++) { const i = 1 + Math.floor(ibcHash(j * 7 + k * 13) * (body - 2)), hf = hAt(i), dy = Math.round((ibcHash(j * 3 + k) * 2 - 1) * (hf - 1)); px(i, cyAt(i) + dy, 1, 1, '#f4f6f2'); } } // 白点病：白い粒
   // 尾びれ：根元からうねりの続きで振れる。横に振る分は開いたり閉じたりに見える
   const sw = Math.sin(ph - 5.5), open = 0.55 + 0.45 * Math.abs(Math.cos(ph - 5.5));
   for (let i = 0; i < tail; i++) { const sp2 = Math.max(1, Math.round((0.35 + 0.75 * i / tail) * h * 0.5 * open)), cy = Math.min(ymax - sp2, Math.max(ymin + sp2, cyAt(body) + Math.round(sw * amp * 0.5 * (i / tail)))); px(body + i, cy - sp2, 1, sp2 * 2, P.f); }
@@ -72,17 +77,18 @@ function ibcMove(f, k, Bx, dt, len, feeding, pel, surf, fx, C) { // C: { bpel �
   let s = IBC_ST.get(f); const rnd = Math.random;
   if (!s) { s = { x: Bx.x0 + rnd() * (Bx.x1 - Bx.x0), y: Bx.y0 + rnd() * (Bx.y1 - Bx.y0), vx: (rnd() - 0.5) * 10, vy: 0, dir: rnd() < 0.5 ? 1 : -1, mode: 'cruise', tm: rnd() * 2, tx: 0, ty: 0, ph: rnd() * 6, turn: 1, gulp: 0, lazy: 0.6 + rnd() * 0.8 }; IBC_ST.set(f, s); s.tx = s.x; s.ty = s.y; }
   const cat = f.sp === 'catfish', cold = Math.max(0.35, Math.min(1, ((S.T || 20) - 8) / 14)), bl = Math.max(6, len); // 冷たいと鈍い
-  const cruise = bl * 0.9 * cold * s.lazy, dash = bl * 4.5 * Math.max(0.6, cold);
+  const wk = f.hp < 60 ? (60 - f.hp) / 60 : 0, sat = f.satAvg == null ? 1 : f.satAvg; // 弱っている度合い・ここ数日の食べた割合
+  const cruise = bl * 0.9 * cold * s.lazy * (1 - 0.6 * wk), dash = bl * 4.5 * Math.max(0.6, cold) * (1 - 0.65 * wk);
   s.tm -= dt; s.gulp = Math.max(0, s.gulp - dt);
   const pickTarget = () => { const band = cat ? 0.7 + 0.3 * rnd() : f.sp === 'trout' ? 0.15 + 0.6 * rnd() : 0.1 + 0.8 * rnd(); s.tx = Bx.x0 + rnd() * (Bx.x1 - Bx.x0); s.ty = Bx.y0 + band * (Bx.y1 - Bx.y0); };
-  if (feeding && s.mode !== 'rush' && s.mode !== 'dive' && s.mode !== 'strike' && pel.length && rnd() < dt * (cat ? 0.8 : 2.2)) { s.mode = 'rush'; s.pel = pel[(rnd() * pel.length) | 0]; s.tm = 3; }
+  if (feeding && s.mode !== 'rush' && s.mode !== 'dive' && s.mode !== 'strike' && pel.length && f.hp > 25 && rnd() < dt * (cat ? 0.8 : 2.2) * (sat < 0.7 ? 2.2 : (f.sat || 0) > 1.05 ? 0.12 : 1)) { /* 腹ぺこは飛びつき、満腹は見向きもしない */ s.mode = 'rush'; s.pel = pel[(rnd() * pel.length) | 0]; s.tm = 3; }
   if (!feeding && C.bpel.length && s.mode !== 'peck' && s.mode !== 'forage' && rnd() < dt * (cat ? 0.5 : 0.15)) { s.mode = 'forage'; s.bp = C.bpel[(rnd() * C.bpel.length) | 0]; s.tm = 5; } // 沈んだ餌を拾いに行く
   if (s.mode === 'rush' && (!s.pel || s.pel.gone)) { s.pel = pel.length ? pel[(rnd() * pel.length) | 0] : null; if (!s.pel) { s.mode = 'cruise'; s.tm = 0; } }
   if (s.tm <= 0) { // 次に何をするか
     if (s.mode === 'strike') { s.mode = 'dive'; s.tm = 0.4 + rnd() * 0.4; s.vy = dash * 0.5; s.vx = -s.dir * dash * 0.4; }
     else if (s.mode === 'sip' && (s.n = (s.n || 0) - 1) > 0) { s.tm = 0.35 + rnd() * 0.3; s.gulp = 0.18; fx.push({ x: s.x + s.dir * 1, y: surf, t: 0.25 }); } // 水面で口をぱくぱく
     else if (s.mode === 'peck' && (s.n = (s.n || 0) - 1) > 0) { s.tm = 0.3 + rnd() * 0.3; s.gulp = 0.15; if (s.bp && !s.bp.gone && s.n === 1) s.bp.gone = true; for (let j = 0; j < 2; j++) C.pp.push({ x: s.x + s.dir * 2 + (rnd() - 0.5) * 3, y: C.bot - 2, vx: (rnd() - 0.5) * 3, vy: -2 - rnd() * 3, life: 2 + rnd() * 2, c: 1 }); } // 底をつつく：砂ぼこりのようにフンが舞う
-    else { const r = rnd(); if (!cat && r < (C.lowO2 ? 0.25 : 0.05)) { s.mode = 'sip'; s.n = 3 + (rnd() * 4 | 0); s.tm = 4; s.tx = s.x + (rnd() - 0.5) * 20; } else if (cat && r < 0.35) { s.mode = 'rest'; s.tm = 2 + rnd() * 5; } else if (r < 0.55) { s.mode = 'cruise'; s.tm = 1.5 + rnd() * 3; pickTarget(); } else if (r < 0.85) { s.mode = 'glide'; s.tm = 0.8 + rnd() * 1.6; } else { s.mode = 'burst'; s.tm = 0.25 + rnd() * 0.3; const a = (rnd() - 0.5) * 1.2; const d2 = rnd() < 0.6 ? s.dir : -s.dir; s.vx = d2 * dash * Math.cos(a); s.vy = dash * Math.sin(a) * 0.6; } }
+    else { const r = rnd(); if (wk > 0.5 && r < 0.6) { s.mode = 'rest'; s.tm = 3 + rnd() * 6; } else if (!cat && r < (C.lowO2 ? 0.25 : 0.05)) { s.mode = 'sip'; s.n = 3 + (rnd() * 4 | 0); s.tm = 4; s.tx = s.x + (rnd() - 0.5) * 20; } else if (cat && r < 0.35) { s.mode = 'rest'; s.tm = 2 + rnd() * 5; } else if (r < 0.55) { s.mode = 'cruise'; s.tm = 1.5 + rnd() * 3; pickTarget(); } else if (r < 0.85) { s.mode = 'glide'; s.tm = 0.8 + rnd() * 1.6; } else { s.mode = 'burst'; s.tm = 0.25 + rnd() * 0.3; const a = (rnd() - 0.5) * 1.2; const d2 = rnd() < 0.6 ? s.dir : -s.dir; s.vx = d2 * dash * Math.cos(a); s.vy = dash * Math.sin(a) * 0.6; } }
   }
   let ax = 0, ay = 0, drag = 1.2, vmax = cruise;
   if (s.mode === 'cruise') { const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy) || 1; ax = dx / d * cruise * 1.6; ay = dy / d * cruise * 1.2; if (d < 3) { s.mode = 'glide'; s.tm = 0.6 + rnd(); } }
@@ -180,13 +186,19 @@ function ibcDraw(time) {
       if (q.y <= surf) q.y = surf + 1; R(q.x, q.y, 1, q.c ? 1 : 2, P.poop[q.c ? 1 : 0]); }
     // 魚：最大40匹。自分の動きで泳ぐ
     IBCV.surf = surf; IBCV.bot = bot; const feeding = pel.length > 0, Bx = { x0: inX + 3, x1: inX + inW - 10, y0: surf + 5, y1: bot - 4 };
-    const shown = mine.slice(0, 40).map((f, k) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15))); return { f, k, len, s: ibcMove(f, k, { x0: Bx.x0, x1: Bx.x1, y0: Bx.y0, y1: Bx.y1 - Math.round(len * 0.15) }, dt, len, feeding, pel, surf, fx, { bpel, bot, lowO2: S.DO < 4, pp }) }; });
+    const shown = mine.slice(0, 40).map((f, k) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15))); return { f, k, len, s: ibcMove(f, k, { x0: Bx.x0, x1: Bx.x1, y0: Bx.y0, y1: Bx.y1 - Math.round(len * 0.15) }, dt, len, feeding, pel, surf, fx, { bpel, bot, lowO2: S.DO < 4 || (f.str || 0) > 0.3, pp }) }; });
     for (const { f, len, s } of shown) if (pp.length < 60 && Math.random() < dt * Math.min(0.25, f.w / 2000)) pp.push({ x: s.x - s.dir * len * 0.7, y: s.y + 1, vx: -s.vx * 0.2, vy: 0.5, life: 10 + Math.random() * 8, c: 0 }); // 大きい魚ほどよく出す
     // 魚だけは2倍細かいドットで描く（アップの見ごたえ。2026-12-11）
     const F2 = ibcFine(), R2 = (x, y, w, h, c) => { F2.g.fillStyle = c; F2.g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
     shown.sort((a, b) => a.len - b.len).forEach(({ f, k, len, s }) => {
-      ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt, sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2 });
+      const sat = f.satAvg == null ? 1 : f.satAvg, wk = f.hp < 60 ? (60 - f.hp) / 60 : 0;
+      ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt + (s.mode === 'rest' && wk > 0.6 ? 0.35 : 0), sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2, thin: Math.max(0, Math.min(1, (0.65 - sat) / 0.5)), pale: Math.min(0.7, wk * 0.8), ich: S.ich && S.ich.on ? Math.min(1, 0.5 + (1 - (S.ich.cure || 0)) * 0.5) : 0 });
     });
+    // 死んだ魚：腹を上にして水面に浮かぶ（回収するまで）
+    S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
+      let d = IBC_ST.get(f); if (!d) { d = { x: Bx.x0 + len + ibcHash(j + 5) * Math.max(1, Bx.x1 - Bx.x0 - len * 2), dir: ibcHash(j) < 0.5 ? 1 : -1 }; IBC_ST.set(f, d); } d.x += Math.sin(t * 0.3 + j) * dt * 0.6; d.x = Math.max(Bx.x0 + len, Math.min(Bx.x1 - len, d.x));
+      const yy = (surf + 2 + Math.round(len * 0.1)) * 2, gc = F2.g; gc.save(); gc.translate(0, yy * 2); gc.scale(1, -1);
+      ibcFish(R2, Math.round(d.x * 2), yy, len * 2, d.dir, f.sp, 0, j, false, { ph: 0, amp: 0, tilt: 0.1, pale: 0.75 }); gc.restore(); });
     // しぶきと波紋：食いついた所・粒が落ちた所
     for (let i = fx.length - 1; i >= 0; i--) { const e = fx[i]; e.t += dt; if (e.t > 0.7) { fx.splice(i, 1); continue; } const r = Math.round(1 + e.t * 9);
       R(e.x - r, surf, 1, 1, P.bub[1]); R(e.x + r, surf, 1, 1, P.bub[1]); if (e.t < 0.35) { const hgt = Math.round(Math.sin(e.t / 0.35 * Math.PI) * 4); R(e.x - 1, surf - hgt, 1, 1, P.bub[1]); R(e.x + 1, surf - hgt - 1, 1, 1, P.bub[0]); R(e.x, surf - 1, 1, 1, P.bub[1]); } }
