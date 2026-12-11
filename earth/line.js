@@ -230,7 +230,7 @@ function lnMove(f, a, L, t, dt, E) {
       a.modeUntil = t + (a.mode === 'dart' ? 0.5 + Math.random() * 0.5 : a.mode === 'glide' ? 1.2 + Math.random() * 1.5 : night ? 8 + Math.random() * 12 : 3 + Math.random() * 6);
       if (a.mode === 'dart') { a.dartBoost = 3.5; if (Math.random() < 0.4) a.vx = -a.vx; }
       const band = lnBand(f); if (a.mode === 'hover') a.hy = night || E.cold > 0.5 ? yHi - Math.random() * (yHi - yLo) * 0.1 : yLo + (band[0] + Math.random() * (band[1] - band[0])) * (yHi - yLo); // 夜と寒いときは底でじっと
-      if (f.sp === 'tilapia' && !night && E.air && E.stones.length && f.hp > 50 && Math.random() < 0.22) { // 泡の柱に乗って浮き上がり、くるっと落ちる
+      if (f.sp === 'tilapia' && f.w < 60 && !night && E.air && E.stones.length && f.hp > 50 && Math.random() < 0.08) { // 泡の柱に乗って浮き上がり、くるっと落ちる。「遊ぶ」という裏付けは無いので、水の動きに寄ってくる小さい魚がたまにだけ（2026-12-11 調べ）
         let bx = E.stones[0]; for (const q of E.stones) if (Math.abs(q - a.x) < Math.abs(bx - a.x)) bx = q;
         a.mode = 'bubble'; a.bx = bx + (Math.random() - 0.5) * 10; a.modeUntil = t + 4 + Math.random() * 5; a.bph = Math.random() * 6;
       }
@@ -410,7 +410,7 @@ function lnScene(g, t, dt, sc) {
     const lvF = S.t - (S.bsfDropT ?? -99) < 2 ? Math.min(1, (S.bsfDrop || 0) / Math.max(0.01, add * NT)) : 0;
     if (lvF > 0) { // 幼虫は1匹ずつ大きいので数は少なめ（多くても20匹）。その分のペレットは減らす
       const nNew = LN.pel.length - n0, nLv = Math.max(3, Math.min(20, Math.round(nNew * lvF * 0.25))), nKeep = Math.round(nNew * (1 - lvF));
-      LN.pel.length = n0 + nKeep; for (let i = 0; i < nLv; i++) LN.pel.push({ x: 40 + Math.random() * (LN_PIPE - 80), y: -4 - Math.random() * 40, vy: 15 + Math.random() * 30, air: true, float: 0, sw: Math.random() * 6, lv: true, len: 7 + Math.random() * 3 });
+      LN.pel.length = n0 + nKeep; for (let i = 0; i < nLv; i++) LN.pel.push({ x: 40 + Math.random() * (LN_PIPE - 80), y: -4 - Math.random() * 40, vy: 15 + Math.random() * 30, air: true, float: 0, sw: Math.random() * 6, lv: true, len: 5 + Math.random() * 1.5 }); // 実物は1.5〜2cm
       S.bsfDrop = 0; LN.lvAt = t; } }
   LN.lastFood = food;
   if (LN.lastFoodS != null && foodS > LN.lastFoodS + 0.02) spawn(foodS - LN.lastFoodS, 0); LN.lastFoodS = foodS;
@@ -463,7 +463,7 @@ function lnScene(g, t, dt, sc) {
   // 浮いている・沈んでいく餌
   g.fillStyle = '#a8702f'; g.beginPath(); for (const p of LN.pel) if (!p.lv) g.rect(p.x, p.y, 3, 2.4); g.fill();
   { const lv = LN.pel.filter(p => p.lv); if (lv.length) { g.lineCap = 'round';
-    for (const [w, c] of [[3.4, '#c9bc94'], [2.3, '#f1ead3']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+    for (const [w, c] of [[2.4, '#c9bc94'], [1.6, '#f1ead3']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath();
       for (const p of lv) { const L2 = p.len || 6, wq = Math.sin(t * 9 + p.sw * 3) * 0.9; g.moveTo(p.x - L2 / 2, p.y + Math.sin(wq) * 1.2);
         for (let k = 1; k <= 4; k++) { const u = k / 4; g.lineTo(p.x - L2 / 2 + L2 * u, p.y + Math.sin(wq + u * 3.2) * 1.4 * (1 - Math.abs(u - 0.5))); } } g.stroke(); }
     g.fillStyle = '#3a2a1c'; g.beginPath(); for (const p of lv) { const L2 = p.len || 6; g.rect(p.x + L2 / 2 - 0.6, p.y - 0.6 + Math.sin(Math.sin(t * 9 + p.sw * 3) * 0.9 + 3.2) * 0, 1.2, 1.2); } g.fill(); // 黒っぽい頭

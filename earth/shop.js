@@ -1,6 +1,6 @@
 // ===== 売り場（2026-12-10）：採った野菜は棚に並べ、来たお客さんが買っていく。魚は注文があればロボがすくう =====
 // 値段は評判で上がる（評判100で3倍＝ブランド野菜）。評判は売った物の品質で上がり下がりし、毎日少しずつ忘れられる。
-// 来る人数は評判・曜日・天気で変わる。並べて2日たった葉物（実は5日）は、八百屋さんに半値で卸す。毎月1日に地代。
+// 来る人数は評判・曜日・天気で変わる。並べて2日たった葉物（実は5日）は、八百屋さんが同じ値で引き取る（出荷したものは必ずお金になる）。毎月1日に地代。
 const URI_RENT = 10000;              // 地代（月）
 const URI_HOURS = [9, 17];           // 開いている時間（9時〜17時台）
 const URI_HW = { 9: 0.6, 10: 1, 11: 1.3, 12: 0.9, 13: 0.8, 14: 1, 15: 1.3, 16: 1.1, 17: 0.6 }; // 時間ごとの来やすさ
@@ -66,11 +66,11 @@ function uriCustomer(S2, U) {
 }
 function uriClose(S2, U) {
   let ws = 0, wn = 0; const tossed = {};
-  U.stock = U.stock.filter(l => { if (S2.t - l.t < URI_LIFE[PLANT[l.sp].type]) return true; const y = Math.round(l.base * 0.5 * l.n); ws += y; wn += l.n; tossed[l.sp] = (tossed[l.sp] || 0) + l.n; return false; });
+  U.stock = U.stock.filter(l => { if (S2.t - l.t < URI_LIFE[PLANT[l.sp].type]) return true; const y = Math.round(uriUnitYen(S2, l) * l.n); // 出荷したものは必ずお金になる（棚の売れ残りは八百屋さんが同じ値で引き取る。お店の切り盛りのゲームにはしない） ws += y; wn += l.n; tossed[l.sp] = (tossed[l.sp] || 0) + l.n; return false; });
   if (ws) { S2.money += ws; S2.stats.earned += ws; ledger(S2, 'veg', ws); }
   const d = U.day, parts = [`今日のお客さんは${d.c}人。${d.n}点・¥${Math.round(d.yen).toLocaleString()} 売れた`];
   if (d.fish) parts.push(`（魚${d.fish}匹をすくった）`); if (d.miss) parts.push(`。棚が空で帰った人が${d.miss}人`);
-  if (wn) parts.push(`。売れ残りの${Object.entries(tossed).map(([k, v]) => PLANT[k].short + v).join('・')}を八百屋さんに半値で卸した（¥${ws.toLocaleString()}）`);
+  if (wn) parts.push(`。売れ残りの${Object.entries(tossed).map(([k, v]) => PLANT[k].short + v).join('・')}を八百屋さんに引き取ってもらった（¥${ws.toLocaleString()}）`);
   if (d.c || wn) addLog(S2, '売り場：' + parts.join('') + '。', 'info');
 }
 { const _t = tick; tick = function (S2) { _t(S2); try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } }; }
