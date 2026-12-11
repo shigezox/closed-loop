@@ -8892,15 +8892,16 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (waist) { dot(ox + bk, y, w, 1, RBP.j); dot(ox + bk + 1, y, 1, 1, RBP.j2); return; }
     dot(ox + bk, y, w, 1, P[3]); dot(ox + fr, y, 1, 1, P[4]); dot(ox + bk, y, 1, 1, P[1]); dot(ox + bk + 1, y, 1, 1, P[2]);
     if (r === 0) dot(ox - 4, y, 8, 1, P[4]); if (r === 11) dot(ox - 3, y, 7, 1, P[1]); if (r === 16) dot(ox - 3, y, 6, 1, P[2]);
-    if (r >= 3 && r <= 8) dot(ox - 3, y, 1, 1, RBP.red); if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); });
+    if (r >= 3 && r <= 8) dot(ox - 3, y, 1, 1, RBP.red); if (RB_V2) { if (r >= 2 && r <= 5) dot(ox + 1, y, 2, 1, RB_VIS); } else { if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); } });
   // 首と頭。歩くと少し頷き、かがむと下を覗き込む
   const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.4 * wa + rc * 1.2 + ln * 3, hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
   seg(sfx, sY, nx, nY + 1, 2, RBP.j);
   if (look.mode === 'head' && idle) rbHeadFront(Rc, Math.round(sx(hx)), hy, t, look);
   else { [[-3, 2], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-3, 3], [-3, 2]].forEach(([bk, fr], r) => {
       dot(hx + bk, hy + r, fr - bk + 1, 1, P[3]); dot(hx + bk, hy + r, 1, 1, P[1]); if (r < 3) dot(hx + bk + 1, hy + r, fr - bk - 1, 1, P[4]); });
-    dot(hx + 3, hy + 2, 1, 6, P[2]); // 平らな顔の板
-    if ((t % 5) > 0.12) dot(hx + 2, hy + 4 + (look.tilt > 0 ? 1 : 0), 1, 1, RBP.eye); } // 横顔の目は点ひとつ
+    if (RB_V2) { dot(hx + 1, hy + 2, 3, 5, RB_VIS); dot(hx + 3, hy + 3, 1, 3, '#2c3238'); if ((t % 5) > 0.12) dot(hx + 2, hy + 3 + (look.tilt > 0 ? 1 : 0), 1, 2, RB_EYE); } /* 黒いバイザーに白い目 */
+    else { dot(hx + 3, hy + 2, 1, 6, P[2]); // 平らな顔の板
+    if ((t % 5) > 0.12) dot(hx + 2, hy + 4 + (look.tilt > 0 ? 1 : 0), 1, 1, RBP.eye); } } // 横顔の目は点ひとつ
   leg(ph, false);
   const [hx2, hy2] = arm(ph + Math.PI, false);
   if (rc > 0.3 && c0 && c0.kind === 'feed') { dot(hx2, hy2 - 2, 4, 3, P[4]); dot(hx2 + 1, hy2 - 2, 2, 1, '#a8743a'); }
@@ -8911,6 +8912,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
 function rbHeadFront(Rc, x, hy, t, look) {
   const P = RBP.b, ox = Math.round(x + (look.tilt || 0) * 0.5);
   [5, 7, 7, 7, 7, 7, 7, 7, 5].forEach((w, r) => { const l = ox - (w >> 1); Rc(l, Math.round(hy + r), w, 1, P[3]); Rc(l, Math.round(hy + r), 1, 1, P[2]); if (r < 2) Rc(l + 1, Math.round(hy + r), w - 2, 1, P[4]); });
+  if (RB_V2) { Rc(ox - 2, Math.round(hy + 2), 5, 5, RB_VIS); Rc(ox - 3, Math.round(hy + 3), 7, 3, RB_VIS); if ((t % 4) > 0.12) { Rc(ox - 2, Math.round(hy + 3 + (look.tilt < 0 ? 1 : 0)), 1, 2, RB_EYE); Rc(ox + 2, Math.round(hy + 3 + (look.tilt > 0 ? 1 : 0)), 1, 2, RB_EYE); } return; }
   Rc(ox - 2, Math.round(hy + 2), 5, 5, P[2]);
   if ((t % 4) > 0.12) { Rc(ox - 2, Math.round(hy + 4 + (look.tilt < 0 ? 1 : 0)), 1, 1, RBP.eye); Rc(ox + 2, Math.round(hy + 4 + (look.tilt > 0 ? 1 : 0)), 1, 1, RBP.eye); }
 }
@@ -8935,7 +8937,8 @@ function rbFront(Rc, x0, hipY, F, t, look) {
   R(-4, -6, 9, 6, P[3]); R(-4, -6, 1, 6, P[2]); R(4, -6, 1, 6, P[2]); R(-3, -6, 7, 1, P[2]); // 骨盤
   R(-2, -10, 5, 4, RBP.j); // 腰
   R(-5, -21, 11, 11, P[3]); R(-6, -22, 13, 2, P[4]); R(-5, -11, 11, 1, P[1]); R(-5, -21, 1, 10, P[2]); R(5, -21, 1, 10, P[2]); // 胸板
-  R(-1, -18, 3, 2, RBP.scr); R(0, -17, 1, 1, '#4f8aa0'); R(-5, -19, 1, 5, RBP.red); // 表示窓・差し色
+  if (RB_V2) { R(-2, -19, 4, 4, RB_VIS); R(3, -19, 1, 4, RBP.red); R(2, -15, 1, 3, RBP.red); } /* 胸の黒い板・脇の赤い線 */
+  else { R(-1, -18, 3, 2, RBP.scr); R(0, -17, 1, 1, '#4f8aa0'); R(-5, -19, 1, 5, RBP.red); } // 表示窓・差し色
   const sw = Math.round(Math.sin(t * 1.3) * 0.6);
   for (const ax of [-8, 7]) { R(ax, -21, 2, 10, P[2]); R(ax, -11, 2, 1, RBP.j); R(ax, -10 + sw, 2, 9, P[3]); R(ax, -1 + sw, 2, 3, RBP.j2); } // 腕
   R(-1, -25, 3, 3, RBP.j); // 首
@@ -8943,11 +8946,14 @@ function rbFront(Rc, x0, hipY, F, t, look) {
 }
 // 質問の札に出す顔（正面）。16×16のドット絵を一度だけ作る
 let RB_FACE = null;
+// 見た目の版：RB_V2＝黒いバイザーに白い目・胸に黒い板（2026-12-11 試作。作者が比べてから決める）
+let RB_V2 = true; const RB_VIS = '#16191c', RB_EYE = '#eef2f2';
 function rbFace() { // 質問枠の顔：全景と同じ、平らな四角い頭に黒い点の目だけ（すっとんきょうな顔）
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   [[5, 6], [4, 8], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [3, 10], [4, 8], [5, 6]].forEach(([x, w], r) => { R(x, r + 1, w, 1, P[3]); R(x, r + 1, 1, 1, P[2]); R(x + w - 1, r + 1, 1, 1, P[1]); }); R(5, 1, 6, 1, P[4]); R(5, 11, 6, 1, P[1]); // 頭（角を丸く）
-  R(5, 5, 2, 2, '#1c2024'); R(9, 5, 2, 2, '#1c2024'); // 目
+  if (RB_V2) { R(4, 3, 8, 6, RB_VIS); R(3, 4, 10, 4, RB_VIS); R(5, 5, 2, 2, RB_EYE); R(9, 5, 2, 2, RB_EYE); } /* 黒いバイザーに白い丸目 */
+  else { R(5, 5, 2, 2, '#1c2024'); R(9, 5, 2, 2, '#1c2024'); } // 目
   R(6, 12, 4, 4, RBP.j); R(6, 12, 4, 1, RBP.j2); // 首
   RB_FACE = c.toDataURL(); return RB_FACE;
 }
