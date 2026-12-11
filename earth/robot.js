@@ -58,25 +58,29 @@ function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(s
     rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
   if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
   return ok; }
+// もうすぐベッドが空く株：レタスは収穫まで、摘む葉物・トマトは寿命まで、まく日数を切ったら。とう立ち・弱った株も
+function rbSoonOut(p) { const P = PLANT[p.sp], d = rbSowOf(p.sp)[1];
+  if (P.type === 'head') return (1 - p.g) * P.days <= d;
+  return p.bolted || (p.boltP || 0) >= 0.3 || p.hp < 35 || (P.life && P.life - p.age <= d); }
+function rbDone(p) { const P = PLANT[p.sp]; return P.type !== 'head' && (p.bolted || p.hp < 35 || (P.life && p.age >= P.life)); } // 苗と入れ替えてよい株（レタスは収穫で空く）
 function rbEmpty(S) { return S.plants.map((p, i) => !p && !rbNurs(S).some(x => x.bed === i) ? i : -1).filter(i => i >= 0); }
 function rbBeds(S, R, h) {
   R.lastSp = R.lastSp || []; S.plants.forEach((p, i) => { if (p) R.lastSp[i] = p.sp; });
   if (h === 9 || h === 15) S.plants.forEach((p, i) => { if (!p) return; const P = PLANT[p.sp];
     const ready = P.type === 'fruit' ? p.ripe > 0 : p.g >= 1;
     if (ready && !harvest(S, i)) rbTask('harvest', { sp: p.sp, tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); });
-  if (h === 9 || h === 15) { const bl = rbBolted(S).filter(i => !S.plants[i].rbBoltSeen); // とう立ち：決まりがあれば抜く、無ければ聞く
+  if (h === 9 || h === 15) { const bl = rbBolted(S).filter(i => !S.plants[i].rbBoltSeen && !(R.replant && rbNurs(S).some(x => x.bed === i))); // 苗が控えていれば抜かずに摘み続け、苗が育ったら入れ替える // とう立ち：決まりがあれば抜く、無ければ聞く
     if (bl.length) { if (R.autoBolt) rbPullBolted(S, bl); else rbAsk(S, 'bolt'); } }
   if (h === 9) { const N = rbNurs(S), moved = {}; // 苗床で育った苗を、空いたベッドへ
-    for (const x of N.slice()) { if (x.at > S.t || S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
+    for (const x of N.slice()) { if (x.at > S.t) continue; const o = S.plants[x.bed];
+      if (o && R.replant && rbDone(o)) { const sp0 = PLANT[o.sp].short; if (harvest(S, x.bed) || S.plants[x.bed]) uproot(S, x.bed); addLog(S, `ロボ：ベッド${x.bed + 1}の${sp0}を抜いて、苗と入れ替えます（${o.bolted ? 'とう立ち' : o.hp < 35 ? '弱っていた' : '寿命'}）。`, 'info'); }
+      if (S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
     for (const sp in moved) addLog(S, `ロボ：苗床で育った${PLANT[sp].short}を、ベッド${moved[sp].map(i => i + 1).join('・')}に植えました。`, 'info');
-    if (R.replant) { // 決まり「同じものを・種から」：レタスは収穫の少し前にまいておく（ベッドを空けない）
-      const ahead = S.plants.map((p, i) => p && PLANT[p.sp].type === 'head' && !N.some(x => x.bed === i) && (1 - p.g) * PLANT[p.sp].days <= rbSowOf(p.sp)[1] ? i : -1).filter(i => i >= 0), by = {};
+    if (R.replant) { // 決まり「同じものを・種から」：ベッドが空く少し前に苗床へまいておく（ベッドを空けない）
+      const ahead = S.plants.map((p, i) => p && !N.some(x => x.bed === i) && rbSoonOut(p) ? i : -1).filter(i => i >= 0), by = {};
       ahead.forEach(i => { const sp = S.plants[i].sp; (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); } }
   const empt = rbEmpty(S); if (!empt.length) return;
   if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); }
-  else if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
-    for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
-  }
   if (rbEmpty(S).length) rbAsk(S, 'plant');
 }
 // 排泥：最初の2日が過ぎたら、ヘドロが何%たまったら抜くか聞く。決まったら計器がその%を超えたとき抜く（8〜18時）
