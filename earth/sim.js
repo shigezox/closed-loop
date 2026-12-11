@@ -734,7 +734,7 @@ function breeding(S) {
   // 口に入る大きさの稚魚は、大きい魚に食べられる（隠れ家があると減る）
   const preds = S.fish.filter(f => !f.dead && f.w >= 30).length;
   if (preds) {
-    const p = Math.min(0.5, 0.05 * preds) * (1 - 0.65 * coverEff(S) / 3);
+    const p = Math.min(0.5, 0.05 * preds * Math.min(1, 400 / Math.max(40, S.vol))) * (1 - 0.65 * coverEff(S) / 3); // 出会う回数は「水の量あたりの大きい魚の数」で決まる。広いタンクほど稚魚は逃げ切れる（2026-12-11：前は水量を見ておらず、本編のIBCでも10匹いれば1日に半分食べられていた）
     let n = 0;
     S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < p) { n++; return false; } return true; });
     if (n) { S.stats.eatenFry = (S.stats.eatenFry || 0) + n; addLog(S, `大きい魚に稚魚が${n}匹食べられました。`, 'warn'); }

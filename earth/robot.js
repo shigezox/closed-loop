@@ -8,7 +8,7 @@ function rbOf(S) { if (!S.rb) S.rb = { asks: [], feedT: null, quietWeigh: false,
 function rbBio(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 const RB_PCTS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; // 1日の餌＝魚の体重の何%か
 function rbPctStr(p) { return (p < 1 ? p.toFixed(2).replace(/0$/, '') : String(p)) + '%'; }
-function rbPctG(S, R, p, n) { const fish = S.fish.filter(f => !f.dead), avg = R.weighAvg || (fish.length ? rbBio(S) / fish.length : 0); const g = fish.length * avg * p / 100 / Math.max(1, n); return g <= 0 ? 0 : Math.max(0.01, Math.round(g * 100) / 100); } // 量ったときの1匹あたりの重さ×今の匹数（量るまで育った分は入らない）
+function rbPctG(S, R, p, n) { const fish = S.fish.filter(f => !f.dead), bio = fish.reduce((a, f) => a + (f.wW ?? f.w), 0); const g = bio * p / 100 / Math.max(1, n); /* 1匹ずつ、量ったときの重さを足す（量ったあとに入った稚魚は今の重さ）。前は「平均×匹数」で、稚魚がたくさん生まれると大きい魚の平均で数えて、餌が何十倍にもなっていた（2026-12-11） */ return g <= 0 ? 0 : Math.max(0.01, Math.round(g * 100) / 100); } // 量ったときの1匹あたりの重さ×今の匹数（量るまで育った分は入らない）
 function rbPctApply(S, R) { if (R.feedU !== 'pct' || !R.feedT || !R.feedT.length) return; S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
 function rbFeedTxt(S, R) { return R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
@@ -28,12 +28,12 @@ function rbTick(S) {
   if (S.eq.heater && R.heat == null) rbAsk(S, 'heat');
   else if ((R.feedT || []).includes(h) && S.feederG > 0.005) rbTask('feed');
   // 7日ごとに魚を量る（事実を報告し、餌をこのままにするか聞く）
-  if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); const n0 = S.fish.filter(f => !f.dead).length; R.weighAvg = n0 ? R.weighBio / n0 : 0; }
+  if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); const n0 = S.fish.filter(f => !f.dead).length; R.weighAvg = n0 ? R.weighBio / n0 : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; }
   if (h === 6) rbPctApply(S, R); // 割合で頼まれているときは、毎朝いまの匹数で量を出し直す
   if (S.t - R.weighT >= 24 * 7 && h === 9) { const bio = rbBio(S), n = S.fish.filter(f => !f.dead).length; rbTask('weigh');
-    if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' ? `餌は各${S.feederG}g。` : '') + (rbHunger(S) ? rbHunger(S) + '。' : ''), rbHunger(S).includes('やせ') ? 'warn' : 'info'); }
+    if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' ? `餌は各${S.feederG}g。` : '') + (rbHunger(S) ? rbHunger(S) + '。' : ''), rbHunger(S).includes('やせ') ? 'warn' : 'info'); }
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
-    R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; rbPctApply(S, R); }
+    R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h); rbPowder(S, R, h); rbBsf(S, R, h); rbFeedStock(S, R, h);
   if (h === 8 && S.vol < S.cap * 0.97) { rbHave(S, R, 'dechlor', 1); topOff(S); }
   { const D = dateOf(S); if (h === 10 && D.d === 1 && [3, 6, 9, 12].includes(D.m) && S.t - R.t0 > 24 * 20) rbAsk(S, 'equip'); } // 季節の変わり目に、足す物があるか聞く // 足し水は毎朝（聞かない。減った分を戻すだけ）
