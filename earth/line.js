@@ -433,10 +433,14 @@ function lnScene(g, t, dt, sc) {
     const prev = LN.prev || [], dA = dm && LN.st.get(dm), fr = prev.filter(p => p.f.w < 10);
     E.fryN = fr.length; E.fryC = fr.length ? { x: fr.reduce((s2, p) => s2 + p.a.x, 0) / fr.length, y: fr.reduce((s2, p) => s2 + p.a.y, 0) / fr.length } : null;
     if (dA) { const L0 = dA.L || 60, T1 = 10 + L0 * 0.55 + Math.max(110, L0 * 1.6); E.terr = [0, T1]; E.intr = prev.find(p => p.f !== dm && p.f.w >= 30 && !(p.f.brood > 0) && p.a.x < T1 && p.a.y > surf + (BOT - surf) * 0.5 && !((p.a.flee || 0) > t)) || null; } }
+  // 写す魚を選ぶ：稚魚（10g未満）も必ず何匹か入れる（大きい魚だけで画面が埋まって、生まれた稚魚が見えなかった）
+  const small = alive.filter(f => f.w < 10), large = alive.filter(f => f.w >= 10), nS = Math.min(small.length, Math.max(small.length ? 5 : 0, Math.round(nShow * small.length / Math.max(1, alive.length)))), nL = Math.min(large.length, nShow - nS);
+  const pick = [...Array.from({ length: nS }, (_, i) => small[Math.floor(i * small.length / nS)]), ...Array.from({ length: nL }, (_, i) => large[Math.floor(i * large.length / nL)])];
   const shown = []; LN.rip.length = 0; let area = 0;
-  for (let i = 0; i < nShow; i++) { if (area > LN.W * (BOT - surf) * 0.9) break; /* 大きい魚ばかりなら写る数を減らす */ const f = alive[Math.floor(i * alive.length / nShow)];
+  for (let i = 0; i < nShow; i++) { if (area > LN.W * (BOT - surf) * 0.9) break; /* 大きい魚ばかりなら写る数を減らす */ const f = pick[i]; if (!f) break;
     let a = LN.st.get(f); if (!a) { a = { x: 40 + Math.random() * (LN_PIPE - 80), y: surf + 20 + Math.random() * (BOT - surf - 50), vx: (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 14), ph: Math.random() * 6, z: 0.35 + Math.random() * 0.65, tough: Math.random(), pi: (Math.random() * 997) | 0 }; LN.st.set(f, a); }
-    const L = Math.max(8, Math.min(180, fishLen(f) * LN_PXCM)) * (0.55 + 0.45 * a.z); a.L = L; a.vx = Math.sign(a.vx || 1) * Math.max(9, (0.35 + (a.pi % 10) * 0.03) * L) * (f.w < 10 ? 1.4 : 1); // ふだんは体長の0.35〜0.65倍/秒（稚魚はせわしない）
+    if (f.w < 10 && !a.zFry) { a.zFry = 1; a.z = 0.75 + Math.random() * 0.25; } // 稚魚は水面近く・壁ぎわ＝カメラの手前に寄せて見えるように
+    const L = Math.max(f.w < 10 ? 9 : 8, Math.min(180, fishLen(f) * LN_PXCM) * (0.55 + 0.45 * a.z)); a.L = L; a.vx = Math.sign(a.vx || 1) * Math.max(9, (0.35 + (a.pi % 10) * 0.03) * L) * (f.w < 10 ? 1.4 : 1); // ふだんは体長の0.35〜0.65倍/秒（稚魚はせわしない）
     lnMove(f, a, L, t, dt, E); shown.push({ f, a, L }); area += L * L * 0.3;
   }
   LN.prev = shown.slice(); shown.sort((p, q) => p.a.z - q.a.z);
