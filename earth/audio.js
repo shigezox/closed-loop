@@ -35,7 +35,7 @@
 //   早送りでは鈴の音数が少し増える（テンポは変えない）
 // 外の音：雨・風（台風は強く）・夏の昼のセミ・秋の夜の虫・春夏の明け方の鳥
 const MUS = {
-  on: true, VOL: 1.8, ctx: null, bus: null, wet: null, lp: null, nextChord: 0, ci: 0, nextBell: 0, voices: [],
+  on: true, VOL: 0.7, ctx: null, bus: null, wet: null, lp: null, nextChord: 0, ci: 0, nextBell: 0, voices: [],
   // 季節ごとの和音進行（MIDIの音番号）と、鈴に使う音階
   KEYS: {
     spring: { ch: [[50, 57, 64, 66, 69], [43, 50, 59, 62, 66], [47, 54, 61, 62, 66], [45, 52, 59, 61, 64]], sc: [62, 64, 66, 69, 71, 74, 76, 78, 81] },
