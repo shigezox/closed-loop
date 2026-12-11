@@ -102,7 +102,8 @@ function rbStrip(S, R, h) {
   if ((S.inv.strip || 0) <= 0) { if (R.autoStrip && !buy(S, 'strip')) addLog(S, 'ロボ：試験紙を買いました（25枚 ¥2,200）。', 'info'); else { rbAsk(S, 'buystrip'); return; } }
   if (testStrip(S)) return; R.stripT = S.t; // 結果は計器の帯に出る（報告は出さない）
   if (R.nh3 && rbHave(S, R, 'nh3test', 1)) testNH3(S); // アンモニアも（決めていれば）
-  if ((S.inv.fetest || 0) > 0) testFe(S); // 鉄の試薬は買ってあれば一緒に
+  if (R.feTest && (S.inv.fetest || 0) <= 0 && S.money >= 1800 && !buy(S, 'fetest')) addLog(S, 'ロボ：鉄の試薬を買いました（約20回分 ¥1,800）。', 'info'); // 決まり「鉄も測る」：切れたら買う
+  if ((S.inv.fetest || 0) > 0 && R.feTest !== false) testFe(S); // 鉄の試薬は買ってあれば一緒に（「測らない」にしたら使わない）
   rbTask('strip', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 });
 }
 // 死んだ魚：見つけたら回収するか聞く（「次回からすぐ」にしたら聞かずに回収）
@@ -730,6 +731,7 @@ function rbRulesHtml(S) {
   row('drain', '排泥', R.drainP ? `ヘドロ${R.drainP}%で${R.drainD2 ? `か${R.drainD2}日ごと` : ''}` : 'まだ', R.drainP ? '変える' : '', 'drain');
   row('strip', '試験紙', R.stripD ? `${R.stripD}日おき 9時` : 'まだ', R.stripD ? '変える' : '', 'strip');
   row('nh3', 'アンモニア試薬', R.nh3 == null ? 'まだ' : R.nh3 ? '試験紙と一緒に測る' : '測らない', R.nh3 != null ? '変える' : '', 'nh3');
+  row('fetest', '鉄の試薬', R.feTest ? '試験紙と一緒に測る（切れたら買う）' : R.feTest === false ? '測らない' : (S.inv.fetest || 0) > 0 ? `あるうちは測る（残り${S.inv.fetest}回）` : '測っていない', R.feTest ? '測らない' : '測って', 'feTest');
   row('buystrip', '試験紙切れ', R.autoStrip ? '買う' : '聞く', R.autoStrip ? '聞いて' : '', 'autoStrip');
   row('corpse', '死んだ魚', R.autoCorpse ? 'すぐ回収' : '聞く', R.autoCorpse ? '聞いて' : '', 'autoCorpse');
   row('sell', '大きくなった魚', R.autoSell ? '売る' : '聞く', R.autoSell ? '聞いて' : '', 'autoSell');
@@ -766,6 +768,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
   if (k === 'circ' || k === 'uv') { const f = k + 'Off'; S[f] = !S[f]; addLog(S, `ロボ：${k === 'circ' ? 'サーキュレーターを' + (S[f] ? '止めました' : '回しました') : 'UV殺菌灯を' + (S[f] ? '消しました' : 'つけました')}。`, 'info'); }
   else if (k === 'never') { const nv = R.never || {}; if (nv.feed && R.feedT && !R.feedT.length) R.feedT = null; if (nv.heat && !R.heat) R.heat = null; if (nv.fan) R.fan = null; if (nv.cool) R.cool = null; R.never = {}; addLog(S, 'ロボ：わかりました。また聞きます。', 'info'); }
+  else if (k === 'feTest') { R.feTest = !R.feTest; addLog(S, R.feTest ? 'ロボ：わかりました。試験紙の日に鉄も測ります。試薬が切れたら買います（約20回分 ¥1,800）。' : 'ロボ：わかりました。鉄は測りません。', 'info'); }
   else if (k === 'bsfKeep') { if (S.bsf) { const L = BSF_KEEPS, i = L.indexOf(bsfKeep(S)); S.bsf.keep = L[(i + 1) % L.length]; addLog(S, `ロボ：ミズアブは${S.bsf.keep}g残して集めます。`, 'info'); } }
   else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
   else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
