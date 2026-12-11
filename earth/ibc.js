@@ -12,6 +12,7 @@ const IBC_FISH = {
   catfish: { b: '#4a4036', d: '#30291f', l: '#9a8c76', s: '#3b332a', f: '#3b332a', barbel: 1 },
   goldfish: { b: '#e07a2c', d: '#a8501c', l: '#f6c08a', s: '#c8621f', f: '#e07a2c' },
 };
+function ibcFine() { let F = IBCV.f2; if (!F) { const c = document.createElement('canvas'); c.width = IBCV.W * 2; c.height = IBCV.H * 2; F = IBCV.f2 = { c, g: c.getContext('2d') }; } F.g.clearRect(0, 0, F.c.width, F.c.height); return F; }
 function ibcHash(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 function ibcShown() { return CARDS.on && CARD_CAMS[CARDS.cam] && CARD_CAMS[CARDS.cam].id === 'ibc'; }
 function ibcEnsure() {
@@ -50,13 +51,14 @@ function ibcFish(R, x, y, len, dir, sp, t, k, mouth, o) {
     if (h >= 7 && half >= 3) px(i, cy - 1, 1, 1, P.s); // 側線
     else if (P.s && h >= 4 && i > 1 && i < body - 1) px(i, cy - (sp === 'trout' ? 0 : half + 1), 1, 1, sp === 'trout' ? P.s : P.b);
     if (h >= 6 && half >= 3) px(i, cy + half - 1, 1, 1, P.d); // 腹の影
+    if (h >= 14 && i > 2) for (let j = 2; j < half - 1; j += 2) if ((i + j + (j >> 1)) % 4 === 0) px(i, cy - half + j, 1, 1, P.d); // うろこ（背の側に細かく）
   }
   if (P.dots && L0 > 8) for (let j = 0; j < 3 + (L0 > 20 ? 3 : 0); j++) { const i = Math.round(body * (0.25 + j * (L0 > 20 ? 0.11 : 0.2))); px(i, cyAt(i) - Math.max(1, h / 2 - 1) | 0, 1, 1, P.d); }
   // 尾びれ：根元からうねりの続きで振れる。横に振る分は開いたり閉じたりに見える
   const sw = Math.sin(ph - 5.5), open = 0.55 + 0.45 * Math.abs(Math.cos(ph - 5.5));
   for (let i = 0; i < tail; i++) { const sp2 = Math.max(1, Math.round((0.35 + 0.75 * i / tail) * h * 0.5 * open)), cy = Math.min(ymax - sp2, Math.max(ymin + sp2, cyAt(body) + Math.round(sw * amp * 0.5 * (i / tail)))); px(body + i, cy - sp2, 1, sp2 * 2, P.f); }
   if (L0 >= 7) {
-    px(Math.max(1, Math.round(L0 * 0.08)), cyAt(1) - Math.max(1, Math.round(h * 0.15)), h >= 8 ? 2 : 1, 1, '#0c1012'); // 目
+    { const ei = Math.max(1, Math.round(L0 * 0.08)), ey = cyAt(1) - Math.max(1, Math.round(h * 0.15)); if (h >= 14) { px(ei, ey - 1, 3, 3, '#0c1012'); px(ei + 1, ey - 1, 1, 1, '#dfe6e3'); } else px(ei, ey, h >= 8 ? 2 : 1, 1, '#0c1012'); } // 目（大きいときは光を入れる）
     if (h >= 5) { const bi = Math.round(body * 0.4), bw = Math.max(1, Math.round(body * 0.3)); for (let j = 0; j < bw; j++) { const ii = bi + j; px(ii, cyAt(ii) - Math.round(h / 2) - 1 - (j < bw / 2 && h >= 8 ? 1 : 0), 1, 1 + (h >= 8 && j < bw - 1 ? 1 : 0), P.f); } } // 背びれ
     if (h >= 6) { const fi = Math.round(body * 0.28), fl = Math.sin(ph * 1.7) > 0; px(fi, cyAt(fi) + 1, 1, fl ? 2 : 1, P.f); px(fi + 1, cyAt(fi + 1) + 2, 1, fl ? 1 : 1, P.f); } // 胸びれ：ぱたぱた
     if (h >= 6) { const ai = Math.round(body * 0.72); px(ai, cyAt(ai) + Math.round(h / 2) - 1, Math.max(1, Math.round(body * 0.12)), 1, P.f); } // 尻びれ
@@ -98,7 +100,7 @@ function ibcMove(f, k, Bx, dt, len, feeding, pel, surf, fx, C) { // C: { bpel �
   const v = Math.hypot(s.vx, s.vy); if (v > vmax && s.mode !== 'glide' && s.mode !== 'dive' && s.mode !== 'burst') { s.vx *= vmax / v; s.vy *= vmax / v; }
   s.x += s.vx * dt; s.y += s.vy * dt;
   const lo = Bx.x0 + (s.dir > 0 ? len : 0), hi = Bx.x1 - (s.dir < 0 ? len : 0); // 鼻先から尾まで水の中に
-  if (s.x < lo) { s.x = lo; s.vx = Math.abs(s.vx) * 0.3; if (s.mode === 'cruise') pickTarget(); } if (s.x > hi) { s.x = hi; s.vx = -Math.abs(s.vx) * 0.3; if (s.mode === 'cruise') pickTarget(); }
+  if (lo > hi) s.x = (lo + hi) / 2; else if (s.x < lo) { s.x = lo; s.vx = Math.abs(s.vx) * 0.3; if (s.mode === 'cruise') pickTarget(); } if (s.x > hi) { s.x = hi; s.vx = -Math.abs(s.vx) * 0.3; if (s.mode === 'cruise') pickTarget(); }
   const ytop = s.mode === 'rush' || s.mode === 'strike' || s.mode === 'sip' ? surf + Math.round(len * 0.17) + 1 : Bx.y0; if (s.y < ytop) { s.y = ytop; s.vy = Math.max(0, s.vy); } if (s.y > Bx.y1) { s.y = Bx.y1; s.vy = Math.min(0, s.vy); }
   // 向き：横の速さがはっきり逆になったら振り返る（少しのあいだ縮んで見える）
   if (s.vx * s.dir < -Math.max(2, cruise * 0.4)) { s.dir = -s.dir; s.turn = 0; } s.turn = Math.min(1, s.turn + dt * 5);
@@ -178,10 +180,12 @@ function ibcDraw(time) {
       if (q.y <= surf) q.y = surf + 1; R(q.x, q.y, 1, q.c ? 1 : 2, P.poop[q.c ? 1 : 0]); }
     // 魚：最大40匹。自分の動きで泳ぐ
     IBCV.surf = surf; IBCV.bot = bot; const feeding = pel.length > 0, Bx = { x0: inX + 3, x1: inX + inW - 10, y0: surf + 5, y1: bot - 4 };
-    const shown = mine.slice(0, 40).map((f, k) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round(cm * 1.15))); return { f, k, len, s: ibcMove(f, k, { x0: Bx.x0, x1: Bx.x1 + 6, y0: Bx.y0, y1: Bx.y1 - Math.round(len * 0.15) }, dt, len, feeding, pel, surf, fx, { bpel, bot, lowO2: S.DO < 4, pp }) }; });
+    const shown = mine.slice(0, 40).map((f, k) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15))); return { f, k, len, s: ibcMove(f, k, { x0: Bx.x0, x1: Bx.x1, y0: Bx.y0, y1: Bx.y1 - Math.round(len * 0.15) }, dt, len, feeding, pel, surf, fx, { bpel, bot, lowO2: S.DO < 4, pp }) }; });
     for (const { f, len, s } of shown) if (pp.length < 60 && Math.random() < dt * Math.min(0.25, f.w / 2000)) pp.push({ x: s.x - s.dir * len * 0.7, y: s.y + 1, vx: -s.vx * 0.2, vy: 0.5, life: 10 + Math.random() * 8, c: 0 }); // 大きい魚ほどよく出す
+    // 魚だけは2倍細かいドットで描く（アップの見ごたえ。2026-12-11）
+    const F2 = ibcFine(), R2 = (x, y, w, h, c) => { F2.g.fillStyle = c; F2.g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
     shown.sort((a, b) => a.len - b.len).forEach(({ f, k, len, s }) => {
-      ibcFish(R, Math.round(s.x), Math.round(s.y), len, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp, tilt: s.tilt, sq: 0.3 + 0.7 * s.turn, ymin: surf + 1, ymax: bot - 1 });
+      ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt, sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2 });
     });
     // しぶきと波紋：食いついた所・粒が落ちた所
     for (let i = fx.length - 1; i >= 0; i--) { const e = fx[i]; e.t += dt; if (e.t > 0.7) { fx.splice(i, 1); continue; } const r = Math.round(1 + e.t * 9);
@@ -195,7 +199,7 @@ function ibcDraw(time) {
     if (S.outage && ((t * 2 | 0) % 2)) R(X + 2, Y + 2, 3, 1, '#d9533f');
   }
   // 画面へ
-  const c = IBCV.cv, G = IBCV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(IBCV.off, 0, 0, c.width, c.height);
+  const c = IBCV.cv, G = IBCV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(IBCV.off, 0, 0, c.width, c.height); if (IBCV.f2) G.drawImage(IBCV.f2.c, 0, 0, c.width, c.height);
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) { const avg = alive.length ? alive.reduce((a, f) => a + f.w, 0) / alive.length : 0; nm.textContent = `魚タンク　${alive.length}匹・平均${avg < 100 ? avg.toFixed(0) : Math.round(avg)}g${food > 0.3 ? '・食べている' : ''}${heating ? '・加温中' : ''}${air ? '' : '・エアレーション停止'}`; }
 }

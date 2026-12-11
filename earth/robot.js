@@ -285,9 +285,9 @@ const RB_CUTS = ['feed', 'harvest', 'plant', 'drain'];
 // 肩越しのロボ（後ろ姿）：全景と同じ白い板の人型。腕は上腕・前腕とも同じ長さで伸びない。手が遠いときは体ごと寄る
 // hands：[[x, y]] か [[x, y], [x2, y2]]（両手）。腕を先に描き、体と頭を手前にかぶせる
 function cutRobot(g, poly, hands) {
-  const WH = ['#8f989d', '#b9c1c5', '#d9dee0', '#f1f4f5'], JN = '#2a2f33', UA = 30, FA = 30;
+  const WH = ['#8f989d', '#b9c1c5', '#d9dee0', '#f1f4f5'], JN = '#2a2f33', UA = 46, FA = 40; // 手だけ見せる（肩は画面の下の外）
   const mx = hands.reduce((a, h) => a + h[0], 0) / hands.length, bx = Math.max(26, Math.min(110, mx - 46)); // 体の中心x
-  const sh = [[bx + 17, 66], [bx - 17, 66]]; // 右肩（手前の腕）・左肩
+  const sh = [[bx + 40, 128], [bx - 30, 128]]; // 右肩（手前の腕）・左肩：画面の下の外
   const arm = (S0, T, far) => { let dx = T[0] - S0[0], dy = T[1] - S0[1], d = Math.hypot(dx, dy); const mxd = UA + FA - 1;
     if (d > mxd) { dx *= mxd / d; dy *= mxd / d; d = mxd; } const a0 = Math.atan2(dy, dx), al = Math.acos(Math.max(-1, Math.min(1, (UA * UA + d * d - FA * FA) / (2 * UA * d)))) * (far ? -1 : 1);
     const E = [S0[0] + Math.cos(a0 + al) * UA, S0[1] + Math.sin(a0 + al) * UA], H = [S0[0] + dx, S0[1] + dy];
@@ -295,8 +295,8 @@ function cutRobot(g, poly, hands) {
       g.strokeStyle = far ? WH[1] : WH[3]; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0], p[1] - w / 2 + 0.5); g.lineTo(q[0], q[1] - w / 2 + 0.5); g.stroke(); };
     seg(S0, E, 6); seg(E, H, 5); g.fillStyle = JN; g.beginPath(); g.arc(E[0], E[1], 2.6, 0, 7); g.fill();
     g.fillStyle = JN; g.fillRect(Math.round(H[0] - 3), Math.round(H[1] - 2), 6, 5); g.fillStyle = far ? WH[1] : WH[2]; g.fillRect(Math.round(H[0] - 3), Math.round(H[1] - 3), 6, 2); };
-  if (hands[1]) arm(sh[1], hands[1], true); else arm(sh[1], [bx - 24, 96], true); // 左手：両手のときは物へ、片手のときは下ろす
-  arm(sh[0], hands[0], false);
+  if (hands[1]) arm(sh[1], hands[1], true); // 左手：両手のときだけ
+  arm(sh[0], hands[0], false); return;
   // 胴と肩（後ろ姿）：白い板、背中に濃い継ぎ目
   poly([bx - 24, 108, bx - 24, 70, bx - 19, 62, bx + 19, 62, bx + 24, 70, bx + 24, 108], WH[1]); poly([bx - 19, 62, bx + 19, 62, bx + 23, 68, bx - 23, 68], WH[3]);
   poly([bx + 8, 70, bx + 24, 70, bx + 24, 108, bx + 12, 108], WH[0]); g.fillStyle = JN; g.fillRect(bx - 1, 72, 2, 36); g.fillRect(bx - 12, 86, 24, 1);
@@ -373,8 +373,9 @@ function cutDraw(now) {
   const g = CUT.og, t = now - k.t0, W = CUT.W, H = CUT.H;
   const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); g.fill(); };
   // 奥：ハウスの屋根の骨と、暗いフィルム
-  g.fillStyle = '#1b2427'; g.fillRect(0, 0, W, H); poly([0, 0, W, 0, W, 30, 0, 44], '#263236');
-  for (let i = 0; i < 6; i++) poly([20 + i * 34, 0, 23 + i * 34, 0, 10 + i * 40, 44, 7 + i * 40, 44], '#33424a');
+  const nt = typeof ZG === 'object' ? ZG.n || 0 : 0, dk = (day, night) => zenMix(day, night, nt); // 昼は明るいフィルム、夜は暗く
+  g.fillStyle = dk('#b9c8cb', '#1b2427'); g.fillRect(0, 0, W, H); poly([0, 0, W, 0, W, 30, 0, 44], dk('#d6e1e2', '#263236'));
+  for (let i = 0; i < 6; i++) poly([20 + i * 34, 0, 23 + i * 34, 0, 10 + i * 40, 44, 7 + i * 40, 44], dk('#8a9a9f', '#33424a'));
   let sx = 140, sy = 30, tilt = 0; const hand = (x, y, x2, y2) => { sx = x; sy = y; CUT.hands = x2 != null ? [[x, y], [x2, y2]] : [[x, y]]; };
   if (k.kind === 'feed') {
   // IBCの上の口を斜め上から：白い縁、籠の格子、水面
