@@ -6482,7 +6482,7 @@ function cardsRender(force) {
     const alive = S.fish.filter(f => !f.dead); S.fishPeak = Math.max(S.fishPeak || 0, alive.length);
     const need = S.nInAvg || 0, bact = Math.min(S.aob, S.nob) / Math.max(1, need); // 魚の元気＝平均の調子、硝化菌＝餌の量に対して菌が足りているか（1.1以上で十分）
     const light = isMain(S) ? Math.max(0, ...Array.from({ length: S.slots || 1 }, (_, i) => bedPPFD(S, i))) : totalPPFD(S); // 光＝ベッドに当たる明るさ（µmol）。本編はいちばん明るいベッド
-    const fw = days(fromH('fw')), fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
+    const fw = days(fromH('fw')); fw[6] = fishBiomass(S); /* 今日のぶんは今の値（売った分がすぐ減って見えるように。前は今日の平均だった） */ const fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
     const rows = [
       [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
