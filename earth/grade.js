@@ -42,3 +42,29 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 { const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || tankN(S2) < 2 || !h.includes('</details>')) return h; const R = rbOf(S2);
   const row = `<div class="rr"><span class="k">大きさで分ける</span><span class="v">${R.grade == null ? 'まだ' : R.grade ? `タンク${tankN(S2)}つに大きさ順（毎朝9時）` : '混ぜたまま'}</span><button data-rr="grade">変える</button></div>`;
   const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+
+// 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
+// 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
+function capRun(S2, R) {
+  const cap = R.capKg * 1000; let bio = fishBiomass(S2); if (bio <= cap) return;
+  const L = crowdPick(S2, 1e9, R.capCw || 'small'), sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
+  if (!sel.length) return; let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of sel) { const p = fishPrice(f); if (!sellFishById(S2, f.id)) yen += p; } } finally { addLog = al; }
+  addLog(S2, `ロボ：総重量が${R.capKg}kgを超えたので、${R.capCw === 'big' ? '大きい' : '小さい'}魚から${sel.length}匹出荷しました（¥${yen.toLocaleString()}・残り${(fishBiomass(S2) / 1000).toFixed(1)}kg）。`, 'info');
+  if (fishBiomass(S2) > cap) addLog(S2, `ロボ：残りは親として残す魚と卵を抱えたメスなので、これ以上は減らせません。`, 'info');
+  rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.crowdAt = rbAlive(S2); R.crowdD = crowdDens(S2); R.fishN = rbAlive(S2);
+}
+{ const _f = rbFish; rbFish = function (S2, R, h) { const had = R.asks.some(a => a.id === 'crowd'); _f(S2, R, h); if (!R.capKg) return; if (!had) R.asks = R.asks.filter(a => a.id !== 'crowd'); /* 上限があれば自分からは聞かない（決まりごとの「変える」からは出る） */
+  if (h === 9 && (typeof rbE !== 'function' || rbE(S2) > 0)) capRun(S2, R); }; }
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'crowd' || !ROBOT.de) return h; const E = ROBOT.de;
+  if (E.kg == null) E.kg = R.capKg || Math.max(1, Math.round(fishBiomass(S2) / 1000)); if (E.cap == null) E.cap = !!R.capKg;
+  const blk = rbStepper('rbkg', `上限 ${E.kg}kg`) + `<label class="q2"><input type="checkbox" id="rbcap"${E.cap ? ' checked' : ''}> 次から総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から出荷して</label>`;
+  return h.replace('<div class="opts">', blk + '<div class="opts">'); }; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'rbcap' && ROBOT.de) ROBOT.de.cap = e.target.checked; }, true);
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-rbkg]'); if (!b || !S || !ROBOT.de) return; const E = ROBOT.de;
+  E.kg = Math.max(1, (E.kg || 1) + (E.kg >= 20 ? 2 : 1) * +b.dataset.rbkg); e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); }, true);
+document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button[data-rb="crowdok"],#cd-ask button[data-rb="crowdkeep"]'); if (!b || !S || !S.rb || !ROBOT.de) return; const R = S.rb, E = ROBOT.de;
+  if (E.cap) { const ch = R.capKg !== E.kg || R.capCw !== E.cw; R.capKg = E.kg; R.capCw = E.cw; if (ch) addLog(S, `ロボ：わかりました。総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から毎朝9時に出荷します。`, 'info'); }
+  else if (R.capKg) { delete R.capKg; delete R.capCw; addLog(S, 'ロボ：重さの上限はやめます。増えたらまた聞きます。', 'info'); } }, true);
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (!R.capKg) return h;
+  const row = `<div class="rr"><span class="k">重さの上限</span><span class="v">${R.capKg}kgを超えたら${R.capCw === 'big' ? '大きい' : '小さい'}魚から出荷</span><button data-rr="crowd">変える</button></div>`;
+  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }

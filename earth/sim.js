@@ -11,7 +11,7 @@ const FISH = {
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
     nh3Tol: 0.45, no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
-    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 20, matureW: 100, breedT: [24, 33], food: true },
+    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
     nh3Tol: 0.3, no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
@@ -1274,9 +1274,9 @@ function fishPrice(f) {
   const sp = fishSp(f);
   if (f.w >= sp.sellMinW) return sp.sell(f.w);
   if (f.w < 2) return sp.fryPrice;
-  return isFood(f) ? Math.max(20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
+  return isFood(f) ? Math.max(sp.fryPrice || 20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
 }
-function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として' : '小魚として（安い）'; }
+function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として通販' : '小魚として（安い）'; }
 function sellFishById(S, id) {
   const f = S.fish.find(x => x.id === id && !x.dead);
   if (!f) return 'その魚はいません。';

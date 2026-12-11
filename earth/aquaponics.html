@@ -419,7 +419,7 @@ const FISH = {
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
     nh3Tol: 0.45, no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
-    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 20, matureW: 100, breedT: [24, 33], food: true },
+    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
     nh3Tol: 0.3, no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
@@ -1682,9 +1682,9 @@ function fishPrice(f) {
   const sp = fishSp(f);
   if (f.w >= sp.sellMinW) return sp.sell(f.w);
   if (f.w < 2) return sp.fryPrice;
-  return isFood(f) ? Math.max(20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
+  return isFood(f) ? Math.max(sp.fryPrice || 20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
 }
-function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として' : '小魚として（安い）'; }
+function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として通販' : '小魚として（安い）'; }
 function sellFishById(S, id) {
   const f = S.fish.find(x => x.id === id && !x.dead);
   if (!f) return 'その魚はいません。';
@@ -10023,7 +10023,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}${R.crowdAt != null ? `／前に決めたときは${R.crowdAt}匹` : ''}</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
-    ${pick.length ? `<div class="fact">出荷する魚：${pick.length > 1 ? `${rbW(Math.min(...pick.map(f => f.w)))}〜${rbW(Math.max(...pick.map(f => f.w)))}` : rbW(pick[0].w)}${Math.max(...pick.map(f => f.w)) < fishSp(pick[0]).sellMinW ? `（${fishSp(pick[0]).sellMinW}g未満なので安い）` : ''}${E.cw === 'big' && pick.every(f => f.w < fishSp(f).sellMinW) && bigFish(S2).length === 0 && alive.some(f => f.w >= fishSp(f).sellMinW) ? '。出荷できる大きさの魚は、みな親として残しています' : ''}</div>` : ''}
+    ${pick.length ? `<div class="fact">出荷する魚：${pick.length > 1 ? `${rbW(Math.min(...pick.map(f => f.w)))}〜${rbW(Math.max(...pick.map(f => f.w)))}` : rbW(pick[0].w)}${Math.max(...pick.map(f => f.w)) < 2 ? `（稚魚として通販・1匹¥${fishSp(pick[0]).fryPrice}）` : Math.max(...pick.map(f => f.w)) < fishSp(pick[0]).sellMinW ? `（${fishSp(pick[0]).sellMinW}g未満なので安い）` : ''}${E.cw === 'big' && pick.every(f => f.w < fishSp(f).sellMinW) && bigFish(S2).length === 0 && alive.some(f => f.w >= fishSp(f).sellMinW) ? '。出荷できる大きさの魚は、みな親として残しています' : ''}</div>` : ''}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
 }; }
 document.addEventListener('click', e => {
@@ -11570,6 +11570,32 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   const row = `<div class="rr"><span class="k">大きさで分ける</span><span class="v">${R.grade == null ? 'まだ' : R.grade ? `タンク${tankN(S2)}つに大きさ順（毎朝9時）` : '混ぜたまま'}</span><button data-rr="grade">変える</button></div>`;
   const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
 
+// 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
+// 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
+function capRun(S2, R) {
+  const cap = R.capKg * 1000; let bio = fishBiomass(S2); if (bio <= cap) return;
+  const L = crowdPick(S2, 1e9, R.capCw || 'small'), sel = []; for (const f of L) { if (bio <= cap) break; sel.push(f); bio -= f.w; }
+  if (!sel.length) return; let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of sel) { const p = fishPrice(f); if (!sellFishById(S2, f.id)) yen += p; } } finally { addLog = al; }
+  addLog(S2, `ロボ：総重量が${R.capKg}kgを超えたので、${R.capCw === 'big' ? '大きい' : '小さい'}魚から${sel.length}匹出荷しました（¥${yen.toLocaleString()}・残り${(fishBiomass(S2) / 1000).toFixed(1)}kg）。`, 'info');
+  if (fishBiomass(S2) > cap) addLog(S2, `ロボ：残りは親として残す魚と卵を抱えたメスなので、これ以上は減らせません。`, 'info');
+  rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.crowdAt = rbAlive(S2); R.crowdD = crowdDens(S2); R.fishN = rbAlive(S2);
+}
+{ const _f = rbFish; rbFish = function (S2, R, h) { const had = R.asks.some(a => a.id === 'crowd'); _f(S2, R, h); if (!R.capKg) return; if (!had) R.asks = R.asks.filter(a => a.id !== 'crowd'); /* 上限があれば自分からは聞かない（決まりごとの「変える」からは出る） */
+  if (h === 9 && (typeof rbE !== 'function' || rbE(S2) > 0)) capRun(S2, R); }; }
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'crowd' || !ROBOT.de) return h; const E = ROBOT.de;
+  if (E.kg == null) E.kg = R.capKg || Math.max(1, Math.round(fishBiomass(S2) / 1000)); if (E.cap == null) E.cap = !!R.capKg;
+  const blk = rbStepper('rbkg', `上限 ${E.kg}kg`) + `<label class="q2"><input type="checkbox" id="rbcap"${E.cap ? ' checked' : ''}> 次から総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から出荷して</label>`;
+  return h.replace('<div class="opts">', blk + '<div class="opts">'); }; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'rbcap' && ROBOT.de) ROBOT.de.cap = e.target.checked; }, true);
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-rbkg]'); if (!b || !S || !ROBOT.de) return; const E = ROBOT.de;
+  E.kg = Math.max(1, (E.kg || 1) + (E.kg >= 20 ? 2 : 1) * +b.dataset.rbkg); e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); }, true);
+document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button[data-rb="crowdok"],#cd-ask button[data-rb="crowdkeep"]'); if (!b || !S || !S.rb || !ROBOT.de) return; const R = S.rb, E = ROBOT.de;
+  if (E.cap) { const ch = R.capKg !== E.kg || R.capCw !== E.cw; R.capKg = E.kg; R.capCw = E.cw; if (ch) addLog(S, `ロボ：わかりました。総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から毎朝9時に出荷します。`, 'info'); }
+  else if (R.capKg) { delete R.capKg; delete R.capCw; addLog(S, 'ロボ：重さの上限はやめます。増えたらまた聞きます。', 'info'); } }, true);
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (!R.capKg) return h;
+  const row = `<div class="rr"><span class="k">重さの上限</span><span class="v">${R.capKg}kgを超えたら${R.capCw === 'big' ? '大きい' : '小さい'}魚から出荷</span><button data-rr="crowd">変える</button></div>`;
+  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+
 // くわしい数字（2026-12-11）：計器の下に、判断の材料になる数字をまとめて並べる。見た目は計器と同じ横棒。
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
@@ -11633,7 +11659,7 @@ function dataHtml(S) {
   cardsPut('cd-data', dataHtml(S)); }; }
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '魚が減ったら', '死んだ魚', 'ミズアブ']],
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '魚が減ったら', '死んだ魚', 'ミズアブ']],
   ['水', ['試験紙', 'アンモニア試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', 'UV殺菌灯']],
