@@ -25,7 +25,7 @@ function suApply() {
   part.tank = full - part.sep - part.drum - part.house - part.bed - part.fish - part.bsf - part.scope;
   S2.money = MAIN_FUND - (A.house ? part.house : 0) - (A.tank ? part.tank : 0) - (A.shop ? part.shop : 0) - (A.sep ? part.sep : 0) - (A.drum ? part.drum : 0) - (A.bed ? part.bed : 0) - (A.fish ? part.fish : 0) - (A.extra ? (o.bsf ? part.bsf : 0) + (o.scope ? part.scope : 0) : 0);
   S2.fishAll = S2.fish; if (!(su.set.fish > 0)) S2.fish = [];
-  if (A.equip) for (const id of o.eq || []) { const it = SHOP.find(x => x.id === id); const k = it && it.bedled ? Math.min(o.ledN || 1, S2.slots || 1) : 1; for (let j = 0; j < k; j++) if (buy(S2, id)) break; } // 選んだ機材・消耗品（店で買うのと同じ）
+  if (A.equip) for (const id of o.eq || []) { const it = SHOP.find(x => x.id === id); const k = it && it.bedled ? Math.min(o.ledN || 1, S2.slots || 1) : it && it.batt ? o.batN || 1 : 1; for (let j = 0; j < k; j++) if (buy(S2, id)) break; } // 選んだ機材・消耗品（店で買うのと同じ）
   Object.assign(S2, keep); S2.rb = S2.rb || {}; S = S2; S.rb.asks = []; save();
 }
 // 答えたら注文する（ロボが端末をいじる→箱が届く）
@@ -49,11 +49,12 @@ function suHtml() {
     return head + `<div class="q">魚のタンク（1トン）は何台にしますか？${left}</div>${step('t', o.tanks + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
     <div class="opts"><button class="go" data-su="tank">これで頼む</button></div>`; }
-  if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1));
-    const qty = it => it.bedled ? o.ledN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
+  if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
+    const qty = it => it.bedled ? o.ledN : it.batt ? o.batN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
     return head + `<div class="q">ほかに、最初から買っておく機材や消耗品はありますか？${left}</div>
     <div class="eqs">${Ls.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-sueq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>
-    ${sel.includes('bedled') && free > 1 ? `<div class="row dd"><span>育成LEDを付けるベッド</span></div>${step('l', o.ledN + '台（ベッド' + free + '台）')}` : ''}
+    ${sel.includes('bedled') && free > 1 ? `${step('l', '育成LED ' + o.ledN + '台（ベッド' + free + '台）')}` : ''}
+    ${sel.includes('batt') ? `${step('bt', 'ポータブル電源 ' + o.batN + '台（' + o.batN + 'kWh）')}` : ''}
     <div class="opts"><button class="go" data-su="equip">${sel.length ? `これを頼む（¥${tot.toLocaleString()}）` : '今はいらない'}</button></div>`; }
   if (su.q === 'shop') return head + `<div class="q">ハウスの入口の脇に、売り場を作ります。${left}</div>
     <div class="fact">棚（横2m・3段）${Y(SU_SHOP.shelf)}とレジ台（50cm）${Y(SU_SHOP.reg)}。採れた野菜を棚に並べ、来たお客さんにレジで渡します。</div>
@@ -94,6 +95,7 @@ document.addEventListener('click', e => {
   if (d.sup) { const k = d.sup, v = d.v; o[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'house' || k === 'bed') { suApply(); } ROBOT.uiKey = null; rbRender(); return; }
   if (d.sut) { o.tanks = Math.max(1, Math.min(suMaxTanks(o), (o.tanks || 1) + +d.sut)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sueq) { const sel = o.eq || (o.eq = []), k = sel.indexOf(d.sueq); if (k >= 0) sel.splice(k, 1); else sel.push(d.sueq); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.subt) { o.batN = Math.max(1, Math.min(10, (o.batN || 1) + +d.subt)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sul) { o.ledN = (o.ledN || 1) + +d.sul; ROBOT.uiKey = null; rbRender(); return; }
   if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 20), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 40), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }

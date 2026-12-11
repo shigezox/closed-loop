@@ -1,0 +1,75 @@
+// ===== 魚の数と停電（2026-12-11）=====
+// 魚：稚魚が生まれて数が増えたら、ロボが「何匹減らしますか」と聞く。1匹から、小さい魚からか大きい魚からかを選ぶ
+// 停電：台風のほか、夏の雨の日には雷でも止まる。台風はたまに長引く。ポータブル電源（1台1kWh）があれば、
+//       ポンプとエアだけはその電気で動く。使った分は電気が戻ると少しずつ充電される
+
+// ---- 予備電源 ----
+const BAT_KWH = 1, BAT_CHG = 0.2; // 1台の容量（kWh）・1時間に充電できる量（kWh）
+SHOP.splice(Math.max(0, SHOP.findIndex(x => x.id === 'circ')), 0, { id: 'batt', cat: '機材', name: 'ポータブル電源（1kWh）', what: '停電のあいだポンプとエアを動かす', price: 80000, batt: true, note: '停電すると自動で切り替わり、ポンプとエアだけを動かす。台数を増やすほど長くもつ。電気が戻ると充電される。' }); // 機材の並びの先のほうに
+SHOP_NM.batt = ['ポータブル電源', '停電でもポンプとエアを動かす（1台1kWh）'];
+function batCap(S2) { return (S2.batN || 0) * BAT_KWH; }
+function batLive(S2) { return S2.outage > 0 && (S2.batE || 0) > 0; }
+function batLoadKW(S2) { // 停電中に電源が受け持つ分（ポンプとエア）
+  let w = 0;
+  if (S2.eq.pump && S2.pumpOk) w += 7 * (0.3 + 0.7 * (S2.pumpPower || 1));
+  if (S2.eq.air) w += airModel(S2).w * (0.6 + 0.4 * (S2.airPower || 1)) * (isMain(S2) ? (S2.tanks || 1) : 1);
+  return w / 1000;
+}
+{ const _b = buy; buy = function (S2, id) { const r = _b(S2, id); if (!r) { const it = SHOP.find(x => x.id === id); if (it && it.batt) { S2.batN = (S2.batN || 0) + 1; S2.batE = (S2.batE || 0) + BAT_KWH; } } return r; }; }
+{ const _p = pumpRunning; pumpRunning = function (S2) { return _p(S2) || (batLive(S2) && S2.eq.pump && S2.pumpOk && !pumpDry(S2)); }; }
+{ const _a = airRunning; airRunning = function (S2) { return _a(S2) || (batLive(S2) && !!S2.eq.air); }; }
+{ const _t = tick; tick = function (S2) {
+  if (S2.outage > 0 && !S2._outW) { S2._outW = true; S2._outT = S2.t; // 停電が始まった
+    if ((S2.batE || 0) > 0) { const kw = batLoadKW(S2); addLog(S2, `ポータブル電源に切り替わった。ポンプとエアは動いている（残り${S2.batE.toFixed(1)}kWh・約${kw > 0 ? Math.floor(S2.batE / kw) : 99}時間分）。`, 'info'); } }
+  if (S2.outage > 0 && (S2.batE || 0) > 0) { S2.batE = Math.max(0, S2.batE - batLoadKW(S2)); if (S2.batE <= 0) addLog(S2, 'ポータブル電源が空になった。ポンプとエアが止まった。', 'bad'); }
+  _t(S2);
+  if (!S2.outage) { S2._outW = false;
+    if ((S2.batE || 0) < batCap(S2)) S2.batE = Math.min(batCap(S2), (S2.batE || 0) + BAT_CHG); }
+}; }
+// 雷の停電（夏の雨の日）と、長引く台風
+{ const _n = newDay; newDay = function (S2) {
+  const was = S2.outage; _n(S2);
+  if (!isMain(S2)) return;
+  if (S2.weather === 'typhoon' && S2.outage > was && rnd(S2) < 0.25) { const add = 12 + Math.floor(rnd(S2) * 36); S2.outage += add; addLog(S2, `電線が倒れたらしい。復旧まで${S2.outage}時間ほどかかる見込み。`, 'bad'); }
+  const d = dayOfYear(S2);
+  if (!S2.outage && S2.weather === 'rain' && d > 160 && d < 260 && rnd(S2) < 0.12) { S2.outage = 1 + Math.floor(rnd(S2) * 3); addLog(S2, `雷で停電。${S2.outage}時間ほどポンプもエアも止まる。`, 'bad'); }
+}; }
+
+// ---- 魚の数：増えたら「何匹減らしますか」 ----
+const CROWD_STEP = 10; // 前に決めたときより何匹増えたら聞くか
+function crowdDens(S2) { return fishBiomass(S2) / Math.max(1, S2.vol); }
+{ const _f = rbFish; rbFish = function (S2, R, h) {
+  _f(S2, R, h);
+  const n = rbAlive(S2); if (R.crowdAt == null) R.crowdAt = n;
+  if (h === 10 && n >= 2 && (n >= R.crowdAt + CROWD_STEP || crowdDens(S2) > Math.max(25, (R.crowdD || 0) * 1.3))) rbAsk(S2, 'crowd');
+}; }
+RB_NO_NAME.crowd = '魚の数を減らすこと';
+RB_TIP.crowd = 'stocking';
+function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.brood > 0)).sort((a, b) => how === 'big' ? b.w - a.w : a.w - b.w); return L.slice(0, k); }
+{ const _h = rbHtml; rbHtml = function (S2) {
+  const R = rbOf(S2), a = R.asks[0];
+  if (!a || a.id !== 'crowd') return _h(S2);
+  const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return _h(S2); }
+  if (!ROBOT.de || ROBOT.de.cw == null) ROBOT.de = { d: 1, cw: 'small' };
+  const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
+  const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
+  const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚が${n}匹になりました。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
+    <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
+    ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
+    <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 引き取ってもらう（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
+}; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
+  if (!a || a.id !== 'crowd') return; const E = ROBOT.de || (ROBOT.de = { d: 1, cw: 'small' });
+  const stop = () => { e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); };
+  if (b.dataset.rbcw) { E.cw = b.dataset.rbcw; return stop(); }
+  if (b.dataset.rbcr) { const n = rbAlive(S), st = E.d < 20 ? 1 : E.d < 100 ? 5 : 10; E.d = Math.max(1, Math.min(n - 1, E.d + st * +b.dataset.rbcr)); return stop(); }
+  const v = b.dataset.rb;
+  if (v === 'crowdok') { const L = crowdPick(S, E.d, E.cw); let yen = 0; const al = addLog; addLog = () => {}; try { for (const f of L) { const p = fishPrice(f); if (!sellFishById(S, f.id)) yen += p; } } finally { addLog = al; } // 1匹ずつの記録はまとめる
+    addLog(S, `ロボ：${E.cw === 'big' ? '大きい' : '小さい'}魚から${L.length}匹すくって、¥${yen.toLocaleString()} で引き取ってもらいました。残り${rbAlive(S)}匹。`, 'info');
+    rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.crowdAt = rbAlive(S); R.crowdD = crowdDens(S); R.fishN = rbAlive(S); }
+  else if (v === 'crowdkeep') { R.crowdAt = rbAlive(S); R.crowdD = crowdDens(S); addLog(S, `ロボ：わかりました。${R.crowdAt}匹のままにします。`, 'info'); }
+  else return;
+  e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true);
+}, true);
