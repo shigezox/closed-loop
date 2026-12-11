@@ -425,7 +425,7 @@ function lnScene(g, t, dt, sc) {
     if (!p.air) wpel.push(p);
   }
   // 魚：写る数は匹数から（多くても28匹）。奥の魚は小さく薄く
-  const alive = S.fish.filter(f => !f.dead).filter((f, i) => i % NT === ti), nShow = Math.min(alive.length, 6 + Math.round(Math.sqrt(alive.length) * 2.2), 24);
+  const alive = S.fish.filter(f => !f.dead).filter(f => tankOf(S, f) === ti), nShow = Math.min(alive.length, 6 + Math.round(Math.sqrt(alive.length) * 2.2), 24);
   const gasp = S.outage || S.DO < 4.5 ? Math.max(0, Math.min(1, (4.5 - S.DO) / 2.5)) : 0;
   const E = { lvs: wpel.filter(p => p.lv), top: surf + 4, bot: BOT - 8, surf, pileTop, pel: wpel, gasp, sleep, bfood: wF > 0.3 || waste > 3, pf, air, stones, lit, cold: Math.max(0, Math.min(1, (22 - S.T) / 5)) };
   { // いちばん大きく元気な成熟オスが、暖かいとき（22℃〜）だけなわばりを持つ
@@ -451,7 +451,7 @@ function lnScene(g, t, dt, sc) {
     if (LN.poops.length < 60 && Math.random() < dt * 0.04 * ((f.sat || 0) > 0.2 ? 1 : 0.15) * Math.min(1, L / 40 + 0.3)) { const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)); LN.poops.push({ a, dx: L * 0.4, dy: L * 0.16, x: a.x - dir * L * 0.4, y: a.y + L * 0.16, L: 2 + L * 0.14, hang: 0.6 + Math.random() * 0.8, ph: Math.random() * 6, z: a.z }); }
   }
   // 死んだ魚：腹を上にして水面に
-  S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
+  S.fish.filter(f => f.dead).filter(f => tankOf(S, f) === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
     const L = Math.max(8, Math.min(180, fishLen(f) * LN_PXCM)) * 0.9; a.x += Math.sin(t * 0.3 + j) * 2 * dt; lnFish(g, a.x, surf + L * 0.12, L, a.vx, f, a, 0.05, 0, lit, LN.dev); });
   // つついて舞い上がった粒
   for (let i = LN.puffs.length - 1; i >= 0; i--) { const p = LN.puffs[i]; p.life -= dt * 1.2; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= Math.pow(0.1, dt); p.vx *= Math.pow(0.1, dt); if (p.life <= 0) { LN.puffs.splice(i, 1); continue; }

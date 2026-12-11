@@ -234,7 +234,7 @@ function ibcDraw(time) {
     R(pipeX, top - 6, tw - (pipeX - X) + 6, 3, P.pipe[1]); R(pipeX, top - 6, tw - (pipeX - X) + 6, 1, P.pipe[2]);
     if (run) for (let k = 0; k < 10; k++) { const ph = (ibcHash(k + 70 + ti) + t * 0.45) % 1, y = bot - 3 - ph * (bot - top); R(pipeX + 1 + (k % 3), y, 1, 1, k % 2 ? P.poop[1] : P.bub[0]); }
     // 浮いている餌：数は餌の量から。食べられた粒は、次に餌が入るまで戻らない
-    const mine = alive.filter((f, i) => i % NT === ti), want = Math.min(40, Math.round(food * 2 / NT));
+    const mine = alive.filter(f => tankOf(S, f) === ti), want = Math.min(40, Math.round(food * 2 / NT));
     const pel = IBCV.pel || (IBCV.pel = []), fx = IBCV.fx || (IBCV.fx = []);
     for (let i = pel.length - 1; i >= 0; i--) if (pel[i].gone) pel.splice(i, 1);
     if (food > (IBCV.lastFood || 0) + 0.05) { while (pel.length < want) pel.push({ x: inX + 6 + Math.random() * (inW - 22), y: top - 6 - Math.random() * 10, v: 0, b: Math.random() * 6 }); } // 入った分だけ上から落ちてくる
@@ -256,7 +256,7 @@ function ibcDraw(time) {
       ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt + (s.mode === 'rest' && wk > 0.6 ? 0.35 : 0), sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2, thin: Math.max(0, Math.min(1, (0.65 - sat) / 0.5)), pale: Math.min(0.7, wk * 0.8), ich: S.ich && S.ich.on ? Math.min(1, 0.5 + (1 - (S.ich.cure || 0)) * 0.5) : 0 });
     });
     // 死んだ魚：腹を上にして水面に浮かぶ（回収するまで）
-    S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
+    S.fish.filter(f => f.dead).filter(f => tankOf(S, f) === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
       let d = IBC_ST.get(f); if (!d) { d = { x: Bx.x0 + len + ibcHash(j + 5) * Math.max(1, Bx.x1 - Bx.x0 - len * 2), dir: ibcHash(j) < 0.5 ? 1 : -1 }; IBC_ST.set(f, d); } d.x += Math.sin(t * 0.3 + j) * dt * 0.6; d.x = Math.max(Bx.x0 + len, Math.min(Bx.x1 - len, d.x));
       const yy = (surf + 2 + Math.round(len * 0.1)) * 2, gc = F2.g; gc.save(); gc.translate(0, yy * 2); gc.scale(1, -1);
       ibcFish(R2, Math.round(d.x * 2), yy, len * 2, d.dir, f.sp, 0, j, false, { ph: 0, amp: 0, tilt: 0.1, pale: 0.75 }); gc.restore(); });

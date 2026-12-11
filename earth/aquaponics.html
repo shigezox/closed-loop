@@ -7504,7 +7504,7 @@ function ibcDraw(time) {
     R(pipeX, top - 6, tw - (pipeX - X) + 6, 3, P.pipe[1]); R(pipeX, top - 6, tw - (pipeX - X) + 6, 1, P.pipe[2]);
     if (run) for (let k = 0; k < 10; k++) { const ph = (ibcHash(k + 70 + ti) + t * 0.45) % 1, y = bot - 3 - ph * (bot - top); R(pipeX + 1 + (k % 3), y, 1, 1, k % 2 ? P.poop[1] : P.bub[0]); }
     // 浮いている餌：数は餌の量から。食べられた粒は、次に餌が入るまで戻らない
-    const mine = alive.filter((f, i) => i % NT === ti), want = Math.min(40, Math.round(food * 2 / NT));
+    const mine = alive.filter(f => tankOf(S, f) === ti), want = Math.min(40, Math.round(food * 2 / NT));
     const pel = IBCV.pel || (IBCV.pel = []), fx = IBCV.fx || (IBCV.fx = []);
     for (let i = pel.length - 1; i >= 0; i--) if (pel[i].gone) pel.splice(i, 1);
     if (food > (IBCV.lastFood || 0) + 0.05) { while (pel.length < want) pel.push({ x: inX + 6 + Math.random() * (inW - 22), y: top - 6 - Math.random() * 10, v: 0, b: Math.random() * 6 }); } // 入った分だけ上から落ちてくる
@@ -7526,7 +7526,7 @@ function ibcDraw(time) {
       ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt + (s.mode === 'rest' && wk > 0.6 ? 0.35 : 0), sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2, thin: Math.max(0, Math.min(1, (0.65 - sat) / 0.5)), pale: Math.min(0.7, wk * 0.8), ich: S.ich && S.ich.on ? Math.min(1, 0.5 + (1 - (S.ich.cure || 0)) * 0.5) : 0 });
     });
     // 死んだ魚：腹を上にして水面に浮かぶ（回収するまで）
-    S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
+    S.fish.filter(f => f.dead).filter(f => tankOf(S, f) === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
       let d = IBC_ST.get(f); if (!d) { d = { x: Bx.x0 + len + ibcHash(j + 5) * Math.max(1, Bx.x1 - Bx.x0 - len * 2), dir: ibcHash(j) < 0.5 ? 1 : -1 }; IBC_ST.set(f, d); } d.x += Math.sin(t * 0.3 + j) * dt * 0.6; d.x = Math.max(Bx.x0 + len, Math.min(Bx.x1 - len, d.x));
       const yy = (surf + 2 + Math.round(len * 0.1)) * 2, gc = F2.g; gc.save(); gc.translate(0, yy * 2); gc.scale(1, -1);
       ibcFish(R2, Math.round(d.x * 2), yy, len * 2, d.dir, f.sp, 0, j, false, { ph: 0, amp: 0, tilt: 0.1, pale: 0.75 }); gc.restore(); });
@@ -10894,7 +10894,7 @@ function lnScene(g, t, dt, sc) {
     if (!p.air) wpel.push(p);
   }
   // 魚：写る数は匹数から（多くても28匹）。奥の魚は小さく薄く
-  const alive = S.fish.filter(f => !f.dead).filter((f, i) => i % NT === ti), nShow = Math.min(alive.length, 6 + Math.round(Math.sqrt(alive.length) * 2.2), 24);
+  const alive = S.fish.filter(f => !f.dead).filter(f => tankOf(S, f) === ti), nShow = Math.min(alive.length, 6 + Math.round(Math.sqrt(alive.length) * 2.2), 24);
   const gasp = S.outage || S.DO < 4.5 ? Math.max(0, Math.min(1, (4.5 - S.DO) / 2.5)) : 0;
   const E = { lvs: wpel.filter(p => p.lv), top: surf + 4, bot: BOT - 8, surf, pileTop, pel: wpel, gasp, sleep, bfood: wF > 0.3 || waste > 3, pf, air, stones, lit, cold: Math.max(0, Math.min(1, (22 - S.T) / 5)) };
   { // いちばん大きく元気な成熟オスが、暖かいとき（22℃〜）だけなわばりを持つ
@@ -10920,7 +10920,7 @@ function lnScene(g, t, dt, sc) {
     if (LN.poops.length < 60 && Math.random() < dt * 0.04 * ((f.sat || 0) > 0.2 ? 1 : 0.15) * Math.min(1, L / 40 + 0.3)) { const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)); LN.poops.push({ a, dx: L * 0.4, dy: L * 0.16, x: a.x - dir * L * 0.4, y: a.y + L * 0.16, L: 2 + L * 0.14, hang: 0.6 + Math.random() * 0.8, ph: Math.random() * 6, z: a.z }); }
   }
   // 死んだ魚：腹を上にして水面に
-  S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
+  S.fish.filter(f => f.dead).filter(f => tankOf(S, f) === ti).slice(0, 8).forEach((f, j) => { let a = LN.st.get(f); if (!a) { a = { x: 40 + ((j * 97) % (LN_PIPE - 80)), z: 0.9, face: j % 2 ? 1 : -1, vx: j % 2 ? 1 : -1 }; LN.st.set(f, a); }
     const L = Math.max(8, Math.min(180, fishLen(f) * LN_PXCM)) * 0.9; a.x += Math.sin(t * 0.3 + j) * 2 * dt; lnFish(g, a.x, surf + L * 0.12, L, a.vx, f, a, 0.05, 0, lit, LN.dev); });
   // つついて舞い上がった粒
   for (let i = LN.puffs.length - 1; i >= 0; i--) { const p = LN.puffs[i]; p.life -= dt * 1.2; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= Math.pow(0.1, dt); p.vx *= Math.pow(0.1, dt); if (p.life <= 0) { LN.puffs.splice(i, 1); continue; }
