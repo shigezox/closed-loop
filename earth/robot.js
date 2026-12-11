@@ -85,7 +85,7 @@ function rbDrain(S, R, h) {
   if (!S.sep) return; if (R.t0 == null) R.t0 = S.t;
   if (R.drainP == null && R.drainD != null) R.drainP = 50; // 日数で決めていたセーブは50%に
   if (R.drainP == null) { if (S.t - R.t0 >= 48) rbAsk(S, 'drain'); return; }
-  if (h >= 8 && h <= 18 && rbSludgeP(S) >= R.drainP) { drainSludge(S); const L = ZEN.L || zenLayout(); rbTask('drain', { tx: L.sep + 0.75, pose: 'crouch', dir: -1, dur: 3.5 }); }
+  if (h >= 8 && h <= 18 && (rbSludgeP(S) >= R.drainP || (R.drainD2 > 0 && S.sep.lastDrain != null && S.t - S.sep.lastDrain >= R.drainD2 * 24 && (S.sep.solids >= 20 || S.sep.rot >= 0.1)))) { drainSludge(S); const L = ZEN.L || zenLayout(); rbTask('drain', { tx: L.sep + 0.75, pose: 'crouch', dir: -1, dur: 3.5 }); }
 }
 // 試験紙：1日たったら何日おきか聞く。決まったら9時に測って、結果だけ報告。切れたら買うか聞く
 function rbTankX() { const L = ZEN.L || zenLayout(); return L.tanks[0] + 1.35; }
@@ -538,15 +538,17 @@ function rbHtml(S) {
   if (a.id === 'starter') { if (!(S.inv.starter > 0)) { R.asks.shift(); return ''; }
     return head + `<div class="q">硝化菌スターターが${S.inv.starter}本あります。入れますか？${more}<div class="fact">1回に1本／いまのアンモニア ${S.nh3Test ? S.nh3Test.v + 'mg/L（' + Math.floor((S.t - S.nh3Test.t) / 24) + '日前）' : '測っていない'}</div></div>
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
-  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 5 }; const P = S.sep || {};
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 || 0; const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '%')}
+      <div class="fact">または、前の排泥から</div>${rbStepper('rbdd', ROBOT.de.dd ? ROBOT.de.dd + '日たったら' : '日数では抜かない')}
       <div class="opts"><button class="go" data-rb="drainok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   return '';
 }
 const rbRange = (a, b, st) => Array.from({ length: Math.floor((b - a) / st) + 1 }, (_, i) => a + i * st);
 const RB_DAYS = [...rbRange(1, 14, 1), ...rbRange(16, 30, 2), ...rbRange(35, 95, 5), 99]; // 何日おき：1〜99日（2026-12-10 なるべく幅広く）
 const RB_STEPS = { cool: rbRange(5, 35, 1), fan: rbRange(10, 40, 1), led: rbRange(0, 23, 1), air: rbRange(10, 100, 10), wpump: rbRange(10, 100, 10), drain: rbRange(5, 100, 5), strip: RB_DAYS, wc: RB_DAYS, iron: RB_DAYS, restock: rbRange(10, 1000, 10), powder: RB_DAYS };
+const RB_DRAIN_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]; // 0＝日数では抜かない
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
 function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
@@ -572,6 +574,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
   if (b.dataset.rbps && ROBOT.pe) { ROBOT.pe.d = rbStepMove(RB_STEPS.powder, ROBOT.pe.d, +b.dataset.rbps); rbRender(); return; }
   if (b.dataset.rbs2 && ROBOT.de && a && a.id === 'led') { ROBOT.de.d2 = rbStepMove(RB_STEPS.led, ROBOT.de.d2, +b.dataset.rbs2); rbRender(); return; }
+  if (b.dataset.rbdd && ROBOT.de && a && a.id === 'drain') { ROBOT.de.dd = rbStepMove(RB_DRAIN_DAYS, ROBOT.de.dd || 0, +b.dataset.rbdd); rbRender(); return; }
   if (b.dataset.rbs && ROBOT.de && a && RB_STEPS[a.id]) { ROBOT.de.d = rbStepMove(RB_STEPS[a.id], ROBOT.de.d, +b.dataset.rbs); rbRender(); return; }
   if (b.dataset.rbh && ROBOT.de) { ROBOT.de.d = Math.max(0, Math.min(32, ROBOT.de.d + +b.dataset.rbh)); if (ROBOT.de.d > 0 && ROBOT.de.d < 5) ROBOT.de.d = +b.dataset.rbh > 0 ? 5 : 0; rbRender(); return; } // 5℃より下は「切」
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
@@ -614,7 +617,7 @@ document.addEventListener('click', e => {
   if (v === 'pumpfixok') { const r = buy(S, 'pump'); if (r) { toast(r); return; } addLog(S, 'ロボ：水中ポンプを買い直して付け替えました。', 'info'); rbTask('pump', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3.5 }); return done(); }
   if (v === 'nh3ok' || v === 'nh3no') { R.nh3 = v === 'nh3ok'; addLog(S, R.nh3 ? 'ロボ：試験紙のときアンモニアも測ります。' : 'ロボ：アンモニアは測りません。', 'info'); return done(); }
   if (v === 'starterok') { doseStarter(S); addLog(S, 'ロボ：硝化菌スターターを1本入れました。', 'info'); rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 2.5 }); return done(); }
-  if (v === 'drainok') { R.drainP = ROBOT.de.d; ROBOT.de = null; addLog(S, `ロボ：ヘドロが${R.drainP}%になったら抜きます。`, 'info'); return done(); }
+  if (v === 'drainok') { R.drainP = ROBOT.de.d; R.drainD2 = ROBOT.de.dd || 0; ROBOT.de = null; addLog(S, `ロボ：ヘドロが${R.drainP}%になる${R.drainD2 ? `か、前の排泥から${R.drainD2}日たつ` : ''}と抜きます。`, 'info'); return done(); }
   if (v === 'keep') { const q = document.getElementById('rbquiet'); if (q && q.checked) R.quietWeigh = true; return done(); }
   if (v === 'change') { rbEditInit(S); rbRender(); return; }
   if (v === 'cancel') { ROBOT.edit = null; rbRender(); return; }
@@ -694,7 +697,7 @@ function rbRulesHtml(S) {
   row('plant', '空いたベッド', R.replant ? '同じものを種から' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
   if (rbNurs(S).length) { const g = {}; rbNurs(S).forEach(x => { const st = x.at <= S.t ? 'ベッドが空いたら植える' : 'あと' + Math.ceil((x.at - S.t) / 24) + '日', k = x.sp + '|' + st; (g[k] = g[k] || { sp: x.sp, st, n: 0, b: [] }).n += x.n; g[k].b.push(x.bed + 1); });
     row('nurs', '苗床', Object.values(g).map(o => `${PLANT[o.sp].short}${o.n}株（ベッド${o.b.join('・')}用）${o.st}`).join('<br>'), '', ''); }
-  row('drain', '排泥', R.drainP ? `ヘドロ${R.drainP}%で` : 'まだ', R.drainP ? '変える' : '', 'drain');
+  row('drain', '排泥', R.drainP ? `ヘドロ${R.drainP}%で${R.drainD2 ? `か${R.drainD2}日ごと` : ''}` : 'まだ', R.drainP ? '変える' : '', 'drain');
   row('strip', '試験紙', R.stripD ? `${R.stripD}日おき 9時` : 'まだ', R.stripD ? '変える' : '', 'strip');
   row('nh3', 'アンモニア試薬', R.nh3 == null ? 'まだ' : R.nh3 ? '試験紙と一緒に測る' : '測らない', R.nh3 != null ? '変える' : '', 'nh3');
   row('buystrip', '試験紙切れ', R.autoStrip ? '買う' : '聞く', R.autoStrip ? '聞いて' : '', 'autoStrip');

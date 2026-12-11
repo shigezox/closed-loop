@@ -20,7 +20,7 @@ function monState(S2) {
     water: { T: monR(S2.T, 10), pH: monR(pH(S2), 100), tan: monR(S2.tan / S2.vol, 100), nh3: monR(nh3Free(S2), 1000), no2: monR(S2.no2 / S2.vol, 100), no3: monR(S2.no3 / S2.vol * N_TO_NO3), DO: monR(S2.DO, 10), vol: Math.round(S2.vol), food: monR(S2.food, 10), wFood: monR(S2.wFood, 10) },
     plants: { slots: S2.slots || pl.length, filled: filled.length, sp, qAvg: filled.length ? Math.round(filled.reduce((a, p) => a + (p.q == null ? 100 : p.q), 0) / filled.length) : null },
     robot: { batt: monR(S2.rbE, 10), down: !!S2.rbDown, chg: !!S2.rbChg, feedT: R.feedT || null, feedU: R.feedU || 'g', feedPct: R.feedPct || null, feederG: S2.feederG, asks: (R.asks || []).map(a => a.id), never: Object.keys(R.never || {}) },
-    inv: { feed: Math.round((S2.inv && S2.inv.feed) || 0) }, batE: monR(S2.batE, 100), batN: S2.batN || 0,
+    inv: { feed: Math.round((S2.inv && S2.inv.feed) || 0), feeder: Math.round(S2.feederStock || 0) }, batE: monR(S2.batE, 100), batN: S2.batN || 0,
     log: S2.log.slice(0, 25).map(l => `${l.at} [${l.kind}] ${l.msg}`.slice(0, 220)),
     errs: MON.errs.slice(), ua: navigator.userAgent.slice(0, 120), w: innerWidth, h: innerHeight
   };

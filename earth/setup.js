@@ -151,7 +151,7 @@ function suBegin() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('#title button[data-t="go"]'); if (!b) return; setTimeout(suBegin, 0); });
 // 設定の「最初からやり直す」→ 古い設備選びの画面ではなく、ロボの挨拶から
-document.addEventListener('click', e => { const b = e.target.closest('button[data-a="reset"]'); if (!b || typeof confirmKey === 'undefined' || confirmKey !== 'reset') return; setTimeout(() => { if (!isMain(S)) { if (typeof TITLE === 'object') TITLE.done = true; suBegin(); } }, 0); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('button[data-a="reset"]'); if (!b || typeof confirmKey === 'undefined' || confirmKey !== 'reset') return; setTimeout(() => { if (!isMain(S) && typeof TITLE === 'object') { TITLE.done = false; if (TITLE.pick == null) TITLE.pick = stageGet().cur || 0; if (typeof setSpeed === 'function') setSpeed(0); } }, 0); /* やり直すはタイトルへ（2026-12-11） */ }, true);
 // 押せないボタンは薄く（据え付けが終わるまでの「世話を始めて」など）
 { const st = document.createElement('style'); st.textContent = 'body.cards .c-ask button:disabled { opacity: .35; }'; document.head.appendChild(st); }
 // 据え付けのあいだは、ほかの層（見学・魚の数・増設など）もロボに質問させない。早送りも止めない（2026-12-11：「ロボが聞いています」で早送りできず、据え付けが進まなかった）
