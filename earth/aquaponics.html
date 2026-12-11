@@ -11625,6 +11625,14 @@ CARD_CAMS.push({ id: 'lbed', name: '栽培槽', px: true, hide: () => !(isMain(S
   vis.style.height = maxH + 'px'; LB.vig = null; LB.bgk = ''; LB.wetk = ''; LB.plk = '';
   if (!was) { LB.on0 = performance.now(); LB.lt = 0; }
 }; }
+// 隅の切り替えボタン：線画（透け）⇄ 緑で塗る。選んだ方は端末に覚えておく（2026-12-11）
+try { LB.green = localStorage.getItem('lbGreen') === '1'; } catch (e) { LB.green = false; }
+function lbBtnSync() { const vis = document.getElementById('cd-vis'); if (!vis) return; let b = document.getElementById('lb-mode');
+  if (!b) { b = document.createElement('button'); b.id = 'lb-mode'; b.type = 'button'; b.style.cssText = 'position:absolute;top:54px;right:12px;z-index:5;font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:12px;border:1px solid rgba(200,215,220,.35);background:rgba(10,16,18,.72);color:#dfe7e9;letter-spacing:.04em'; vis.style.position = vis.style.position || 'relative'; vis.appendChild(b); }
+  const on = !!(LB.cv && !LB.cv.hidden); b.hidden = !on; b.textContent = LB.green ? '線画にする' : '緑で塗る'; }
+window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-mode'); if (!b) return; e.stopPropagation(); e.preventDefault();
+  LB.green = !LB.green; try { localStorage.setItem('lbGreen', LB.green ? '1' : '0'); } catch (e2) { } LB.plk = ''; lbBtnSync(); }, true);
+setInterval(() => { try { lbBtnSync(); } catch (e) { } }, 300);
 // 本編の栽培槽は線画だけ：ドット絵のベッドへ行くところを振り替える（どのベッドかは robot.js が BEDV.bi に入れる）
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'bedpx' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'lbed'; id = 'lbed'; } return _c(id); }; }
 
@@ -11701,8 +11709,11 @@ function lbLeaf(g, x, y, a, len, wid, col, o) {
   const poly = L.concat(o.notch ? [P(1 - o.notch)] : [], R.reverse());
   if (pet > 0) { const q = P(pet), m = P(pet * 0.5); g.globalAlpha = al; g.strokeStyle = o.petC || col; g.lineWidth = o.petW || lw; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(m[0], m[1], q[0], q[1]); g.stroke(); }
   g.beginPath(); if (serr) poly.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); else lnShape(g, poly); g.closePath();
-  g.globalAlpha = al * 0.62; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al * 0.09; g.fillStyle = col; g.fill(); // 後ろの葉を隠す暗い面と、ごく薄い色
-  g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = lw; g.stroke();
+  if (LB.green && typeof col === 'string' && col[0] === '#') { /* 緑で塗る版：葉の色を少し深くして塗り、ふちは暗めの線。葉脈は元の明るい色で浮く */
+    g.globalAlpha = al; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al * 0.92; g.fillStyle = zenMix(col, '#1e3b24', 0.42); g.fill();
+    g.globalAlpha = al; g.strokeStyle = zenMix(col, '#0b1215', 0.5); g.lineWidth = lw; g.stroke(); }
+  else { g.globalAlpha = al * 0.62; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al * 0.09; g.fillStyle = col; g.fill(); // 後ろの葉を隠す暗い面と、ごく薄い色
+  g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = lw; g.stroke(); }
   const bl = len * (1 - pet);
   if (!o.simple || o.vein) { // 葉脈：中肋と、大きい葉は脇の脈
     g.globalAlpha = al * (o.mid ? 0.8 : 0.5); g.strokeStyle = o.vein || o.mid || col; g.lineWidth = lw * (o.mid ? 1.3 : o.vein ? 1.1 : 0.7); g.beginPath();
@@ -12056,7 +12067,7 @@ function lbDraw(time) {
   if (p) {
     const st = bedpxState(p), q = v => Math.round(v * 20), P = PLANT[p.sp], gV = lbGVis(p, bi), cut = !!P.regrow && p.age > P.days * 0.9 && p.g < 0.95;
     // 動きの鍵：ゲームの1分ごと（実時間では1分半に1回、早送りでは毎コマ）と、明るさの慣らし、風があれば実時間0.1秒ごと
-    const base = [c.width, type, bi, p.sp, cut ? 1 : 0, lbPid(p), lit ? 1 : 0, q(sol), p.bolted ? 1 : 0, p.ripe || 0, (p.ripeAge || 0) > 24 * 5 ? 1 : 0, Math.round((p.fruits || []).reduce((a, v) => a + v, 0) * 2), (p.fruits || []).length,
+    const base = [LB.green ? 'G' : 'L', c.width, type, bi, p.sp, cut ? 1 : 0, lbPid(p), lit ? 1 : 0, q(sol), p.bolted ? 1 : 0, p.ripe || 0, (p.ripeAge || 0) > 24 * 5 ? 1 : 0, Math.round((p.fruits || []).reduce((a, v) => a + v, 0) * 2), (p.fruits || []).length,
       ...Object.keys(st).map(k => typeof st[k] === 'number' ? q(st[k]) : st[k] ? 1 : 0)].join(',');
     // 動きの鍵：ゲームの1.5分ごと（実時間なら1分半に1回）・明るさの慣らし・育ち・風（実時間0.1秒ごと）。動きだけの描き直しは0.1秒に1回まで
     let sig = base + '|' + [Math.round(LB.tg * 40), Math.round(LB.lite * 60), Math.round(LB.amp * 10), LB.breeze ? Math.floor(time / 100) : 0, Math.round(gV * 1000)].join(':');
