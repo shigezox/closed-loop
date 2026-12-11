@@ -745,6 +745,22 @@ function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
 function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
 function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol) * (isMain(S) ? 2.2 : 1)); } // 本編のIBCは深さ約0.9m（水槽の約2倍）。泡が長く水の中を通るぶん溶け込む // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
+// タンク（本編のIBC）：水はつながっているが、魚は網や仕切りで分かれる。f.tk＝どのタンクにいるか（0から）
+function tankN(S) { return isMain(S) ? Math.max(1, S.tanks || 1) : 1; }
+function tankOf(S, f) { const n = tankN(S); if (f.tk == null || f.tk >= n) { let h = 0; const id = String(f.id || ''); for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; f.tk = n > 1 ? h % n : 0; } return f.tk; }
+// 餌の分け方：撒いた餌は各タンクへ、そのタンクの魚の食べたい量の割合で行く。足りないときは大きい魚が先に食べ、小さい魚は残りをもらう
+function fishShare(S, alive, eaten, desire) {
+  const out = new Map(); if (!(desire > 0) || !(eaten > 0)) return out;
+  const by = new Map(); for (const f of alive) { const t = tankOf(S, f); if (!by.has(t)) by.set(t, []); by.get(t).push(f); }
+  for (const L of by.values()) {
+    const want = L.reduce((a, f) => a + f.want, 0); if (!(want > 0)) continue; const F = eaten * want / desire;
+    if (F >= want - 1e-9) { for (const f of L) out.set(f, f.want); continue; }
+    const mx = Math.max(...L.map(f => f.w)), c = f => Math.pow(Math.max(0.01, f.w / mx), 0.25), wc = L.reduce((a, f) => a + f.want * c(f), 0);
+    let left = F; for (const f of L) { const e = Math.min(f.want, F * f.want * c(f) / wc); out.set(f, e); left -= e; }
+    if (left > 1e-9) { const rest = L.reduce((a, f) => a + (f.want - out.get(f)), 0); if (rest > 0) for (const f of L) out.set(f, out.get(f) + left * (f.want - out.get(f)) / rest); }
+  }
+  return out;
+}
 function fishBiomass(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 
 function addLog(S, msg, kind) {
@@ -843,9 +859,10 @@ function tick(S) {
   const sink = S.food * 0.5; S.food -= sink; S.waste += sink; S.wFood += sink;
   if (S.foodS > 0) { S.waste += S.foodS; S.wFood += S.foodS; S.foodS = 0; } // 沈む餌の食べ残しは全部そのまま底に
   let respO2 = 0;
+  const share = fishShare(S, alive, eaten, desire);
   for (const f of alive) {
     const sp = fishSp(f), appetite = fishAppetite(S.T, f.sp);
-    const e = desire > 0 ? eaten * f.want / desire : 0;
+    const e = share.get(f) || 0;
     const ration = rationOf(f);
     f.sat = Math.max(0, f.sat + (ration > 0 ? e / ration : 0) - appetite / 24);
     f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW);
@@ -1140,11 +1157,12 @@ function fishAppetite(T, spId) {
 // ---- 繁殖（1日1回） ----
 function breeding(S) {
   // 口に入る大きさの稚魚は、大きい魚に食べられる（隠れ家があると減る）
-  const preds = S.fish.filter(f => !f.dead && f.w >= 30).length;
+  const nT = tankN(S), vT = S.vol / nT, predT = Array(nT).fill(0); for (const f of S.fish) if (!f.dead && f.w >= 30) predT[tankOf(S, f)]++;
+  const preds = predT.reduce((a, b) => a + b, 0);
   if (preds) {
-    const p = Math.min(0.5, 0.05 * preds * Math.min(1, 400 / Math.max(40, S.vol))) * (1 - 0.65 * coverEff(S) / 3); // 出会う回数は「水の量あたりの大きい魚の数」で決まる。広いタンクほど稚魚は逃げ切れる（2026-12-11：前は水量を見ておらず、本編のIBCでも10匹いれば1日に半分食べられていた）
+    const pT = predT.map(k => Math.min(0.5, 0.05 * k * Math.min(1, 400 / Math.max(40, vT))) * (1 - 0.65 * coverEff(S) / 3)); /* タンクごと：同じタンクの大きい魚だけが稚魚を食べる（2026-12-11 サイズ分け） */ // 出会う回数は「水の量あたりの大きい魚の数」で決まる。広いタンクほど稚魚は逃げ切れる（2026-12-11：前は水量を見ておらず、本編のIBCでも10匹いれば1日に半分食べられていた）
     let n = 0;
-    S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < p) { n++; return false; } return true; });
+    S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < pT[tankOf(S, f)]) { n++; return false; } return true; });
     if (n) { S.stats.eatenFry = (S.stats.eatenFry || 0) + n; addLog(S, `大きい魚に稚魚が${n}匹食べられました。`, 'warn'); }
   }
   const alive = S.fish.filter(f => !f.dead);
@@ -1174,7 +1192,7 @@ function breeding(S) {
   }
   // ティラピア：24℃以上で何度でも。メスが口の中で約2週間守る
   const tl = FISH.tilapia;
-  const males = alive.some(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= tl.matureW);
+  const maleT = new Set(alive.filter(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= tl.matureW).map(f => tankOf(S, f))); /* 同じタンクに大人のオスがいるときだけ */
   for (const f of alive) {
     if (f.sp !== 'tilapia' || f.sex !== 'f') continue;
     if (f.brood > 0) {
@@ -1183,11 +1201,11 @@ function breeding(S) {
         const surv = Math.round(15 + rnd(S) * 45);
         const room = Math.max(0, maxFish(S) - S.fish.filter(x => !x.dead).length);
         const n = Math.min(surv, room);
-        for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true }));
+        for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;
         addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${maxFish(S)}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
       }
-    } else if (males && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
+    } else if (maleT.has(tankOf(S, f)) && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;
       addLog(S, 'ティラピアのメスが卵を口にくわえて守り始めました（約2週間、ほとんど食べません）。', 'info');
     }
@@ -9973,9 +9991,12 @@ function batLoadKW(S2) { // 停電中に電源が受け持つ分（ポンプと�
 { const _n = newDay; newDay = function (S2) {
   const was = S2.outage; _n(S2);
   if (!isMain(S2)) return;
-  if (S2.weather === 'typhoon' && S2.outage > was && rnd(S2) < 0.25) { const add = 12 + Math.floor(rnd(S2) * 36); S2.outage += add; addLog(S2, `電線が倒れたらしい。復旧まで${S2.outage}時間ほどかかる見込み。`, 'bad'); }
+  const OUT_GAP = 330 * 24, recent = S2.lastOutT != null && S2.t - S2.lastOutT < OUT_GAP; /* 停電は1年に1回くらいまで（2026-12-11：台風と雷で何度も止まってきつかった） */
+  if (S2.outage > was && recent) { S2.outage = was; if (S2.log[0] && S2.log[0].msg.startsWith('台風で停電')) S2.log[0].msg = '台風が来た。電気は止まらなかった。'; }
+  if (S2.outage > was) S2.lastOutT = S2.t;
+  if (S2.weather === 'typhoon' && S2.outage > was && rnd(S2) < 0.25) { const add = 4 + Math.floor(rnd(S2) * 16); /* 長引くのは最大20時間ほど（前は最大48時間） */ S2.outage += add; addLog(S2, `電線が倒れたらしい。復旧まで${S2.outage}時間ほどかかる見込み。`, 'bad'); }
   const d = dayOfYear(S2);
-  if (!S2.outage && S2.weather === 'rain' && d > 160 && d < 260 && rnd(S2) < 0.12) { S2.outage = 1 + Math.floor(rnd(S2) * 3); addLog(S2, `雷で停電。${S2.outage}時間ほどポンプもエアも止まる。`, 'bad'); }
+  if (!S2.outage && !recent && S2.weather === 'rain' && d > 160 && d < 260 && rnd(S2) < 0.12) { S2.lastOutT = S2.t; S2.outage = 1 + Math.floor(rnd(S2) * 3); addLog(S2, `雷で停電。${S2.outage}時間ほどポンプもエアも止まる。`, 'bad'); }
 }; }
 
 // ---- 魚の数：増えたら「何匹減らしますか」 ----
@@ -11503,6 +11524,51 @@ function l2Bsf(g, t, dt, sc) {
   return S.bsf ? `ミズアブ　${Math.round(lv)}g・約${(Math.round(lv * 6 / 10) * 10).toLocaleString()}匹・${st}${justCol > 0 ? '・集めたばかり' : ready ? '・集め時' : ''}` : 'ミズアブ（本編）';
 }
 
+// 大きさで分ける（2026-12-11）：タンクが2つ以上あるとき、ロボが魚を大きさ順にタンクへ振り分ける。
+// 水はつながったまま。分けるのは魚だけ。稚魚が大きい魚に食べられない・餌を横取りされない、が効き目。
+// 分け方：30g未満（稚魚・小さい魚）と30g以上（食べる側）を同じタンクに入れない。タンクは数の比で按分し、その中は重さ順に同じ数ずつ
+const GRADE_CUT = 30;
+function gradePlan(S2) {
+  const n = tankN(S2), L = S2.fish.filter(f => !f.dead).sort((a, b) => b.w - a.w), A = L.filter(f => f.w >= GRADE_CUT), B = L.filter(f => f.w < GRADE_CUT), plan = new Map();
+  if (n < 2 || !L.length) return plan;
+  let kA = !A.length ? 0 : !B.length ? n : Math.max(1, Math.min(n - 1, Math.round(n * A.length / L.length))); const kB = n - kA;
+  const put = (G, k, t0) => G.forEach((f, i) => plan.set(f, t0 + Math.min(k - 1, Math.floor(i * k / G.length))));
+  if (kA) put(A, kA, 0); if (kB) put(B, kB, kA);
+  return plan;
+}
+function gradeDesc(S2) { const n = tankN(S2), plan = gradePlan(S2), T = Array.from({ length: n }, () => []); for (const [f, t] of plan) T[t].push(f.w);
+  return T.map((ws, i) => `${i + 1}：${ws.length ? `${rbW(Math.min(...ws))}〜${rbW(Math.max(...ws))}・${ws.length}匹` : '空き'}`).join('<br>'); }
+// 毎朝9時：決めたとおりに分けるなら、はみ出した魚を移す（電池を使う）
+function gradeRun(S2, quiet, full) { /* full＝重さ順に全部並べ直す（7日に1回）。ふだんは、食べる側と食べられる側が混ざった魚だけ移す */
+  const plan = gradePlan(S2), side = new Map(); let mv = 0, fry = 0;
+  for (const [f, t] of plan) { const k = f.w >= GRADE_CUT; if (!side.has(t)) side.set(t, k); }
+  for (const [f, t] of plan) { const cur = tankOf(S2, f), ok = side.has(cur) && side.get(cur) === (f.w >= GRADE_CUT); if (cur !== t && (full || !ok)) { f.tk = t; mv++; if (f.w < 2) fry++; } }
+  if (mv) { if (typeof rbUse === 'function') rbUse(S2, Math.min(8, 2 + mv * 0.1)); if (!quiet) addLog(S2, `ロボ：魚を大きさで分け直しました（${mv}匹移した${fry ? `・うち生まれたばかりの稚魚${fry}匹` : ''}）。`, 'info'); }
+  return mv;
+}
+{ const _f = rbFish; rbFish = function (S2, R, h) { _f(S2, R, h); if (!isMain(S2) || tankN(S2) < 2) return;
+  if (R.grade && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const full = Math.floor(S2.t / 24) % 7 === 0; gradeRun(S2, !full && !S2.fish.some(f => !f.dead && f.w < 2 && f.tk != null && gradePlan(S2).get(f) !== f.tk), full); }
+  if (R.grade == null && h === 10) { const al = S2.fish.filter(f => !f.dead), tk = new Set(al.filter(f => f.w >= GRADE_CUT).map(f => tankOf(S2, f)));
+    if (al.some(f => f.w < 10 && tk.has(tankOf(S2, f)))) rbAsk(S2, 'grade'); } }; }
+RB_NO_NAME.grade = '魚を大きさで分けること';
+RB_TIP.grade = 'stocking';
+{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'grade') return _h(S2);
+  if (tankN(S2) < 2) { R.asks.shift(); return _h(S2); }
+  const n = tankN(S2), al = S2.fish.filter(f => !f.dead), small = al.filter(f => f.w < 10).length, more = rbTipLink('grade') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">タンクが${n}つあります。魚を大きさで分けますか？${more}<div class="fact">今は大きい魚と小さい魚が同じタンクにいます${small ? `（10g未満${small}匹）` : ''}。分けると、稚魚が食べられず、餌も横取りされません。水はつながったままです。</div>
+    <div class="fact">分けるとこうなります<br>${gradeDesc(S2)}<br>毎朝9時に、大きくなった魚を次のタンクへ移します（電池を少し使う）。</div>
+    <div class="opts"><button class="go" data-rb="gradeok">大きさで分ける</button><button data-rb="gradeno">混ぜたまま</button><button data-rb="later">今は決めない</button></div>`; }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'grade') return;
+  const v = b.dataset.rb;
+  if (v === 'gradeok') { R.grade = true; const mv = gradeRun(S, true, true); addLog(S, `ロボ：わかりました。魚を大きさで${tankN(S)}つのタンクに分けました（${mv}匹移した）。これから毎朝9時に見直します。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
+  else if (v === 'gradeno') { R.grade = false; addLog(S, 'ロボ：わかりました。魚は混ぜたままにします。', 'info'); }
+  else return;
+  e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
+// 決まりごとの行（タンクが2つ以上のときだけ）
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || tankN(S2) < 2 || !h.includes('</details>')) return h; const R = rbOf(S2);
+  const row = `<div class="rr"><span class="k">大きさで分ける</span><span class="v">${R.grade == null ? 'まだ' : R.grade ? `タンク${tankN(S2)}つに大きさ順（毎朝9時）` : '混ぜたまま'}</span><button data-rr="grade">変える</button></div>`;
+  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+
 // くわしい数字（2026-12-11）：計器の下に、判断の材料になる数字をまとめて並べる。見た目は計器と同じ横棒。
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
@@ -11535,6 +11601,8 @@ function dataRows(S) {
     ['生まれた', st.born || 0, [0, Math.max(1, st.born || 0)], () => false, n],
     ['食われた', st.eatenFry || 0, [0, Math.max(1, st.born || 0)], () => false, n],
     ['死んだ', st.deaths || 0, [0, Math.max(10, st.deaths || 0)], () => false, n],
+    ...(tankN(S) > 1 ? [['タンク'], ...Array.from({ length: tankN(S) }, (_, i) => { const L = alive.filter(f => tankOf(S, f) === i), w = L.reduce((a, f) => a + f.w, 0);
+      return [`タンク${i + 1}`, L.length, [0, Math.max(1, alive.length)], () => false, v => v ? `${v}匹 ${rbW(w / v)}` : '空き']; })] : []), // 平均の重さ
     ['汚れ'],
     ['濁り', (S.cloud || 0) * 100, [0, 60], v => v > 30, pc],
     ['緑の水', (S.green || 0) * 100, [0, 60], v => v > 30, pc],
@@ -11564,7 +11632,7 @@ function dataHtml(S) {
   cardsPut('cd-data', dataHtml(S)); }; }
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '魚が減ったら', '死んだ魚', 'ミズアブ']],
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '魚が減ったら', '死んだ魚', 'ミズアブ']],
   ['水', ['試験紙', 'アンモニア試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', 'UV殺菌灯']],

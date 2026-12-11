@@ -337,6 +337,22 @@ function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
 function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
 function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol) * (isMain(S) ? 2.2 : 1)); } // 本編のIBCは深さ約0.9m（水槽の約2倍）。泡が長く水の中を通るぶん溶け込む // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
+// タンク（本編のIBC）：水はつながっているが、魚は網や仕切りで分かれる。f.tk＝どのタンクにいるか（0から）
+function tankN(S) { return isMain(S) ? Math.max(1, S.tanks || 1) : 1; }
+function tankOf(S, f) { const n = tankN(S); if (f.tk == null || f.tk >= n) { let h = 0; const id = String(f.id || ''); for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; f.tk = n > 1 ? h % n : 0; } return f.tk; }
+// 餌の分け方：撒いた餌は各タンクへ、そのタンクの魚の食べたい量の割合で行く。足りないときは大きい魚が先に食べ、小さい魚は残りをもらう
+function fishShare(S, alive, eaten, desire) {
+  const out = new Map(); if (!(desire > 0) || !(eaten > 0)) return out;
+  const by = new Map(); for (const f of alive) { const t = tankOf(S, f); if (!by.has(t)) by.set(t, []); by.get(t).push(f); }
+  for (const L of by.values()) {
+    const want = L.reduce((a, f) => a + f.want, 0); if (!(want > 0)) continue; const F = eaten * want / desire;
+    if (F >= want - 1e-9) { for (const f of L) out.set(f, f.want); continue; }
+    const mx = Math.max(...L.map(f => f.w)), c = f => Math.pow(Math.max(0.01, f.w / mx), 0.25), wc = L.reduce((a, f) => a + f.want * c(f), 0);
+    let left = F; for (const f of L) { const e = Math.min(f.want, F * f.want * c(f) / wc); out.set(f, e); left -= e; }
+    if (left > 1e-9) { const rest = L.reduce((a, f) => a + (f.want - out.get(f)), 0); if (rest > 0) for (const f of L) out.set(f, out.get(f) + left * (f.want - out.get(f)) / rest); }
+  }
+  return out;
+}
 function fishBiomass(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 
 function addLog(S, msg, kind) {
@@ -435,9 +451,10 @@ function tick(S) {
   const sink = S.food * 0.5; S.food -= sink; S.waste += sink; S.wFood += sink;
   if (S.foodS > 0) { S.waste += S.foodS; S.wFood += S.foodS; S.foodS = 0; } // 沈む餌の食べ残しは全部そのまま底に
   let respO2 = 0;
+  const share = fishShare(S, alive, eaten, desire);
   for (const f of alive) {
     const sp = fishSp(f), appetite = fishAppetite(S.T, f.sp);
-    const e = desire > 0 ? eaten * f.want / desire : 0;
+    const e = share.get(f) || 0;
     const ration = rationOf(f);
     f.sat = Math.max(0, f.sat + (ration > 0 ? e / ration : 0) - appetite / 24);
     f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW);
@@ -732,11 +749,12 @@ function fishAppetite(T, spId) {
 // ---- 繁殖（1日1回） ----
 function breeding(S) {
   // 口に入る大きさの稚魚は、大きい魚に食べられる（隠れ家があると減る）
-  const preds = S.fish.filter(f => !f.dead && f.w >= 30).length;
+  const nT = tankN(S), vT = S.vol / nT, predT = Array(nT).fill(0); for (const f of S.fish) if (!f.dead && f.w >= 30) predT[tankOf(S, f)]++;
+  const preds = predT.reduce((a, b) => a + b, 0);
   if (preds) {
-    const p = Math.min(0.5, 0.05 * preds * Math.min(1, 400 / Math.max(40, S.vol))) * (1 - 0.65 * coverEff(S) / 3); // 出会う回数は「水の量あたりの大きい魚の数」で決まる。広いタンクほど稚魚は逃げ切れる（2026-12-11：前は水量を見ておらず、本編のIBCでも10匹いれば1日に半分食べられていた）
+    const pT = predT.map(k => Math.min(0.5, 0.05 * k * Math.min(1, 400 / Math.max(40, vT))) * (1 - 0.65 * coverEff(S) / 3)); /* タンクごと：同じタンクの大きい魚だけが稚魚を食べる（2026-12-11 サイズ分け） */ // 出会う回数は「水の量あたりの大きい魚の数」で決まる。広いタンクほど稚魚は逃げ切れる（2026-12-11：前は水量を見ておらず、本編のIBCでも10匹いれば1日に半分食べられていた）
     let n = 0;
-    S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < p) { n++; return false; } return true; });
+    S.fish = S.fish.filter(f => { if (!f.dead && f.w < 2 && rnd(S) < pT[tankOf(S, f)]) { n++; return false; } return true; });
     if (n) { S.stats.eatenFry = (S.stats.eatenFry || 0) + n; addLog(S, `大きい魚に稚魚が${n}匹食べられました。`, 'warn'); }
   }
   const alive = S.fish.filter(f => !f.dead);
@@ -766,7 +784,7 @@ function breeding(S) {
   }
   // ティラピア：24℃以上で何度でも。メスが口の中で約2週間守る
   const tl = FISH.tilapia;
-  const males = alive.some(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= tl.matureW);
+  const maleT = new Set(alive.filter(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= tl.matureW).map(f => tankOf(S, f))); /* 同じタンクに大人のオスがいるときだけ */
   for (const f of alive) {
     if (f.sp !== 'tilapia' || f.sex !== 'f') continue;
     if (f.brood > 0) {
@@ -775,11 +793,11 @@ function breeding(S) {
         const surv = Math.round(15 + rnd(S) * 45);
         const room = Math.max(0, maxFish(S) - S.fish.filter(x => !x.dead).length);
         const n = Math.min(surv, room);
-        for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true }));
+        for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;
         addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${maxFish(S)}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
       }
-    } else if (males && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
+    } else if (maleT.has(tankOf(S, f)) && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;
       addLog(S, 'ティラピアのメスが卵を口にくわえて守り始めました（約2週間、ほとんど食べません）。', 'info');
     }

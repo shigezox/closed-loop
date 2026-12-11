@@ -30,9 +30,12 @@ function batLoadKW(S2) { // 停電中に電源が受け持つ分（ポンプと�
 { const _n = newDay; newDay = function (S2) {
   const was = S2.outage; _n(S2);
   if (!isMain(S2)) return;
-  if (S2.weather === 'typhoon' && S2.outage > was && rnd(S2) < 0.25) { const add = 12 + Math.floor(rnd(S2) * 36); S2.outage += add; addLog(S2, `電線が倒れたらしい。復旧まで${S2.outage}時間ほどかかる見込み。`, 'bad'); }
+  const OUT_GAP = 330 * 24, recent = S2.lastOutT != null && S2.t - S2.lastOutT < OUT_GAP; /* 停電は1年に1回くらいまで（2026-12-11：台風と雷で何度も止まってきつかった） */
+  if (S2.outage > was && recent) { S2.outage = was; if (S2.log[0] && S2.log[0].msg.startsWith('台風で停電')) S2.log[0].msg = '台風が来た。電気は止まらなかった。'; }
+  if (S2.outage > was) S2.lastOutT = S2.t;
+  if (S2.weather === 'typhoon' && S2.outage > was && rnd(S2) < 0.25) { const add = 4 + Math.floor(rnd(S2) * 16); /* 長引くのは最大20時間ほど（前は最大48時間） */ S2.outage += add; addLog(S2, `電線が倒れたらしい。復旧まで${S2.outage}時間ほどかかる見込み。`, 'bad'); }
   const d = dayOfYear(S2);
-  if (!S2.outage && S2.weather === 'rain' && d > 160 && d < 260 && rnd(S2) < 0.12) { S2.outage = 1 + Math.floor(rnd(S2) * 3); addLog(S2, `雷で停電。${S2.outage}時間ほどポンプもエアも止まる。`, 'bad'); }
+  if (!S2.outage && !recent && S2.weather === 'rain' && d > 160 && d < 260 && rnd(S2) < 0.12) { S2.lastOutT = S2.t; S2.outage = 1 + Math.floor(rnd(S2) * 3); addLog(S2, `雷で停電。${S2.outage}時間ほどポンプもエアも止まる。`, 'bad'); }
 }; }
 
 // ---- 魚の数：増えたら「何匹減らしますか」 ----
