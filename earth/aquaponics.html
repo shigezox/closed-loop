@@ -8014,6 +8014,11 @@ const ROBOT = { next: false, q: [], cur: null, x: null, dir: 1, walkT: 0, cut: n
 function rbOn(S) { return !!S && isMain(S); }
 function rbOf(S) { if (!S.rb) S.rb = { asks: [], feedT: null, quietWeigh: false, weighT: null, weighBio: null }; return S.rb; }
 function rbBio(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
+const RB_PCTS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; // 1日の餌＝魚の体重の何%か
+function rbPctStr(p) { return (p < 1 ? p.toFixed(2).replace(/0$/, '') : String(p)) + '%'; }
+function rbPctG(S, R, p, n) { const fish = S.fish.filter(f => !f.dead), avg = R.weighAvg || (fish.length ? rbBio(S) / fish.length : 0); return Math.max(0, Math.round(fish.length * avg * p / 100 / Math.max(1, n) * 10) / 10); } // 量ったときの1匹あたりの重さ×今の匹数（量るまで育った分は入らない）
+function rbPctApply(S, R) { if (R.feedU !== 'pct' || !R.feedT || !R.feedT.length) return; S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
+function rbFeedTxt(S, R) { return R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {})); }
 // 聞かれたら実時間に落とす（「次まで」もここで止まる）
@@ -8029,11 +8034,12 @@ function rbTick(S) {
   if (S.eq.heater && R.heat == null) rbAsk(S, 'heat');
   else if ((R.feedT || []).includes(h) && S.feederG > 0.005) rbTask('feed');
   // 7日ごとに魚を量る（事実を報告し、餌をこのままにするか聞く）
-  if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); }
+  if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); const n0 = S.fish.filter(f => !f.dead).length; R.weighAvg = n0 ? R.weighBio / n0 : 0; }
+  if (h === 6) rbPctApply(S, R); // 割合で頼まれているときは、毎朝いまの匹数で量を出し直す
   if (S.t - R.weighT >= 24 * 7 && h === 9) { const bio = rbBio(S), n = S.fish.filter(f => !f.dead).length; rbTask('weigh');
-    if (R.quietWeigh) addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。`, 'info');
+    if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' ? `餌は各${S.feederG}g。` : ''), 'info'); }
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
-    R.weighT = S.t; R.weighBio = bio; }
+    R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; rbPctApply(S, R); }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h); rbPowder(S, R, h); rbBsf(S, R, h); rbFeedStock(S, R, h);
   if (h === 8 && S.vol < S.cap * 0.97) { rbHave(S, R, 'dechlor', 1); topOff(S); }
   { const D = dateOf(S); if (h === 10 && D.d === 1 && [3, 6, 9, 12].includes(D.m) && S.t - R.t0 > 24 * 20) rbAsk(S, 'equip'); } // 季節の変わり目に、足す物があるか聞く // 足し水は毎朝（聞かない。減った分を戻すだけ）
@@ -8430,19 +8436,20 @@ body.cards .c-ask .num { font: 700 14px var(--f-num, ui-monospace, monospace); m
 body.cards .c-ask .sps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; } body.cards .c-ask .sps button { padding: 5px 2px; font-size: 12px; } body.cards .c-ask .sps small { display: block; font-size: 10px; font-weight: 400; opacity: .8; }
 body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-size: 11px; color: #9aa3a9; margin: 0 0 5px; }
 `; document.head.appendChild(st); }
-function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1 }; /* はじめは最小（1回・1g）から。おすすめ値は入れない */ }
+function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1, u: R.feedU || 'pct', p: R.feedPct || RB_PCTS[0] }; /* はじめは最小（1回・1g）から。おすすめ値は入れない */ }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
   const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">時</button></div>
-    <div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div></div>`; };
+    <div class="row">量は <button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">体重の%で</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">gで</button></div>
+    ${E.u === 'pct' ? `<div class="row">1日 体重の <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">＋</button> ＝1回${rbPctG(S, rbOf(S), E.p, E.times.length)}g</div>` : `<div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div>`}</div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
-    return head + `<div class="q">魚の餌、何時に何gにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}</div></div>` + editor() +
+    return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   if (a.id === 'weigh') { const tm = (R.feedT || []).map(h => h + '時').join('・');
     if (ROBOT.edit) return head + `<div class="q">餌の時刻と量は？${more}<div class="fact">${n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
-    return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} 各${Math.round(S.feederG)}g</div></div>
+    return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} ${rbFeedTxt(S, R)}</div></div>
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
       <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
   if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
@@ -8560,6 +8567,8 @@ setInterval(() => { try { rbRender(); } catch (e) { console.warn(e); } }, 250);
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S) return; const R = rbOf(S), a = R.asks[0], E = ROBOT.edit;
   if (b.dataset.rbt && E) { const h = +b.dataset.rbt, i = E.times.indexOf(h); if (i >= 0) E.times.splice(i, 1); else { E.times.push(h); E.times.sort((x, y) => x - y); } rbRender(); return; }
+  if (b.dataset.rbu && E) { E.u = b.dataset.rbu; rbRender(); return; }
+  if (b.dataset.rbp && E) { E.p = rbStepMove(RB_PCTS, E.p, +b.dataset.rbp); rbRender(); return; }
   if (b.dataset.rbg && E) { const g = E.g, st = g < 20 ? 1 : g < 100 ? 5 : g < 500 ? 10 : 50; E.g = Math.max(1, Math.min(5000, g + st * +b.dataset.rbg)); /* 大きいほど刻みを粗く */ rbRender(); return; }
   if (b.dataset.rbhow && ROBOT.pe) { ROBOT.pe.how = b.dataset.rbhow; rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
@@ -8574,7 +8583,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
-  if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に各${E.g}g、ですね。`, 'info'); return done(); }
+  if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); R.feedU = E.u; if (E.u === 'pct') { R.feedPct = E.p; rbPctApply(S, R); } else S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に${rbFeedTxt(S, R)}、ですね。`, 'info'); return done(); }
   if (v === 'no') { const id = a.id; if (id === 'feed') { R.feedT = []; ROBOT.edit = null; } if (id === 'heat') { R.heat = 0; S.heaterSet = 0; } if (id === 'fan') S.fanSet = 99; if (id === 'cool') S.coolSet = 99; ROBOT.de = null; ROBOT.pe = null;
     (R.never = R.never || {})[id] = true; addLog(S, `ロボ：わかりました。${rbNoName(id)}はしません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
   if (v === 'never') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${rbNeverName(a.id)}は買いません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
@@ -8686,7 +8695,7 @@ for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx', 'chips']) { const c = C
 function rbRulesHtml(S) {
   const R = rbOf(S), rows = [];
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
-  row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} 各${Math.round(S.feederG)}g` : 'まだ', '変える', 'feed');
+  row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} ${rbFeedTxt(S, R)}` : 'まだ', '変える', 'feed');
   if (S.eq.heater) row('heat', 'ヒーター', R.heat == null ? 'まだ' : R.heat ? R.heat + '℃' : '切', R.heat != null ? '変える' : '', 'heat');
   row('plant', '空いたベッド', R.replant ? '同じものを種から' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
   if (rbNurs(S).length) { const g = {}; rbNurs(S).forEach(x => { const st = x.at <= S.t ? 'ベッドが空いたら植える' : 'あと' + Math.ceil((x.at - S.t) / 24) + '日', k = x.sp + '|' + st; (g[k] = g[k] || { sp: x.sp, st, n: 0, b: [] }).n += x.n; g[k].b.push(x.bed + 1); });
@@ -9609,6 +9618,49 @@ function goWhy() {
   el.scrollTop = 0;
 }
 stageWhy = goWhy;
+
+// ===== ロボットの電池（2026-12-11）=====
+// ロボは充電式。作業のたびに電池を使い、待っているあいだも少しずつ減る。充電は1時間に少しだけ。
+// 頼みごとを増やしすぎると、電池が切れてその時刻の作業（餌・収穫など）は飛ぶ。
+// 充電の電気は電気代に乗る。停電中はポータブル電源から充電する（魚のポンプ・エアと電気を取り合う）。
+const RBE_CAP = 1;          // 満充電のときの電気（kWh）＝100%
+const RBE_IDLE = 0.4;       // 待っているあいだに減る（%/時）
+const RBE_CHG = 1.5;        // 1時間に充電できる（%/時）
+const RBE_WAKE = 15;        // 切れたあと、ここまで充電できたら動き出す（%）
+const RBE_COST = { feed: 2, weigh: 3, harvest: 4, plant: 4, sow: 3, drain: 6, wc: 12, strip: 1, dose: 2, corpse: 3, bsf: 3, sell: 3, stock: 3, equip: 3, pump: 4 }; // 作業1回で使う（%）
+function rbE(S2) { if (S2.rbE == null) S2.rbE = 100; return S2.rbE; }
+function rbDead(S2) { return !!S2.rbDown; }
+function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - pct);
+  if (S2.rbE <= 0 && !S2.rbDown) { S2.rbDown = true; addLog(S2, 'ロボ：電池が切れました。充電が' + RBE_WAKE + '%になるまで動けません。', 'warn'); } }
+// 作業の見た目を出すところで電池を引く（早送りで見た目を省くときも引く）
+{ const _t = rbTask; rbTask = function (kind, o) { if (typeof S !== 'undefined' && S && rbOn(S)) rbUse(S, RBE_COST[kind] || 2); return _t(kind, o); }; }
+// 電池が切れているあいだは、決まりごとの作業も質問もしない
+{ const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; }
+{ const _f = rbFeedHour; rbFeedHour = function (S2, h) { if (rbOn(S2) && rbDead(S2)) return false; return _f(S2, h); }; }
+// 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
+{ const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over) return;
+  rbE(S2); S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
+  let add = Math.min(RBE_CHG, 100 - S2.rbE); S2.rbChg = false;
+  if (add > 0) { const kwh = add / 100 * RBE_CAP;
+    if (!S2.outage) { const yen = kwh * ELEC_YEN_PER_KWH; S2.money -= yen; S2.stats.elec += yen; S2.stats.elecMonth += yen; ledger(S2, 'elec', -yen); S2.rbChg = true; }
+    else if ((S2.batE || 0) > 0) { const k = Math.min(kwh, S2.batE); S2.batE -= k; add = k / RBE_CAP * 100; S2.rbChg = add > 0; if (S2.batE <= 0) addLog(S2, 'ポータブル電源が空になった（ロボの充電にも使っていた）。', 'bad'); }
+    else add = 0;
+    S2.rbE = Math.min(100, S2.rbE + add); }
+  if (S2.rbDown && S2.rbE >= RBE_WAKE) { S2.rbDown = false; addLog(S2, `ロボ：充電が${Math.round(S2.rbE)}%になりました。動けます。`, 'info'); }
+}; }
+// ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
+function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
+  const st = rbDead(S2) ? '切れて止まっている' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
+  return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + html; return _p(id, html); }; }
+{ const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }
+body.cards .c-date .rbe .bar { flex: 1; height: 12px; background: #1a2024; border: 1px solid #3a464c; border-radius: 3px; overflow: hidden; }
+body.cards .c-date .rbe .bar i { display: block; height: 100%; }
+body.cards .c-date .rbe .v { min-width: 3.2em; text-align: right; font-size: 14px; } body.cards .c-date .rbe .s { color: #8a969c; font-weight: 600; font-size: 11px; white-space: nowrap; }
+body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
+// 決まりごとにも、何に電気を使うかを1行で
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h;
+  return h.replace('</details>', `<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div></details>`); }; }
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
