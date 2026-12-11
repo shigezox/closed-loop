@@ -1352,7 +1352,7 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
   for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
   S.vol = keep;
-  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) S.bsf.food += out * 3; // ヘドロ（湿った重さ）はミズアブの箱へ
+  const out = P.solids * 0.95; P.solids -= out; if (S.bsf) bsfAdd(S, out * 3); // ヘドロ（湿った重さ）はミズアブの箱へ。ドロドロなので全部入る（多すぎるとあふれる）
   P.rot = 0; P.lastDrain = S.t; P.lastDrainOut = out; P.warned = false;
   S.stats.drains = (S.stats.drains || 0) + 1; S.stats.sludge = (S.stats.sludge || 0) + out;
   addLog(S, `排泥した（ヘドロ約${Math.round(out)}g・水${Math.round(L)}L）。${S.eq.ato ? 'フロートバルブが水を足している。' : '減った水は足し水で。'}`, 'info');
@@ -1360,20 +1360,59 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
 }
 // ---- アメリカミズアブ（BSF）：本編に最初から付く。分離層のヘドロと野菜くずを食べて幼虫になり、幼虫は魚の餌になる ----
 // ゲームでは羽化しない（本物は成虫に卵を産ませる場所が要る）。外が15℃を切ると動かない
+// 箱は30Lほどの樹脂コンテナ。底に糞砂（フラス＝幼虫のフンと食べ残しのかす。畑の肥料になる）、その上に入れた餌。
+// 食べる量は幼虫の重さに比例：体重1gあたり1日2.5gほど（湿った重さ。若い幼虫は自分の体重の何倍も食べる）。
+// 食べた分の15%が幼虫の体、30%が糞砂、残りは水と二酸化炭素になって抜ける。幼虫は暖かいと体重の2%を毎日使う（餌が無いとやせる）
+// 食べきれない餌は腐ってかさが減る（1日3%）
+// 中身（餌＋糞砂）が箱の縁 BSF_CAP を越えると、越えた分はあふれて外へこぼれる
+const BSF_KEEP = 100; // 集めるとき、これだけは種として箱に残す（全部取ると増えなくなる）。S.bsf.keep で 300g・500g にもできる
+const BSF_KEEPS = [100, 300, 500]; // 残す量の選択肢。多く残すほど食べる口が多い（餌がたまりにくい）が、1回に集められる量は減る
+const BSF_EAT = 2.5, BSF_CAP = 8000, BSF_FRASS_SIFT = 2000, BSF_FRASS_BED = 400, BSF_FRASS_YEN = 100; // 食べる量 g/幼虫g/日・箱の縁(g)・糞砂を取り出す目安・敷き床として残す糞砂・肥料として売る値段（円/kg）
+function bsfFix(B) { // 古いセーブ：糞砂・入る量の平均が無ければ作る
+  if (B.frass == null) B.frass = Math.min(BSF_FRASS_SIFT, BSF_FRASS_BED + Math.max(0, B.food || 0) * 0.1);
+  if (B.inAvg == null) B.inAvg = 0; if (B.fAfter == null) B.fAfter = B.food || 0;
+  return B;
+}
+function bsfKeep(S) { return S.bsf && S.bsf.keep > 0 ? S.bsf.keep : BSF_KEEP; } // 種として残す量（g）
+function bsfCap(S) { // 今の幼虫が1日に食べられる量（g）
+  const B = S.bsf; return B ? BSF_EAT * (B.act || 0) * Math.max(10, B.larvae || 0) : 0;
+}
+function bsfAdd(S, g, scraps) { // 餌を入れる。野菜くずは、4日で食べきれるくらいまでにして、残りは外の堆肥へ
+  const B = bsfFix(S.bsf);
+  if (scraps) { const room = Math.max(0, Math.max(600, bsfCap(S) * 4 + 300) - B.food), put = Math.min(g, room); S.stats.scrapOut = (S.stats.scrapOut || 0) + (g - put); g = put; }
+  B.food += g; return g;
+}
 function bsfTick(S) { // 毎日1回
   if (!S.bsf) return;
-  const B = S.bsf, T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
-  const pop = Math.min(1, 0.1 + (B.larvae || 0) / BSF_KEEP); // 幼虫が少ないと、食べる口も卵を産む親も少ない。0gだとほとんど増えない
-  const eat = B.food * 0.12 * act * pop; B.food -= eat; B.larvae += eat * 0.15; B.act = act;
+  const B = bsfFix(S.bsf), T = typeof outdoorT === 'function' ? outdoorT(S) : roomT(S), act = T < 15 ? 0 : Math.min(1, (T - 15) / 12);
+  const inp = Math.max(0, (B.food || 0) - B.fAfter); B.inAvg = B.inAvg * 0.9 + Math.min(1500, inp) * 0.1; // この1日に入った量（10日の平均）
+  B.act = act;
+  const eat = Math.min(B.food * 0.6, BSF_EAT * act * Math.max(10, B.larvae || 0)); // 幼虫の口の数で決まる。山の奥までは一度に届かない
+  const rot = (B.food - eat) * (act > 0 ? 0.03 : 0.01); // 食べ残しは腐ってかさが減る（寒いとゆっくり）
+  const keepUp = (B.larvae || 0) * 0.02 * act; // 生きているだけで使う分（暖かいほど）。多く残すと、食べた割に育ちが鈍る
+  B.food -= eat + rot; B.larvae = Math.max(Math.min(B.larvae || 0, 30), (B.larvae || 0) + eat * 0.15 - keepUp); B.frass += eat * 0.3 + rot * 0.4;
+  const over = B.food + B.frass - BSF_CAP; // 箱の縁を越えた分はあふれる
+  if (over > 0) { const sp = Math.min(B.food, over); B.food -= sp; B.spill = (B.spill || 0) + sp; B.spillT = S.t;
+    if (!B.spillLog || S.t - B.spillLog > 24 * 5) { B.spillLog = S.t; addLog(S, `ミズアブの箱があふれた（入りきらない餌 約${Math.round(sp / 100) / 10}kg が縁からこぼれた）。幼虫が食べきれる量より多く入っている。`, 'warn'); } }
+  B.fAfter = B.food;
 }
-const BSF_KEEP = 100; // 集めるとき、これだけは種として箱に残す（全部取ると増えなくなる）
-function bsfReady(S) { return !!S.bsf && S.bsf.larvae >= BSF_KEEP + 30; }
+function bsfFrassReady(S) { return !!S.bsf && bsfFix(S.bsf).frass >= BSF_FRASS_SIFT; } // 糞砂が箱の4分の1ほどの厚みになった
+function bsfSift(S) { // 糞砂をふるって取り出し（敷き床の分は残す）、袋に詰めて肥料として売る。取り出した量(g)を返す
+  const B = S.bsf && bsfFix(S.bsf); if (!B || B.frass <= BSF_FRASS_BED + 50) return 0;
+  const out = B.frass - BSF_FRASS_BED, yen = Math.round(out / 1000 * BSF_FRASS_YEN);
+  B.frass = BSF_FRASS_BED; B.siftT = S.t; S.stats.frass = (S.stats.frass || 0) + out;
+  if (yen > 0) { S.money += yen; S.stats.earned += yen; ledger(S, 'other', yen); }
+  addLog(S, `ミズアブの箱の糞砂 ${(out / 1000).toFixed(1)}kg をふるって取り出した（幼虫はふるいで箱へ戻した）。肥料として ¥${yen.toLocaleString()} で売れた。`, 'good');
+  return out;
+}
+function bsfReady(S) { return !!S.bsf && S.bsf.larvae >= bsfKeep(S) + 30; }
 function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3分の1）
   if (!S.bsf) return 'ミズアブの箱がありません。';
-  if (!bsfReady(S)) return `幼虫はまだ少ない（${BSF_KEEP}gは種として残すので、${BSF_KEEP + 30}gから集められる）。`;
-  const g = S.bsf.larvae - BSF_KEEP; S.bsf.larvae = BSF_KEEP; const dry = g * 0.35;
+  const B = bsfFix(S.bsf), keep = bsfKeep(S);
+  if (!bsfReady(S)) return `幼虫はまだ少ない（${keep}gは種として残すので、${keep + 30}gから集められる）。`;
+  const g = B.larvae - keep; B.larvae = keep; const dry = g * 0.35;
   S.inv.feed += dry; S.stats.bsfFeed = (S.stats.bsfFeed || 0) + dry;
-  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん。${BSF_KEEP}gは種として箱に残した）。`, 'good');
+  addLog(S, `ミズアブの幼虫 ${Math.round(g)}g を集めた（餌 ${Math.round(dry)}g ぶん。${keep}gは種として箱に残した）。`, 'good');
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
@@ -1428,7 +1467,7 @@ function startMain(S, o) {
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
-  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
+  S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0, frass: BSF_FRASS_BED, inAvg: 0, fAfter: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
   S.outdoor = true; S.house = !!o.house; S.ac = null; S.climate = CLIMATE[o.climate] ? o.climate : 'temperate';
   // 魚
   { const gone = S.fish.filter(f => !f.dead && (!o.keepFish || !isFood(f))).length; S.fish = o.keepFish ? S.fish.filter(f => isFood(f)) : []; if (gone) addLog(S, '金魚と小さな魚はご近所に譲った。', 'info'); }
@@ -1572,7 +1611,7 @@ function harvest(S, i) {
   const P = PLANT[p.sp];
   if (S.eq.wormbin) S.wormFood = (S.wormFood || 0) + (P.type === 'fruit' ? 10 : 35); // 外葉や根はコンポストへ
   const pn = p.n || 1;
-  if (S.bsf) S.bsf.food += (P.type === 'fruit' ? 10 : 60) * (pn > 1 ? pn * 0.5 : 1); // 外葉や根はミズアブの箱へ
+  if (S.bsf) bsfAdd(S, (P.type === 'fruit' ? 10 : 60) * (pn > 1 ? pn * 0.5 : 1), true); // 外葉や根はミズアブの箱へ（入りきらない分は外の堆肥へ）
   if (P.type === 'head' || P.type === 'cut') {
     if (p.g < (P.type === 'cut' ? 0.9 : 0.6)) return 'まだ小さすぎます。';
     const size = Math.min(1.15, p.g);
@@ -1838,7 +1877,7 @@ function checkMilestones(S) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { bsfCollect, bsfTick, isFood, doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
+if (typeof module !== 'undefined') module.exports = { bsfCollect, bsfTick, bsfKeep, bsfCap, bsfSift, bsfAdd, bsfFrassReady, isFood, doorConds, doorReady, mainKitCost, startMain, drainSludge, sepTick, isMain, yearSummary, GOAL_YEARS, elapsedYMD, realDate, fcrOf, mkPlant, fishAppetite, PLANT, plantPhF, rationOf, breeding, mkFish, newGame, tick, feed, harvest, plant, buy, C, pH, nh3Free, dateOf, N_TO_NO2, N_TO_NO3, N_TO_NH4, fishBiomass, dosePotash, doseIron, topOff, testStrip, pollinate };
 
 // ===== 豆知識（ゲーム内の用語集） =====
 // game: そのゲームでの扱い（数字・ボタン）。real: 実物での話。
@@ -1932,7 +1971,8 @@ const TIPS = [
   { id: 'kh', cat: '水のしくみ', t: 'KHを支える（消石灰・炭酸カリウム・牡蠣殻）',
     b: '硝化菌がアンモニアを硝酸に変えるたびに酸が出て、KHが減り続けます。尽きるとpHが落ちて菌が止まり、魚が死にます。実物でもアルカリの粉は餌と同じ消耗品です。消石灰（カルシウム）と炭酸カリウム（カリウム）を交互に入れると、KHを支えながら植物に足りないカルシウムとカリウムも補えます。牡蠣殻は入れっぱなしで、pHが7を切ると溶けて効きます。手間はいらないぶん、pHは7前後までしか上がらず、カリウムは入りません。目安はKH 2〜4、pH 6.8〜7.2。'},
   { id: 'bsf', cat: '作物', t: 'アメリカミズアブ（BSF）',
-    b: '本編の箱にいる幼虫。野菜くずと分離層のヘドロを食べて育ち、集めると魚の餌になります（乾かして約3割）。外が15℃を下回る冬は食べなくなります。ゲームでは羽化しない作り話のミズアブです。本物は羽化した成虫が卵を産みに来る場所（暗い隙間・段ボール）を用意しないと続きません。'},
+    b: '本編の箱にいる幼虫。野菜くずと分離層のヘドロを食べて育ち、集めると魚の餌になります（乾かして約3割）。幼虫は体重の2〜3倍の湿った餌を1日で食べ、白い小さな幼虫からクリーム色、灰色がかった茶色へ育ち、食べ終えると黒い前蛹になって坂（35°ほど）を這い上がり、自分でバケツへ落ちます。箱の底には黒い砂のような糞砂（フンと食べかす）がたまり、ふるって取り出すと畑の肥料になります。餌を入れすぎると食べきれずに腐って汁がたまり、すっぱい臭いと別のハエが寄ってきます。外が15℃を下回る冬は食べなくなり、35℃を超えると這い出します。ゲームでは羽化しない作り話のミズアブです。本物は羽化した成虫が卵を産みに来る場所（暗い隙間・段ボール）を用意しないと続きません。',
+    game: '幼虫1gで1日に約2.5gの餌を食べ、食べた量の15%が幼虫に、30%が糞砂になります。集めるときに種として残す量（100g・300g・500g）が多いほど食べる口が多く、餌がたまりにくくなります。食べ残しは1日3%ずつ腐ってかさが減ります。餌と糞砂で箱（約8kg）がいっぱいになると、こぼれます。糞砂は2kgたまったら取り出せて、肥料として1kg ¥100 で売れます。'},
   { id: 'compost', cat: '作物', t: 'ミミズコンポスト',
     b: 'シマミミズに野菜くずや収穫の外葉を食べさせ、フン（キャスティング）を堆肥にする箱です。魚の餌だけでは足りないカリウム・鉄・カルシウム・微量要素がバランスよく入っていて、水に溶けにくいのでベッドにまいてもアンモニアを出しません。アクアポニックスで「餌以外の養分の入り口」として定番。ミミズは15〜25℃でよく働き、寒いと食べなくなります。箱の下にたまる液（液肥）も薄めて使えます。',
     gm: 'ゲームでは収穫の外葉・抜いた株・台所の野菜くず（1日1回150g）が餌になり、室温に応じて1日約1割が堆肥になります。50gまくとカリウム320mg・鉄14mg・KH少々がすぐ出て、残りが数週間かけてゆっくり出ます。' },
@@ -8722,25 +8762,29 @@ function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(s
     rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
   if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
   return ok; }
+// もうすぐベッドが空く株：レタスは収穫まで、摘む葉物・トマトは寿命まで、まく日数を切ったら。とう立ち・弱った株も
+function rbSoonOut(p) { const P = PLANT[p.sp], d = rbSowOf(p.sp)[1];
+  if (P.type === 'head') return (1 - p.g) * P.days <= d;
+  return p.bolted || (p.boltP || 0) >= 0.3 || p.hp < 35 || (P.life && P.life - p.age <= d); }
+function rbDone(p) { const P = PLANT[p.sp]; return P.type !== 'head' && (p.bolted || p.hp < 35 || (P.life && p.age >= P.life)); } // 苗と入れ替えてよい株（レタスは収穫で空く）
 function rbEmpty(S) { return S.plants.map((p, i) => !p && !rbNurs(S).some(x => x.bed === i) ? i : -1).filter(i => i >= 0); }
 function rbBeds(S, R, h) {
   R.lastSp = R.lastSp || []; S.plants.forEach((p, i) => { if (p) R.lastSp[i] = p.sp; });
   if (h === 9 || h === 15) S.plants.forEach((p, i) => { if (!p) return; const P = PLANT[p.sp];
     const ready = P.type === 'fruit' ? p.ripe > 0 : p.g >= 1;
     if (ready && !harvest(S, i)) rbTask('harvest', { sp: p.sp, tx: rbBedX(i), pose: 'plant', dir: 1, dur: 3 }); });
-  if (h === 9 || h === 15) { const bl = rbBolted(S).filter(i => !S.plants[i].rbBoltSeen); // とう立ち：決まりがあれば抜く、無ければ聞く
+  if (h === 9 || h === 15) { const bl = rbBolted(S).filter(i => !S.plants[i].rbBoltSeen && !(R.replant && rbNurs(S).some(x => x.bed === i))); // 苗が控えていれば抜かずに摘み続け、苗が育ったら入れ替える // とう立ち：決まりがあれば抜く、無ければ聞く
     if (bl.length) { if (R.autoBolt) rbPullBolted(S, bl); else rbAsk(S, 'bolt'); } }
   if (h === 9) { const N = rbNurs(S), moved = {}; // 苗床で育った苗を、空いたベッドへ
-    for (const x of N.slice()) { if (x.at > S.t || S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
+    for (const x of N.slice()) { if (x.at > S.t) continue; const o = S.plants[x.bed];
+      if (o && R.replant && rbDone(o)) { const sp0 = PLANT[o.sp].short; if (harvest(S, x.bed) || S.plants[x.bed]) uproot(S, x.bed); addLog(S, `ロボ：ベッド${x.bed + 1}の${sp0}を抜いて、苗と入れ替えます（${o.bolted ? 'とう立ち' : o.hp < 35 ? '弱っていた' : '寿命'}）。`, 'info'); }
+      if (S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
     for (const sp in moved) addLog(S, `ロボ：苗床で育った${PLANT[sp].short}を、ベッド${moved[sp].map(i => i + 1).join('・')}に植えました。`, 'info');
-    if (R.replant) { // 決まり「同じものを・種から」：レタスは収穫の少し前にまいておく（ベッドを空けない）
-      const ahead = S.plants.map((p, i) => p && PLANT[p.sp].type === 'head' && !N.some(x => x.bed === i) && (1 - p.g) * PLANT[p.sp].days <= rbSowOf(p.sp)[1] ? i : -1).filter(i => i >= 0), by = {};
+    if (R.replant) { // 決まり「同じものを・種から」：ベッドが空く少し前に苗床へまいておく（ベッドを空けない）
+      const ahead = S.plants.map((p, i) => p && !N.some(x => x.bed === i) && rbSoonOut(p) ? i : -1).filter(i => i >= 0), by = {};
       ahead.forEach(i => { const sp = S.plants[i].sp; (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); } }
   const empt = rbEmpty(S); if (!empt.length) return;
   if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); }); for (const sp in by) rbSow(S, by[sp], sp); }
-  else if (R.replant) { const by = {}; empt.forEach(i => { const sp = R.lastSp[i]; if (sp) (by[sp] = by[sp] || []).push(i); });
-    for (const sp in by) { const ok = rbPlantBeds(S, by[sp], sp); if (ok.length) addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[sp].short}を植えました。`, 'info'); }
-  }
   if (rbEmpty(S).length) rbAsk(S, 'plant');
 }
 // 排泥：最初の2日が過ぎたら、ヘドロが何%たまったら抜くか聞く。決まったら計器がその%を超えたとき抜く（8〜18時）
@@ -8809,9 +8853,13 @@ function rbPowder(S, R, h) {
   if (R.feD == null) { if (S.t - R.t0 >= 120) rbAsk(S, 'iron'); } else if (R.feD > 0 && h === 12 && S.t - (R.feT == null ? R.t0 : R.feT) >= R.feD * 24 - 1) {
     if (rbHave(S, R, 'fe', ironG(S)) && !doseIron(S)) { R.feT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } }
 }
-// ミズアブ：幼虫が30gたまったら集めて魚の餌に回すか聞く
-function rbBsf(S, R, h) { if (!bsfReady(S) || h !== 13) return;
+// ミズアブ：幼虫が30gたまったら集めて魚の餌に回すか聞く。糞砂が厚くなったら、ふるって取り出す（肥料として売る）か聞く
+function rbBsf(S, R, h) {
+  if (h === 14 && bsfFrassReady(S)) { if (R.autoFrass) { if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); } else rbAsk(S, 'frass'); }
+  if (!bsfReady(S) || h !== 13) return;
   if (R.autoBsf) { if (!bsfCollect(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else rbAsk(S, 'bsf'); }
+// 種として残す量を選ぶボタン（ミズアブの問いの中）
+function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><span style="align-self:center;font-size:11px;color:#9aa3a9">種に残す</span>${BSF_KEEPS.map(g => `<button data-rbbsfk="${g}" aria-pressed="${k === g}">${g}g</button>`).join('')}</div>`; }
 // 餌の在庫：1週間ぶんを切ったら買うか聞く
 function rbFeedStock(S, R, h) { if (h !== 7 || !R.feedT) return; const day = S.feederG * R.feedT.length, st = (S.inv.feed || 0) + (S.feederStock || 0); if (day > 0 && st < day * 7) rbHave(S, R, 'feed', day * 7 - (S.feederStock || 0)); }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
@@ -9174,10 +9222,15 @@ function rbHtml(S) {
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
       <div class="opts"><button class="go" data-rb="ironok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'bsf') { if (!bsfReady(S)) { R.asks.shift(); return ''; }
-    return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${BSF_KEEP}gは種として残す／集めるのは${Math.round(S.bsf.larvae - BSF_KEEP)}g（乾かすと餌 約${Math.round((S.bsf.larvae - BSF_KEEP) * 0.35)}g）</div></div>
-      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${BSF_KEEP + 30}gたまったら集めて</label>
-      <div class="opts"><button class="go" data-rb="bsfok">集めて</button><button data-rb="later">今はそのまま</button></div>`; }
+  if (a.id === 'bsf') { const ok = bsfReady(S), k = bsfKeep(S); if (!ok && !(ROBOT.de && ROBOT.de.bk)) { R.asks.shift(); return ''; }
+    return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${ok ? `${k}gは種として残す／集めるのは${Math.round(S.bsf.larvae - k)}g（乾かすと餌 約${Math.round((S.bsf.larvae - k) * 0.35)}g）` : `${k}g残すなら、あと${Math.ceil(k + 30 - S.bsf.larvae)}g育ってから集める`}／多く残すほど食べる口が多く、餌がたまりにくい</div></div>
+      ${rbKeepRow(S)}
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${k + 30}gたまったら集めて</label>
+      <div class="opts"><button class="go" data-rb="bsfok">${ok ? '集めて' : 'これで頼む'}</button><button data-rb="later">今はそのまま</button></div>`; }
+  if (a.id === 'frass') { if (!S.bsf || S.bsf.frass <= BSF_FRASS_BED + 50) { R.asks.shift(); return ''; } const kg = (S.bsf.frass - BSF_FRASS_BED) / 1000;
+    return head + `<div class="q">ミズアブの箱の底に糞砂（フンと食べかす）が${(S.bsf.frass / 1000).toFixed(1)}kgたまりました。ふるって取り出しますか？${more}<div class="fact">取り出すのは${kg.toFixed(1)}kg（敷き床に${BSF_FRASS_BED}gは残す）／肥料として ¥${Math.round(kg * BSF_FRASS_YEN).toLocaleString()} で売れる／ためたままだと箱が浅くなって、あふれやすい</div></div>
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から、たまったら取り出して</label>
+      <div class="opts"><button class="go" data-rb="frassok">取り出して</button><button data-rb="later">今はそのまま</button></div>`; }
   if (a.id === 'fan') { if (!ROBOT.de) ROBOT.de = { d: R.fan != null ? S.fanSet : 10 };
     return head + `<div class="q">冷却ファンは水温何℃から回しますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '℃から')}
@@ -9255,6 +9308,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbdd && ROBOT.de && a && a.id === 'drain') { ROBOT.de.dd = rbStepMove(RB_DRAIN_DAYS, ROBOT.de.dd || 0, +b.dataset.rbdd); rbRender(); return; }
   if (b.dataset.rbs && ROBOT.de && a && RB_STEPS[a.id]) { ROBOT.de.d = rbStepMove(RB_STEPS[a.id], ROBOT.de.d, +b.dataset.rbs); rbRender(); return; }
   if (b.dataset.rbh && ROBOT.de) { ROBOT.de.d = Math.max(0, Math.min(32, ROBOT.de.d + +b.dataset.rbh)); if (ROBOT.de.d > 0 && ROBOT.de.d < 5) ROBOT.de.d = +b.dataset.rbh > 0 ? 5 : 0; rbRender(); return; } // 5℃より下は「切」
+  if (b.dataset.rbbsfk && S.bsf) { S.bsf.keep = +b.dataset.rbbsfk; ROBOT.de = { bk: 1 }; rbRender(); return; }
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
@@ -9262,7 +9316,7 @@ document.addEventListener('click', e => {
   if (v === 'no') { const id = a.id; if (id === 'feed') { R.feedT = []; ROBOT.edit = null; } if (id === 'heat') { R.heat = 0; S.heaterSet = 0; } if (id === 'fan') S.fanSet = 99; if (id === 'cool') S.coolSet = 99; ROBOT.de = null; ROBOT.pe = null;
     (R.never = R.never || {})[id] = true; addLog(S, `ロボ：わかりました。${rbNoName(id)}はしません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
   if (v === 'never') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${rbNeverName(a.id)}は買いません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
-  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。1週間後に', restock: '買いません。', bsf: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
+  if (v === 'later') { addLog(S, 'ロボ：わかりました。' + (({ feed: '餌は出しません。', plant: '空けておきます。', drain: '排泥はしません。', strip: '試験紙は使いません。', buystrip: '買いません。', corpse: 'そのままにします。', sell: '売りません。1週間後に', restock: '買いません。', bsf: 'そのままにします。', frass: 'そのままにします。' })[a.id] || (a.id.startsWith('buy_') ? '買いません。' : '')) + 'また聞きます。', 'info'); R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; (R.later = R.later || {})[a.id] = S.t; save(); rbRender(); return; }
   if (v === 'plantok') { const pe = ROBOT.pe; if (!pe.sp) { toast('植えるものを選んでください'); return; } const beds = pe.beds.filter(i => !S.plants[i]).sort((x, y) => x - y); if (!beds.length) { toast('ベッドを選んでください'); return; }
     const q = document.getElementById('rbsame'); if (q && q.checked) R.replant = true; R.how = pe.how;
     if (pe.how === 'seed') { const ok = rbSow(S, beds, pe.sp); ROBOT.pe = null; if (!ok.length) addLog(S, 'ロボ：お金が足りず、まけませんでした。', 'warn'); return done(); }
@@ -9279,7 +9333,8 @@ document.addEventListener('click', e => {
   if (v === 'buyok') { const inv = a.id.slice(4), q = document.getElementById('rbsame'); if (q && q.checked) (R.autoBuy = R.autoBuy || {})[inv] = true; const it = SHOP.find(x => x.id === RB_BUY[inv]); const r = buy(S, it.id); if (r) { toast(r); return; } addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return done(); }
   if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d }; R.pwT = S.t; return done(); }
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
-  if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); return done(); }
+  if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `ロボ：ミズアブは${bsfKeep(S)}g残して集めます。`, 'info'); return done(); }
+  if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
   if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n}${ok}台` : n); if (r) ng.push(`${n}（${r}）`); }
     if (got.length) { addLog(S, `ロボ：${got.join('・')}を買って付けました。`, 'info'); rbTask('equip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3 }); } if (ng.length) addLog(S, `ロボ：${ng.join('・')}は買えませんでした。`, 'warn');
     if (typeof renderAll === 'function') renderAll(true); return done(); }
@@ -9302,7 +9357,7 @@ document.addEventListener('click', e => {
 });
 // 「今はやらない」を選んだら、半日は聞かない
 // ---- 「しない（もう聞かない）」をどの質問にも（2026-12-10）。もともと「しない」がある質問（水換え・LED・アンモニア・とう立ち・量る）は除く ----
-const RB_NO_NAME = { feed: '餌やり', strip: '試験紙で測ること', corpse: '死んだ魚の回収', sell: '魚をまとめて卸すこと', heat: 'ヒーターを使うこと', powder: 'KHを上げる粉（消石灰・炭酸カリウム）を足すこと', iron: '鉄を足すこと', bsf: 'ミズアブの幼虫集め', fan: '冷却ファンを使うこと', cool: '井戸水クーラーを使うこと', air: 'エアの調整', wpump: '水中ポンプの調整', pumpfix: 'ポンプの買い直し', equip: '設備の買い足し', starter: '硝化菌スターター', drain: '排泥', plant: '植え付け' };
+const RB_NO_NAME = { feed: '餌やり', strip: '試験紙で測ること', corpse: '死んだ魚の回収', sell: '魚をまとめて卸すこと', heat: 'ヒーターを使うこと', powder: 'KHを上げる粉（消石灰・炭酸カリウム）を足すこと', iron: '鉄を足すこと', bsf: 'ミズアブの幼虫集め', frass: 'ミズアブの糞砂の取り出し', fan: '冷却ファンを使うこと', cool: '井戸水クーラーを使うこと', air: 'エアの調整', wpump: '水中ポンプの調整', pumpfix: 'ポンプの買い直し', equip: '設備の買い足し', starter: '硝化菌スターター', drain: '排泥', plant: '植え付け' };
 const RB_HAS_NO = ['wc', 'led', 'nh3', 'bolt', 'weigh'];
 function rbNoName(id) { return RB_NEVER(id) ? rbNeverName(id) : RB_NO_NAME[id] || id; }
 { const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; if (!h || !a || RB_NEVER(a.id) || RB_HAS_NO.includes(a.id) || !(a.id in RB_NO_NAME) || h.includes('data-rb="no"')) return h;
@@ -9386,7 +9441,8 @@ function rbRulesHtml(S) {
   row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   row('bolt', 'とう立ち', R.autoBolt ? 'すぐ抜く' : '聞く', R.autoBolt ? '聞いて' : '', 'autoBolt');
-  if (S.bsf) row('bsf', 'ミズアブ', R.autoBsf ? '30gで集める' : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf');
+  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k + 30}gで集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
+    row('frass', 'ミズアブの糞砂', R.autoFrass ? `${(BSF_FRASS_SIFT / 1000).toFixed(0)}kgたまったら取り出して売る` : '聞く', R.autoFrass ? '聞いて' : '', 'autoFrass'); }
   row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
   if (S.eq.pump) row('wpump', '水中ポンプ', S.pumpOk ? Math.round((S.pumpPower || 1) * 100) + '%' : '故障', S.pumpOk ? '変える' : '', 'wpump');
@@ -9414,7 +9470,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('#cd-rules button[data-rr]'); if (!b || !S) return; const R = rbOf(S), k = b.dataset.rr;
   if (k === 'circ' || k === 'uv') { const f = k + 'Off'; S[f] = !S[f]; addLog(S, `ロボ：${k === 'circ' ? 'サーキュレーターを' + (S[f] ? '止めました' : '回しました') : 'UV殺菌灯を' + (S[f] ? '消しました' : 'つけました')}。`, 'info'); }
   else if (k === 'never') { const nv = R.never || {}; if (nv.feed && R.feedT && !R.feedT.length) R.feedT = null; if (nv.heat && !R.heat) R.heat = null; if (nv.fan) R.fan = null; if (nv.cool) R.cool = null; R.never = {}; addLog(S, 'ロボ：わかりました。また聞きます。', 'info'); }
-  else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
+  else if (k === 'bsfKeep') { if (S.bsf) { const L = BSF_KEEPS, i = L.indexOf(bsfKeep(S)); S.bsf.keep = L[(i + 1) % L.length]; addLog(S, `ロボ：ミズアブは${S.bsf.keep}g残して集めます。`, 'info'); } }
+  else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
   else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
   save(); rbRulesRender(); rbRender();
 });
@@ -9447,7 +9504,7 @@ function rbSayText(msg) {
   return t || String(msg);
 }
 // 質問・ひと言から豆知識へ：言葉をタップすると、その項目を開く
-const RB_TIP = { feed: 'feedbudget', weigh: 'feeding', plant: 'feedratio', strip: 'cycle', corpse: 'corpse', restock: 'stocking', wc: 'waterchange', heat: 'heater', powder: 'kh', iron: 'ironways', bsf: 'bsf', fan: 'cooling', bolt: 'bolting', cool: 'wellcool', led: 'led', air: 'aeration', wpump: 'pump', pumpfix: 'pump', nh3: 'nh3', starter: 'bacteria', drain: 'solids' };
+const RB_TIP = { frass: 'bsf', feed: 'feedbudget', weigh: 'feeding', plant: 'feedratio', strip: 'cycle', corpse: 'corpse', restock: 'stocking', wc: 'waterchange', heat: 'heater', powder: 'kh', iron: 'ironways', bsf: 'bsf', fan: 'cooling', bolt: 'bolting', cool: 'wellcool', led: 'led', air: 'aeration', wpump: 'pump', pumpfix: 'pump', nh3: 'nh3', starter: 'bacteria', drain: 'solids' };
 const RB_SAY_TIP = [[/とう立ち/, 'bolting'], [/白点/, 'ich'], [/鼻上げ|水面で口/, 'gasp'], [/白く濁/, 'cloudy'], [/緑色|アオコ/, 'greenwater'], [/亜硝酸/, 'no2'], [/アンモニア/, 'nh3'], [/pH/, 'ph'], [/KH/, 'kh'], [/酸素/, 'do'], [/アブラムシ/, 'aphid'], [/黄色/, 'regreen'], [/チップバーン|葉先/, 'bolting'], [/水温/, 'temp'], [/死/, 'corpse'], [/分離層|ヘドロ/, 'solids'], [/鉄/, 'iron']];
 function rbTipBtn(id) { const t = typeof TIPS !== 'undefined' && TIPS.find(x => x.id === id); return t ? `<button class="rbtip" data-a="tip" data-id="${id}">${t.t.replace(/（.*$/, '')}とは？</button>` : ''; }
 function rbTipLink(askId) { return RB_TIP[askId] ? rbTipBtn(RB_TIP[askId]) : ''; }
@@ -11424,151 +11481,214 @@ function l2Chips(g, t, dt, sc) {
 }
 
 // =====================================================================
-// コンポスト（ミズアブの箱）：箱の断面。底に糞砂、その上に餌の山。幼虫が群がってうねる。右の坂を黒い前蛹が這い上がり、受けのバケツへ
-// 読める状態：餌の量（山の高さ・あふれ）・臭う（黒ずみ・白カビ・小バエ・臭気）・幼虫の数と大きさ・集め時・集めた直後・寒い・暑すぎ・ザバっと注ぐ
+// コンポスト（ミズアブの箱）：30Lほどの黒い樹脂の箱の断面（自分で這い出す型）。2026-12-11 描き直し
+// 下から：すのこ（穴あきの底板）の下に汁だまり（左の蛇口から瓶へ抜く）→ 糞砂（フラス＝フンと食べかすの黒い砂。ふるって畑の肥料に）
+//        → その上に入れたばかりの餌（ヘドロと野菜くず。まだ食べていない分）。幼虫は餌と糞砂の境目あたりで食べる
+// 幼虫は育つと白→クリーム→灰色がかった茶、食べ終えると黒い前蛹になって、右の坂（約35°）を上り、壁の穴から管を落ちて受けのバケツへ
+// 右半分はふた（通気の網つき）。左は餌を入れる口
+// 読める状態：餌の量（餌の層の厚み）・糞砂の厚み・臭う（汁が浮く・白カビ・小バエ・壁を這い上がって逃げる）・汁だまり・あふれ
+//            幼虫の数と大きさ・集め時（坂を上る前蛹・バケツ）・集めた直後・寒い・暑すぎ・ザバっと注ぐ
 // =====================================================================
+const L2B = { X0: 26, X1: 138, Y0: 50, Yp: 83, Yb: 87, RX0: 100, LID: 94 }; // 箱の内側・すのこ・底・坂の下端・ふたの左端
 function l2BsfBg(b) {
-  const X0 = 22, X1 = 150, Y0 = 52, Yb = 95;
+  const { X0, X1, Y0, Yp, Yb } = L2B;
   l2Room(b, 98);
-  l2Shadow(b, 86, 99, 70); l2Shadow(b, 182, 99, 10);
-  // 箱：黒い樹脂のコンテナ（断面）。壁の厚み・上の縁
-  b.fillStyle = lnLin(b, 0, Y0 - 3, 0, Yb + 3, [[0, '#3c4347'], [0.08, '#262b2e'], [1, '#1a1e20']]); b.beginPath(); b.roundRect(X0 - 3, Y0 - 3, X1 - X0 + 6, Yb - Y0 + 6, 1.2); b.fill();
-  b.fillStyle = 'rgba(255,255,255,.12)'; b.fillRect(X0 - 3, Y0 - 3, X1 - X0 + 6, 0.5);
-  b.fillStyle = lnLin(b, 0, Y0, 0, Yb, [[0, '#2a231d'], [0.5, '#1a1511'], [1, '#0f0c0a']]); b.fillRect(X0, Y0, X1 - X0, Yb - Y0);
-  b.fillStyle = lnLin(b, X0, 0, X0 + 10, 0, [[0, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); b.fillRect(X0, Y0, 10, Yb - Y0); b.fillStyle = lnLin(b, X1, 0, X1 - 10, 0, [[0, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); b.fillRect(X1 - 10, Y0, 10, Yb - Y0); // 奥の角の暗がり
-  b.strokeStyle = 'rgba(255,255,255,.05)'; b.lineWidth = 0.3; b.beginPath(); for (let x = X0 + 16; x < X1; x += 16) { b.moveTo(x, Y0 + 1); b.lineTo(x, Yb); } b.stroke(); // 箱の奥の壁のうね
-  // 右の坂（前蛹が這い上がる）
-  b.strokeStyle = lnLin(b, X1, 0, X1 + 24, 0, [[0, '#3a4146'], [1, '#5c666c']]); b.lineWidth = 2; b.beginPath(); b.moveTo(X1 - 1, Yb - 5); b.lineTo(X1 + 22, Yb - 46); b.stroke();
-  b.strokeStyle = 'rgba(255,255,255,.12)'; b.lineWidth = 0.35; b.beginPath(); b.moveTo(X1 - 1, Yb - 6); b.lineTo(X1 + 22, Yb - 47); b.stroke();
-  b.fillStyle = '#3a4146'; b.fillRect(169, 48, 9, 2); // 坂の上から落ちる口
-  // 受けのバケツ
-  b.fillStyle = lnLin(b, 174, 0, 190, 0, [[0, '#4b545a'], [0.3, '#9aa5ab'], [0.6, '#6f7a80'], [1, '#3f474c']]); b.beginPath(); b.moveTo(174, 62); b.lineTo(190, 62); b.lineTo(189, 96); b.lineTo(175, 96); b.closePath(); b.fill();
-  b.fillStyle = '#1c2124'; b.fillRect(175.6, 63.5, 12.8, 31);
-  b.strokeStyle = '#b6bfc4'; b.lineWidth = 0.5; b.beginPath(); b.moveTo(173.8, 62.2); b.lineTo(190.2, 62.2); b.stroke();
+  l2Shadow(b, 82, 99, 62); l2Shadow(b, 164, 99, 13); l2Shadow(b, 17, 99, 7);
+  // 台：コンクリートブロック2つ（蛇口の下に瓶を置くため、箱を浮かせる）
+  for (const x of [32, 112]) { b.fillStyle = lnLin(b, 0, Yb + 2.5, 0, 98, [[0, '#6d6a66'], [1, '#4a4744']]); b.fillRect(x, Yb + 2.5, 18, 98 - Yb - 2.5);
+    b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(x + 3, Yb + 4.5, 4.5, 98 - Yb - 7); b.fillRect(x + 10.5, Yb + 4.5, 4.5, 98 - Yb - 7); b.fillStyle = 'rgba(255,255,255,.08)'; b.fillRect(x, Yb + 2.5, 18, 0.4); }
+  // 箱：黒い樹脂（断面）。壁の厚み・上の縁のつば
+  b.fillStyle = lnLin(b, 0, Y0 - 3, 0, Yb + 3, [[0, '#3c4347'], [0.08, '#262b2e'], [1, '#1a1e20']]); b.beginPath(); b.roundRect(X0 - 2.5, Y0 - 2, X1 - X0 + 5, Yb - Y0 + 4.5, 1.2); b.fill();
+  b.fillStyle = '#2f3539'; b.fillRect(X0 - 4, Y0 - 3, X1 - X0 + 8, 1.6); b.fillStyle = 'rgba(255,255,255,.14)'; b.fillRect(X0 - 4, Y0 - 3, X1 - X0 + 8, 0.4);
+  // 内側の奥の壁
+  b.fillStyle = lnLin(b, 0, Y0, 0, Yb, [[0, '#2a2622'], [0.5, '#1d1a17'], [1, '#121010']]); b.fillRect(X0, Y0 - 1.4, X1 - X0, Yb - Y0 + 1.4);
+  b.fillStyle = lnLin(b, X0, 0, X0 + 10, 0, [[0, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); b.fillRect(X0, Y0, 10, Yb - Y0); b.fillStyle = lnLin(b, X1, 0, X1 - 10, 0, [[0, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); b.fillRect(X1 - 10, Y0, 10, Yb - Y0);
+  b.strokeStyle = 'rgba(255,255,255,.05)'; b.lineWidth = 0.3; b.beginPath(); for (let x = X0 + 14; x < X1; x += 14) { b.moveTo(x, Y0); b.lineTo(x, Yp); } b.stroke(); // 奥の壁のうね
+  // 通気の穴（壁の上の方に一列）
+  b.fillStyle = '#0b0d0e'; b.beginPath(); for (let x = X0 + 6; x < X1 - 4; x += 5) { b.moveTo(x + 0.55, Y0 + 2.2); b.arc(x, Y0 + 2.2, 0.55, 0, 7); } b.fill();
+  // 汁だまり（すのこの下）の奥と、左の蛇口
+  b.fillStyle = '#0d0b09'; b.fillRect(X0, Yp, X1 - X0, Yb - Yp);
+  b.fillStyle = lnLin(b, 0, Yp + 1, 0, Yp + 3.4, [[0, '#9aa5ab'], [0.5, '#5c666c'], [1, '#2f363a']]); b.fillRect(X0 - 9, Yp + 1.2, 7, 2); // 蛇口の管
+  b.fillStyle = '#3f474c'; b.fillRect(X0 - 9.2, Yp + 2.8, 2.2, 2.2); b.fillStyle = '#b24a3a'; b.fillRect(X0 - 7.6, Yp - 0.9, 3.2, 1.3); b.fillRect(X0 - 6.5, Yp - 0.4, 1, 1.8); // 口と赤い取っ手
+  // 受けの瓶（汁を抜く）
+  b.fillStyle = 'rgba(200,215,220,.10)'; b.beginPath(); b.roundRect(11, 89, 12, 9, 1); b.fill();
+  b.strokeStyle = 'rgba(210,225,230,.45)'; b.lineWidth = 0.45; b.beginPath(); b.roundRect(11, 89, 12, 9, 1); b.stroke(); b.fillStyle = 'rgba(210,225,230,.35)'; b.fillRect(10.6, 88.6, 12.8, 0.8);
+  // 出口の管（壁の穴から外へ下る）と受けのバケツ
+  b.strokeStyle = lnLin(b, 0, Y0 + 3, 0, 70, [[0, '#7c868c'], [1, '#4b545a']]); b.lineWidth = 3.6; b.lineCap = 'round'; b.beginPath(); b.moveTo(X1 + 1, Y0 + 5); b.lineTo(160, 66); b.stroke();
+  b.strokeStyle = '#151a1c'; b.lineWidth = 2.2; b.beginPath(); b.moveTo(X1 + 1, Y0 + 5); b.lineTo(160, 66); b.stroke(); b.lineCap = 'butt';
+  b.fillStyle = lnLin(b, 153, 0, 175, 0, [[0, '#4b545a'], [0.3, '#9aa5ab'], [0.6, '#6f7a80'], [1, '#3f474c']]); b.beginPath(); b.moveTo(152, 68); b.lineTo(176, 68); b.lineTo(174.6, 98); b.lineTo(153.4, 98); b.closePath(); b.fill();
+  b.fillStyle = '#1c2124'; b.beginPath(); b.moveTo(153.6, 69.4); b.lineTo(174.4, 69.4); b.lineTo(173.2, 96.6); b.lineTo(154.8, 96.6); b.closePath(); b.fill();
+  b.strokeStyle = '#b6bfc4'; b.lineWidth = 0.5; b.beginPath(); b.moveTo(151.8, 68.2); b.lineTo(176.2, 68.2); b.stroke();
 }
 function l2Bsf(g, t, dt, sc) {
-  const X = L2.bf, b = S.bsf || { food: 0, larvae: 0, act: 0 }, H = l2H;
-  const food = b.food || 0, lv = b.larvae || 0, act = b.act || 0, KEEP = typeof BSF_KEEP === 'number' ? BSF_KEEP : 100;
+  const X = L2.bf, b = S.bsf || { food: 0, larvae: 0, act: 0 }, H = l2H, { X0, X1, Y0, Yp, Yb, RX0, LID } = L2B;
+  const food = b.food || 0, lv = b.larvae || 0, act = b.act || 0;
+  const KEEP = S.bsf && typeof bsfKeep === 'function' ? bsfKeep(S) : typeof BSF_KEEP === 'number' ? BSF_KEEP : 100;
+  const CAP = typeof BSF_CAP === 'number' ? BSF_CAP : 8000, EAT = typeof BSF_EAT === 'number' ? BSF_EAT : 2.5;
+  const frass = b.frass != null ? b.frass : Math.min(2000, 400 + food * 0.1);
   if (X.lastFood != null && food > X.lastFood + 15) X.pour = { t0: t, amt: Math.min(1, (food - X.lastFood) / 600) }; X.lastFood = food;
   if (X.lastLarvae != null && lv < X.lastLarvae - 20) X.col = t; X.lastLarvae = lv;
   const pour = X.pour && t - X.pour.t0 < 4 ? X.pour : null, pt = pour ? t - pour.t0 : 9;
   const justCol = t - X.col < 12 ? 1 - (t - X.col) / 12 : 0;
   const T = S.bsf && typeof outdoorT === 'function' ? outdoorT(S) : 25;
   const cold = S.bsf && act <= 0, hot = S.bsf && !cold ? Math.max(0, Math.min(1, (T - 34) / 5)) : 0, slow = cold ? 0 : act;
-  const pop = Math.min(1, 0.1 + lv / KEEP), fill = Math.min(1, food / 3000), over = Math.max(0, Math.min(1, (food - 3000) / 4000));
-  const sour = S.bsf ? Math.max(0, Math.min(1, (food - 1200) / 2500)) * (1 - 0.7 * Math.min(1, act * pop)) + (cold && food > 300 ? Math.min(0.5, food / 3000) : 0) : 0;
+  // 何日ぶんの餌が積もっているか（今の幼虫の食べる速さで）。3日を超えると食べきれずに腐りはじめる
+  const days = food / Math.max(40, EAT * Math.max(0.15, act) * Math.max(10, lv));
+  const sour = S.bsf ? Math.max(0, Math.min(1, (days - 3) / 6)) * Math.min(1, food / 600) + (cold && food > 300 ? Math.min(0.5, food / 3000) : 0) : 0;
+  const tot = food + frass, spill = S.bsf && b.spillT != null && S.t - b.spillT < 24;
+  const over = S.bsf ? Math.max(spill ? 0.35 : 0, Math.min(1, (tot - CAP) / 3000)) : 0;
+  const wet = S.bsf ? Math.min(1, sour * 0.9 + Math.min(0.5, (b.inAvg || 0) / 800) + over * 0.5) : 0; // 汁の多さ（ヘドロが多い・腐る・あふれる）
   const ripe = lv > KEEP ? Math.min(1, (lv - KEEP) / 300) : 0, ready = typeof bsfReady === 'function' && S.bsf ? bsfReady(S) : false;
-  const size = Math.min(1, 0.15 + Math.min(1, lv / KEEP) * 0.3 + ripe * 0.55) * (1 - justCol * 0.35);
-  const X0 = 22, X1 = 150, Y0 = 52, Yb = 95;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(l2Bg(`bsf|${L2.cv.width}|${L2.cv.height}`, sc, l2BsfBg), 0, 0); g.restore();
-  // ---- 底の糞砂（フラス）：食べた分だけ厚い。餌が無いと上が乾いて白っぽく、ひびが入る ----
-  const frass = 6 + Math.min(10, (S.stats.bsfFeed || 0) / 400), Yf = Yb - frass, dry = food < 60 ? 1 - food / 60 : 0;
-  g.save(); g.beginPath(); g.rect(X0, Y0 - 6, X1 - X0, Yb - Y0 + 6); g.clip();
-  g.fillStyle = lnLin(g, 0, Yf, 0, Yb, [[0, dry > 0 ? zenMix('#4a3628', '#6a5644', dry) : '#4a3628'], [0.2, '#3d2b1f'], [1, '#22170f']]); g.fillRect(X0, Yf, X1 - X0, Yb - Yf);
-  g.fillStyle = 'rgba(20,12,8,.55)'; g.beginPath(); for (let i = 0; i < 90; i++) { const x = X0 + H(i + 2000) * (X1 - X0), y = Yf + 1 + H(i + 2100) * (Yb - Yf - 1.5); g.moveTo(x + 0.4, y); g.ellipse(x, y, 0.55, 0.3, 0, 0, 7); } g.fill();
-  if (dry > 0) { g.strokeStyle = l2A('#1a120d', 0.9 * dry); g.lineWidth = 0.35; g.beginPath(); for (let i = 0; i < 16; i++) { const x = X0 + 4 + H(i + 1300) * (X1 - X0 - 8), L = 1.5 + H(i + 1310) * 3; g.moveTo(x, Yf); g.lineTo(x + 0.6, Yf + L * 0.5); g.lineTo(x + 0.1, Yf + L); } g.stroke(); }
-  // ---- 餌の山：量で高さ。注ぐ場所（左寄り）に盛り上がる。あふれると縁まで満ちて、その上に小山 ----
-  const pileX = 70, pileW = 34 + fill * 34 + over * 30, pileH = food < 30 ? 0 : 2 + fill * 36 + (pour ? Math.min(1, pt / 1.2) * pour.amt * 8 : 0);
-  const top = Y0 - 1 - over * 3, SA = X.surf;
-  for (let x = 0; x < 192; x++) { let s = Yf - Math.max(0, pileH * Math.exp(-Math.pow((x - pileX) / pileW, 2))) - 1; if (s < top) s = top; if (justCol > 0) s += justCol * 6 * Math.exp(-Math.pow((x - 108) / 9, 2)); SA[x] = Math.min(Yf - 1, s); }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(l2Bg(`bsf2|${L2.cv.width}|${L2.cv.height}`, sc, l2BsfBg), 0, 0); g.restore();
+  const W = X1 - X0, Hin = Yp - Y0;
+  // ---- 汁だまり（すのこの下）：汁が多いと水位が上がり、すのこを越えて糞砂の底が水を吸って黒くなる ----
+  const lq = S.bsf ? Math.min(Yb - Yp, 0.6 + wet * 3.2) : 0, sog = Math.max(0, wet - 0.75) * 4 * 3; // すのこより上に浸かる厚み
+  g.fillStyle = lnLin(g, 0, Yb - lq, 0, Yb, [[0, '#4a3a1e'], [1, '#22190c']]); g.fillRect(X0, Yb - lq, W, lq);
+  g.fillStyle = 'rgba(210,190,130,.35)'; g.fillRect(X0, Yb - lq, W, 0.3);
+  // ---- 糞砂（フラス）：黒っぽいコーヒーかすのような砂。量の分だけ厚い ----
+  const fH = Math.max(1.2, Math.min(Hin - 2, frass / CAP * Hin)), Yf = x => Yp - fH + Math.sin(x * 0.21) * 0.35 + Math.sin(x * 0.57 + 1) * 0.25;
+  const dry = S.bsf && food < 60 ? 1 - food / 60 : 0;
+  g.save(); g.beginPath(); g.rect(X0, Y0 - 8, W, Yp - Y0 + 8); g.clip();
+  g.fillStyle = lnLin(g, 0, Yp - fH, 0, Yp, [[0, dry > 0 ? zenMix('#3a2c20', '#5e4e3e', dry) : '#3a2c20'], [0.25, '#2c2119'], [1, '#1b140f']]);
+  g.beginPath(); g.moveTo(X0, Yp); for (let x = X0; x <= X1; x += 2) g.lineTo(x, Yf(x)); g.lineTo(X1, Yp); g.closePath(); g.fill();
+  if (sog > 0) { g.fillStyle = lnLin(g, 0, Yp - sog, 0, Yp, [[0, 'rgba(20,16,8,0)'], [0.4, 'rgba(25,20,10,.7)'], [1, 'rgba(30,24,12,.9)']]); g.fillRect(X0, Yp - Math.min(fH, sog), W, Math.min(fH, sog)); } // 水浸し
+  g.fillStyle = 'rgba(120,100,80,.30)'; g.beginPath(); for (let i = 0; i < 160; i++) { const x = X0 + H(i + 2000) * W, y = Yp - H(i + 2100) * (fH - 0.4); if (y < Yf(x) + 0.3) continue; g.moveTo(x + 0.3, y); g.arc(x, y, 0.22 + H(i + 2150) * 0.2, 0, 7); } g.fill(); // 粒
+  g.fillStyle = 'rgba(8,5,3,.5)'; g.beginPath(); for (let i = 0; i < 110; i++) { const x = X0 + H(i + 2200) * W, y = Yp - H(i + 2300) * (fH - 0.4); if (y < Yf(x) + 0.3) continue; g.moveTo(x + 0.35, y); g.ellipse(x, y, 0.4, 0.25, 0, 0, 7); } g.fill();
+  if (frass > 200) { g.strokeStyle = 'rgba(60,46,34,.6)'; g.lineWidth = 0.4; g.beginPath(); for (let i = 0; i < 6; i++) { const x = X0 + 6 + H(i + 2400) * (W - 12), y = Yp - 0.6 - H(i + 2410) * (fH - 1.5); g.moveTo(x, y); g.lineTo(x + 1.6, y - 0.5); } g.stroke(); } // 抜け殻（前蛹が脱いだ皮）
+  if (dry > 0) { g.strokeStyle = l2A('#120c08', 0.9 * dry); g.lineWidth = 0.35; g.beginPath(); for (let i = 0; i < 14; i++) { const x = X0 + 4 + H(i + 1300) * (W - 8), L = 1.2 + H(i + 1310) * 2.5; g.moveTo(x, Yf(x)); g.lineTo(x + 0.6, Yf(x) + L * 0.5); g.lineTo(x + 0.1, Yf(x) + L); } g.stroke(); } // 乾いたひび
+  // ---- 餌の層：入れたばかりでまだ食べていない分。量（面積）で、口の下（左寄り）に山、多いと全体に広がる ----
+  const pileX = 58, SA = X.surf, area = food / CAP * W * Hin + (pour ? Math.min(1, pt / 1.2) * pour.amt * 60 : 0);
+  const room = x => Yf(x) - (Y0 - 1 - over * 3), wd = 14 + Math.min(1, area / 500) * 26;
+  let amp = area / (wd * 1.772), flat = 0; const ampMax = Math.max(1, (Yp - fH - Y0) * 0.7);
+  if (amp > ampMax) { flat = (area - ampMax * wd * 1.772) / W; amp = ampMax; }
+  for (let x = 0; x < 192; x++) { const xx = Math.max(X0, Math.min(X1, x)); let h = food < 15 && !pour ? 0 : flat + amp * Math.exp(-Math.pow((xx - pileX) / wd, 2)) + (amp > 2 ? Math.sin(xx * 0.9) * 0.3 : 0);
+    h = Math.min(room(xx), h); if (justCol > 0) h = Math.max(0, h - justCol * 3 * Math.exp(-Math.pow((xx - 112) / 8, 2))); SA[x] = Yf(xx) - Math.max(0, h); }
   const surf = x => { const i = Math.max(0, Math.min(190, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return SA[i] * (1 - f) + SA[i + 1] * f; };
-  const cA = sour > 0.5 ? '#2f2a1c' : sour > 0.2 ? '#3f3020' : '#4e3520', cT = sour > 0.5 ? '#4b4a30' : sour > 0.2 ? '#5d4a30' : hot > 0.3 ? '#7a5a3a' : '#6e4e30';
-  if (pileH > 0) {
-    g.fillStyle = lnLin(g, 0, top, 0, Yf, [[0, cT], [0.25, zenMix(cT, cA, 0.6)], [1, cA]]); g.beginPath(); g.moveTo(X0, Yf + 0.5); for (let x = X0; x <= X1; x++) g.lineTo(x, SA[x]); g.lineTo(X1, Yf + 0.5); g.closePath(); g.fill();
-    g.strokeStyle = l2A(zenMix(cT, '#c9a878', sour > 0.3 ? 0.15 : 0.35), 0.8); g.lineWidth = 0.4; g.beginPath(); for (let x = X0; x <= X1; x++) x === X0 ? g.moveTo(x, SA[x]) : g.lineTo(x, SA[x]); g.stroke(); // 表面のつや（臭うと汁でてかる）
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); for (let i = 0; i < 70; i++) { const x = X0 + 1 + H(i + 2200) * (X1 - X0 - 2), s0 = SA[Math.round(x)]; if (s0 >= Yf - 1.5) continue; const y = s0 + 1 + H(i + 2300) * (Yf - s0 - 1.5); g.moveTo(x + 0.5, y); g.ellipse(x, y, 0.6, 0.3, 0, 0, 7); } g.fill();
-  }
-  if (justCol > 0) { g.strokeStyle = l2A('#2a1d16', justCol); g.lineWidth = 0.5; g.beginPath(); for (let k = 0; k < 5; k++) { const x = 101 + k * 3; g.moveTo(x, surf(x) + 0.6); g.lineTo(x + 2, surf(x + 2) + 1.2); } g.stroke(); } // えぐった跡
-  // 餌の粒：野菜くず・トマトの皮。臭うと色が抜けて黒ずむ
-  if (pileH > 0) {
-    const nS = Math.round(14 + fill * 70);
-    for (let k = 0; k < nS; k++) { const x = pileX + (H(k + 900) - 0.5) * pileW * 2.2; if (x <= X0 + 1 || x >= X1 - 1) continue;
-      const y = surf(x) + 0.4 + H(k + 950) * (1 + fill * 2), rt = H(k + 960) < sour;
+  const hasFood = food >= 15 || !!pour;
+  // 新しい餌：オリーブがかった湿った茶色（ヘドロ）に野菜くず。糞砂よりはっきり明るい。腐ると灰緑に黒ずむ
+  const cT = sour > 0.5 ? '#5a5634' : sour > 0.2 ? '#6a5a38' : hot > 0.3 ? '#8a6a42' : '#7a6440', cA = sour > 0.5 ? '#3a3420' : '#5a4930';
+  if (hasFood) {
+    g.fillStyle = lnLin(g, 0, Y0, 0, Yp, [[0, cT], [0.6, zenMix(cT, cA, 0.6)], [1, cA]]); g.beginPath(); g.moveTo(X0, Yf(X0)); for (let x = X0; x <= X1; x++) g.lineTo(x, SA[x]); for (let x = X1; x >= X0; x -= 2) g.lineTo(x, Yf(x) + 0.2); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(25,18,12,.7)'; g.lineWidth = 0.35; g.beginPath(); let on = false; for (let x = X0; x <= X1; x++) { const th = Yf(x) - SA[x]; if (th > 0.4) { on ? g.lineTo(x, Yf(x)) : g.moveTo(x, Yf(x)); on = true; } else on = false; } g.stroke(); // 餌と糞砂の境目
+    g.strokeStyle = l2A(zenMix(cT, '#d8c090', sour > 0.3 ? 0.5 : 0.3), sour > 0.3 ? 0.9 : 0.6); g.lineWidth = 0.4; g.beginPath(); on = false; for (let x = X0; x <= X1; x++) { if (Yf(x) - SA[x] > 0.3) { on ? g.lineTo(x, SA[x]) : g.moveTo(x, SA[x]); on = true; } else on = false; } g.stroke(); // 表面（臭うと汁でてかる）
+    const nS = Math.round(10 + Math.min(1, area / 1500) * 70); // 野菜くず・トマトの皮・ヘドロの塊
+    for (let k = 0; k < nS; k++) { const x = X0 + 2 + H(k + 900) * (W - 4), s0 = surf(x), th = Yf(x) - s0; if (th < 0.8) continue;
+      const y = s0 + 0.4 + H(k + 950) * Math.min(th - 0.6, 5), rt = H(k + 960) < sour;
       g.fillStyle = rt ? (k % 2 ? '#2a2a1c' : '#4a4128') : k % 3 ? (k % 4 ? '#6f8a3a' : '#8fae4a') : k % 2 ? '#c98a3a' : '#b4532c';
-      g.beginPath(); g.ellipse(x, y, 0.8 + (k % 3 === 0 ? 0.4 : 0), k % 4 ? 0.4 : 0.6, H(k + 970) * 3, 0, 7); g.fill(); }
-    if (sour > 0.15) { g.fillStyle = 'rgba(232,230,215,.9)'; g.beginPath(); for (let k = 0; k < Math.round(sour * 90); k++) { const x = pileX + (H(k + 1500) - 0.5) * pileW * 2; if (x <= X0 || x >= X1) continue; const y = surf(x) - 0.2, r = 0.35 + H(k + 1510) * 0.45; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.fill(); } // 白カビ（ふわっとした点）
+      g.beginPath(); g.ellipse(x, y, 0.9 + (k % 3 === 0 ? 0.5 : 0), k % 4 ? 0.4 : 0.6, H(k + 970) * 3, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(40,30,18,.35)'; g.beginPath(); for (let i = 0; i < 60; i++) { const x = X0 + 1 + H(i + 2500) * (W - 2), s0 = surf(x), th = Yf(x) - s0; if (th < 1.2) continue; const y = s0 + 0.5 + H(i + 2600) * (th - 1); g.moveTo(x + 0.5, y); g.ellipse(x, y, 0.6, 0.3, 0, 0, 7); } g.fill();
+    if (sour > 0.15) { g.fillStyle = 'rgba(232,230,215,.9)'; g.beginPath(); for (let k = 0; k < Math.round(sour * 80); k++) { const x = X0 + 2 + H(k + 1500) * (W - 4); if (Yf(x) - surf(x) < 0.8) continue; const y = surf(x) - 0.2, r = 0.3 + H(k + 1510) * 0.45; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.fill(); } // 白カビ
   }
-  // ---- 幼虫：数は重さ1gで約0.6匹ぶん描く（最大320匹）。活動度が高いほど山に寄り、速くうねる ----
-  const nL = S.bsf ? Math.min(320, Math.round(12 + lv * 0.6)) : 0, pull = food < 30 ? 0 : slow * Math.min(1, 0.3 + food / 400), dark = ready ? 0.06 + ripe * 0.3 : ripe * 0.04;
-  const bk = {}, add = (key, f) => (bk[key] || (bk[key] = [])).push(f), heads = [];
+  // 汁が浮く：食べきれずに腐ると、表面のくぼみに茶色い汁がたまる
+  if (wet > 0.55 && hasFood) { const pw = (wet - 0.55) * 2.2; g.fillStyle = 'rgba(58,46,22,.92)'; g.strokeStyle = 'rgba(220,205,150,.5)'; g.lineWidth = 0.3;
+    for (const cx of [X0 + 8, pileX + wd * 1.4, X1 - 12]) { if (cx > X1 - 4) continue; const y = surf(cx) + 0.2, w = 3 + pw * 7; g.beginPath(); g.ellipse(cx, y, w, 0.6 + pw * 0.4, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(cx - w * 0.6, y - 0.3); g.lineTo(cx + w * 0.2, y - 0.3); g.stroke(); } }
+  // ---- 幼虫：重さ1gで約0.5匹ぶん描く（最大280匹）。若い白・育ったクリーム・大きい灰茶・黒い前蛹 ----
+  const nL = S.bsf ? Math.min(280, Math.round(10 + lv * 0.5)) : 0, pull = !hasFood ? 0 : slow * Math.min(1, 0.4 + food / 300);
+  const pDark = ready ? 0.04 + ripe * 0.16 : ripe * 0.03, pYoung = Math.min(0.75, 0.32 - ripe * 0.15 + justCol * 0.4), pBig = 0.12 + ripe * 0.35 - justCol * 0.1;
+  const bk = {}, add = (key, f) => (bk[key] || (bk[key] = [])).push(f), heads = [], esc = sour > 0.45 && !cold ? (sour - 0.45) * 0.12 : 0;
   for (let k = 0; k < nL; k++) {
-    const hx = X0 + 2 + H(k + 10) * (X1 - X0 - 6), into = H(k + 40), isDark = H(k + 60) < dark;
-    const spd = (0.6 + H(k + 20)) * (0.2 + slow) * (1 + hot), ph = H(k + 30) * 6.28;
-    const sz = isDark ? 1 : Math.max(0, Math.min(1, size + (H(k + 50) - 0.5) * 0.5)), len = 1.6 + sz * 3.4, th = 0.55 + sz * 0.6;
+    const r = H(k + 60), st = r < pDark ? 3 : r < pDark + pYoung ? 0 : r < pDark + pYoung + pBig ? 2 : 1; // 0若い 1中 2大 3前蛹
+    const len = [1.6, 2.8, 4.0, 4.2][st] + (H(k + 50) - 0.5) * 0.6, big = st >= 2;
+    const spd = (0.6 + H(k + 20)) * (0.2 + slow) * (1 + hot) * (st === 3 ? 0.5 : 1), ph = H(k + 30) * 6.28;
     let x, y, vert = false;
-    if (cold) { const a = H(k + 70) * 6.28, r = Math.sqrt(H(k + 80)) * (6 + Math.min(10, lv / 40)); x = pileX + Math.cos(a) * r * 1.4; y = Math.min(Yb - 3, Math.max(surf(Math.max(X0, Math.min(X1 - 1, x))) + 3, Yf - 4 - (pileH > 8 ? pileH * 0.35 : 0) + Math.sin(a) * r * 0.5)); }
-    else if (hot > 0 && H(k + 90) < hot * 0.08) { vert = true; const side = H(k + 95) < 0.5, p2 = (H(k + 96) * 0.8 + t * 0.03 * (0.5 + H(k + 98))) % 1; x = side ? X0 + 0.8 + H(k + 97) * 2 : X1 - 0.8 - H(k + 97) * 2; y = surf(x) - p2 * (surf(x) - Y0 - 1) - 1; }
-    else { const wander = food < 30 ? Math.sin(t * spd * 0.25 + ph) * 12 * slow : 0;
-      const a0 = hx + wander + (pileX + (H(k + 70) - 0.5) * pileW * 1.6 - hx) * pull * (0.5 + 0.5 * H(k + 80));
-      x = Math.max(X0 + 2.5, Math.min(X1 - 2.5, a0 + Math.sin(t * spd + ph) * (1.5 + 2 * slow) + Math.sin(t * spd * 2.3 + k) * slow));
-      const s = surf(x), depth = food < 30 ? into * 2 : into * into * 10 * (1 - pull * 0.5) * (1 - hot * 0.9);
-      y = Math.min(Yb - 2, s + 0.8 + depth + Math.sin(t * spd * 1.7 + ph) * slow * 1.2); }
-    const deep = !vert && y - surf(x) > 6;
-    const col = isDark ? 'd' : cold ? (deep ? 'cd' : 'c') : deep ? 'w2' : 'w';
+    if (cold) { const a = H(k + 70) * 6.28, rr = Math.sqrt(H(k + 80)) * (5 + Math.min(10, lv / 40)); x = Math.max(X0 + 2, Math.min(X1 - 2, pileX + Math.cos(a) * rr * 1.5)); y = Math.min(Yp - 1, Math.max(surf(x) + 1.5, Yf(x) - 1 + Math.sin(a) * rr * 0.35)); } // 寒いと固まって動かない
+    else if ((hot > 0 && H(k + 90) < hot * 0.08) || (esc > 0 && H(k + 91) < esc)) { vert = true; const side = H(k + 95) < 0.6, p2 = (H(k + 96) * 0.8 + t * 0.03 * (0.5 + H(k + 98))) % 1; x = side ? X0 + 0.8 + H(k + 97) * 2 : RX0 - 6 - H(k + 97) * 2; y = surf(x) - p2 * (surf(x) - Y0 - 1) - 1; } // 暑い・腐ると壁を這い上がる
+    else if (st === 3 && H(k + 92) < 0.5) { const p2 = H(k + 93); x = X0 + 4 + p2 * (RX0 - X0 - 4) + Math.sin(t * spd + ph) * 2; y = surf(x) + 0.3; } // 前蛹は餌を離れて表面をうろつく（出口をさがす）
+    else { const hx = X0 + 2 + H(k + 10) * (W - 6), wander = !hasFood ? Math.sin(t * spd * 0.25 + ph) * 10 * slow : 0;
+      const a0 = hx + wander + (pileX + (H(k + 70) - 0.5) * (wd * 2.4 + flat * 6) - hx) * pull * (0.5 + 0.5 * H(k + 80));
+      x = Math.max(X0 + 2.5, Math.min(X1 - 2.5, a0 + Math.sin(t * spd + ph) * (1.2 + 1.8 * slow)));
+      const s = surf(x), into = H(k + 40), fd = Yf(x) - s; // 餌の層と、糞砂の上の方（3升）で食べる
+      y = Math.min(Yp - 1, s + 0.6 + into * into * (fd + 3) * (1 - hot * 0.9) + Math.sin(t * spd * 1.7 + ph) * slow * 0.8); }
+    const deep = !vert && y - surf(x) > 3.5;
+    const col = (st === 3 ? 'd' : cold ? 'c' : ['y', 'm', 'b'][st]) + (deep ? '2' : '');
     const bend = cold ? 0.6 : Math.sin(t * 6 * (0.3 + slow) * (1 + hot) + k), dir = cold ? (k % 2 ? 1 : -1) : Math.sin(t * spd + ph) > 0 ? 1 : -1;
     let hx2, hy2, tx2, ty2, mx, my;
     if (vert) { hx2 = x; hy2 = y - len; tx2 = x; ty2 = y; mx = x + Math.sin(t * 4 + k) * 0.5; my = y - len / 2; }
-    else { hx2 = x + dir * len / 2; tx2 = x - dir * len / 2; hy2 = ty2 = y; mx = x; my = y - bend * (0.5 + sz * 0.6); }
-    add(col + (th > 0.9 ? 'B' : 'S'), [tx2, ty2, mx, my, hx2, hy2]); heads.push(hx2, hy2, isDark);
+    else { hx2 = x + dir * len / 2; tx2 = x - dir * len / 2; hy2 = ty2 = y; mx = x; my = y - bend * (0.4 + len * 0.12); }
+    add(col + (big ? 'B' : 'S'), [tx2, ty2, mx, my, hx2, hy2]); if (!deep) heads.push(hx2, hy2);
   }
-  const LCOL = { w: ['#ece0bd', '#fdf7e2'], w2: ['#b4a684', null], c: ['#b9b4a4', '#d6d1c2'], cd: ['#8f8a7c', null], d: ['#2a2018', '#5e4c38'] };
-  for (const key in bk) { const cc = LCOL[key.slice(0, -1)], big = key.endsWith('B'), arr = bk[key];
-    if (key[0] !== 'd') { g.strokeStyle = 'rgba(40,28,18,.55)'; g.lineWidth = big ? 1.5 : 1; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[2], a[3], a[4], a[5]); } g.stroke(); }
-    g.strokeStyle = cc[0]; g.lineWidth = big ? 1.15 : 0.7; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[2], a[3], a[4], a[5]); } g.stroke();
-    if (big && cc[1]) { g.strokeStyle = cc[1]; g.lineWidth = 0.35; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1] - 0.25); g.quadraticCurveTo(a[2], a[3] - 0.3, a[4], a[5] - 0.25); } g.stroke(); }
-    if (big) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 0.18; g.beginPath(); for (const a of arr) for (let s = 0.25; s < 0.9; s += 0.2) { const u = 1 - s, px = u * u * a[0] + 2 * u * s * a[2] + s * s * a[4], py = u * u * a[1] + 2 * u * s * a[3] + s * s * a[5]; g.moveTo(px, py - 0.5); g.lineTo(px, py + 0.5); } g.stroke(); } } // 節
-  g.fillStyle = '#1c130d'; g.beginPath(); for (let i = 0; i < heads.length; i += 3) { g.moveTo(heads[i] + 0.35, heads[i + 1]); g.arc(heads[i], heads[i + 1], 0.32, 0, 7); } g.fill(); // 頭（黒い口）
+  const LCOL = { y: ['#f4eedc', null], m: ['#e6d6ae', '#fbf3da'], b: ['#b8a47e', '#d8c8a2'], c: ['#b9b4a4', '#d6d1c2'], d: ['#2a2018', '#6a5440'],
+    y2: ['rgba(200,190,160,.3)', null], m2: ['rgba(190,172,130,.3)', null], b2: ['rgba(160,140,105,.35)', null], c2: ['rgba(143,138,124,.5)', null], d2: ['#1e1712', null] }; // 2＝餌や糞砂にもぐっている（断面越しに薄く見える）
+  for (const key in bk) { const cc = LCOL[key.slice(0, -1)], big = key.endsWith('B'), arr = bk[key], dk = key[0] === 'd';
+    if (!dk && !key.slice(0, -1).endsWith('2')) { g.strokeStyle = 'rgba(30,20,12,.5)'; g.lineWidth = big ? 1.5 : key[0] === 'y' ? 0.85 : 1.1; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[2], a[3], a[4], a[5]); } g.stroke(); }
+    g.strokeStyle = cc[0]; g.lineWidth = big ? 1.15 : key[0] === 'y' ? 0.5 : 0.78; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[2], a[3], a[4], a[5]); } g.stroke();
+    if (cc[1]) { g.strokeStyle = cc[1]; g.lineWidth = 0.3; g.beginPath(); for (const a of arr) { g.moveTo(a[0], a[1] - 0.25); g.quadraticCurveTo(a[2], a[3] - 0.3, a[4], a[5] - 0.25); } g.stroke(); }
+    if (big) { g.strokeStyle = dk ? 'rgba(0,0,0,.4)' : 'rgba(0,0,0,.2)'; g.lineWidth = 0.18; g.beginPath(); for (const a of arr) for (let s = 0.25; s < 0.9; s += 0.18) { const u = 1 - s, px = u * u * a[0] + 2 * u * s * a[2] + s * s * a[4], py = u * u * a[1] + 2 * u * s * a[3] + s * s * a[5]; g.moveTo(px, py - 0.5); g.lineTo(px, py + 0.5); } g.stroke(); } } // 節
+  g.fillStyle = '#1c130d'; g.beginPath(); for (let i = 0; i < heads.length; i += 2) { g.moveTo(heads[i] + 0.3, heads[i + 1]); g.arc(heads[i], heads[i + 1], 0.28, 0, 7); } g.fill(); // 頭（黒い口）
   g.restore();
-  // ---- あふれ：縁を越えて外壁を垂れ、床に汁だまり ----
-  if (over > 0) {
-    g.fillStyle = cT; g.beginPath(); g.moveTo(X0 - 3.5, Y0 - 2.5); for (let x = X0 - 3.5; x <= X1 + 3.5; x += 2) g.lineTo(x, Y0 - 3 - (H(Math.round(x) + 1410) < over ? 0.8 : 0.3)); g.lineTo(X1 + 3.5, Y0 - 2.5); g.closePath(); g.fill();
-    const dn = 6 + over * 40; g.strokeStyle = '#5a4630'; g.lineCap = 'round';
-    for (const [x0, d] of [[X0 - 3.5, 1], [X1 + 3.5, 0.6]]) for (let k = 0; k < 3; k++) { const L = Math.min(98 - Y0 + 3, dn * d * (1 - k * 0.25)); g.lineWidth = 1.1 - k * 0.25; g.beginPath(); g.moveTo(x0 + (k - 1) * 0.8, Y0 - 3); g.lineTo(x0 + (k - 1) * 0.8, Y0 - 3 + L); g.stroke(); }
-    g.fillStyle = lnRad(g, X0 - 6 - over * 6, 98.8, 10 + over * 14, [[0, 'rgba(70,58,34,.95)'], [0.7, 'rgba(50,42,24,.8)'], [1, 'rgba(40,34,20,0)']]); g.beginPath(); g.ellipse(X0 - 6 - over * 6, 98.8, 10 + over * 14, 1.6, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(200,190,150,.4)'; g.beginPath(); g.ellipse(X0 - 9, 98.4, 2, 0.3, 0, 0, 7); g.fill(); // てかり
-    const dy = (t * 1.3) % 1; g.fillStyle = '#6a5434'; g.beginPath(); g.ellipse(X0 - 3.5, Y0 - 3 + dn + dy * Math.max(0, 98 - Y0 - dn), 0.45, 0.7, 0, 0, 7); g.fill(); // しずく
-  }
-  // ---- 坂を這い上がる前蛹（寒いと止まる） ----
-  const nUp = !S.bsf || cold ? 0 : ready ? 2 + Math.round(ripe * 7) : lv > 30 ? 1 : 0;
+  // ---- すのこ（穴あきの底板）：糞砂の下、汁だけ下へ落とす ----
+  g.fillStyle = '#3a4146'; g.fillRect(X0, Yp - 0.2, W, 0.9); g.fillStyle = '#0d0b09'; for (let x = X0 + 2; x < X1 - 1; x += 3) g.fillRect(x, Yp - 0.2, 1, 0.9);
+  if (wet > 0.25 && !cold) { const dy = (t * 0.9 + 0.3) % 1; g.fillStyle = 'rgba(90,70,36,.9)'; for (const x0 of [44, 77, 119]) { g.beginPath(); g.ellipse(x0, Yp + 0.8 + dy * (Yb - lq - Yp - 0.8), 0.3, 0.45, 0, 0, 7); g.fill(); } } // すのこから汁がしたたる
+  // ---- 坂（右の壁ぞい、約35°）：表面より上に出ている所だけ見える。筋が付いていて、前蛹が上れる ----
+  const rx = u => RX0 + u * (X1 - RX0), ry = u => Yp - u * (Yp - Y0 - 5), rTop = Y0 + 5;
+  g.strokeStyle = lnLin(g, RX0, 0, X1, 0, [[0, '#4a5258'], [1, '#6c767c']]); g.lineWidth = 1.3; g.beginPath(); let u0 = 0; while (u0 < 1 && ry(u0) > surf(rx(u0)) - 0.4) u0 += 0.02; g.moveTo(rx(u0), ry(u0)); g.lineTo(X1, rTop); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 0.25; g.beginPath(); for (let u = u0 + 0.04; u < 1; u += 0.06) { g.moveTo(rx(u) - 0.3, ry(u) - 0.7); g.lineTo(rx(u) + 0.3, ry(u) + 0.6); } g.stroke(); // 坂の筋
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(rx(u0), ry(u0) - 0.6); g.lineTo(X1, rTop - 0.6); g.stroke();
+  g.fillStyle = '#0b0d0e'; g.fillRect(X1 - 0.4, rTop - 2.6, 3, 2.6); // 壁の穴（出口）
+  // 坂を上る前蛹（寒いと止まる）。管を通ってバケツへ落ちる
+  const nUp = !S.bsf || cold ? 0 : ready ? 2 + Math.round(ripe * 6) : lv > 60 ? 1 : 0;
   if (nUp) { g.strokeStyle = '#231a12'; g.lineWidth = 1.1; g.beginPath(); const hs = [];
-    for (let k = 0; k < nUp; k++) { const ph = (H(k + 500) + t * 0.03 * (0.5 + act)) % 1, x = X1 + ph * 21, y = Yb - 6.4 - ph * 39.5 - 0.9, w = Math.sin(t * 5 + k) * 0.25; g.moveTo(x - 1.6, y + 2.9); g.quadraticCurveTo(x + w, y - 0.2, x + 1.6, y - 2.9); hs.push(x + 1.6, y - 2.9); } g.stroke();
-    g.fillStyle = '#0c0806'; g.beginPath(); for (let i = 0; i < hs.length; i += 2) { g.moveTo(hs[i] + 0.4, hs[i + 1]); g.arc(hs[i], hs[i + 1], 0.38, 0, 7); } g.fill(); }
-  // ---- 受けのバケツの中：集められる分（種の100gを超えた分）だけ黒い前蛹がたまる。集めた直後は空 ----
-  const inB = S.bsf ? Math.min(52, Math.round(Math.max(0, lv - KEEP) / 8)) : 0;
-  if (inB) { g.strokeStyle = '#2a2018'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < inB; k++) { const row = Math.floor(k / 4), x = 177 + (k % 4) * 2.6 + (row % 2) * 1, y = 93.5 - row * 1.05 + (H(k + 1700) > 0.5 ? 0.3 : 0), a = (H(k + 1710) - 0.5) * 0.8; g.moveTo(x - 1.1 * Math.cos(a), y - 1.1 * Math.sin(a)); g.lineTo(x + 1.1 * Math.cos(a), y + 1.1 * Math.sin(a)); } g.stroke();
-    g.strokeStyle = 'rgba(110,90,64,.6)'; g.lineWidth = 0.3; g.beginPath(); for (let k = 0; k < inB; k++) { const row = Math.floor(k / 4), x = 177 + (k % 4) * 2.6 + (row % 2) * 1, y = 93.5 - row * 1.05 - 0.3; g.moveTo(x - 0.6, y); g.lineTo(x + 0.6, y); } g.stroke(); }
-  if (ready && !cold) { const k = Math.floor(t * 2) % 6; g.strokeStyle = '#4a3a2a'; g.lineWidth = 0.8; g.beginPath(); const y = 93 - Math.floor(inB / 4) * 1.05 - 0.8; g.moveTo(177.5 + k * 1.5, y); g.lineTo(179.5 + k * 1.5, y - 0.3); g.stroke(); } // 縁でもぞもぞ
-  // ---- 湯気：盛んに食べていると箱の上がほんのり揺らぐ ----
-  if (!cold && act > 0.3 && nL > 75 && food > 30) { g.lineWidth = 0.6; for (let k = 0; k < 6; k++) { const ph = (H(k + 600) + t * 0.15) % 1, x = pileX - 18 + k * 7; g.strokeStyle = `rgba(225,225,215,${(0.18 * (1 - ph)).toFixed(3)})`; g.beginPath(); g.moveTo(x, Y0 - 2 - ph * 12); g.bezierCurveTo(x + 1.5, Y0 - 4 - ph * 12, x - 1.5, Y0 - 6 - ph * 12, x + Math.sin(t + k), Y0 - 8 - ph * 12); g.stroke(); } }
-  // 陽炎：暑すぎ
-  if (hot > 0) { g.fillStyle = lnRad(g, 86, Y0 - 3, 46, [[0, `rgba(255,160,90,${(0.16 * hot).toFixed(3)})`], [1, 'rgba(255,160,90,0)']]); g.fillRect(0, 0, 192, Y0 - 3); // 箱の上の熱気
-    g.lineWidth = 0.3; for (let k = 0; k < 9; k++) { const x0 = X0 + 8 + k * 14 + Math.sin(t * 0.7 + k) * 2; g.strokeStyle = `rgba(255,200,150,${(0.15 * hot).toFixed(3)})`; g.beginPath();
-      for (let j = 0; j <= 12; j++) { const y = Y0 - 3 - j * 2, x = x0 + Math.sin(j * 0.9 - t * 6 + k) * (0.4 + j * 0.06); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } } // 陽炎：立ちのぼる揺らぎ
-  // 臭気：ゆらぐ黄緑の筋と小バエ
+    for (let k = 0; k < nUp; k++) { const ph = (H(k + 500) + t * 0.025 * (0.5 + act)) % 1, u = u0 + ph * (1 - u0), x = rx(u), y = ry(u) - 0.9, w = Math.sin(t * 5 + k) * 0.25, c = 0.82, s = 0.57;
+      g.moveTo(x - 2 * c, y + 2 * s); g.quadraticCurveTo(x + w, y - 0.3, x + 2 * c, y - 2 * s); hs.push(x + 2 * c, y - 2 * s); } g.stroke();
+    g.fillStyle = '#0c0806'; g.beginPath(); for (let i = 0; i < hs.length; i += 2) { g.moveTo(hs[i] + 0.35, hs[i + 1]); g.arc(hs[i], hs[i + 1], 0.35, 0, 7); } g.fill();
+    if (ready) { const ph = (t * 0.25) % 1; if (ph < 0.6) { const q = ph / 0.6, x = X1 + 2 + q * (158 - X1 - 2), y = rTop + 1 + q * (65 - rTop - 1) + q * q * 3; g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(x, y, 1.6, 0.6, 0.55, 0, 7); g.fill(); } } } // 管の中を滑り落ちる
+  // ---- ふた（右半分。通気の網つき）。左は餌を入れる口 ----
+  g.fillStyle = lnLin(g, 0, Y0 - 5, 0, Y0 - 3, [[0, '#4a5357'], [1, '#262c2f']]); g.fillRect(LID, Y0 - 4.6, X1 + 4 - LID, 1.8);
+  g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(LID, Y0 - 4.6, X1 + 4 - LID, 0.35);
+  g.fillStyle = '#121618'; g.fillRect(LID + 12, Y0 - 4.3, 18, 1.2); g.strokeStyle = 'rgba(170,180,185,.5)'; g.lineWidth = 0.15; g.beginPath(); for (let x = LID + 12.5; x < LID + 30; x += 0.8) { g.moveTo(x, Y0 - 4.3); g.lineTo(x, Y0 - 3.1); } g.stroke(); // 網
+  // ---- 受けのバケツの中：集められる分（種を残した残り）だけ黒い前蛹がたまる。集めた直後は空 ----
+  const inB = S.bsf ? Math.min(60, Math.round(Math.max(0, lv - KEEP) / 8)) : 0;
+  if (inB) { g.strokeStyle = '#2a2018'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < inB; k++) { const row = Math.floor(k / 6), x = 157 + (k % 6) * 2.7 + (row % 2) * 1, y = 95.5 - row * 1.05 + (H(k + 1700) > 0.5 ? 0.3 : 0), a = (H(k + 1710) - 0.5) * 0.8; g.moveTo(x - 1.1 * Math.cos(a), y - 1.1 * Math.sin(a)); g.lineTo(x + 1.1 * Math.cos(a), y + 1.1 * Math.sin(a)); } g.stroke();
+    g.strokeStyle = 'rgba(110,90,64,.6)'; g.lineWidth = 0.3; g.beginPath(); for (let k = 0; k < inB; k++) { const row = Math.floor(k / 6), x = 157 + (k % 6) * 2.7 + (row % 2) * 1, y = 95.5 - row * 1.05 - 0.3; g.moveTo(x - 0.6, y); g.lineTo(x + 0.6, y); } g.stroke();
+    if (ready && !cold) { const k = Math.floor(t * 2) % 7; g.strokeStyle = '#4a3a2a'; g.lineWidth = 0.8; g.beginPath(); const y = 95 - Math.floor(inB / 6) * 1.05 - 0.8; g.moveTo(157 + k * 2, y); g.lineTo(159 + k * 2, y - 0.3); g.stroke(); } } // 縁でもぞもぞ
+  // ---- 糞砂の袋：ふるって取り出した糞砂（肥料）を袋に詰めて、売りに出すまで3日ほど箱の下に置いておく ----
+  if (S.bsf && b.siftT != null && S.t - b.siftT < 72) { const x = 92, y = 98;
+    g.fillStyle = lnLin(g, x - 8, 0, x + 8, 0, [[0, '#7a6a4c'], [0.4, '#a8946c'], [1, '#6a5a40']]); g.beginPath(); g.moveTo(x - 7, y); g.quadraticCurveTo(x - 8.5, y - 4, x - 6, y - 7.5); g.lineTo(x + 6, y - 7.5); g.quadraticCurveTo(x + 8.5, y - 4, x + 7, y); g.closePath(); g.fill();
+    g.fillStyle = '#5a4a34'; g.fillRect(x - 6.2, y - 8.4, 12.4, 1.2); g.strokeStyle = 'rgba(40,30,20,.5)'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(x - 4, y - 5.5); g.lineTo(x + 4, y - 5.5); g.moveTo(x - 3, y - 4.2); g.lineTo(x + 3, y - 4.2); g.stroke(); // 口の折り返しと字の代わりの線
+    g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(x - 9.5, y - 0.4, 2.2, 0.5, 0, 0, 7); g.fill(); } // こぼれた糞砂
+  // ---- 瓶の汁（蛇口から抜いた分）。汁が多いと蛇口から垂れる ----
+  if (S.bsf) { const jl = Math.min(7.5, 0.8 + wet * 6.5); g.fillStyle = 'rgba(80,58,24,.85)'; g.fillRect(11.6, 97.6 - jl, 10.8, jl); g.fillStyle = 'rgba(220,190,120,.35)'; g.fillRect(11.6, 97.6 - jl, 10.8, 0.3);
+    if (wet > 0.4) { const dy = (t * 1.4) % 1; g.fillStyle = '#5a4220'; g.beginPath(); g.ellipse(X0 - 8.1, Yp + 5 + dy * (97.6 - jl - Yp - 5), 0.35, 0.55, 0, 0, 7); g.fill(); } }
+  // ---- あふれ：縁を越えて左の外壁を垂れ、床に汁だまり ----
+  if (over > 0) {
+    g.fillStyle = cT; g.beginPath(); g.moveTo(X0 - 4.2, Y0 - 3); for (let x = X0 - 4.2; x <= LID; x += 2) g.lineTo(x, Y0 - 3.2 - (H(Math.round(x) + 1410) < over ? 1 : 0.4) - over * 2 * Math.exp(-Math.pow((x - pileX) / 18, 2))); g.lineTo(LID, Y0 - 3); g.closePath(); g.fill();
+    const dn = 6 + over * 38; g.strokeStyle = '#5a4630'; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const L = Math.min(98 - Y0 + 3, dn * (1 - k * 0.25)); g.lineWidth = 1.1 - k * 0.25; g.beginPath(); g.moveTo(X0 - 4 + (k - 1) * 0.8, Y0 - 3); g.lineTo(X0 - 4 + (k - 1) * 0.8, Y0 - 3 + L); g.stroke(); } g.lineCap = 'butt';
+    g.fillStyle = lnRad(g, X0 + 2, 98.8, 10 + over * 14, [[0, 'rgba(70,58,34,.95)'], [0.7, 'rgba(50,42,24,.8)'], [1, 'rgba(40,34,20,0)']]); g.beginPath(); g.ellipse(X0 + 2, 98.8, 10 + over * 14, 1.5, 0, 0, 7); g.fill();
+    const dy = (t * 1.3) % 1; g.fillStyle = '#6a5434'; g.beginPath(); g.ellipse(X0 - 4, Y0 - 3 + dn + dy * Math.max(0, 98 - Y0 - dn), 0.45, 0.7, 0, 0, 7); g.fill(); // しずく
+  }
+  const top = Math.min(...[pileX - 20, pileX, pileX + 20].map(surf)) - 1;
+  // ---- 湯気：盛んに食べていると箱の上がほんのり揺らぐ（幼虫の群れは熱を出す） ----
+  if (!cold && act > 0.3 && nL > 70 && hasFood) { g.lineWidth = 0.6; for (let k = 0; k < 5; k++) { const ph = (H(k + 600) + t * 0.15) % 1, x = pileX - 16 + k * 8; g.strokeStyle = `rgba(225,225,215,${(0.16 * (1 - ph)).toFixed(3)})`; g.beginPath(); g.moveTo(x, Y0 - 4 - ph * 12); g.bezierCurveTo(x + 1.5, Y0 - 6 - ph * 12, x - 1.5, Y0 - 8 - ph * 12, x + Math.sin(t + k), Y0 - 10 - ph * 12); g.stroke(); } }
+  if (hot > 0) { g.fillStyle = lnRad(g, 82, Y0 - 3, 46, [[0, `rgba(255,160,90,${(0.16 * hot).toFixed(3)})`], [1, 'rgba(255,160,90,0)']]); g.fillRect(0, 0, 192, Y0 - 3);
+    g.lineWidth = 0.3; for (let k = 0; k < 8; k++) { const x0 = X0 + 8 + k * 14 + Math.sin(t * 0.7 + k) * 2; g.strokeStyle = `rgba(255,200,150,${(0.15 * hot).toFixed(3)})`; g.beginPath();
+      for (let j = 0; j <= 12; j++) { const y = Y0 - 5 - j * 2, x = x0 + Math.sin(j * 0.9 - t * 6 + k) * (0.4 + j * 0.06); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } } // 陽炎
+  // 臭気：すっぱい腐敗臭の筋と、寄ってくる小バエ（ミズアブではない別のハエ）
   if (sour > 0.15) {
-    g.lineWidth = 0.55; for (let k = 0; k < 3; k++) { const ph = (t * 0.25 + k / 3) % 1, x0 = pileX - 18 + k * 18; g.strokeStyle = `rgba(180,190,90,${(0.55 * Math.min(1, sour + 0.3) * (1 - ph)).toFixed(3)})`; g.beginPath(); for (let j = 0; j <= 10; j++) { const y = top - 3 - ph * 16 - j * 0.9, x = x0 + Math.sin(j * 0.9 + t * 2 + k) * 2; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-    if (!cold) for (let k = 0; k < Math.round(sour * 12); k++) { const a = t * (2 + H(k + 1800) * 3) + k, x = pileX + (H(k + 1810) - 0.5) * 60 + Math.cos(a) * 6, y = top - 4 - H(k + 1820) * 14 + Math.sin(a * 1.7) * 3, fl = Math.sin(a * 19) * 0.5;
-      g.fillStyle = 'rgba(190,205,215,.6)'; g.beginPath(); g.ellipse(x - 0.4, y - 0.6, 0.7, 0.3 + fl * 0.2, -0.5, 0, 7); g.ellipse(x + 0.4, y - 0.6, 0.7, 0.3 - fl * 0.2, 0.5, 0, 7); g.fill(); g.fillStyle = '#060606'; g.beginPath(); g.ellipse(x, y, 0.7, 0.45, 0, 0, 7); g.fill(); }
+    g.lineWidth = 0.55; for (let k = 0; k < 3; k++) { const ph = (t * 0.25 + k / 3) % 1, x0 = pileX - 18 + k * 16; g.strokeStyle = `rgba(180,190,90,${(0.5 * Math.min(1, sour + 0.3) * (1 - ph)).toFixed(3)})`; g.beginPath(); for (let j = 0; j <= 10; j++) { const y = Math.min(Y0 - 4, top) - 2 - ph * 16 - j * 0.9, x = x0 + Math.sin(j * 0.9 + t * 2 + k) * 2; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    if (!cold) for (let k = 0; k < Math.round(sour * 12); k++) { const a = t * (2 + H(k + 1800) * 3) + k, x = pileX + (H(k + 1810) - 0.5) * 56 + Math.cos(a) * 6, y = Math.min(Y0 - 4, top) - 3 - H(k + 1820) * 14 + Math.sin(a * 1.7) * 3, fl = Math.sin(a * 19) * 0.5;
+      g.fillStyle = 'rgba(190,205,215,.6)'; g.beginPath(); g.ellipse(x - 0.4, y - 0.5, 0.6, 0.25 + fl * 0.2, -0.5, 0, 7); g.ellipse(x + 0.4, y - 0.5, 0.6, 0.25 - fl * 0.2, 0.5, 0, 7); g.fill(); g.fillStyle = '#060606'; g.beginPath(); g.ellipse(x, y, 0.55, 0.38, 0, 0, 7); g.fill(); }
   }
   // 寒い：縁に霜、箱の中が青白い
   if (cold) {
-    g.fillStyle = 'rgba(120,160,200,.12)'; g.fillRect(X0, Y0, X1 - X0, Yb - Y0);
+    g.fillStyle = 'rgba(120,160,200,.12)'; g.fillRect(X0, Y0, W, Yb - Y0);
     const fr = T < 8 ? 1 : 0.5; g.fillStyle = 'rgba(207,226,238,.85)'; g.beginPath();
-    for (let x = X0 - 3; x < X1 + 3; x += 0.8) if (H(Math.round(x * 2) + 1900) < 0.55 * fr) { const r = 0.25 + H(Math.round(x * 2) + 1920) * 0.35; g.moveTo(x + r, Y0 - 3.2); g.arc(x, Y0 - 3.2, r, 0, 7); }
-    for (let y = Y0; y < Yb; y += 1.5) if (H(y + 1950) < 0.4 * fr) { g.moveTo(X0 - 2.4, y); g.arc(X0 - 2.7, y, 0.3, 0, 7); g.moveTo(X1 + 3, y + 0.7); g.arc(X1 + 2.7, y + 0.7, 0.3, 0, 7); } g.fill();
+    for (let x = X0 - 4; x < X1 + 4; x += 0.8) if (H(Math.round(x * 2) + 1900) < 0.55 * fr) { const r = 0.25 + H(Math.round(x * 2) + 1920) * 0.35; const yy = x > LID ? Y0 - 4.8 : Y0 - 3.2; g.moveTo(x + r, yy); g.arc(x, yy, r, 0, 7); }
+    for (let y = Y0; y < Yb; y += 1.5) if (H(y + 1950) < 0.4 * fr) { g.moveTo(X0 - 2.2, y); g.arc(X0 - 2.5, y, 0.3, 0, 7); g.moveTo(X1 + 2.8, y + 0.7); g.arc(X1 + 2.5, y + 0.7, 0.3, 0, 7); } g.fill();
   }
-  // ザバっ：左上のバケツが傾き、泥の筋が落ちて跳ねる
+  // ザバっ：左上のバケツが傾き、泥の筋が口から落ちて跳ねる
   if (pour) {
     const tilt = Math.min(1, pt / 0.4) * (pt < 3 ? 1 : Math.max(0, 1 - (pt - 3)));
-    g.save(); g.translate(43 + tilt * 6, 15 - tilt * 2); g.rotate(tilt * 0.9);
+    g.save(); g.translate(40 + tilt * 6, 15 - tilt * 2); g.rotate(tilt * 0.9);
     g.fillStyle = lnLin(g, -9, 0, 9, 0, [[0, '#4b545a'], [0.3, '#9aa5ab'], [1, '#3f474c']]); g.beginPath(); g.moveTo(-9, -7); g.lineTo(9, -7); g.lineTo(8, 7); g.lineTo(-8, 7); g.closePath(); g.fill();
-    g.fillStyle = '#4e3520'; g.beginPath(); g.ellipse(0, -6.6, 8.6, 1.2, 0, 0, 7); g.fill(); g.restore();
-    if (pt > 0.35 && pt < 2.6) { const sx = pileX - 6, sy = surf(sx); g.strokeStyle = '#4e3520'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(59.5, 16.5); g.quadraticCurveTo(sx, 18, sx, 24); for (let y = 24; y < sy; y += 2) g.lineTo(sx + Math.sin(y * 0.3 + t * 12) * 0.8, y); g.stroke();
-      g.fillStyle = '#5c4330'; g.beginPath(); for (let k = 0; k < 14; k++) { const a = H(k + 700) * Math.PI, r = ((t * 6 + H(k + 710)) % 1) * 12, x = sx + Math.cos(a) * r * (k % 2 ? 1 : -1), y = sy - Math.sin(a) * r * 0.8; g.moveTo(x + 0.5, y); g.arc(x, y, 0.5, 0, 7); } g.fill(); }
+    g.fillStyle = '#5a4930'; g.beginPath(); g.ellipse(0, -6.6, 8.6, 1.2, 0, 0, 7); g.fill(); g.restore();
+    if (pt > 0.35 && pt < 2.6) { const sx = pileX - 4, sy = surf(sx); g.strokeStyle = '#5a4930'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(56.5, 16.5); g.quadraticCurveTo(sx, 18, sx, 24); for (let y = 24; y < sy; y += 2) g.lineTo(sx + Math.sin(y * 0.3 + t * 12) * 0.8, y); g.stroke();
+      g.fillStyle = '#6a5636'; g.beginPath(); for (let k = 0; k < 14; k++) { const a = H(k + 700) * Math.PI, r = ((t * 6 + H(k + 710)) % 1) * 12, x = sx + Math.cos(a) * r * (k % 2 ? 1 : -1), y = sy - Math.sin(a) * r * 0.8; g.moveTo(x + 0.5, y); g.arc(x, y, 0.5, 0, 7); } g.fill(); }
   }
   if (!S.bsf) { g.fillStyle = 'rgba(15,21,23,.72)'; g.fillRect(0, 0, 192, 108); }
-  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : food < 30 ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている';
-  return S.bsf ? `ミズアブ　${Math.round(lv)}g・約${(Math.round(lv * 6 / 10) * 10).toLocaleString()}匹・${st}${justCol > 0 ? '・集めたばかり' : ready ? '・集め時' : ''}` : 'ミズアブ（本編）';
+  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : over > 0 ? '餌が多すぎてあふれた' : !hasFood ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている';
+  const fs = frass > (typeof BSF_FRASS_SIFT === 'number' ? BSF_FRASS_SIFT : 2000) * 0.8 ? '・糞砂がたまってきた' : '';
+  return S.bsf ? `ミズアブ　${Math.round(lv)}g・約${(Math.round(lv * 6 / 10) * 10).toLocaleString()}匹・${st}${justCol > 0 ? '・集めたばかり' : ready ? '・集め時' : ''}${fs}` : 'ミズアブ（本編）';
 }
 
 // ===== 栽培槽のアップ — 線画（本編、2026-12-11） =====
@@ -12501,7 +12621,7 @@ function dataHtml(S) {
   cardsPut('cd-data', dataHtml(S)); }; }
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ']],
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
   ['水', ['試験紙', 'アンモニア試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
@@ -12519,6 +12639,132 @@ const RR_GROUPS = [
 
 // カキ殻の1日に溶けた量（買い足した日は数えない）
 { const _n = newDay; newDay = function (S2) { _n(S2); const v = S2.shell || 0; if (S2._shY != null && S2._shY >= v) S2._shD = S2._shY - v; S2._shY = v; }; }
+
+// ===== 音の土台の手当て（2026-12-11）：スマホで音が消える =====
+// iPhone は画面を消す・別のアプリへ行く・電話が来ると、音の回路を「止め」（suspended）や「割り込み」（interrupted）にする。
+// 前は suspended のときしか起こし直していなかったので、割り込みのあとは音が戻らなかった。
+// ・触ったとき（押す・離す・クリック・キー）と、画面に戻ってきたときに起こし直す
+// ・起こしても動かない回路（閉じた・固まった）は作り直す
+{
+  const _init = SFX.init;
+  SFX.init = function () {
+    const c = this.ctx;
+    if (c && (c.state === 'closed' || (this.stuckT && performance.now() - this.stuckT > 1500))) { // 作り直す
+      try { if (c.state !== 'closed') c.close(); } catch (e) {}
+      this.ctx = null; this.master = null; this.amb = null; this.stuckT = 0;
+    }
+    if (this.ctx) {
+      if (this.ctx.state !== 'running') {
+        if (!this.stuckT) this.stuckT = performance.now();
+        try { const p = this.ctx.resume(); if (p && p.then) p.then(() => { if (this.ctx && this.ctx.state === 'running') this.stuckT = 0; }, () => {}); } catch (e) {}
+      } else this.stuckT = 0;
+      return;
+    }
+    _init.call(this);
+    if (this.ctx) { this.ctx.onstatechange = () => { if (this.ctx && this.ctx.state === 'running') this.stuckT = 0; }; }
+  };
+  const wake = () => SFX.init();
+  for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SFX.ctx) SFX.init(); });
+  window.addEventListener('pageshow', () => { if (SFX.ctx) SFX.init(); });
+  window.addEventListener('focus', () => { if (SFX.ctx) SFX.init(); });
+}
+
+// ===== 音楽と外の音（2026-12-11）：アンビエント。音声ファイルは使わず、その場で合成する =====
+// 音楽：ゆっくり重なる和音（パッド）＋ときどき鳴る鈴のような単音。残響つき。
+//   季節で調と色が変わる（春は明るい長調、夏はさらに明るく、秋は少し影、冬は短調で音数が少ない）
+//   時刻で音域と明るさが変わる（夜は低く暗く、まばら。朝は高い鈴が増える）。停電・台風のときは和音だけで暗く
+//   早送りでは鈴の音数が少し増える（テンポは変えない）
+// 外の音：雨・風（台風は強く）・夏の昼のセミ・秋の夜の虫・春夏の明け方の鳥
+const MUS = {
+  on: true, VOL: 1.8, ctx: null, bus: null, wet: null, lp: null, nextChord: 0, ci: 0, nextBell: 0, voices: [],
+  // 季節ごとの和音進行（MIDIの音番号）と、鈴に使う音階
+  KEYS: {
+    spring: { ch: [[50, 57, 64, 66, 69], [43, 50, 59, 62, 66], [47, 54, 61, 62, 66], [45, 52, 59, 61, 64]], sc: [62, 64, 66, 69, 71, 74, 76, 78, 81] },
+    summer: { ch: [[52, 59, 66, 68, 71], [45, 52, 59, 63, 68], [49, 56, 63, 64, 68], [47, 54, 61, 63, 66]], sc: [64, 66, 68, 70, 71, 75, 76, 78, 80, 83] },
+    autumn: { ch: [[45, 52, 59, 60, 64], [50, 57, 62, 66, 69], [41, 48, 57, 60, 64], [43, 50, 57, 59, 62]], sc: [57, 59, 60, 62, 64, 66, 69, 71, 72, 76] },
+    winter: { ch: [[48, 55, 62, 63, 67], [44, 51, 60, 63, 67], [39, 46, 55, 58, 62], [46, 53, 58, 62, 65]], sc: [60, 62, 63, 67, 70, 72, 74, 75, 79] },
+  },
+  hz(n) { return 440 * Math.pow(2, (n - 69) / 12); },
+  build() {
+    const c = SFX.ctx; this.ctx = c; this.voices = [];
+    this.bus = c.createGain(); this.bus.gain.value = this.on ? MUS.VOL : 0; this.bus.connect(SFX.master);
+    this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 1800; this.lp.Q.value = 0.3; this.lp.connect(this.bus);
+    // 残響：減衰するノイズを畳み込む（2.8秒）
+    const len = Math.floor(c.sampleRate * 2.8), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    const cv = c.createConvolver(); cv.buffer = ir; this.wet = c.createGain(); this.wet.gain.value = 0.55; this.wet.connect(cv); cv.connect(this.lp);
+    this.dry = c.createGain(); this.dry.gain.value = 0.45; this.dry.connect(this.lp);
+    // 鈴のこだま（付点8分くらいの遅れ）
+    const dl = c.createDelay(2), fb = c.createGain(), dlf = c.createBiquadFilter(); dl.delayTime.value = 0.62; fb.gain.value = 0.32; dlf.type = 'lowpass'; dlf.frequency.value = 2400;
+    dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(this.wet); this.echo = dl;
+    // 外の音の土台
+    const mk = (type, f, q) => { const s = c.createBufferSource(); s.buffer = SFX.noise; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SFX.master); s.start(0, Math.random() * 1.5); return { g, fl }; };
+    this.rain = mk('bandpass', 2400, 0.5); this.rain2 = mk('lowpass', 500, 0.3); this.wind = mk('lowpass', 380, 0.8);
+    this.cic = mk('bandpass', 5200, 9); { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 34; og.gain.value = 0; o.connect(og); og.connect(this.cic.g.gain); o.start(); this.cicMod = og; }
+    this.nextChord = 0; this.nextBell = c.currentTime + 2; this.nextBug = 0; this.nextBird = 0; this.nextGust = 0;
+  },
+  mood() { // いまの季節・時刻・天気
+    const D = dateOf(S), h = hourOf(S), T = typeof outdoorT === 'function' ? outdoorT(S) : 20, w = S.weather || 'sunny';
+    const tropic = S.climate === 'tropic';
+    const season = tropic ? (D.m >= 5 && D.m <= 10 ? 'summer' : 'spring') : D.m >= 3 && D.m <= 5 ? 'spring' : D.m >= 6 && D.m <= 8 ? 'summer' : D.m >= 9 && D.m <= 11 ? 'autumn' : 'winter';
+    const night = h < 5 || h >= 19, dawn = h >= 5 && h < 8, dusk = h >= 16 && h < 19;
+    return { D, h, T, w, season, night, dawn, dusk, dark: !!S.outage || w === 'typhoon' };
+  },
+  voice(n, t0, dur, vol, at) { // パッドの1音：わずかにずらした2本の三角波。ゆっくり立ち上がり、ゆっくり消える
+    const c = this.ctx, g = c.createGain(), f = this.hz(n); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + at); g.gain.setValueAtTime(vol, t0 + dur - 5); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    for (const det of [-6, 7]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det + (Math.random() - 0.5) * 4; o.connect(g); o.start(t0); o.stop(t0 + dur + 0.1); }
+    g.connect(this.dry); g.connect(this.wet);
+  },
+  bell(n, t0, vol) { // 鈴：澄んだ正弦波に、少し金属っぽい倍音
+    const c = this.ctx, f = this.hz(n), g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.2);
+    const o = c.createOscillator(); o.frequency.value = f; o.connect(g);
+    const g2 = c.createGain(); g2.gain.setValueAtTime(vol * 0.25, t0); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7); const o2 = c.createOscillator(); o2.frequency.value = f * 2.76; o2.connect(g2); g2.connect(g);
+    o.start(t0); o2.start(t0); o.stop(t0 + 3.3); o2.stop(t0 + 0.8); g.connect(this.dry); g.connect(this.wet); g.connect(this.echo);
+  },
+  tick(spd) {
+    if (!SFX.ctx || !S || SFX.ctx.state !== 'running') return;
+    if (this.ctx !== SFX.ctx) this.build();
+    const c = this.ctx, now = c.currentTime, M = this.mood(), K = this.KEYS[M.season];
+    // 明るさ：夜は低く絞る、昼は開く、停電・台風はさらに暗く
+    const cut = M.dark ? 700 : M.night ? 900 : M.dawn ? 2600 : M.dusk ? 1500 : 2200;
+    this.lp.frequency.setTargetAtTime(cut, now, 4);
+    if (this.on && now >= this.nextChord - 0.5) { // 和音：18秒ごとに次へ（前の和音と重なって移る）
+      const ch = K.ch[this.ci++ % K.ch.length], t0 = Math.max(now, this.nextChord), dur = 26, low = M.night ? -12 : 0;
+      ch.forEach((n, k) => { if (M.season === 'winter' && k === 3 && Math.random() < 0.5) return; this.voice(n + (k < 2 ? low : 0), t0, dur, (k === 0 ? 0.022 : 0.014) * (M.night ? 0.8 : 1), 5 + k * 0.6); });
+      this.chord = ch; this.nextChord = t0 + 18;
+    }
+    if (this.on && !M.dark && now >= this.nextBell) { // 鈴：まばらに。朝は多め・夜と冬は少なめ・早送りで少し増える
+      const sc = K.sc, n = sc[Math.floor(Math.random() * sc.length)] + (M.night ? -12 : 0) + (M.dawn && Math.random() < 0.4 ? 12 : 0);
+      this.bell(n, now + 0.05, M.night ? 0.03 : 0.04);
+      if (Math.random() < 0.3) this.bell(sc[Math.floor(Math.random() * sc.length)] + (M.night ? -12 : 0), now + 0.05 + 0.31 * (1 + Math.floor(Math.random() * 3)), 0.025);
+      const base = M.dawn ? 3.5 : M.night ? 9 : M.season === 'winter' ? 8 : 5.5, fast = spd > 0.2 ? 0.6 : spd > 0.05 ? 0.8 : 1;
+      this.nextBell = now + base * fast * (0.6 + Math.random() * 0.9);
+    }
+    // ---- 外の音 ----
+    const so = SFX.on, rain = so ? (M.w === 'typhoon' ? 0.05 : M.w === 'rain' ? 0.028 : 0) : 0;
+    this.rain.g.gain.setTargetAtTime(rain, now, 2); this.rain2.g.gain.setTargetAtTime(rain * 0.9, now, 2);
+    if (now > this.nextGust) { const base = M.w === 'typhoon' ? 0.07 : M.w === 'rain' ? 0.012 : M.w === 'cloudy' ? 0.008 : 0.004; this.wind.g.gain.setTargetAtTime(so ? base * (0.3 + Math.random() * 1.2) : 0, now, M.w === 'typhoon' ? 0.8 : 2.5); this.wind.fl.frequency.setTargetAtTime(250 + Math.random() * (M.w === 'typhoon' ? 700 : 250), now, 1.5); this.nextGust = now + 1.5 + Math.random() * 3; }
+    const cicada = so && M.T >= 24 && M.h >= 8 && M.h < 17 && (M.w === 'sunny' || M.w === 'cloudy') && (M.season === 'summer');
+    const cv = cicada ? 0.006 * (0.5 + 0.5 * Math.sin(now * 0.35) * Math.sin(now * 0.13 + 1)) + 0.002 : 0;
+    this.cic.g.gain.setTargetAtTime(cv * 0.5, now, 1.2); this.cicMod.gain.setTargetAtTime(cv * 0.5, now, 1.2);
+    const bugs = so && M.night && M.T >= 13 && M.T <= 28 && M.w !== 'rain' && M.w !== 'typhoon' && (M.season === 'autumn' || (M.season === 'summer' && M.D.m >= 8));
+    if (bugs && now > this.nextBug) { // 秋の夜の虫：リ、リ、リ
+      const f = 4100 + Math.random() * 900, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) SFX.tone(f, 0.05, { vol: 0.012, at: i * 0.11, attack: 0.008 });
+      this.nextBug = now + 0.5 + Math.random() * 1.6;
+    }
+    const birds = so && M.dawn && M.w !== 'rain' && M.w !== 'typhoon' && (M.season === 'spring' || M.season === 'summer');
+    if (birds && now > this.nextBird) { // 明け方の小鳥：ピチュ
+      const f = 2600 + Math.random() * 1400; SFX.tone(f, 0.08, { slide: f * 1.5, vol: 0.02 }); SFX.tone(f * 1.2, 0.1, { slide: f * 0.9, vol: 0.016, at: 0.11 });
+      this.nextBird = now + 2 + Math.random() * 6;
+    }
+  },
+  setOn(v) { this.on = v; if (this.bus) this.bus.gain.setTargetAtTime(v ? MUS.VOL : 0, this.ctx.currentTime, 0.4); try { localStorage.setItem('aqp-music', v ? '1' : '0'); } catch (e) {} },
+};
+try { if (localStorage.getItem('aqp-music') === '0') MUS.on = false; } catch (e) {}
+{ const _amb = SFX.ambient; SFX.ambient = function (pump, air, spd) { _amb.call(this, pump, air, spd); try { MUS.tick(spd || 0); } catch (e) {} }; }
+if (typeof EXTRA_A !== 'object') var EXTRA_A = {};
+EXTRA_A.mus = () => { SFX.init(); MUS.setOn(!MUS.on); };
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
 // 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
@@ -12555,6 +12801,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
     <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
   </div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
+    <div class="set"><label>音楽</label><button class="btn" data-a="mus">${typeof MUS === 'object' && MUS.on ? 'オン' : 'オフ'}</button></div>
     <div class="set" style="display:block"><label>別の端末へ</label><p class="fine">「コードをコピー」で今のデータを文字にします。別の端末でこのページを開き、下の欄に貼って「読み込む」を押すと続きから遊べます。</p>
     <div class="row2"><button class="btn" data-a="xcopy">コードをコピー</button><button class="btn" data-a="xload">読み込む</button></div>
     <textarea id="xcode" rows="3" placeholder="ここに引き継ぎコードを貼る" aria-label="引き継ぎコード" style="width:100%;margin-top:6px"></textarea></div>
