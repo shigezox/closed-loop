@@ -9820,7 +9820,7 @@ function uriCustomer(S2, U) {
 }
 function uriClose(S2, U) {
   let ws = 0, wn = 0; const tossed = {};
-  U.stock = U.stock.filter(l => { if (S2.t - l.t < URI_LIFE[PLANT[l.sp].type]) return true; const y = Math.round(uriUnitYen(S2, l) * l.n); // 出荷したものは必ずお金になる（棚の売れ残りは八百屋さんが同じ値で引き取る。お店の切り盛りのゲームにはしない） ws += y; wn += l.n; tossed[l.sp] = (tossed[l.sp] || 0) + l.n; return false; });
+  U.stock = U.stock.filter(l => { if (S2.t - l.t < URI_LIFE[PLANT[l.sp].type]) return true; const y = Math.round(uriUnitYen(S2, l) * l.n); /* 出荷したものは必ずお金になる（棚の売れ残りは八百屋さんが同じ値で引き取る。お店の切り盛りのゲームにはしない） */ ws += y; wn += l.n; tossed[l.sp] = (tossed[l.sp] || 0) + l.n; return false; });
   if (ws) { S2.money += ws; S2.stats.earned += ws; ledger(S2, 'veg', ws); }
   const d = U.day, parts = [`今日のお客さんは${d.c}人。${d.n}点・¥${Math.round(d.yen).toLocaleString()} 売れた`];
   if (d.fish) parts.push(`（魚${d.fish}匹をすくった）`); if (d.miss) parts.push(`。棚が空で帰った人が${d.miss}人`);
