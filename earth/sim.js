@@ -730,6 +730,7 @@ function fishDeathReason(S, f, sp, nh3, no2, ph) {
     no3: '硝酸が溜まりすぎた。作物を増やすか水換えを。',
     ich: '白点病。水温を28℃前後に上げると治りやすくなります。',
     bully: 'ティラピアのオスに追い回されて弱った。ウィローモスで隠れ家を作るか、分けて飼いましょう。',
+    cl: 'カルキ（塩素）が入ったままの水道水で、エラが傷んだ。水を足す・換えるときはカルキ抜きを。',
     starve: '餌不足で弱った。魚の大きさに合った量をあげましょう。',
     thin: (f.satAvg || 0) < 0.05 ? '何日も餌をもらえず、痩せて弱った。' : '少なすぎる餌が何日も続き、痩せて弱った。小さい魚ほど体重のわりに多く食べる（稚魚は1日に体重の1割ほど、大きくなると2%ほど）。',
     dirty: '食べ残しが底で腐り、エラや鰭が傷んだ（尾ぐされ）。食べきれる量だけあげ、残りは取り除きましょう。',
@@ -1119,7 +1120,7 @@ function tapWater(S, L) {
   S.T += (15 - S.T) * L / S.vol * 0.6;
   if (chlorine) {
     S.aob *= 0.8; S.nob *= 0.8;
-    S.fish.forEach(f => { if (!f.dead) f.hp -= 6 * L / S.vol * 4; });
+    S.fish.forEach(f => { if (!f.dead) { const d = 6 * L / S.vol * 4; f.hp -= d; f.cause = f.cause || {}; f.cause.cl = (f.cause.cl || 0) + d; } }); // 原因に残す（前は「少しずつ弱っていた」になっていた）
     return 'カルキ抜きが無いまま水道水を入れたので、魚とバクテリアが傷みました。';
   }
   return null;
@@ -1158,12 +1159,12 @@ function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム
   return null;
 }
 function caOf(S) { return S.ca != null ? S.ca : (S.ca = S.vol * 12); } // カルシウム(mg)。最初は水道水ぶん
-function limeG(S) { return isMain(S) ? 15 : 0.5; }
+function limeG(S) { return isMain(S) ? Math.max(15, Math.round((S.cap || 1000) / 1000 * 3) * 5) : 0.5; } // 本編は水の量に合わせる（1000Lで15g）
 function doseLime(S) { // 消石灰（水酸化カルシウム）1g ≒ KH 76°dH·L、カルシウム540mg。効きが強いので少しずつ
   const g = limeG(S); if ((S.inv.lime || 0) < g) return '消石灰がありません。';
   S.inv.lime -= g; S.kh += 76 * g; S.ca = caOf(S) + 540 * g; return null;
 }
-function potashG(S) { return isMain(S) ? 30 : 1; } // 1回の量：本編は水が多いのでひとすくい
+function potashG(S) { return isMain(S) ? Math.max(30, Math.round((S.cap || 1000) / 1000 * 6) * 5) : 1; } // 1回の量：本編は水が多いのでひとすくい
 function ironG(S) { return isMain(S) ? 5 : 0.4; }
 function doseIron(S) { // 鉄キレート（Fe-DTPA 11%）0.4g ≒ 44mg Fe
   const g = ironG(S); if (S.inv.fe < g) return '鉄キレートがありません。';

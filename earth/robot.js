@@ -35,7 +35,7 @@ function rbTick(S) {
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h); rbPowder(S, R, h); rbBsf(S, R, h); rbFeedStock(S, R, h);
-  if (h === 8 && S.vol < S.cap * 0.97) { rbHave(S, R, 'dechlor', 1); topOff(S); }
+  if (h === 8 && S.vol < S.cap * 0.97 && (rbHave(S, R, 'dechlor', 1) || S.vol < S.cap * 0.85)) topOff(S); // カルキ抜きが無ければ、よほど減るまで足さない
   { const D = dateOf(S); if (h === 10 && D.d === 1 && [3, 6, 9, 12].includes(D.m) && S.t - R.t0 > 24 * 20) rbAsk(S, 'equip'); } // 季節の変わり目に、足す物があるか聞く // 足し水は毎朝（聞かない。減った分を戻すだけ）
   if (R.asks.length > n0) rbHalt();
 }
@@ -132,7 +132,8 @@ function rbWc(S, R, h) {
     else if (S.t - (R.wcEmNoT ?? -99) >= 24) { R.wcEmNoT = S.t; addLog(S, 'ロボ：酸素が足りません。カルキ抜きが無いので水を換えられません。', 'bad'); }
   }
   if (R.wcD == null) { if (S.t - R.t0 >= 72) rbAsk(S, 'wc'); return; }
-  if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); }
+  if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1 && !rbHave(S, R, 'dechlor', 1)) { if (S.t - (R.wcNoT ?? -99) >= 24 * 3) { R.wcNoT = S.t; addLog(S, 'ロボ：カルキ抜きが無いので、水換えを見送りました。', 'warn'); } }
+  else if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); }
 }
 // 買い物：足りなければ買うか聞く（「次回から足りなくなったら買って」で聞かない）。買ったものはすぐ届く
 const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
@@ -456,19 +457,20 @@ body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-
 function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1, u: R.feedU || 'pct', p: R.feedPct || RB_PCTS[0] }; /* はじめは最小（1回・1g）から。おすすめ値は入れない */ }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
+  const guide = () => { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const w = al.reduce((t, f) => t + f.w, 0), r = al.reduce((t, f) => t + rationOf(f), 0); return `<br>目安：いまの大きさなら、よく育つのは1日 体重の約${(r / w * 100).toFixed(1)}%（${rbKg(r)}）`; };
   const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">時</button></div>
     <div class="row">量は <button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">体重の%で</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">gで</button></div>
     ${E.u === 'pct' ? `<div class="row">1日 体重の <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">＋</button> ＝1回${rbPctG(S, rbOf(S), E.p, E.times.length)}g</div>` : `<div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div>`}</div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
-    return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}</div></div>` + editor() +
+    return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}${guide()}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   if (a.id === 'weigh') { const tm = (R.feedT || []).map(h => h + '時').join('・');
-    if (ROBOT.edit) return head + `<div class="q">餌の時刻と量は？${more}<div class="fact">${n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
-    return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} ${rbFeedTxt(S, R)}${rbHunger(S) ? '<br>' + rbHunger(S) : ''}</div></div>
+    if (ROBOT.edit) return head + `<div class="q">餌の時刻と量は？${more}<div class="fact">${n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）${guide()}</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
+    return head + `<div class="q">魚を量りました。餌はこのままにしますか？${more}<div class="fact">${a.n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）／餌 ${tm || 'なし'} ${rbFeedTxt(S, R)}${rbHunger(S) ? '<br>' + rbHunger(S) : ''}${guide()}</div></div>
       <label class="q2"><input type="checkbox" id="rbquiet"> 次回から結果だけ知らせて</label>
-      <div class="opts"><button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button></div>`; }
+      <div class="opts">${/やせて/.test(rbHunger(S)) ? '<button class="go" data-rb="change">変える</button><button data-rb="keep">このまま</button>' : '<button class="go" data-rb="keep">このまま</button><button data-rb="change">変える</button>'}</div>`; }
   if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
     if (!ROBOT.pe) ROBOT.pe = { beds: empt.slice(), sp: null, how: 'seed' }; const pe = ROBOT.pe; pe.how = 'seed'; /* 苗は売らない。種だけ（2026-12-10） */ pe.beds = pe.beds.filter(i => empt.includes(i));
     const sps = Object.keys(PLANT), seed = pe.how === 'seed', cost = sp => seed ? rbSowCost(S, sp) : PLANT[sp].seed * plantNOf(S, sp);
@@ -498,11 +500,11 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: 1 };
-    return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時</div></div>
+    return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
-    return head + `<div class="q">${S.ich ? '魚の体に白い点があります（白点病）。' : ''}ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃</div></div>
+    return head + `<div class="q">${S.ich ? '魚の体に白い点があります（白点病）。' : ''}ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃${(() => { const F = S.fish.find(f => !f.dead), sp = F && fishSp(F), u = S.uri && S.uri.prev; return (sp && sp.aT ? `<br>${sp.name}は${sp.aT[0]}℃を切ると食べず、${sp.aT[1]}〜${sp.aT[2]}℃でよく食べる` : '') + (u && u.elec != null ? `／先月の電気代 ¥${Math.round(u.elec).toLocaleString()}` : ''); })()}</div></div>
       <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id.startsWith('buy_')) { const inv = a.id.slice(4), it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) { R.asks.shift(); return ''; }
@@ -835,3 +837,7 @@ function rbNeverName(id) { if (id === 'buystrip') return '試験紙'; if (id ===
   document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button'); if (!b || !/^[−＋+\-]$/.test(b.textContent.trim())) return; stop(); const sel = Object.keys(b.dataset).map(k => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${b.dataset[k]}"]`).join('');
     rt = setTimeout(() => { rt = setInterval(() => { const x = document.querySelector('#cd-ask button' + sel); if (x) x.click(); else stop(); }, 90); }, 450); });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, stop, true); document.addEventListener('visibilitychange', stop); }
+// カリ不足の跡を見つけたら知らせる（事実だけ。7日に1回まで）。カリは試験紙で測れないので、葉で気づくしかない（2026-12-11）
+{ const _r = rbTick; rbTick = function (S2) { _r(S2); try { if (!rbOn(S2) || hourOf(S2) !== 12) return; const R = rbOf(S2); if (S2.t - (R.kSeenT ?? -1e9) < 24 * 7) return;
+  const ps = S2.plants.filter(p => p && p.qc && (p.qc.k || 0) > 8); if (!ps.length) return; R.kSeenT = S2.t;
+  addLog(S2, `ロボ：${ps.length}つのベッドで、葉のふちが茶色く焼けています（カリ不足の跡）。` + (R.pw && R.pw.kind ? `いまの粉は${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]}を${R.pw.d}日おき（1回${potashG(S2)}g）。` : 'KHの粉はまだ決めていません。'), 'warn'); } catch (e) { console.warn(e); } }; }

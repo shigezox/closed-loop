@@ -15,7 +15,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 { const _t = rbTask; rbTask = function (kind, o) { if (typeof S !== 'undefined' && S && rbOn(S)) rbUse(S, RBE_COST[kind] || 2); return _t(kind, o); }; }
 // 電池が切れているあいだは、決まりごとの作業も質問もしない
 { const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; }
-{ const _f = rbFeedHour; rbFeedHour = function (S2, h) { if (rbOn(S2) && rbDead(S2)) return false; return _f(S2, h); }; }
+// 餌は自動給餌器が出すので、ロボの電池が切れていても止めない（2026-12-11：電池切れで餌が飛び、魚が飢えていた）
 // 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
 { const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over) return;
   rbE(S2); S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
