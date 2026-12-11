@@ -11970,6 +11970,94 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   Rc(x + w + 3, F - 46 - 6, 8, 5, '#f5f3ea'); Rc(x + w + 4, F - 46 - 4, 6, 1, '#c9473a'); // 値札
 }; }
 
+// ===== 成魚の水槽（2026-12-11）：出荷できる大きさの魚も、ロボが毎朝9時に売り場の90cm水槽へ並べる。お客さんが選んで買う =====
+// 1匹ずつ重さだけ持つ。3日売れ残った魚は、いつもの卸先が卸値で引き取る。並べているあいだは、タンクからすくって売ることはしない
+const BIG_CAP = 8, BIG_LIFE = 72;
+function bigOf(S2) { const U = uriOf(S2); if (!U.big) U.big = { lots: [], sold: 0, yen: 0, day: 0, dayYen: 0, whole: 0 }; return U.big; }
+function bigN(S2) { return S2.uri && S2.uri.big ? S2.uri.big.lots.length : 0; }
+function bigPick(S2) { return crowdPick(S2, 1e9, 'big').filter(f => f.w >= fishSp(f).sellMinW); }
+function bigMove(S2) {
+  const B = bigOf(S2), room = BIG_CAP - B.lots.length; if (room <= 0) return 0;
+  const L = bigPick(S2).slice(0, room); if (!L.length) return 0;
+  const set = new Set(L); S2.fish = S2.fish.filter(f => !set.has(f)); for (const f of L) B.lots.push({ sp: f.sp, w: f.w, t: S2.t });
+  if (typeof rbUse === 'function') rbUse(S2, Math.min(4, 1 + L.length * 0.3));
+  return L.length;
+}
+function bigYen(l) { return FISH[l.sp].sell(l.w); }
+function bigSell(S2, l, yen) { S2.money += yen; S2.stats.earned += yen; ledger(S2, 'fish', yen); S2.stats.fishSold = (S2.stats.fishSold || 0) + 1; if (FISH[l.sp].food) S2.stats.tilapiaSold = (S2.stats.tilapiaSold || 0) + 1; }
+{ const _f = rbFish; rbFish = function (S2, R, h) { _f(S2, R, h); if (!isMain(S2) || !uriOn(S2)) return;
+  if (R.bigShop && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const n = bigMove(S2); if (n) addLog(S2, `ロボ：売れる大きさの魚${n}匹を売り場の水槽に並べました（水槽に${bigN(S2)}匹）。`, 'info'); }
+  if (R.bigShop == null && h === 10 && bigPick(S2).length) rbAsk(S2, 'bigshop'); }; }
+RB_NO_NAME.bigshop = '魚を売り場の水槽に並べること';
+{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'bigshop') return _h(S2);
+  const L = bigPick(S2), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  if (!L.length) { R.asks.shift(); return _h(S2); }
+  const sp = fishSp(L[0]);
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">売れる大きさ（${sp.sellMinW}g以上）の魚が${L.length}匹います。売り場の水槽に並べて売りますか？${more}<div class="fact">売り場の棚の上に90cmの水槽（${BIG_CAP}匹まで）を置きます。毎朝9時に、大きい魚から移します（親として残す魚は移しません）。<br>お客さんが選んで買います（評判が高いほど高く売れる）。${BIG_LIFE / 24}日売れ残った魚は、卸値で引き取ってもらいます。</div>
+    <div class="opts"><button class="go" data-rb="bigok">水槽に並べる</button><button data-rb="bigno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'bigshop') return;
+  const v = b.dataset.rb;
+  if (v === 'bigok') { R.bigShop = true; const n = bigMove(S); addLog(S, `ロボ：わかりました。売り場に魚の水槽を置きました${n ? `（${n}匹並べた）` : ''}。これから毎朝9時に並べます。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
+  else if (v === 'bigno') { R.bigShop = false; addLog(S, 'ロボ：わかりました。魚はお客さんに頼まれたらタンクからすくいます。', 'info'); }
+  else return;
+  e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (R.bigShop == null) return h;
+  const row = `<div class="rr"><span class="k">魚の売り場</span><span class="v">${R.bigShop ? `売り場の水槽に並べる（毎朝9時・今${bigN(S2)}匹）` : 'しない（頼まれたらすくう）'}</span><button data-rr="bigshop">変える</button></div>`;
+  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+// お客さん：並べているあいだはタンクからすくわない。水槽に魚がいれば、ときどき1匹（たまに2匹）
+const BIGQ = { off: false };
+{ const _b = bigFish; bigFish = function (S2) { return BIGQ.off ? [] : _b(S2); }; }
+{ const _c = uriCustomer; uriCustomer = function (S2, U) {
+  const on = S2.rb && S2.rb.bigShop, miss0 = U.day.miss, rep0 = S2.rep;
+  BIGQ.off = !!on; try { _c(S2, U); } finally { BIGQ.off = false; }
+  const B = U.big; if (!on || !B || !B.lots.length || Math.random() >= 0.18 + Math.max(0, S2.rep) / 700) return;
+  const k = Math.min(B.lots.length, Math.random() < 0.25 ? 2 : 1); let yen = 0;
+  for (let j = 0; j < k; j++) { const i = Math.floor(Math.random() * B.lots.length), l = B.lots.splice(i, 1)[0], y = Math.round(bigYen(l) * (1 + Math.max(0, S2.rep) / 100)); bigSell(S2, l, y); yen += y; }
+  B.sold += k; B.yen += yen; B.day += k; B.dayYen += yen; U.day.fish += k;
+  U.n += k; U.yen += yen; U.day.n += k; U.day.yen += yen; if (U.mon) { U.mon.n += k; U.mon.yen += yen; }
+  if (U.day.miss > miss0) { U.day.miss = miss0; S2.rep = rep0; }
+}; }
+{ const _cl = uriClose; uriClose = function (S2, U) { const B = U.big; if (B) B.day = 0; _cl(S2, U); if (!B) return;
+  let wn = 0, wy = 0; B.lots = B.lots.filter(l => { if (S2.t - l.t < BIG_LIFE) return true; const y = bigYen(l); bigSell(S2, l, y); wn++; wy += y; return false; });
+  if (wn) { B.whole += wn; addLog(S2, `売り場の魚：${BIG_LIFE / 24}日売れ残った${wn}匹を卸値で引き取ってもらった（¥${wy.toLocaleString()}）。`, 'info'); }
+  B.dayYen = 0; }; }
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.bigShop) { const B = bigOf(S), ys = B.lots.map(l => Math.round(bigYen(l) * (1 + Math.max(0, S.rep) / 100)));
+    html = html.replace('<div class="fx">', `<div class="sh">魚の水槽：<b>${B.lots.length}匹</b>／${BIG_CAP}${ys.length ? `（¥${Math.min(...ys).toLocaleString()}〜${Math.max(...ys).toLocaleString()}）` : ''}・これまで${B.sold}匹売れた${B.whole ? `・卸へ${B.whole}匹` : ''}</div><div class="fx">`); }
+  return _p(id, html); }; }
+// 全景：稚魚の水槽の右に90cm水槽。大きい魚がゆっくり行き来する
+{ const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
+  if (!S || !S.rb || !S.rb.bigShop || (typeof zb === 'function' && zb('shelf') !== 2)) return;
+  const L = ZEN.L || zenLayout(), w = 34, h = 17, x = Math.round(m(L.shop)) + Math.round(m(2.0)) - w - 4, y = F - 46 - h, B = S.uri && S.uri.big, now = performance.now() / 1000;
+  Rc(x - 1, y - 2, w + 2, 2, '#2a3034'); Rc(x + 3, y, w - 6, 1, '#cfe9ef');
+  Rc(x, y + 2, w, h - 2, '#1d4a58'); Rc(x, y + 2, w, 1, '#3f8a9a');
+  for (let i = 0; i < w; i += 3) Rc(x + i, y + h - 2, 2, 1, i % 2 ? '#8a7a5c' : '#a8987a');
+  Rc(x - 1, y, 1, h, '#9fb3b8'); Rc(x + w, y, 1, h, '#9fb3b8'); Rc(x - 1, y + h, w + 2, 1, '#4a5258');
+  const n = B ? B.lots.length : 0;
+  for (let q = 0; q < n; q++) { const sp = 0.12 + (q % 3) * 0.05, a = now * sp + q * 2.3, u = Math.sin(a) * 0.5 + 0.5, dir = Math.cos(a) > 0 ? 1 : -1, fx = x + 2 + Math.round(u * (w - 11)), fy = y + 4 + ((q * 3) % (h - 9));
+    const c1 = '#7d8a86', c2 = '#5a6662'; Rc(fx + 1, fy, 6, 3, c1); Rc(fx + 2, fy + 2, 4, 1, c2); Rc(dir > 0 ? fx - 1 : fx + 7, fy, 2, 3, c2); Rc(dir > 0 ? fx + 5 : fx + 2, fy + 1, 1, 1, '#1c1714'); }
+  if (Math.floor(now * 2) % 3 === 1) Rc(x + 3, y + 3 + Math.floor(now * 4) % (h - 5), 1, 1, '#cfe9ef');
+  if (!S.rb.fryShop) { Rc(x - 9, F - 46 - 6, 8, 5, '#f5f3ea'); Rc(x - 8, F - 46 - 4, 6, 1, '#c9473a'); } /* 値札（稚魚の水槽があれば、その値札と兼ねる） */
+}; }
+
+// ===== 看板（2026-12-11）：棚の上に吊るした板。左に魚と葉っぱのロゴ（ぐるっと回る輪の中）、屋号「closed loop」 =====
+const SIGN_FONT = { c: ['###', '#..', '#..', '#..', '###'], l: ['#..', '#..', '#..', '#..', '###'], o: ['###', '#.#', '#.#', '#.#', '###'], s: ['###', '#..', '###', '..#', '###'],
+  e: ['###', '#..', '##.', '#..', '###'], d: ['##.', '#.#', '#.#', '#.#', '##.'], p: ['###', '#.#', '###', '#..', '#..'], ' ': ['..', '..', '..', '..', '..'] };
+function signText(Rc, x, y, str, k, col) { for (const ch of str.toLowerCase()) { const g = SIGN_FONT[ch]; if (!g) continue; for (let r = 0; r < 5; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === '#') Rc(x + c * k, y + r * k, k, k, col); x += (g[0].length + 1) * k; } return x; }
+function signLogo(Rc, cx, cy) {
+  for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; if (a > 33 && a < 37) continue; Rc(Math.round(cx + Math.cos(t) * 7), Math.round(cy + Math.sin(t) * 7), 1, 1, '#3a6a5a'); } // 輪（右上が切れて矢印）
+  Rc(cx + 5, cy - 7, 2, 1, '#3a6a5a'); Rc(cx + 6, cy - 6, 1, 1, '#3a6a5a');
+  Rc(cx - 1, cy - 5, 2, 1, '#6fae55'); Rc(cx - 2, cy - 4, 4, 1, '#5a9a4a'); Rc(cx - 2, cy - 3, 4, 1, '#4a8a3e'); Rc(cx - 1, cy - 2, 2, 1, '#3f7a35'); Rc(cx, cy - 1, 1, 1, '#3f7a35'); // 葉っぱ
+  Rc(cx - 4, cy + 1, 6, 3, '#4f86a8'); Rc(cx - 3, cy + 3, 4, 1, '#3a6a8a'); Rc(cx + 2, cy + 1, 1, 1, '#4f86a8'); Rc(cx + 3, cy + 1, 2, 3, '#3a6a8a'); Rc(cx - 3, cy + 2, 1, 1, '#1c1714'); // 魚
+}
+{ const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
+  if (typeof zb === 'function' && zb('shelf') !== 2) return;
+  const L = ZEN.L || zenLayout(), sx = Math.round(m(L.shop)), sw = Math.round(m(2.0)), w = 108, h = 16, x = sx - 2, y = F - 88;
+  Rc(x + 10, 0, 1, y, '#6f7a80'); Rc(x + w - 11, 0, 1, y, '#6f7a80'); // 吊り下げのワイヤー
+  Rc(x - 1, y - 1, w + 2, h + 2, '#5a3e26'); Rc(x, y, w, h, '#efe8d6'); Rc(x, y + h - 2, w, 2, '#d9cfb8'); Rc(x, y, w, 1, '#fbf7ec');
+  signLogo(Rc, x + 10, y + 8);
+  signText(Rc, x + 21, y + 3, 'CLOSED LOOP', 2, '#2a3a3a');
+}; }
+
 // くわしい数字（2026-12-11）：計器の下に、判断の材料になる数字をまとめて並べる。見た目は計器と同じ横棒。
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
@@ -12033,7 +12121,7 @@ function dataHtml(S) {
   cardsPut('cd-data', dataHtml(S)); }; }
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ']],
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ']],
   ['水', ['試験紙', 'アンモニア試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', 'UV殺菌灯']],
