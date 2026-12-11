@@ -225,21 +225,26 @@ function bind() {
         tipOpen = id; $('tipcard').hidden = true; recView = 'tips'; openSheet('rec');
         const el = document.getElementById('tip-' + id); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       },
-      xcopy: () => {
-        const code = 'AQP1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+      xcopy: async () => { /* AQP2＝gzipで縮めたもの（10分の1ほど。長すぎて貼るときに切れるのを防ぐ）。縮められない端末は従来の AQP1 */
+        const json = JSON.stringify(S); let code;
+        try { const st = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')); const u = new Uint8Array(await new Response(st).arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); code = 'AQP2:' + btoa(bin); }
+        catch (err) { code = 'AQP1:' + btoa(unescape(encodeURIComponent(json))); }
         const ta = $('xcode'); ta.value = code;
         const fallback = () => { ta.focus(); ta.select(); toast('コードを選択しました。「コピー」してください。'); };
-        try { navigator.clipboard.writeText(code).then(() => toast('引き継ぎコードをコピーしました'), fallback); } catch (err) { fallback(); }
+        try { navigator.clipboard.writeText(code).then(() => toast(`引き継ぎコードをコピーしました（${code.length.toLocaleString()}文字）`), fallback); } catch (err) { fallback(); }
       },
-      xload: () => {
-        const v = $('xcode').value.trim();
+      xload: async () => {
+        const v = $('xcode').value.replace(/\s+/g, ''); /* 途中に入った改行・空白は捨てる */
+        const bad = why => toast(`コードを読めませんでした（受け取ったのは${v.length.toLocaleString()}文字${why ? '・' + why : ''}）。最初から最後まで全部貼ってください。`);
+        let o;
         try {
-          if (!v.startsWith('AQP1:')) throw 0;
-          const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
-          if (!o || o.v !== 1 || typeof o.t !== 'number') throw 0;
-          S = o; setSpeed(RT); save(); $('xcode').value = ''; renderAll(true);
-          toast('引き継ぎました。実時間で進んでいます。');
-        } catch (err) { toast('コードを読めませんでした。最初から最後まで全部貼ってください。'); }
+          if (v.startsWith('AQP2:')) { const bin = atob(v.slice(5)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); o = JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+          else if (v.startsWith('AQP1:')) o = JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+          else return bad(v ? '頭が AQP で始まっていない' : '空っぽ');
+        } catch (err) { return bad('途中で切れているかも'); }
+        if (!o || o.v !== 1 || typeof o.t !== 'number') return bad('中身が違う');
+        S = o; setSpeed(RT); save(); $('xcode').value = ''; renderAll(true);
+        toast('引き継ぎました。実時間で進んでいます。');
       },
     };
     if (!A[a] && typeof EXTRA_A === 'object' && EXTRA_A[a]) { EXTRA_A[a](i, id); renderAll(true); save(); return; }
