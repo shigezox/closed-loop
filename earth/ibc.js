@@ -7,7 +7,8 @@ const IBC_PAL = { bg0: '#141b1f', bg1: '#1a2328', floor: '#2b2622', floor2: '#20
   water: ['#163a44', '#1d4a57', '#245a66', '#2c6b78'], bub: ['#7fb8c0', '#cfe7ea'], poop: ['#3d2b1f', '#5c4330'],
   pipe: ['#4b545a', '#6f7a80', '#9aa5ab'], heat: ['#5a2a22', '#c9452e', '#ff7a3a', '#ffd08a'], pellet: '#a8743a', ink: '#e6e9ea' };
 const IBC_FISH = {
-  tilapia: { b: '#6f7c78', d: '#47524f', l: '#b9c2bd', s: '#5a6663', f: '#59625f' },
+  tilapia: { b: '#6f7c78', d: '#47524f', l: '#b9c2bd', s: '#5a6663', f: '#59625f', // 下はティラピア専用の描き分け（ibcTila）
+    t0: '#38432f', t1: '#55604a', t2: '#727d62', t3: '#9aa287', t4: '#c3c4b0', t5: '#d5c9bd', bar: '#4a5540', op: '#232a1f', fin: '#6a7064', fin2: '#4f564a', edge: '#a3574a', iris: '#c19a3c' },
   trout: { b: '#7d8a76', d: '#4e5a49', l: '#e3e4da', s: '#d58a86', f: '#66705f', dots: 1 },
   catfish: { b: '#4a4036', d: '#30291f', l: '#9a8c76', s: '#3b332a', f: '#3b332a', barbel: 1 },
   goldfish: { b: '#e07a2c', d: '#a8501c', l: '#f6c08a', s: '#c8621f', f: '#e07a2c' },
@@ -42,7 +43,7 @@ function ibcPale(P, a) { const q = Math.round(a * 10) / 10, key = P, m = IBC_PAL
   const mix = c => { if (typeof c !== 'string' || c[0] !== '#' || c.length !== 7) return c; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), gy = (v[0] + v[1] + v[2]) / 3 * 0.9 + 25; return '#' + v.map(x => Math.round(x + (gy - x) * q).toString(16).padStart(2, '0')).join(''); };
   const o = {}; for (const k in P) o[k] = mix(P[k]); m.set(q, o); return o; } // 弱った魚は色があせる
 function ibcFish(R, x, y, len, dir, sp, t, k, mouth, o) {
-  o = o || {}; const P0 = IBC_FISH[sp] || IBC_FISH.goldfish, sq = o.sq == null ? 1 : o.sq, P = o.pale > 0.05 ? ibcPale(P0, o.pale) : P0;
+  o = o || {}; if (sp === 'tilapia') return ibcTila(R, x, y, len, dir, t, k, mouth, o); const P0 = IBC_FISH[sp] || IBC_FISH.goldfish, sq = o.sq == null ? 1 : o.sq, P = o.pale > 0.05 ? ibcPale(P0, o.pale) : P0;
   const L0 = Math.max(4, Math.round(len * (0.35 + 0.65 * sq))), h = Math.max(3, Math.round(len * (sp === 'catfish' ? 0.24 : 0.34) * (1 - 0.38 * (o.thin || 0)))); // やせると体が薄くなる
   const tail = Math.max(2, Math.round(L0 * 0.22)), body = L0 - tail, ph = o.ph == null ? t * 9 + k : o.ph, amp = o.amp == null ? 0.6 : o.amp, tilt = o.tilt || 0, ymin = o.ymin == null ? -1e9 : o.ymin, ymax = o.ymax == null ? 1e9 : o.ymax;
   // 体の中心線：尾へ行くほど大きくうねる（頭はほとんど動かない）＋頭の上げ下げで全体を傾ける
@@ -69,6 +70,60 @@ function ibcFish(R, x, y, len, dir, sp, t, k, mouth, o) {
     if (h >= 6) { const ai = Math.round(body * 0.72); px(ai, cyAt(ai) + Math.round(h / 2) - 1, Math.max(1, Math.round(body * 0.12)), 1, P.f); } // 尻びれ
   }
   if (P.barbel && L0 >= 7) { px(-1, y + 1, 1, 1, P.d); px(-2, y + 2, 1, 1, P.d); if (L0 >= 16) { px(-3, y + 3, 1, 1, P.d); px(-1, y - 1, 1, 1, P.d); px(-2, y - 1, 1, 1, P.d); } }
+  if (mouth) { px(-1, cyAt(0) - 1, 1, 2, '#0c1012'); if (h >= 8) px(-2, cyAt(0) - 1, 1, 1, '#0c1012'); }
+}
+// ティラピア：体高のある楕円の体・太い尾の付け根・背中いっぱいの棘のある背びれ・角ばった尾びれの縞・体の横縞・えらぶたの黒い点・厚い唇（2026-12-11）
+function ibcTila(R, x, y, len, dir, t, k, mouth, o) {
+  const P0 = IBC_FISH.tilapia, sq = o.sq == null ? 1 : o.sq, P = o.pale > 0.05 ? ibcPale(P0, o.pale) : P0;
+  const L0 = Math.max(4, Math.round(len * (0.35 + 0.65 * sq))), h = Math.max(3, Math.round(len * 0.42 * (1 - 0.34 * (o.thin || 0))));
+  const tail = Math.max(2, Math.round(L0 * 0.2)), body = L0 - tail, ph = o.ph == null ? t * 9 + k : o.ph, amp = o.amp == null ? 0.6 : o.amp, tilt = o.tilt || 0, ymin = o.ymin == null ? -1e9 : o.ymin, ymax = o.ymax == null ? 1e9 : o.ymax;
+  const yo = i => { const u = i / L0; return Math.round(amp * Math.pow(u, 1.6) * Math.sin(ph - u * 5.5) + tilt * (i - L0 * 0.35) * 0.45); };
+  // 額は斜めに上がり、えらの後ろで背が一番高い。腹は丸く、尾の付け根で細る
+  const up = u => u < 0.4 ? 0.28 + 0.72 * Math.sin(u / 0.4 * Math.PI / 2) : 1 - 0.6 * Math.pow((u - 0.4) / 0.6, 1.25);
+  const dn = u => u < 0.38 ? 0.55 + 0.45 * Math.sin(u / 0.38 * Math.PI / 2) : 1 - 0.58 * Math.pow((u - 0.38) / 0.62, 1.15);
+  const H2 = h / 2, cyAt = i => Math.min(ymax - Math.round(H2) - 1, Math.max(ymin + Math.round(H2) + 2, y + yo(i)));
+  const px = (i, yy, w, hh, col) => { const xx = dir > 0 ? x - i - w : x + i; R(xx, yy, w, hh, col); };
+  const big = h >= 9, huge = h >= 16;
+  const topAt = i => { const u = Math.min(1, i / body); return cyAt(i) - Math.max(1, Math.round(H2 * up(u))); };
+  const botAt = i => { const u = Math.min(1, i / body); return cyAt(i) + Math.max(1, Math.round(H2 * dn(u))); };
+  // 背びれ（体より先に描いて、体の縁で根元を隠す）：前は高い棘が並び、後ろは柔らかく尖って尾の上まで伸びる
+  if (h >= 5) { const a = Math.round(body * 0.22), b = body + Math.round(tail * 0.45);
+    for (let i = a; i < b; i++) { const u = (i - a) / (b - a), soft = u > 0.66, tp = topAt(Math.min(i, body));
+      const hh = Math.max(1, Math.round(h * (soft ? 0.24 + 0.16 * Math.sin(Math.min(1, (u - 0.66) / 0.25) * Math.PI / 2) * (u > 0.9 ? (1 - u) / 0.1 : 1) : 0.2 + 0.05 * Math.sin(u / 0.66 * Math.PI))));
+      px(i, tp - hh, 1, hh + 1, soft ? P.fin : P.fin2);
+      if (!soft && big && i % 2 === 0) px(i, tp - hh - 1, 1, hh + 1, P.t1); // 棘
+      if (big) px(i, tp - hh - (!soft && i % 2 === 0 ? 1 : 0), 1, 1, P.edge); } }
+  // 尻びれ：後ろ寄り、柔らかく尾の下へ
+  if (h >= 6) { const a = Math.round(body * 0.66), b = body + Math.round(tail * 0.25);
+    for (let i = a; i < b; i++) { const u = (i - a) / (b - a), hh = Math.max(1, Math.round(h * (0.08 + 0.14 * Math.sin(u * Math.PI)))), bt = botAt(Math.min(i, body)); px(i, bt - 1, 1, hh + 1, P.fin); if (huge) px(i, bt + hh - 1, 1, 1, P.edge); } }
+  // 腹びれ：胸の下に後ろ向きの三角
+  if (h >= 7) { const a = Math.round(body * 0.3); for (let j = 0; j < Math.max(2, Math.round(h * 0.28)); j++) { const bt = botAt(a + j); px(a + j, bt - 1, 1, Math.max(1, Math.round(h * 0.2) - (j >> 1)), P.fin2); } }
+  // 体：上から下へ5段の色。背は暗いオリーブ、腹は銀に少し桃色
+  // 体：上から下へ5段の色。背は暗いオリーブ、腹は銀に少し桃色。うろこは網目、横縞はうすく
+  for (let i = 0; i < body; i++) {
+    const u = i / body, tp = topAt(i), bt = botAt(i), hh = bt - tp; if (hh <= 0) continue;
+    const bw = (u - 0.28) * 6.5, barOn = big && u > 0.28 && u < 0.95 && (bw % 1) < 0.5 && ibcHash(Math.floor(bw) * 5 + 3) > 0.25;
+    for (let yy = tp; yy < bt; yy++) { const v = (yy - tp) / hh; let c = v < 0.1 ? P.t0 : v < 0.32 ? P.t1 : v < 0.55 ? P.t2 : v < 0.78 ? P.t3 : v < 0.92 ? P.t4 : P.t5;
+      const net = big && u > 0.3 && v > 0.08 && v < 0.82 && ((i + yy) % 3 === 0 || (i - yy + 300) % 3 === 0) && (huge || (i + yy) % 2 === 0);
+      if (net) c = v < 0.32 ? P.t0 : v < 0.55 ? P.bar : v < 0.78 ? P.t2 : P.t3; // うろこのふち
+      if (barOn && v > 0.12 && v < 0.6 && !net) c = v < 0.32 ? P.bar : P.t1; // 体の横縞（ぼんやり）
+      px(i, yy, 1, 1, c); }
+    if (i === 0 || i === 1) { px(i, cyAt(i) + Math.round(H2 * 0.2), 1, 1, P.op); } // 厚い唇の合わせ目
+  }
+  // えらぶた：弧の線と、後ろ上の黒い点
+  if (h >= 7) { const gi = Math.round(body * 0.24); for (let yy = topAt(gi) + Math.round(h * 0.18); yy < botAt(gi) - Math.round(h * 0.12); yy++) { const v = (yy - cyAt(gi)) / H2, di = Math.round(-Math.abs(v) * h * 0.08); px(gi + di, yy, 1, 1, P.t1); }
+    const sy = cyAt(gi) - Math.round(h * 0.18); px(gi - 1, sy, big ? 2 : 1, big ? 2 : 1, P.op); }
+  if (o.ich > 0 && L0 >= 6) { const n = Math.round((L0 / 3) * o.ich); for (let j = 0; j < n; j++) { const i = 1 + Math.floor(ibcHash(j * 7 + k * 13) * (body - 2)), tp = topAt(i), bt = botAt(i); px(i, tp + 1 + Math.floor(ibcHash(j * 3 + k) * Math.max(1, bt - tp - 2)), 1, 1, '#f4f6f2'); } }
+  // 尾びれ：角ばった扇。縦の縞と、ふちの赤み
+  const sw = Math.sin(ph - 5.5), open = 0.7 + 0.3 * Math.abs(Math.cos(ph - 5.5));
+  for (let i = 0; i < tail; i++) { const u = i / tail, s2 = Math.max(1, Math.round(h * (0.2 + 0.3 * Math.sqrt(u) - (u > 0.85 ? 0.05 : 0)) * open)), cy = Math.min(ymax - s2, Math.max(ymin + s2, cyAt(body) + Math.round(sw * amp * 0.5 * u)));
+    const stripe = h >= 10 && i % 2 === 1 && i < tail - 1; px(body + i, cy - s2, 1, s2 * 2, stripe ? P.fin2 : P.fin); if (h >= 12 && i >= tail - 1) { px(body + i, cy - s2, 1, s2 * 2, P.edge); } }
+  // 胸びれ：透けた小さなひれがぱたぱた
+  if (h >= 6) { const fi = Math.round(body * 0.3), fl = Math.sin(ph * 1.7) > 0; px(fi, cyAt(fi) + 1, 1, fl ? 2 : 1, P.t3); px(fi + 1, cyAt(fi + 1) + (fl ? 2 : 1), 1, 1, P.t3); }
+  // 目：大きめ・金色の虹彩
+  if (L0 >= 6) { const ei = Math.max(1, Math.round(body * 0.11)), ey = cyAt(ei) - Math.max(1, Math.round(h * 0.17));
+    if (h >= 14) { px(ei - 1, ey - 1, 3, 3, P.iris); px(ei, ey, 1, 1, '#0c1012'); px(ei - 1, ey, 1, 1, '#0c1012'); px(ei + 1, ey - 1, 1, 1, '#e8ecea'); }
+    else if (h >= 8) { px(ei, ey, 2, 1, '#0c1012'); px(ei + 1, ey - 1, 1, 1, P.iris); } else px(ei, ey, 1, 1, '#0c1012'); }
   if (mouth) { px(-1, cyAt(0) - 1, 1, 2, '#0c1012'); if (h >= 8) px(-2, cyAt(0) - 1, 1, 1, '#0c1012'); }
 }
 // ---- 魚の動き：泳ぐ・すっと流す・急にダッシュ・底で休む。餌が入ると水面へ突進して食いつき、身をひるがえして潜る ----
