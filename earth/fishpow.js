@@ -54,7 +54,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   const R = rbOf(S2), a = R.asks[0];
   if (!a || a.id !== 'crowd') return _h(S2);
   const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return _h(S2); }
-  if (!ROBOT.de || ROBOT.de.cw == null) ROBOT.de = { d: 1, cw: 'small' };
+  if (!ROBOT.de || ROBOT.de.cw == null) { const cw = R.capCw || 'small', L = crowdPick(S2, 1e9, cw); let bio = fishBiomass(S2), d = 0; const tgt = 20 * S2.vol; for (const f of L) { if (bio <= tgt) break; bio -= f.w; d++; } ROBOT.de = { d: Math.max(1, d), cw }; } /* はじめから、水1Lあたり20gまで減らす数（前は1匹） */
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
   const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');

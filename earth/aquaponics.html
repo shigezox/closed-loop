@@ -8714,8 +8714,8 @@ function rbBio(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w,
 const RB_PCTS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; // 1日の餌＝魚の体重の何%か
 function rbPctStr(p) { return (p < 1 ? p.toFixed(2).replace(/0$/, '') : String(p)) + '%'; }
 function rbPctG(S, R, p, n) { const fish = S.fish.filter(f => !f.dead), bio = fish.reduce((a, f) => a + (f.wW ?? f.w), 0); const g = bio * p / 100 / Math.max(1, n); /* 1匹ずつ、量ったときの重さを足す（量ったあとに入った稚魚は今の重さ）。前は「平均×匹数」で、稚魚がたくさん生まれると大きい魚の平均で数えて、餌が何十倍にもなっていた（2026-12-11） */ return g <= 0 ? 0 : Math.max(0.01, Math.round(g * 100) / 100); } // 量ったときの1匹あたりの重さ×今の匹数（量るまで育った分は入らない）
-function rbPctApply(S, R) { if (R.feedU !== 'pct' || !R.feedT || !R.feedT.length) return; S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
-function rbFeedTxt(S, R) { return R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
+function rbPctApply(S, R) { if (R.feedU === 'auto') R.feedPct = rbGuidePct(S); if ((R.feedU !== 'pct' && R.feedU !== 'auto') || !R.feedT || !R.feedT.length) return; S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
+function rbFeedTxt(S, R) { return R.feedU === 'auto' ? `目安どおり（いま体重の${rbPctStr(R.feedPct)}／日・各${S.feederG}g）` : R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
   return v < FISH_MAINT ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
@@ -8736,7 +8736,7 @@ function rbTick(S) {
   if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); const n0 = S.fish.filter(f => !f.dead).length; R.weighAvg = n0 ? R.weighBio / n0 : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; }
   if (h === 6) rbPctApply(S, R); // 割合で頼まれているときは、毎朝いまの匹数で量を出し直す
   if (S.t - R.weighT >= 24 * 7 && h === 9) { const bio = rbBio(S), n = S.fish.filter(f => !f.dead).length; rbTask('weigh');
-    if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' ? `餌は各${S.feederG}g。` : '') + (rbHunger(S) ? rbHunger(S) + '。' : ''), rbHunger(S).includes('やせ') ? 'warn' : 'info'); }
+    if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' || R.feedU === 'auto' ? `餌は各${S.feederG}g。` : '') + (rbHunger(S) ? rbHunger(S) + '。' : ''), rbHunger(S).includes('やせ') ? 'warn' : 'info'); }
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); }
   rbBeds(S, R, h); rbDrain(S, R, h); rbStrip(S, R, h); rbCorpse(S, R, h); rbFish(S, R, h); rbWc(S, R, h); rbPowder(S, R, h); rbBsf(S, R, h); rbFeedStock(S, R, h);
@@ -9159,15 +9159,16 @@ body.cards .c-ask .num { font: 700 14px var(--f-num, ui-monospace, monospace); m
 body.cards .c-ask .sps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; } body.cards .c-ask .sps button { padding: 5px 2px; font-size: 12px; } body.cards .c-ask .sps small { display: block; font-size: 10px; font-weight: 400; opacity: .8; }
 body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-size: 11px; color: #9aa3a9; margin: 0 0 5px; }
 `; document.head.appendChild(st); }
-function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1, u: R.feedU || 'pct', p: R.feedPct || RB_PCTS[0] }; /* はじめは最小（1回・1g）から。おすすめ値は入れない */ }
+function rbGuidePct(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return RB_PCTS[0]; const r = al.reduce((t, f) => t + rationOf(f), 0) / al.reduce((t, f) => t + f.w, 0) * 100; return RB_PCTS.filter(p => p <= r).pop() || RB_PCTS[0]; }
+function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8, 17]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1, u: R.feedU || 'auto', p: R.feedPct || rbGuidePct(S) }; /* 餌は例外：はじめから目安の量（2026-12-11 作者OK。最小のままだと飢え死にした） */ }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
   const guide = () => { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const w = al.reduce((t, f) => t + f.w, 0), r = al.reduce((t, f) => t + rationOf(f), 0); return `<br>目安：いまの大きさなら、よく育つのは1日 体重の約${(r / w * 100).toFixed(1)}%（${rbKg(r)}）`; };
   const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">時</button></div>
-    <div class="row">量は <button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">体重の%で</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">gで</button></div>
-    ${E.u === 'pct' ? `<div class="row">1日 体重の <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">＋</button> ＝1回${rbPctG(S, rbOf(S), E.p, E.times.length)}g</div>` : `<div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div>`}</div>`; };
+    <div class="row">量は <button data-rbu="auto" aria-pressed="${E.u === 'auto'}" style="width:auto;padding:0 12px;white-space:nowrap">目安で</button><button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">体重の%で</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">gで</button></div>
+    ${E.u === 'auto' ? `<div class="row">1日 体重の約${rbPctStr(rbGuidePct(S))}＝1回${rbPctG(S, rbOf(S), rbGuidePct(S), E.times.length)}g（魚が育つと毎朝合わせる）</div>` : E.u === 'pct' ? `<div class="row">1日 体重の <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">＋</button> ＝1回${rbPctG(S, rbOf(S), E.p, E.times.length)}g</div>` : `<div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div>`}</div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
     return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}${guide()}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
@@ -9208,7 +9209,7 @@ function rbHtml(S) {
     return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.round(S.heaterSet) };
+  if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.min(24, Math.round(S.heaterSet)) }; /* ヒーターも例外：はじめは24℃（26℃のままだと温帯は電気代で破産した） */
     return head + `<div class="q">${S.ich ? '魚の体に白い点があります（白点病）。' : ''}ヒーターは何℃にしますか？${more}<div class="fact">いまの水温 ${S.T.toFixed(1)}℃／ハウスの中 ${Math.round(roomT(S))}℃／外 ${Math.round(outdoorT(S))}℃${(() => { const F = S.fish.find(f => !f.dead), sp = F && fishSp(F), u = S.uri && S.uri.prev; return (sp && sp.aT ? `<br>${sp.name}は${sp.aT[0]}℃を切ると食べず、${sp.aT[1]}〜${sp.aT[2]}℃でよく食べる` : '') + (u && u.elec != null ? `／先月の電気代 ¥${Math.round(u.elec).toLocaleString()}` : ''); })()}</div></div>
       <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
@@ -9317,7 +9318,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rbd && ROBOT.de) { ROBOT.de.d = +b.dataset.rbd; rbRender(); return; }
   const v = b.dataset.rb; if (!a || !v) return;
   const done = () => { R.asks.shift(); ROBOT.edit = null; ROBOT.pe = null; ROBOT.de = null; save(); rbRender(); if (typeof cardsRender === 'function') cardsRender(true); };
-  if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); R.feedU = E.u; if (E.u === 'pct') { R.feedPct = E.p; rbPctApply(S, R); } else S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に${rbFeedTxt(S, R)}、ですね。`, 'info'); return done(); }
+  if (v === 'feedok') { if (!E.times.length) { toast('時刻を1つ以上選んでください'); return; } R.feedT = E.times.slice(); R.feedU = E.u; if (E.u === 'auto') rbPctApply(S, R); else if (E.u === 'pct') { R.feedPct = E.p; rbPctApply(S, R); } else S.feederG = E.g; addLog(S, `ロボ：餌は ${R.feedT.map(h => h + '時').join('・')} に${rbFeedTxt(S, R)}、ですね。`, 'info'); return done(); }
   if (v === 'no') { const id = a.id; if (id === 'feed') { R.feedT = []; ROBOT.edit = null; } if (id === 'heat') { R.heat = 0; S.heaterSet = 0; } if (id === 'fan') S.fanSet = 99; if (id === 'cool') S.coolSet = 99; ROBOT.de = null; ROBOT.pe = null;
     (R.never = R.never || {})[id] = true; addLog(S, `ロボ：わかりました。${rbNoName(id)}はしません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
   if (v === 'never') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${rbNeverName(a.id)}は買いません。もう聞きません（決まりごとから戻せます）。`, 'info'); return done(); }
@@ -10090,7 +10091,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   const R = rbOf(S2), a = R.asks[0];
   if (!a || a.id !== 'crowd') return _h(S2);
   const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return _h(S2); }
-  if (!ROBOT.de || ROBOT.de.cw == null) ROBOT.de = { d: 1, cw: 'small' };
+  if (!ROBOT.de || ROBOT.de.cw == null) { const cw = R.capCw || 'small', L = crowdPick(S2, 1e9, cw); let bio = fishBiomass(S2), d = 0; const tgt = 20 * S2.vol; for (const f of L) { if (bio <= tgt) break; bio -= f.w; d++; } ROBOT.de = { d: Math.max(1, d), cw }; } /* はじめから、水1Lあたり20gまで減らす数（前は1匹） */
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
   const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
