@@ -590,7 +590,7 @@ function placeNails(S) {
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return isMain(S) ? 1000 : S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
 function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
-function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
+function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：ドラム式はドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
   const alive = S.fish.filter(f => !f.dead);
@@ -735,7 +735,7 @@ function airRunning(S) { return S.eq.air && !S.outage; }
 function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
 function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
 // エアポンプの機種：吐出量(L/分)と消費電力(W)。数字は目安
-const AIR_MODELS = { sspp3: { name: '水作 水心 SSPP-3S', lpm: 1.5, w: 3.5 }, sspp7: { name: '水作 水心 SSPP-7S', lpm: 3.5, w: 6 }, lp40: { name: '安永 LP-40A', lpm: 40, w: 32 } };
+const AIR_MODELS = { sspp3: { name: '小型エアポンプ 1.5L', lpm: 1.5, w: 3.5 }, sspp7: { name: 'エアポンプ 3.5L', lpm: 3.5, w: 6 }, lp40: { name: 'ブロワー 40L', lpm: 40, w: 32 } };
 function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
 function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
@@ -908,15 +908,15 @@ function tick(S) {
   o2demand += r1 * 3.43 + r2 * 1.14;
 
   // --- 透明度：白濁（漂う細菌の大発生）とアオコ（緑の植物プランクトン） ---
-  const mature = Math.min(1, S.aob / (bioCap(S) * 0.5));
-  const organic = decay + cdec + S.food * 0.02;            // その時間に腐り始めた有機物(g)
+  const mature = Math.min(1, S.aob / Math.max(1, Math.min(bioCap(S) * 0.5, Math.max((S.nInAvg || 0) * 1.5, 1.5 * S.vol)))); // 菌が今の汚れの量に追いついたら「熟れた」（大きな設備で住みかが余っていても、いつまでも未熟にならないように）
+  const organic = (decay + cdec + S.food * 0.02) * 40 / Math.max(40, S.vol); // その時間に腐り始めた有機物(g)を、40Lあたりの濃さに直す
   S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
   const tilaBio = S.fish.filter(f => !f.dead && f.sp === 'tilapia').reduce((a, f) => a + f.w, 0) / 1000; // kg
   S.green = Math.max(0, Math.min(1, (S.green || 0) + 0.0012 * tankLight * Math.min(1, no3cNow(S) / 40) * (S.T > 15 ? 1 : 0.3) - (S.green || 0) * (0.0015 + (S.eq.shade ? 0.004 : 0) + (uvRun(S) ? 0.02 : 0) + tilaBio * 0.004)));
   if (uvRun(S)) S.cloud *= 0.985; // UVは漂う細菌も減らす
   if (S.green > 0.05) { const up = Math.min(S.no3, S.green * 0.4); S.no3 -= up; } // アオコも硝酸を吸う
-  o2demand += S.cloud * 6 + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
+  o2demand += S.cloud * 6 * Math.max(1, S.vol / 40) + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
   // --- 酸素 ---
   const kla = 0.03 + (pump ? 0.2 * pf : 0) + airKla(S);
   S.DO = Math.max(0, S.DO + (doSat(S.T) - S.DO) * (1 - Math.exp(-kla * 1.3)) - o2demand / vol); // 強いエアでも行き過ぎないように
@@ -1475,8 +1475,8 @@ function topOff(S) {
   if (L < 0.3) return '水位は十分です。';
   return tapWater(S, L) || null;
 }
-function vacuumGravel(S) { // プロホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
-  if (!S.eq.siphon) return 'プロホース（底床掃除ホース）がありません。ショップで買えます。';
+function vacuumGravel(S) { // 掃除ホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
+  if (!S.eq.siphon) return '掃除ホース（底床掃除ホース）がありません。ショップで買えます。';
   if ((S.waste || 0) < 0.05) return '底はきれいです。';
   const L = S.vol * 0.1;
   S.wFood = (S.wFood || 0) * 0.3; S.wPoop = (S.wPoop || 0) * 0.3; S.waste *= 0.3; S.food *= 0.7; S.cloud = (S.cloud || 0) * 0.85;
@@ -1685,25 +1685,25 @@ function sellBigFish(S) {
 
 // ---- ショップ（価格は2026年時点の参考実勢。変動します） ----
 const SHOP = [
-  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
+  { id: 'air', cat: '機材', name: '小型エアポンプ 1.5L', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
   { id: 'airstone', cat: '機材', name: 'エアストーン（分岐・チューブ付き）', what: 'エアストーンを1個追加（最大3個）', price: 480, stone: 1, note: '同じポンプの空気を分けて複数の場所から出す。泡が細かく散って酸素の効きが少し上がり、水槽の隅まで水が回る。' },
-  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
-  { id: 'lp40', cat: '機材', name: '安永 LP-40A（エアーポンプ・ブロワー）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
-  { id: 'heater', cat: '機材', name: 'GEX セーフカバー ヒートナビ SH80', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
+  { id: 'air7', cat: '機材', name: 'エアポンプ 3.5L', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
+  { id: 'lp40', cat: '機材', name: 'ブロワー 40L（大型エアポンプ）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
+  { id: 'heater', cat: '機材', name: '温度可変ヒーター 80W', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
   { id: 'circ', cat: '機材', name: '無印良品 サーキュレーター（低騒音・小型）', what: '葉に風を当てる扇風機（約18W・弱運転）', price: 3990, eq: 'circ', note: '植物工場では当たり前の装備。葉のまわりの空気を入れ替えて光合成と蒸散を助け、茎を丈夫にし、チップバーンや病気を減らす。アブラムシも付きにくい。蒸発は少し増える。' },
-  { id: 'fan', cat: '機材', name: 'GEX クールウェイ BL-C1', what: '水槽用冷却ファン（3W）', price: 2200, eq: 'fan', note: '設定温度を超えると気化熱で冷やす。蒸発が増える。' },
+  { id: 'fan', cat: '機材', name: '水槽用冷却ファン', what: '水槽用冷却ファン（3W）', price: 2200, eq: 'fan', note: '設定温度を超えると気化熱で冷やす。蒸発が増える。' },
   { id: 'wormbin', cat: '機材', name: 'ミミズコンポスト（キャノワーム）', what: '野菜くずを堆肥に（シマミミズ付き）', price: 6980, eq: 'wormbin', note: '収穫の外葉・抜いた株・台所の野菜くずを入れると、ミミズが食べて堆肥になる。堆肥をベッドにまくとカリウム・鉄・微量要素が補えて、鉄キレートを買う量が減る。室温が低いと遅い。' },
-  { id: 'siphon', cat: '機材', name: '水作 プロホース エクストラ M', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
+  { id: 'siphon', cat: '機材', name: '底床掃除ホース', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
   { id: 'timer', cat: '機材', name: 'パナソニック 24時間ダイヤルタイマー WH3301', what: 'コンセントタイマー', price: 1480, eq: 'timer', note: 'LEDの点灯を「何時から何時まで」にできる。無いと入／切だけで、入は24時間つけっぱなし（電気代が倍、実の成る作物は暗い時間が無いと弱る）。' },
   { id: 'led', cat: '機材', name: 'Mars Hydro TS 600', what: 'LED植物育成ライト（100W）', price: 12800, eq: 'led', note: 'タイマーが無ければ入／切のみ（入は24時間）。冬でもレタスが育つ。電気代は月¥1,300ほど。' },
   { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。水40Lに1袋が目安（置ける数は水槽の大きさまで）。' },
   { id: 'phctl', cat: '機材', name: 'pHコントローラー＋定量ポンプ', what: 'pHを自動で保つ', price: 34800, eq: 'phctl', note: 'pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。' },
   { id: 'phmeter', cat: '機材', name: 'ハンナ pHチェッカー HI98103', what: 'デジタルpH計', price: 6900, eq: 'phmeter', note: 'pHをいつでも0.1刻みで表示。' },
   { id: 'dometer', cat: '機材', name: '溶存酸素計（センサー入れっぱなし）', what: '水の酸素をいつでも表示', price: 32000, eq: 'dometer', note: '夜中の酸素の落ち込みに気づける。魚には5mg/L以上が目安。' },
-  { id: 'thermo', cat: '機材', name: 'ニッソー ガラス棒水温計（吸盤付き）', what: 'ガラス棒の水温計', price: 380, eq: 'thermo', note: '水槽の中に付ける。赤い液柱の高さを目で読む（0.5℃刻みくらい）。' },
-  { id: 'thermod', cat: '機材', name: 'GEX デジタル水温計（センサー式）', what: 'デジタル水温計', price: 1280, eq: 'thermod', note: '外に表示器、水の中にセンサー。0.1℃まで数字で出る。電池式。' },
+  { id: 'thermo', cat: '機材', name: 'ガラス棒水温計（吸盤付き）', what: 'ガラス棒の水温計', price: 380, eq: 'thermo', note: '水槽の中に付ける。赤い液柱の高さを目で読む（0.5℃刻みくらい）。' },
+  { id: 'thermod', cat: '機材', name: 'デジタル水温計（センサー式）', what: 'デジタル水温計', price: 1280, eq: 'thermod', note: '外に表示器、水の中にセンサー。0.1℃まで数字で出る。電池式。' },
   { id: 'scope', cat: '機材', name: '学習用 生物顕微鏡（40〜400倍・LED付き）', what: '顕微鏡', price: 9800, eq: 'scope', note: '右の付箋に「顕微鏡」が増える。培地の粒を取ってのぞくと、ぬめり（バイオフィルム）の中の硝化菌が見える（想像図）。' },
-  { id: 'feeder', cat: '機材', name: 'エーハイム オートフィーダー', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
+  { id: 'feeder', cat: '機材', name: '自動給餌器（ドラム式）', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
   { id: 'pondfeeder', cat: '機材', name: 'Fish Mate P7000（池用自動給餌器）', what: '大型の自動給餌器（約3kg）', price: 12800, eq: 'pondfeeder', note: '池や大きな水槽向け。1回30gまで、約3kg入る。価格は輸入品の参考。' },
   { id: 'ato', cat: '機材', name: '自動給水（フロートバルブ＋水道直結ホース）', what: '足し水を自動で', price: 2980, eq: 'ato', note: '水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。' },
   { id: 'shade', cat: '機材', name: '水槽用 遮光シート（黒）', what: '水槽に光を当てない', price: 600, eq: 'shade', note: '側面に貼って窓の光をさえぎる。アオコ（緑の水）を防ぐ基本の対策。' },
@@ -1717,12 +1717,12 @@ const SHOP = [
   { id: 'curtain', cat: '機材', name: '保温カーテン（内張り・自動開閉）', what: '夜だけ閉じて熱を逃がさない', price: 80000, eq: 'curtain', note: '夜のハウスが2〜6℃暖かくなり、水も冷めにくい（外が寒いほど効く）。昼は開くので光は減らない。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
-  { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
-  { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
-  { id: 'feedsink', cat: '消耗品', name: 'キョーリン ひかりクレスト（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
+  { id: 'pump', cat: '機材', name: '水中ポンプ 600L/時', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
+  { id: 'feed', cat: '消耗品', name: '浮く餌 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
+  { id: 'feedsink', cat: '消耗品', name: '沈む餌（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
   { id: 'feed2', cat: '消耗品', name: '業務用 金魚の餌 2kg', what: '餌 2kg', price: 4800, inv: ['feed', 2000], note: '1gあたり半額以下。' },
-  { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
-  { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
+  { id: 'strip', cat: '消耗品', name: '6項目試験紙（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
+  { id: 'nh3', cat: '消耗品', name: 'アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: 'セラ 鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
   { id: 'lime', cat: '消耗品', name: '消石灰 2kg', what: 'pH・KHとカルシウム', price: 600, inv: ['lime', 2000] },
   { id: 'limebig', cat: '消耗品', name: '消石灰 20kg', what: 'pH・KHとカルシウム', price: 1800, inv: ['lime', 20000] },
@@ -1733,7 +1733,7 @@ const SHOP = [
   { id: 'feedfe', cat: '消耗品', name: '鉄・ミネラル強化 配合飼料 500g', what: '鉄入りの餌 500g', price: 2200, inv: ['feed', 500], feedFe: 500, note: '魚が食べるたびに鉄が水に入る。ふつうの餌と混ざって使われる。1gあたり4.4円。' },
   { id: 'spray', cat: '消耗品', name: '鉄の葉面散布液（スプレー・約20回）', what: '葉に直接かける', price: 1200, inv: ['spray', 20], note: '黄色くなった葉の応急処置。3日ほど効き、水の鉄は増えない。' },
   { id: 'nails', cat: '消耗品', name: '鉄釘（ひと握り・約50g）', what: '水槽に沈める', price: 100, nails: true, note: '昔ながらの方法。酸性寄りの水でじわじわ溶ける。pH7以上ではほとんど効かず、水が錆色になる。3握りまで。' },
-  { id: 'dechlor', cat: '消耗品', name: 'テトラ コントラコロライン', what: 'カルキ抜き（30回分）', price: 650, inv: ['dechlor', 30] },
+  { id: 'dechlor', cat: '消耗品', name: 'カルキ抜き', what: 'カルキ抜き（30回分）', price: 650, inv: ['dechlor', 30] },
   { id: 'starter', cat: '消耗品', name: '硝化菌スターター（ボトル）', what: 'バクテリアの素', price: 1400, inv: ['starter', 3], note: '立ち上げを早める。' },
   { id: 'predator', cat: '消耗品', name: 'アフィパール（コレマンアブラバチ）', what: 'アブラムシの天敵', price: 5500, predator: 24 * 30, note: '30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。' },
   { id: 'goldfish', cat: '生き物', name: '小赤（金魚）', what: '1匹・約5g', price: 40, fish: 1 },
@@ -1912,8 +1912,8 @@ const TIPS = [
     b: 'シマミミズに野菜くずや収穫の外葉を食べさせ、フン（キャスティング）を堆肥にする箱です。魚の餌だけでは足りないカリウム・鉄・カルシウム・微量要素がバランスよく入っていて、水に溶けにくいのでベッドにまいてもアンモニアを出しません。アクアポニックスで「餌以外の養分の入り口」として定番。ミミズは15〜25℃でよく働き、寒いと食べなくなります。箱の下にたまる液（液肥）も薄めて使えます。',
     gm: 'ゲームでは収穫の外葉・抜いた株・台所の野菜くず（1日1回150g）が餌になり、室温に応じて1日約1割が堆肥になります。50gまくとカリウム320mg・鉄14mg・KH少々がすぐ出て、残りが数週間かけてゆっくり出ます。' },
   { id: 'siphon', cat: '水のしくみ', t: 'フン取り（底床掃除）',
-    b: '魚は食べた餌の2〜3割をフンとして出します。普通の水槽ではこれが砂利に溜まるので、プロホース（サイフォン式の掃除ホース）で水ごと吸い出すのが定番の手入れです。アクアポニックスではポンプが細かいフンを栽培ベッドへ運び、そこで微生物が分解して肥料になるので掃除の頻度は減りますが、粗いフンは底に残ります。溜めすぎると腐ってアンモニアと酸欠のもと。ハウス規模になると沈殿槽やドラムフィルターで機械的に取り除きます。',
-    gm: 'ゲームでは食べた餌の25%がフンとして底に溜まり、ポンプが1日に約1割をベッドへ運びます。プロホースで吸うとフンの7割と水の1割が出て、水道水で足し水されます。' },
+    b: '魚は食べた餌の2〜3割をフンとして出します。普通の水槽ではこれが砂利に溜まるので、掃除ホース（サイフォン式の掃除ホース）で水ごと吸い出すのが定番の手入れです。アクアポニックスではポンプが細かいフンを栽培ベッドへ運び、そこで微生物が分解して肥料になるので掃除の頻度は減りますが、粗いフンは底に残ります。溜めすぎると腐ってアンモニアと酸欠のもと。ハウス規模になると沈殿槽やドラムフィルターで機械的に取り除きます。',
+    gm: 'ゲームでは食べた餌の25%がフンとして底に溜まり、ポンプが1日に約1割をベッドへ運びます。掃除ホースで吸うとフンの7割と水の1割が出て、水道水で足し水されます。' },
   { id: 'hobbymoney', cat: 'お金', t: '家庭用は趣味。お金はどこから？',
     b: '90cm水槽とレタス数株の家庭用アクアポニックスは、現実でも「野菜を売って儲ける装置」ではありません。電気代だけでレタスの売上を上回ります。それでも世界中で楽しまれているのは、魚と野菜が一つの輪で回るのを毎日眺める面白さと、育てた野菜を食べる満足のためです。お金は本業から趣味に回す、が実態です。',
     gm: 'このゲームでも家庭用の段階は趣味として扱い、毎月1日に小遣い¥15,000が入ります。売上は「評判」と腕試し。段階②（ハウス）からは本当の経営になります。' },
@@ -1999,7 +1999,7 @@ const TIPS = [
     game: '金魚は18〜26℃、レタスは15〜22℃、トマトは20〜28℃が快適。冬はヒーター、夏は冷却ファンで調整。' },
   { id: 'heater', cat: '光と温度', t: 'ヒーターとサーモスタット',
     b: 'サーモスタットは「設定温度を下回ったら電気を入れ、上回ったら切る」装置。ヒーター一体型と別売りがあります。冬に外気が冷えるほど、電気代がかさみます。',
-    game: 'GEXのヒートナビは18〜30℃で設定可能。80Wの電気を使います。' },
+    game: 'このヒーターは18〜30℃で設定可能。80Wの電気を使います。' },
   { id: 'cooling', cat: '光と温度', t: '冷却ファンとチラー',
     b: '冷却ファンは水面に風を当てて、気化熱で2〜4℃ほど下げます。安いですが蒸発が増えます。それ以上冷やしたいときは、冷蔵庫の仕組みで冷やす「チラー」（水槽用クーラー）を使いますが、高価で電気も食います。',
     game: '冷却ファンは設定温度を超えると回ります。チラーは段階②以降の予定。' },
@@ -2022,7 +2022,7 @@ const TIPS = [
   // ---- 機材と設計 ----
   { id: 'pump', cat: '機材と設計', t: 'ポンプ',
     b: '水槽の水をベッドに汲み上げる、システムの心臓。止まると作物は水切れし、バクテリアは酸欠になります。実物では、壊れたときのために予備を置いておくのが常識です。',
-    game: 'エーハイム コンパクトオン600は7W。水位が下がると空運転で壊れます。' },
+    game: 'この水中ポンプは7W。水位が下がると空運転で壊れます。' },
   { id: 'aeration', cat: '機材と設計', t: 'エアレーション（ぶくぶく）',
     b: 'エアポンプで空気を送り、エアストーンから細かい泡を出して、水に酸素を溶かします。泡そのものより、水面が揺れて空気と触れる面が増えることが効いています。二酸化炭素も抜けるので、pHが少し上がります。',
     game: '水心SSPP-3Sは3.5W。入れると酸素が大きく増え、pHが0.15ほど上がります。' },
@@ -2550,7 +2550,7 @@ function todoItems() {
   if (isMain(S) && S.sep) { const P = S.sep, d = Math.floor((S.t - P.lastDrain) / 24); if (P.rot > 0.3) add('urgent', '分離層が腐っている', `ヘドロ${Math.round(P.solids)}g。アンモニアが出て酸素が減る`, 'drain', { go: '排泥' }); else if (d >= 7 && P.solids >= 20) add('warn', `分離層の排泥（${d}日ぶり）`, `ヘドロ${Math.round(P.solids)}g。週1回が目安`, 'drain', { go: '排泥' }); }
   if (S.eq.wormbin && (S.castings || 0) >= 50) add('good', `ミミズ堆肥が ${(S.castings || 0).toFixed(0)}g できた`, 'ベッドにまくとカリウムと鉄が補えます', 'castings', { go: 'まく' });
   if (S.eq.wormbin && S.scrapsDay !== Math.floor(S.t / 24) && (S.wormFood || 0) < 100) add('', 'ミミズに野菜くずを', '餌が切れるとミミズが減ります（1日1回）', 'scraps', { go: '入れる' });
-  if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? '底に食べ残しが溜まっている' : '底にフンが溜まっている', `フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? '吸い出す' : 'プロホースを買う' });
+  if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? '底に食べ残しが溜まっている' : '底にフンが溜まっている', `フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? '吸い出す' : '掃除ホースを買う' });
   const empty = S.plants.findIndex((p, i) => !p && i < S.slots);
   if (empty >= 0 && S.money >= 80) add('', 'ベッドに空きがある', '苗を植えると約40日で収穫', 'picker', { go: '植える', i: empty });
   if (alive.length && S.inv.feed < 20) add('warn', '餌の在庫が少ない', `残り ${S.inv.feed.toFixed(0)}g`, 'goshop', { go: '餌を買う' });
@@ -3072,7 +3072,7 @@ function coachInner() {
   if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備」で量を0にしましょう。');
   { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (bioCap(S));
     if (alive.length && load > 0.9) return T(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, '魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。'); }
-  if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? 'プロホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、プロホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
+  if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? '掃除ホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、掃除ホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
   if (!S.test || S.t - S.test.t > 24 * 4) return T('しばらく水を測っていません。', '「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。');
   if (S.test.no2 >= 1) {
     // 菌の働きを止めている原因を、見えている情報から挙げる
@@ -3247,7 +3247,7 @@ function equip() {
   const rows = [];
   const R = (label, mid, minus, plus) => rows.push(`<div class="set"><label>${label}</label>${minus || ''}<span class="num">${mid}</span>${plus || ''}</div>`);
   const pb = (a, i, t) => `<button class="btn" data-a="${a}" data-i="${i}" aria-label="${t}">${i > 0 ? '＋' : '−'}</button>`;
-  R('水中ポンプ（エーハイム コンパクトオン 600）', S.pumpOk ? (pumpRunning(S) ? '運転中' : '停止') : '故障');
+  R('水中ポンプ（水中ポンプ 600L/時）', S.pumpOk ? (pumpRunning(S) ? '運転中' : '停止') : '故障');
   if (S.eq.air) rows.push(`<div class="set"><label>エアポンプ ${airModel(S).name}（${airRunning(S) ? '運転中' : '停止'}）<br><small class="fine">エアストーン${airStones(S)}個・空気 約${airLpm(S).toFixed(1)}L/分・この水量だと酸素の効き ${airKla(S) >= 1 ? '強い' : airKla(S) >= 0.45 ? 'ふつう' : airKla(S) >= 0.2 ? '弱い' : 'ほとんど効かない'}</small></label>${pb('airpow', -1, '弱める')}<span class="num">${Math.round((S.airPower || 1) * 100)}%</span>${pb('airpow', 1, '強める')}</div>`);
   { const ac = S.ac || { on: false, set: 24 }; rows.push(`<div class="set"><label>部屋のエアコン ${ac.on ? `（${roomRaw(S) > ac.set ? '冷房' : '暖房'}中・約${Math.round(acWatts(S))}W・1日 約¥${Math.round(acWatts(S) * 24 / 1000 * ELEC_YEN_PER_KWH).toLocaleString()}）` : '（切）'}<br><small class="fine">室温を設定温度に近づける。水温・作物・ミミズに効く。外との差が大きいほど電気代がかさむ</small></label>${ac.on ? `${pb('acset', -1, '下げる')}<span class="num">${ac.set}℃</span>${pb('acset', 1, '上げる')}` : ''}<button class="btn" data-a="actoggle">${ac.on ? '切る' : '入れる'}</button></div>`); }
   if (S.eq.heater) R(`ヒーター設定温度 ${S.heaterOn ? '（加熱中）' : ''}`, S.heaterSet + '℃', pb('heat', -1, '下げる'), pb('heat', 1, '上げる'));
@@ -3274,7 +3274,7 @@ function equip() {
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
     const B = feedBudget(S), rec = B.rec * 0.5;
-    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
+    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : '自動給餌器'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
       ${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}</div>`);
   }
   const ch = Object.keys(CHANNELS).filter(k => S.channels[k]).map(k => `<button class="btn" data-a="channel" data-id="${k}" ${S.channel === k ? 'disabled' : ''}>${CHANNELS[k].name}</button>`).join('');
@@ -3548,7 +3548,7 @@ function waterMenu(q) {
       (S.inv.fetest > 0 || S.feTest) ? { a: 'fetest', label: '鉄を測る', sub: `残り${S.inv.fetest || 0}回`, dis: !(S.inv.fetest > 0) } : null,
       { a: 'top', label: '足し水', sub: `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回` },
       { a: 'change', label: '水を1/4換える', sub: 'アンモニア・亜硝酸を薄める' },
-      S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `プロホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（プロホースをショップで）' } : null,
+      S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `掃除ホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（掃除ホースをショップで）' } : null,
       S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g` } : null,
       S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
       S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
@@ -6076,7 +6076,7 @@ function drawerTiles(k) {
   if (k === 'add') {
     T.push({ id: 'top', ico: 'tap', label: '足し水', n: `${Math.max(0, S.cap - S.vol).toFixed(1)}L 減っている`, ok: S.cap - S.vol >= 0.3, target: 'water', run: () => { SFX.pour(); return topOff(S) || '足し水しました'; } });
     T.push({ id: 'change', ico: 'bucket', label: '水換え 1/4', n: inv.dechlor > 0 ? `カルキ抜き 残り${inv.dechlor}回` : 'カルキ抜きがない', ok: true, target: 'water', run: () => { SFX.pour(); return waterChange(S) || '水を1/4換えました'; } });
-    if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: 'プロホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
+    if (S.eq.siphon) T.push({ id: 'vac', ico: 'ato', label: '掃除ホース', n: `底のフン ${(S.wPoop || 0).toFixed(2)}`, ok: (S.waste || 0) >= 0.05, target: 'water', run: () => { SFX.pour(); return vacuumGravel(S) || '底のフンを吸い出しました（水も1割入れ替え）'; } });
     if (typeof isMain === 'function' && isMain(S) && S.sep) T.push({ id: 'drain', ico: 'bucket', label: '分離層の排泥', n: `ヘドロ ${Math.round(S.sep.solids)}g・${S.sep.rot > 0.3 ? '腐りかけ' : Math.floor((S.t - S.sep.lastDrain) / 24) + '日前に排泥'}`, ok: S.sep.solids >= 20 || S.sep.rot >= 0.1, target: 'any', run: () => { SFX.pour(); return drainSludge(S) || '排泥しました'; } });
     T.push({ id: 'potash', ico: 'powder', label: `炭酸カリウム ${potashG(S)}g`, n: `KH+${(40 * potashG(S) / S.vol).toFixed(2)}・残り${(inv.k2co3 || 0).toFixed(0)}g`, ok: inv.k2co3 >= potashG(S), shop: 'k2co3', target: 'water', run: () => { SFX.pinch(); return dosePotash(S) || `炭酸カリウムを${potashG(S)}g入れました`; } });
     T.push({ id: 'lime', ico: 'powder', label: `消石灰 ${limeG(S)}g`, n: `KH+${(76 * limeG(S) / S.vol).toFixed(2)}・Ca・残り${Math.round(inv.lime || 0)}g`, ok: (inv.lime || 0) >= limeG(S), shop: isMain(S) ? 'limebig' : 'lime', target: 'water', run: () => { SFX.pinch(); return doseLime(S) || `消石灰を${limeG(S)}g入れました`; } });
@@ -9060,7 +9060,7 @@ function rbHtml(S) {
     return head + `<div class="q">試験紙は何日おきに測りますか？${more}<div class="fact">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り${S.inv.strip || 0}枚／測るのは9時</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '日おき')}
       <div class="opts"><button class="go" data-rb="stripok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
-  if (a.id === 'buystrip') return head + `<div class="q">試験紙がなくなりました。買いますか？${more}<div class="fact">テトラ テスト 6in1（25枚）¥2,200／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
+  if (a.id === 'buystrip') return head + `<div class="q">試験紙がなくなりました。買いますか？${more}<div class="fact">6項目試験紙（25枚）¥2,200／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から切れたら買って</label>
       <div class="opts"><button class="go" data-rb="buystripok">買って</button><button data-rb="later">今は買わない</button></div>`;
   if (a.id === 'corpse') { const n = S.fish.filter(f => f.dead).length; if (!n) { R.asks.shift(); return ''; }
@@ -10293,7 +10293,13 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
   const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + html; return _p(id, html); }; }
+// ポータブル電源：持っていれば、ロボ電池の下に残量と今の状態（待機・使用中・充電中・空）を出す（2026-12-11）
+function batBarHtml(S2) { const n = S2.batN || 0; if (!n || typeof batCap !== 'function') return ''; const cap = batCap(S2), e = Math.max(0, S2.batE || 0), pc = cap > 0 ? Math.min(100, e / cap * 100) : 0;
+  const kw = S2.outage > 0 && typeof batLoadKW === 'function' ? batLoadKW(S2) : 0;
+  const st = S2.outage > 0 ? (e > 0 ? `使用中・約${kw > 0 ? Math.floor(e / kw) : 99}時間` : '空・止まっている') : pc < 99.5 ? '充電中' : '待機';
+  const c = S2.outage > 0 && e <= 0 ? '#d9543f' : S2.outage > 0 ? '#e0b04a' : '#6fa8d8';
+  return `<div class="rbe${S2.outage > 0 && e <= 0 ? ' dead' : ''}"><span class="l">予備電源</span><span class="bar"><i style="width:${Math.round(pc)}%;background:${c}"></i></span><span class="v">${e.toFixed(1)}kWh</span><span class="s">${n}台・${st}</span></div>`; }
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + batBarHtml(S) + html; return _p(id, html); }; }
 { const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }
 body.cards .c-date .rbe .bar { flex: 1; height: 12px; background: #1a2024; border: 1px solid #3a464c; border-radius: 3px; overflow: hidden; }
 body.cards .c-date .rbe .bar i { display: block; height: 100%; }

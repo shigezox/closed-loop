@@ -182,7 +182,7 @@ function placeNails(S) {
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return isMain(S) ? 1000 : S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
 function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
-function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：エーハイムはドラム約100mL、池用は約3kg
+function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：ドラム式はドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
   const alive = S.fish.filter(f => !f.dead);
@@ -327,7 +327,7 @@ function airRunning(S) { return S.eq.air && !S.outage; }
 function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
 function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
 // エアポンプの機種：吐出量(L/分)と消費電力(W)。数字は目安
-const AIR_MODELS = { sspp3: { name: '水作 水心 SSPP-3S', lpm: 1.5, w: 3.5 }, sspp7: { name: '水作 水心 SSPP-7S', lpm: 3.5, w: 6 }, lp40: { name: '安永 LP-40A', lpm: 40, w: 32 } };
+const AIR_MODELS = { sspp3: { name: '小型エアポンプ 1.5L', lpm: 1.5, w: 3.5 }, sspp7: { name: 'エアポンプ 3.5L', lpm: 3.5, w: 6 }, lp40: { name: 'ブロワー 40L', lpm: 40, w: 32 } };
 function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
 function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
@@ -500,15 +500,15 @@ function tick(S) {
   o2demand += r1 * 3.43 + r2 * 1.14;
 
   // --- 透明度：白濁（漂う細菌の大発生）とアオコ（緑の植物プランクトン） ---
-  const mature = Math.min(1, S.aob / (bioCap(S) * 0.5));
-  const organic = decay + cdec + S.food * 0.02;            // その時間に腐り始めた有機物(g)
+  const mature = Math.min(1, S.aob / Math.max(1, Math.min(bioCap(S) * 0.5, Math.max((S.nInAvg || 0) * 1.5, 1.5 * S.vol)))); // 菌が今の汚れの量に追いついたら「熟れた」（大きな設備で住みかが余っていても、いつまでも未熟にならないように）
+  const organic = (decay + cdec + S.food * 0.02) * 40 / Math.max(40, S.vol); // その時間に腐り始めた有機物(g)を、40Lあたりの濃さに直す
   S.cloud = Math.max(0, Math.min(1, (S.cloud || 0) + organic * 0.5 * (1.1 - mature) - (S.cloud || 0) * 0.008 * (0.4 + mature)));
   const tankLight = windowPPFD(S) / 450 * (S.eq.shade ? 0.15 : 1); // 窓の光がガラス越しに水槽へ（遮光シートでさえぎれる）
   const tilaBio = S.fish.filter(f => !f.dead && f.sp === 'tilapia').reduce((a, f) => a + f.w, 0) / 1000; // kg
   S.green = Math.max(0, Math.min(1, (S.green || 0) + 0.0012 * tankLight * Math.min(1, no3cNow(S) / 40) * (S.T > 15 ? 1 : 0.3) - (S.green || 0) * (0.0015 + (S.eq.shade ? 0.004 : 0) + (uvRun(S) ? 0.02 : 0) + tilaBio * 0.004)));
   if (uvRun(S)) S.cloud *= 0.985; // UVは漂う細菌も減らす
   if (S.green > 0.05) { const up = Math.min(S.no3, S.green * 0.4); S.no3 -= up; } // アオコも硝酸を吸う
-  o2demand += S.cloud * 6 + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
+  o2demand += S.cloud * 6 * Math.max(1, S.vol / 40) + (sunPPFD(S) > 0 ? -S.green * 25 : S.green * 25); // 昼は光合成で酸素を出し、夜は使う
   // --- 酸素 ---
   const kla = 0.03 + (pump ? 0.2 * pf : 0) + airKla(S);
   S.DO = Math.max(0, S.DO + (doSat(S.T) - S.DO) * (1 - Math.exp(-kla * 1.3)) - o2demand / vol); // 強いエアでも行き過ぎないように
@@ -1067,8 +1067,8 @@ function topOff(S) {
   if (L < 0.3) return '水位は十分です。';
   return tapWater(S, L) || null;
 }
-function vacuumGravel(S) { // プロホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
-  if (!S.eq.siphon) return 'プロホース（底床掃除ホース）がありません。ショップで買えます。';
+function vacuumGravel(S) { // 掃除ホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
+  if (!S.eq.siphon) return '掃除ホース（底床掃除ホース）がありません。ショップで買えます。';
   if ((S.waste || 0) < 0.05) return '底はきれいです。';
   const L = S.vol * 0.1;
   S.wFood = (S.wFood || 0) * 0.3; S.wPoop = (S.wPoop || 0) * 0.3; S.waste *= 0.3; S.food *= 0.7; S.cloud = (S.cloud || 0) * 0.85;
@@ -1277,25 +1277,25 @@ function sellBigFish(S) {
 
 // ---- ショップ（価格は2026年時点の参考実勢。変動します） ----
 const SHOP = [
-  { id: 'air', cat: '機材', name: '水作 水心 SSPP-3S', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
+  { id: 'air', cat: '機材', name: '小型エアポンプ 1.5L', what: 'エアポンプ（約1.5L/分・3.5W）', price: 2480, air: 'sspp3', note: '40〜60L向け（90cmには小さい）。酸素が増え、二酸化炭素が抜けてpHが少し上がる。' },
   { id: 'airstone', cat: '機材', name: 'エアストーン（分岐・チューブ付き）', what: 'エアストーンを1個追加（最大3個）', price: 480, stone: 1, note: '同じポンプの空気を分けて複数の場所から出す。泡が細かく散って酸素の効きが少し上がり、水槽の隅まで水が回る。' },
-  { id: 'air7', cat: '機材', name: '水作 水心 SSPP-7S', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
-  { id: 'lp40', cat: '機材', name: '安永 LP-40A（エアーポンプ・ブロワー）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
-  { id: 'heater', cat: '機材', name: 'GEX セーフカバー ヒートナビ SH80', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
+  { id: 'air7', cat: '機材', name: 'エアポンプ 3.5L', what: 'エアポンプ（約3.5L/分・6W）', price: 3980, air: 'sspp7', note: '60〜150L向け。最初から付いている。' },
+  { id: 'lp40', cat: '機材', name: 'ブロワー 40L（大型エアポンプ）', what: '大型エアポンプ（約40L/分・32W）', price: 21800, air: 'lp40', note: '120cm水槽〜池・屋外タンク向け。音と電気は大きめ。買うと今のエアポンプと入れ替え。' },
+  { id: 'heater', cat: '機材', name: '温度可変ヒーター 80W', what: '温度可変ヒーター（80W）', price: 3300, eq: 'heater', note: '設定温度を下回ると自動で温める。冬と白点病治療に。' },
   { id: 'circ', cat: '機材', name: '無印良品 サーキュレーター（低騒音・小型）', what: '葉に風を当てる扇風機（約18W・弱運転）', price: 3990, eq: 'circ', note: '植物工場では当たり前の装備。葉のまわりの空気を入れ替えて光合成と蒸散を助け、茎を丈夫にし、チップバーンや病気を減らす。アブラムシも付きにくい。蒸発は少し増える。' },
-  { id: 'fan', cat: '機材', name: 'GEX クールウェイ BL-C1', what: '水槽用冷却ファン（3W）', price: 2200, eq: 'fan', note: '設定温度を超えると気化熱で冷やす。蒸発が増える。' },
+  { id: 'fan', cat: '機材', name: '水槽用冷却ファン', what: '水槽用冷却ファン（3W）', price: 2200, eq: 'fan', note: '設定温度を超えると気化熱で冷やす。蒸発が増える。' },
   { id: 'wormbin', cat: '機材', name: 'ミミズコンポスト（キャノワーム）', what: '野菜くずを堆肥に（シマミミズ付き）', price: 6980, eq: 'wormbin', note: '収穫の外葉・抜いた株・台所の野菜くずを入れると、ミミズが食べて堆肥になる。堆肥をベッドにまくとカリウム・鉄・微量要素が補えて、鉄キレートを買う量が減る。室温が低いと遅い。' },
-  { id: 'siphon', cat: '機材', name: '水作 プロホース エクストラ M', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
+  { id: 'siphon', cat: '機材', name: '底床掃除ホース', what: '底床掃除ホース（フン取り）', price: 1280, eq: 'siphon', note: '砂利の中のフンを水ごと吸い出す。普通の水槽の定番の手入れ。アクアポニックスでもベッドに運ばれない粗いフンは溜まるので、ときどき吸う。' },
   { id: 'timer', cat: '機材', name: 'パナソニック 24時間ダイヤルタイマー WH3301', what: 'コンセントタイマー', price: 1480, eq: 'timer', note: 'LEDの点灯を「何時から何時まで」にできる。無いと入／切だけで、入は24時間つけっぱなし（電気代が倍、実の成る作物は暗い時間が無いと弱る）。' },
   { id: 'led', cat: '機材', name: 'Mars Hydro TS 600', what: 'LED植物育成ライト（100W）', price: 12800, eq: 'led', note: 'タイマーが無ければ入／切のみ（入は24時間）。冬でもレタスが育つ。電気代は月¥1,300ほど。' },
   { id: 'shell', cat: '消耗品', name: 'カキ殻（ネット入り・1kg）', what: '入れっぱなしでpHを支える', price: 800, shell: 1000, note: 'pHが7を切ると少しずつ溶けてKHを補う。7以上には上げにくい。カルシウムも補える。数年もつ。水40Lに1袋が目安（置ける数は水槽の大きさまで）。' },
   { id: 'phctl', cat: '機材', name: 'pHコントローラー＋定量ポンプ', what: 'pHを自動で保つ', price: 34800, eq: 'phctl', note: 'pHを常に測り、設定値を切ると炭酸カリウムを自動で少しずつ入れる（在庫を使う）。pH計の代わりにもなる。3W。' },
   { id: 'phmeter', cat: '機材', name: 'ハンナ pHチェッカー HI98103', what: 'デジタルpH計', price: 6900, eq: 'phmeter', note: 'pHをいつでも0.1刻みで表示。' },
   { id: 'dometer', cat: '機材', name: '溶存酸素計（センサー入れっぱなし）', what: '水の酸素をいつでも表示', price: 32000, eq: 'dometer', note: '夜中の酸素の落ち込みに気づける。魚には5mg/L以上が目安。' },
-  { id: 'thermo', cat: '機材', name: 'ニッソー ガラス棒水温計（吸盤付き）', what: 'ガラス棒の水温計', price: 380, eq: 'thermo', note: '水槽の中に付ける。赤い液柱の高さを目で読む（0.5℃刻みくらい）。' },
-  { id: 'thermod', cat: '機材', name: 'GEX デジタル水温計（センサー式）', what: 'デジタル水温計', price: 1280, eq: 'thermod', note: '外に表示器、水の中にセンサー。0.1℃まで数字で出る。電池式。' },
+  { id: 'thermo', cat: '機材', name: 'ガラス棒水温計（吸盤付き）', what: 'ガラス棒の水温計', price: 380, eq: 'thermo', note: '水槽の中に付ける。赤い液柱の高さを目で読む（0.5℃刻みくらい）。' },
+  { id: 'thermod', cat: '機材', name: 'デジタル水温計（センサー式）', what: 'デジタル水温計', price: 1280, eq: 'thermod', note: '外に表示器、水の中にセンサー。0.1℃まで数字で出る。電池式。' },
   { id: 'scope', cat: '機材', name: '学習用 生物顕微鏡（40〜400倍・LED付き）', what: '顕微鏡', price: 9800, eq: 'scope', note: '右の付箋に「顕微鏡」が増える。培地の粒を取ってのぞくと、ぬめり（バイオフィルム）の中の硝化菌が見える（想像図）。' },
-  { id: 'feeder', cat: '機材', name: 'エーハイム オートフィーダー', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
+  { id: 'feeder', cat: '機材', name: '自動給餌器（ドラム式）', what: '自動給餌器（ドラム約100mL）', price: 5980, eq: 'feeder', note: '毎日8時と17時に与える。1回2gまで。ドラムに約40g入り、空になったら補充が要る。' },
   { id: 'pondfeeder', cat: '機材', name: 'Fish Mate P7000（池用自動給餌器）', what: '大型の自動給餌器（約3kg）', price: 12800, eq: 'pondfeeder', note: '池や大きな水槽向け。1回30gまで、約3kg入る。価格は輸入品の参考。' },
   { id: 'ato', cat: '機材', name: '自動給水（フロートバルブ＋水道直結ホース）', what: '足し水を自動で', price: 2980, eq: 'ato', note: '水位が下がると浮き球が下がって弁が開き、水道水が入る。水道代は1Lあたり約0.25円。' },
   { id: 'shade', cat: '機材', name: '水槽用 遮光シート（黒）', what: '水槽に光を当てない', price: 600, eq: 'shade', note: '側面に貼って窓の光をさえぎる。アオコ（緑の水）を防ぐ基本の対策。' },
@@ -1309,12 +1309,12 @@ const SHOP = [
   { id: 'curtain', cat: '機材', name: '保温カーテン（内張り・自動開閉）', what: '夜だけ閉じて熱を逃がさない', price: 80000, eq: 'curtain', note: '夜のハウスが2〜6℃暖かくなり、水も冷めにくい（外が寒いほど効く）。昼は開くので光は減らない。' },
   { id: 'wellcool', cat: '機材', name: '打ち抜き井戸＋熱交換コイル', what: '井戸水で水を冷やす（ポンプ150W）', price: 250000, eq: 'wellcool', note: '地下水は1年じゅうほぼ一定（その土地の年平均気温＋1〜2℃）。寒冷地なら約11℃、温暖地なら約17℃、亜熱帯なら約25℃。コイルに通して熱だけ移すので、水は混ざらない。地下水より冷たくはできない。' },
   { id: 'pollinator', cat: '機材', name: '電動受粉器（振動式）', what: 'トマトの受粉', price: 2800, eq: 'pollinator', note: '室内には虫がいないので、トマトは振動で受粉させる。' },
-  { id: 'pump', cat: '機材', name: 'エーハイム コンパクトオン 600', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
-  { id: 'feed', cat: '消耗品', name: 'キョーリン 咲ひかり 金魚用 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
-  { id: 'feedsink', cat: '消耗品', name: 'キョーリン ひかりクレスト（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
+  { id: 'pump', cat: '機材', name: '水中ポンプ 600L/時', what: '水中ポンプ（7W）買い直し', price: 3480, repair: true, note: '壊れたときの買い直し用。' },
+  { id: 'feed', cat: '消耗品', name: '浮く餌 200g', what: '餌 200g', price: 1100, inv: ['feed', 200] },
+  { id: 'feedsink', cat: '消耗品', name: '沈む餌（沈下性ペレット）500g', what: '沈む餌 500g', price: 1600, inv: ['feedS', 500], note: '水面に浮かばず底へ落ちる。魚は底まで降りて食べる。食べ残しは「浮いている餌」には出ず「底の食べ残し」にだけ出るので、目で見張りにくい。' },
   { id: 'feed2', cat: '消耗品', name: '業務用 金魚の餌 2kg', what: '餌 2kg', price: 4800, inv: ['feed', 2000], note: '1gあたり半額以下。' },
-  { id: 'strip', cat: '消耗品', name: 'テトラ テスト 6in1（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
-  { id: 'nh3', cat: '消耗品', name: 'テトラ テスト アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
+  { id: 'strip', cat: '消耗品', name: '6項目試験紙（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
+  { id: 'nh3', cat: '消耗品', name: 'アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: 'セラ 鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
   { id: 'lime', cat: '消耗品', name: '消石灰 2kg', what: 'pH・KHとカルシウム', price: 600, inv: ['lime', 2000] },
   { id: 'limebig', cat: '消耗品', name: '消石灰 20kg', what: 'pH・KHとカルシウム', price: 1800, inv: ['lime', 20000] },
@@ -1325,7 +1325,7 @@ const SHOP = [
   { id: 'feedfe', cat: '消耗品', name: '鉄・ミネラル強化 配合飼料 500g', what: '鉄入りの餌 500g', price: 2200, inv: ['feed', 500], feedFe: 500, note: '魚が食べるたびに鉄が水に入る。ふつうの餌と混ざって使われる。1gあたり4.4円。' },
   { id: 'spray', cat: '消耗品', name: '鉄の葉面散布液（スプレー・約20回）', what: '葉に直接かける', price: 1200, inv: ['spray', 20], note: '黄色くなった葉の応急処置。3日ほど効き、水の鉄は増えない。' },
   { id: 'nails', cat: '消耗品', name: '鉄釘（ひと握り・約50g）', what: '水槽に沈める', price: 100, nails: true, note: '昔ながらの方法。酸性寄りの水でじわじわ溶ける。pH7以上ではほとんど効かず、水が錆色になる。3握りまで。' },
-  { id: 'dechlor', cat: '消耗品', name: 'テトラ コントラコロライン', what: 'カルキ抜き（30回分）', price: 650, inv: ['dechlor', 30] },
+  { id: 'dechlor', cat: '消耗品', name: 'カルキ抜き', what: 'カルキ抜き（30回分）', price: 650, inv: ['dechlor', 30] },
   { id: 'starter', cat: '消耗品', name: '硝化菌スターター（ボトル）', what: 'バクテリアの素', price: 1400, inv: ['starter', 3], note: '立ち上げを早める。' },
   { id: 'predator', cat: '消耗品', name: 'アフィパール（コレマンアブラバチ）', what: 'アブラムシの天敵', price: 5500, predator: 24 * 30, note: '30日間アブラムシを食べ続ける。農薬は魚が死ぬので使えない。' },
   { id: 'goldfish', cat: '生き物', name: '小赤（金魚）', what: '1匹・約5g', price: 40, fish: 1 },

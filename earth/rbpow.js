@@ -31,7 +31,13 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
   const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + html; return _p(id, html); }; }
+// ポータブル電源：持っていれば、ロボ電池の下に残量と今の状態（待機・使用中・充電中・空）を出す（2026-12-11）
+function batBarHtml(S2) { const n = S2.batN || 0; if (!n || typeof batCap !== 'function') return ''; const cap = batCap(S2), e = Math.max(0, S2.batE || 0), pc = cap > 0 ? Math.min(100, e / cap * 100) : 0;
+  const kw = S2.outage > 0 && typeof batLoadKW === 'function' ? batLoadKW(S2) : 0;
+  const st = S2.outage > 0 ? (e > 0 ? `使用中・約${kw > 0 ? Math.floor(e / kw) : 99}時間` : '空・止まっている') : pc < 99.5 ? '充電中' : '待機';
+  const c = S2.outage > 0 && e <= 0 ? '#d9543f' : S2.outage > 0 ? '#e0b04a' : '#6fa8d8';
+  return `<div class="rbe${S2.outage > 0 && e <= 0 ? ' dead' : ''}"><span class="l">予備電源</span><span class="bar"><i style="width:${Math.round(pc)}%;background:${c}"></i></span><span class="v">${e.toFixed(1)}kWh</span><span class="s">${n}台・${st}</span></div>`; }
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + batBarHtml(S) + html; return _p(id, html); }; }
 { const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }
 body.cards .c-date .rbe .bar { flex: 1; height: 12px; background: #1a2024; border: 1px solid #3a464c; border-radius: 3px; overflow: hidden; }
 body.cards .c-date .rbe .bar i { display: block; height: 100%; }

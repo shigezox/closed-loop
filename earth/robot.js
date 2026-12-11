@@ -458,7 +458,7 @@ function rbHtml(S) {
     return head + `<div class="q">試験紙は何日おきに測りますか？${more}<div class="fact">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り${S.inv.strip || 0}枚／測るのは9時</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '日おき')}
       <div class="opts"><button class="go" data-rb="stripok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
-  if (a.id === 'buystrip') return head + `<div class="q">試験紙がなくなりました。買いますか？${more}<div class="fact">テトラ テスト 6in1（25枚）¥2,200／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
+  if (a.id === 'buystrip') return head + `<div class="q">試験紙がなくなりました。買いますか？${more}<div class="fact">6項目試験紙（25枚）¥2,200／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から切れたら買って</label>
       <div class="opts"><button class="go" data-rb="buystripok">買って</button><button data-rb="later">今は買わない</button></div>`;
   if (a.id === 'corpse') { const n = S.fish.filter(f => f.dead).length; if (!n) { R.asks.shift(); return ''; }

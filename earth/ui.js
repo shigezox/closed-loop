@@ -305,7 +305,7 @@ function todoItems() {
   if (isMain(S) && S.sep) { const P = S.sep, d = Math.floor((S.t - P.lastDrain) / 24); if (P.rot > 0.3) add('urgent', '分離層が腐っている', `ヘドロ${Math.round(P.solids)}g。アンモニアが出て酸素が減る`, 'drain', { go: '排泥' }); else if (d >= 7 && P.solids >= 20) add('warn', `分離層の排泥（${d}日ぶり）`, `ヘドロ${Math.round(P.solids)}g。週1回が目安`, 'drain', { go: '排泥' }); }
   if (S.eq.wormbin && (S.castings || 0) >= 50) add('good', `ミミズ堆肥が ${(S.castings || 0).toFixed(0)}g できた`, 'ベッドにまくとカリウムと鉄が補えます', 'castings', { go: 'まく' });
   if (S.eq.wormbin && S.scrapsDay !== Math.floor(S.t / 24) && (S.wormFood || 0) < 100) add('', 'ミミズに野菜くずを', '餌が切れるとミミズが減ります（1日1回）', 'scraps', { go: '入れる' });
-  if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? '底に食べ残しが溜まっている' : '底にフンが溜まっている', `フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? '吸い出す' : 'プロホースを買う' });
+  if ((S.waste || 0) > 0.5) add('warn', (S.wFood || 0) > (S.wPoop || 0) ? '底に食べ残しが溜まっている' : '底にフンが溜まっている', `フン${(S.wPoop || 0).toFixed(1)}g・食べ残し${(S.wFood || 0).toFixed(1)}g。腐るとアンモニアに`, S.eq.siphon ? 'vac' : 'goshop', { go: S.eq.siphon ? '吸い出す' : '掃除ホースを買う' });
   const empty = S.plants.findIndex((p, i) => !p && i < S.slots);
   if (empty >= 0 && S.money >= 80) add('', 'ベッドに空きがある', '苗を植えると約40日で収穫', 'picker', { go: '植える', i: empty });
   if (alive.length && S.inv.feed < 20) add('warn', '餌の在庫が少ない', `残り ${S.inv.feed.toFixed(0)}g`, 'goshop', { go: '餌を買う' });
@@ -827,7 +827,7 @@ function coachInner() {
   if (hasFeeder(S) && !alive.length) return T('魚がいないのに自動給餌器が動いています。', '餌が全部腐ります。魚を入れるまで「設備」で量を0にしましょう。');
   { const load = alive.reduce((a, f) => a + rationOf(f), 0) * 32 / (bioCap(S));
     if (alive.length && load > 0.9) return T(`ろ過が追いつかなくなりそうです（${Math.round(load * 100)}%）。`, '魚が大きくなって、ベッドの菌が分解できる量を超えかけています。超えるとアンモニアと亜硝酸が一気に上がります。大きい魚を売る・栽培ベッドを増やす・餌を控える、のどれかを。'); }
-  if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? 'プロホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、プロホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
+  if (S.waste > 0.5) return T('底にフンと食べ残しが溜まっています。', `腐るとアンモニアと酸欠のもと。${S.eq.siphon ? '掃除ホースで吸い出しましょう（水を長押し）。' : '普通の水槽と同じで、掃除ホースで吸い出す手入れが要ります。'}餌は魚が食べきれる量だけに。`);
   if (!S.test || S.t - S.test.t > 24 * 4) return T('しばらく水を測っていません。', '「試験紙で測る」でpH・亜硝酸・硝酸を確認しましょう。見えない変化が一番こわい。');
   if (S.test.no2 >= 1) {
     // 菌の働きを止めている原因を、見えている情報から挙げる
@@ -1002,7 +1002,7 @@ function equip() {
   const rows = [];
   const R = (label, mid, minus, plus) => rows.push(`<div class="set"><label>${label}</label>${minus || ''}<span class="num">${mid}</span>${plus || ''}</div>`);
   const pb = (a, i, t) => `<button class="btn" data-a="${a}" data-i="${i}" aria-label="${t}">${i > 0 ? '＋' : '−'}</button>`;
-  R('水中ポンプ（エーハイム コンパクトオン 600）', S.pumpOk ? (pumpRunning(S) ? '運転中' : '停止') : '故障');
+  R('水中ポンプ（水中ポンプ 600L/時）', S.pumpOk ? (pumpRunning(S) ? '運転中' : '停止') : '故障');
   if (S.eq.air) rows.push(`<div class="set"><label>エアポンプ ${airModel(S).name}（${airRunning(S) ? '運転中' : '停止'}）<br><small class="fine">エアストーン${airStones(S)}個・空気 約${airLpm(S).toFixed(1)}L/分・この水量だと酸素の効き ${airKla(S) >= 1 ? '強い' : airKla(S) >= 0.45 ? 'ふつう' : airKla(S) >= 0.2 ? '弱い' : 'ほとんど効かない'}</small></label>${pb('airpow', -1, '弱める')}<span class="num">${Math.round((S.airPower || 1) * 100)}%</span>${pb('airpow', 1, '強める')}</div>`);
   { const ac = S.ac || { on: false, set: 24 }; rows.push(`<div class="set"><label>部屋のエアコン ${ac.on ? `（${roomRaw(S) > ac.set ? '冷房' : '暖房'}中・約${Math.round(acWatts(S))}W・1日 約¥${Math.round(acWatts(S) * 24 / 1000 * ELEC_YEN_PER_KWH).toLocaleString()}）` : '（切）'}<br><small class="fine">室温を設定温度に近づける。水温・作物・ミミズに効く。外との差が大きいほど電気代がかさむ</small></label>${ac.on ? `${pb('acset', -1, '下げる')}<span class="num">${ac.set}℃</span>${pb('acset', 1, '上げる')}` : ''}<button class="btn" data-a="actoggle">${ac.on ? '切る' : '入れる'}</button></div>`); }
   if (S.eq.heater) R(`ヒーター設定温度 ${S.heaterOn ? '（加熱中）' : ''}`, S.heaterSet + '℃', pb('heat', -1, '下げる'), pb('heat', 1, '上げる'));
@@ -1029,7 +1029,7 @@ function equip() {
   if (hasFeeder(S)) {
     const alive = S.fish.filter(f => !f.dead);
     const B = feedBudget(S), rec = B.rec * 0.5;
-    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : 'エーハイム'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
+    rows.push(`<div class="set"><label>${S.eq.pondfeeder ? '池用給餌器' : '自動給餌器'}（8時・17時・1回${feederMax(S)}gまで）残り ${gStr(S.feederStock)}/${feederCap(S)}g<br><small class="fine">量は自分で決める。<button class="linkb" data-a="feedcalc">目安の出し方</button></small></label>
       ${pb('feeder', -1, '減らす')}<span class="num">${S.feederG < 10 ? S.feederG.toFixed(2) : S.feederG.toFixed(0)}g</span>${pb('feeder', 1, '増やす')}</div>`);
   }
   const ch = Object.keys(CHANNELS).filter(k => S.channels[k]).map(k => `<button class="btn" data-a="channel" data-id="${k}" ${S.channel === k ? 'disabled' : ''}>${CHANNELS[k].name}</button>`).join('');
@@ -1303,7 +1303,7 @@ function waterMenu(q) {
       (S.inv.fetest > 0 || S.feTest) ? { a: 'fetest', label: '鉄を測る', sub: `残り${S.inv.fetest || 0}回`, dis: !(S.inv.fetest > 0) } : null,
       { a: 'top', label: '足し水', sub: `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回` },
       { a: 'change', label: '水を1/4換える', sub: 'アンモニア・亜硝酸を薄める' },
-      S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `プロホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（プロホースをショップで）' } : null,
+      S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `掃除ホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（掃除ホースをショップで）' } : null,
       S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g` } : null,
       S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
       S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
