@@ -54,7 +54,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
   const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚が${n}匹になりました。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 引き取ってもらう（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
@@ -73,3 +73,9 @@ document.addEventListener('click', e => {
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true);
 }, true);
+
+// 決まりごとから、いつでも魚を減らせる（2026-12-11）
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || rbAlive(S2) < 2) return h;
+  const row = `<div class="rr"><span class="k">魚を減らす</span><span class="v">今${rbAlive(S2)}匹・${(fishBiomass(S2) / 1000).toFixed(1)}kg</span><button data-rr="crowd">減らす</button></div>`;
+  const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
+  const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }

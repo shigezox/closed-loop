@@ -211,6 +211,7 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 1日に食べられる量（g）。小さい魚ほど体重に対してたくさん食べる
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
+const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -446,6 +447,10 @@ function tick(S) {
       const lost = 1 - f.w / Math.max(f.wRef, 1);                                // 蓄えをどれだけ使ったか
       if (lost > 0.2) f.hp -= 0.02 * q10 * (1 + (lost - 0.2) * 8);              // 2割痩せると弱り始め、痩せるほど速く
       f.cause = f.cause || {}; f.cause.starve = (f.cause.starve || 0) * 0.97 + 0.03;
+    } else if ((f.satAvg == null ? 1 : f.satAvg) < FISH_MAINT && appetite > 0.2) {
+      // 少なすぎる餌が続く：生きるのに要る分（維持量）に届かない分だけ、蓄えを燃やして痩せる。届いていれば痩せない（育たないだけ）
+      const q10 = Math.pow(2, (S.T - 20) / 10), short = (FISH_MAINT - f.satAvg) / FISH_MAINT;
+      if (!f.wRef) f.wRef = f.w; f.w *= 1 - 0.0005 * q10 * short;
     } else if (f.sat > 0.2 && f.wRef && f.w >= f.wRef) f.wRef = null;           // 食べて戻ったら基準をリセット
     respO2 += f.w / 1000 * sp.resp * Math.pow(2, (S.T - 20) / 10);
   }
@@ -525,7 +530,7 @@ function tick(S) {
       ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
-      thin: (f.satAvg != null && f.satAvg < 0.35 && appetiteNow(S, f) > 0.2) ? 0.05 * (0.35 - f.satAvg) / 0.35 : 0, // 少なめの餌が何日も続くと、痩せて弱る
+      thin: (f.satAvg != null && f.satAvg < FISH_MAINT && appetiteNow(S, f) > 0.2 && f.wRef && f.w < f.wRef * 0.85) ? 0.05 * (FISH_MAINT - f.satAvg) / FISH_MAINT * Math.min(1, (1 - f.w / f.wRef - 0.15) * 5) : 0, // 維持量に届かない日が続き、1割5分より痩せると弱る
       dirty: Math.min(0.4, Math.max(0, (S.wFood || 0) / vol - 0.002) * 40), // 底で腐る食べ残し：エラ・鰭が傷む（尾ぐされ）
       bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
@@ -536,7 +541,7 @@ function tick(S) {
       f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
     f.str = dmg;
-    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 || (f.satAvg || 1) < 0.35 ? 0 : 0.12)); // 飢えている間・食べ足りない日が続く間は回復しない
+    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 || (f.satAvg || 1) < FISH_MAINT ? 0 : 0.12)); // 飢えている間・食べ足りない日が続く間は回復しない
     if (S.safe) f.hp = Math.max(f.hp, 35);                                   // 留守のあいだは死なない（弱ったところで時計が止まる）
     if (f.hp <= 0) {
       f.dead = true; f.hp = 0; S.stats.deaths++;

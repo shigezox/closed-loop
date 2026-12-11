@@ -619,6 +619,7 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 1日に食べられる量（g）。小さい魚ほど体重に対してたくさん食べる
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
+const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -854,6 +855,10 @@ function tick(S) {
       const lost = 1 - f.w / Math.max(f.wRef, 1);                                // 蓄えをどれだけ使ったか
       if (lost > 0.2) f.hp -= 0.02 * q10 * (1 + (lost - 0.2) * 8);              // 2割痩せると弱り始め、痩せるほど速く
       f.cause = f.cause || {}; f.cause.starve = (f.cause.starve || 0) * 0.97 + 0.03;
+    } else if ((f.satAvg == null ? 1 : f.satAvg) < FISH_MAINT && appetite > 0.2) {
+      // 少なすぎる餌が続く：生きるのに要る分（維持量）に届かない分だけ、蓄えを燃やして痩せる。届いていれば痩せない（育たないだけ）
+      const q10 = Math.pow(2, (S.T - 20) / 10), short = (FISH_MAINT - f.satAvg) / FISH_MAINT;
+      if (!f.wRef) f.wRef = f.w; f.w *= 1 - 0.0005 * q10 * short;
     } else if (f.sat > 0.2 && f.wRef && f.w >= f.wRef) f.wRef = null;           // 食べて戻ったら基準をリセット
     respO2 += f.w / 1000 * sp.resp * Math.pow(2, (S.T - 20) / 10);
   }
@@ -933,7 +938,7 @@ function tick(S) {
       ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
-      thin: (f.satAvg != null && f.satAvg < 0.35 && appetiteNow(S, f) > 0.2) ? 0.05 * (0.35 - f.satAvg) / 0.35 : 0, // 少なめの餌が何日も続くと、痩せて弱る
+      thin: (f.satAvg != null && f.satAvg < FISH_MAINT && appetiteNow(S, f) > 0.2 && f.wRef && f.w < f.wRef * 0.85) ? 0.05 * (FISH_MAINT - f.satAvg) / FISH_MAINT * Math.min(1, (1 - f.w / f.wRef - 0.15) * 5) : 0, // 維持量に届かない日が続き、1割5分より痩せると弱る
       dirty: Math.min(0.4, Math.max(0, (S.wFood || 0) / vol - 0.002) * 40), // 底で腐る食べ残し：エラ・鰭が傷む（尾ぐされ）
       bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
@@ -944,7 +949,7 @@ function tick(S) {
       f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
     f.str = dmg;
-    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 || (f.satAvg || 1) < 0.35 ? 0 : 0.12)); // 飢えている間・食べ足りない日が続く間は回復しない
+    f.hp = Math.min(100, f.hp - dmg + (f.hungryH > 24 || (f.satAvg || 1) < FISH_MAINT ? 0 : 0.12)); // 飢えている間・食べ足りない日が続く間は回復しない
     if (S.safe) f.hp = Math.max(f.hp, 35);                                   // 留守のあいだは死なない（弱ったところで時計が止まる）
     if (f.hp <= 0) {
       f.dead = true; f.hp = 0; S.stats.deaths++;
@@ -8037,7 +8042,7 @@ function rbPctG(S, R, p, n) { const fish = S.fish.filter(f => !f.dead), avg = R.
 function rbPctApply(S, R) { if (R.feedU !== 'pct' || !R.feedT || !R.feedT.length) return; S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
 function rbFeedTxt(S, R) { return R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
-  return v < 0.35 ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
+  return v < FISH_MAINT ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {})); }
 // 聞かれたら実時間に落とす（「次まで」もここで止まる）
@@ -9368,7 +9373,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
   const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚が${n}匹になりました。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 引き取ってもらう（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
@@ -9387,6 +9392,12 @@ document.addEventListener('click', e => {
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true);
 }, true);
+
+// 決まりごとから、いつでも魚を減らせる（2026-12-11）
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || rbAlive(S2) < 2) return h;
+  const row = `<div class="rr"><span class="k">魚を減らす</span><span class="v">今${rbAlive(S2)}匹・${(fishBiomass(S2) / 1000).toFixed(1)}kg</span><button data-rr="crowd">減らす</button></div>`;
+  const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
+  const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
 
 // ===== 見学・研修（2026-12-11）=====
 // 評判が上がると、平日に申し込みが来る。ロボが「受けますか」と聞く（次回から受ける・しない、も選べる）。受けると2日後に来る。
@@ -9694,6 +9705,31 @@ body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
+// ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
+const CUTOFF = (() => { try { return JSON.parse(localStorage.getItem('cl_cutoff') || '{}') || {}; } catch (e) { return {}; } })();
+function cutOffSave() { try { localStorage.setItem('cl_cutoff', JSON.stringify(CUTOFF)); } catch (e) { } }
+const CUT_NM = { feed: '餌やり', harvest: '収穫', plant: '植え付け', drain: '排泥' };
+// 早送り以上でも、作業が起きたらアップを出す（同じ作業は実時間で40秒に1回まで）
+{ const _t = rbTask; rbTask = function (kind, o) {
+  try { if (typeof speed !== 'undefined' && speed > FF + 1e-6 && RB_CUTS.includes(kind) && !CUTOFF[kind] && typeof S === 'object' && S && rbOn(S) && !rbDead(S)) {
+    const nw = performance.now() / 1000, L0 = ROBOT.cutLast || (ROBOT.cutLast = {}); const cur = ROBOT.cut;
+    if ((!cur || nw - cur.t0 > 4.6) && (!L0[kind] || nw - L0[kind] > 40)) { L0[kind] = nw; ROBOT.cut = { kind, t0: nw, sp: o && o.sp }; } } } catch (e) { }
+  return _t(kind, o); }; }
+// 出さないと決めた種類は、ゆっくりのときも出さない
+{ const _c = cutDraw; cutDraw = function (now) { if (ROBOT.cut && CUTOFF[ROBOT.cut.kind]) ROBOT.cut = null; return _c(now); }; }
+// アップの下に「次からこのアニメを出さない」
+setInterval(() => { try {
+  const vis = document.getElementById('cd-vis'); if (!vis) return; let el = document.getElementById('cutoff');
+  if (!el) { el = document.createElement('label'); el.id = 'cutoff'; el.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;display:flex;gap:6px;align-items:center;background:rgba(14,18,20,.78);color:#cfd6d9;border:1px solid #3a464c;border-radius:8px;padding:5px 10px;font:600 12px system-ui;white-space:nowrap';
+    el.innerHTML = '<input type="checkbox"><span></span>'; el.querySelector('input').onchange = e => { const k = el.dataset.k; if (!k) return; if (e.target.checked) { CUTOFF[k] = true; ROBOT.cut = null; } else delete CUTOFF[k]; cutOffSave(); };
+    if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative'; vis.appendChild(el); }
+  const k = ROBOT.cut, live = k && performance.now() / 1000 - k.t0 < 4.1 && typeof zenShown === 'function' && zenShown();
+  el.hidden = !live; el.style.display = live ? 'flex' : 'none'; if (live && el.dataset.k !== k.kind) { el.dataset.k = k.kind; el.querySelector('span').textContent = `次から「${CUT_NM[k.kind] || k.kind}」のアニメを出さない`; el.querySelector('input').checked = !!CUTOFF[k.kind]; }
+} catch (e) { } }, 150);
+// 決まりごとに：出さないことにしたアニメを戻す
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2), off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length || !h.includes('</details>')) return h;
+  return h.replace('</details>', `<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div></details>`); }; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-cutback]'); if (!b) return; for (const k in CUTOFF) delete CUTOFF[k]; cutOffSave(); if (typeof rbRulesRender === 'function') rbRulesRender(); }, true);
 
 // ===== 一緒にデバッグ（2026-12-11）=====
 // 公開ページで開いたときだけ、いまの状態・出来事・エラーをページの保存場所（db）に書く。手元のファイルでは何もしない。

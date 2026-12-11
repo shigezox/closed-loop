@@ -45,3 +45,28 @@ body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
+// ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
+const CUTOFF = (() => { try { return JSON.parse(localStorage.getItem('cl_cutoff') || '{}') || {}; } catch (e) { return {}; } })();
+function cutOffSave() { try { localStorage.setItem('cl_cutoff', JSON.stringify(CUTOFF)); } catch (e) { } }
+const CUT_NM = { feed: '餌やり', harvest: '収穫', plant: '植え付け', drain: '排泥' };
+// 早送り以上でも、作業が起きたらアップを出す（同じ作業は実時間で40秒に1回まで）
+{ const _t = rbTask; rbTask = function (kind, o) {
+  try { if (typeof speed !== 'undefined' && speed > FF + 1e-6 && RB_CUTS.includes(kind) && !CUTOFF[kind] && typeof S === 'object' && S && rbOn(S) && !rbDead(S)) {
+    const nw = performance.now() / 1000, L0 = ROBOT.cutLast || (ROBOT.cutLast = {}); const cur = ROBOT.cut;
+    if ((!cur || nw - cur.t0 > 4.6) && (!L0[kind] || nw - L0[kind] > 40)) { L0[kind] = nw; ROBOT.cut = { kind, t0: nw, sp: o && o.sp }; } } } catch (e) { }
+  return _t(kind, o); }; }
+// 出さないと決めた種類は、ゆっくりのときも出さない
+{ const _c = cutDraw; cutDraw = function (now) { if (ROBOT.cut && CUTOFF[ROBOT.cut.kind]) ROBOT.cut = null; return _c(now); }; }
+// アップの下に「次からこのアニメを出さない」
+setInterval(() => { try {
+  const vis = document.getElementById('cd-vis'); if (!vis) return; let el = document.getElementById('cutoff');
+  if (!el) { el = document.createElement('label'); el.id = 'cutoff'; el.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;display:flex;gap:6px;align-items:center;background:rgba(14,18,20,.78);color:#cfd6d9;border:1px solid #3a464c;border-radius:8px;padding:5px 10px;font:600 12px system-ui;white-space:nowrap';
+    el.innerHTML = '<input type="checkbox"><span></span>'; el.querySelector('input').onchange = e => { const k = el.dataset.k; if (!k) return; if (e.target.checked) { CUTOFF[k] = true; ROBOT.cut = null; } else delete CUTOFF[k]; cutOffSave(); };
+    if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative'; vis.appendChild(el); }
+  const k = ROBOT.cut, live = k && performance.now() / 1000 - k.t0 < 4.1 && typeof zenShown === 'function' && zenShown();
+  el.hidden = !live; el.style.display = live ? 'flex' : 'none'; if (live && el.dataset.k !== k.kind) { el.dataset.k = k.kind; el.querySelector('span').textContent = `次から「${CUT_NM[k.kind] || k.kind}」のアニメを出さない`; el.querySelector('input').checked = !!CUTOFF[k.kind]; }
+} catch (e) { } }, 150);
+// 決まりごとに：出さないことにしたアニメを戻す
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2), off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length || !h.includes('</details>')) return h;
+  return h.replace('</details>', `<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div></details>`); }; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-cutback]'); if (!b) return; for (const k in CUTOFF) delete CUTOFF[k]; cutOffSave(); if (typeof rbRulesRender === 'function') rbRulesRender(); }, true);
