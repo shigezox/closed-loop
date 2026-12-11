@@ -466,7 +466,7 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から見つけたらすぐ回収して</label>
       <div class="opts"><button class="go" data-rb="corpseok">回収して</button><button data-rb="later">そのまま</button></div>`; }
   if (a.id === 'sell') { const big = bigFish(S); if (!big.length) { R.asks.shift(); return ''; } const yen = big.reduce((t, f) => t + fishSp(f).sell(f.w), 0), minW = fishSp(big[0]).sellMinW;
-    return head + `<div class="q">${minW}gを超えた魚が${big.length}匹います。売りますか？${more}<div class="fact">出荷すると ¥${yen.toLocaleString()}／生きている魚 ${rbAlive(S)}匹</div></div>
+    return head + `<div class="q">${minW}gを超えた魚が${big.length}匹います。売りますか？${more}<div class="fact">出荷すると ¥${yen.toLocaleString()}／生きている魚 ${rbAlive(S)}匹${typeof keepFact === 'function' ? keepFact(S) : ''}</div></div>${typeof keepStep === 'function' ? keepStep(S) : ''}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${minW}gを超えたら売って</label>
       <div class="opts"><button class="go" data-rb="sellok">売って</button><button data-rb="later">今は売らない</button></div>`; }
   if (a.id === 'restock') { if (!ROBOT.de) ROBOT.de = { d: 10 }; const it = SHOP.find(x => x.id === rbFryId(S)) || { price: 0, name: '稚魚', what: '' };

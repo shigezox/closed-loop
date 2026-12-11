@@ -9068,7 +9068,7 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から見つけたらすぐ回収して</label>
       <div class="opts"><button class="go" data-rb="corpseok">回収して</button><button data-rb="later">そのまま</button></div>`; }
   if (a.id === 'sell') { const big = bigFish(S); if (!big.length) { R.asks.shift(); return ''; } const yen = big.reduce((t, f) => t + fishSp(f).sell(f.w), 0), minW = fishSp(big[0]).sellMinW;
-    return head + `<div class="q">${minW}gを超えた魚が${big.length}匹います。売りますか？${more}<div class="fact">出荷すると ¥${yen.toLocaleString()}／生きている魚 ${rbAlive(S)}匹</div></div>
+    return head + `<div class="q">${minW}gを超えた魚が${big.length}匹います。売りますか？${more}<div class="fact">出荷すると ¥${yen.toLocaleString()}／生きている魚 ${rbAlive(S)}匹${typeof keepFact === 'function' ? keepFact(S) : ''}</div></div>${typeof keepStep === 'function' ? keepStep(S) : ''}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${minW}gを超えたら売って</label>
       <div class="opts"><button class="go" data-rb="sellok">売って</button><button data-rb="later">今は売らない</button></div>`; }
   if (a.id === 'restock') { if (!ROBOT.de) ROBOT.de = { d: 10 }; const it = SHOP.find(x => x.id === rbFryId(S)) || { price: 0, name: '稚魚', what: '' };
@@ -9945,7 +9945,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
   const more = rbTipLink('crowd') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}／前に決めたときは${R.crowdAt}匹</div></div>
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}${R.crowdAt != null ? `／前に決めたときは${R.crowdAt}匹` : ''}</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
@@ -9970,6 +9970,36 @@ document.addEventListener('click', e => {
   const row = `<div class="rr"><span class="k">魚を減らす</span><span class="v">今${rbAlive(S2)}匹・${(fishBiomass(S2) / 1000).toFixed(1)}kg</span><button data-rr="crowd">減らす</button></div>`;
   const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
   const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+
+// ===== 親として残す：出荷しても、大きい順にオスとメスを残す（2026-12-11） =====
+// オス1に対してメス3くらい（口で子育てするので、メスが多いほど増える）。残す魚は売らない・減らさない
+const KEEP_MAX = 30;
+function keepSet(S2) { const R = S2.rb, n = R ? R.keepN || 0 : 0; if (!n) return null;
+  const al = S2.fish.filter(f => !f.dead), by = sx => al.filter(f => f.sex === sx).sort((a, b) => b.w - a.w);
+  const M = by('m'), F = by('f'); let nm = n >= 2 ? Math.max(1, Math.round(n / 4)) : 0, nf = n - nm;
+  if (F.length < nf) { nm += nf - F.length; nf = F.length; } if (M.length < nm) { nf = Math.min(F.length, nf + nm - M.length); nm = M.length; }
+  return new Set([...M.slice(0, nm), ...F.slice(0, nf)]); }
+function keepFact(S2) { const K = keepSet(S2); if (!K) return '／親として残す魚：なし'; let m = 0, f = 0; for (const x of K) x.sex === 'm' ? m++ : f++; return `／親として残す ${K.size}匹（オス${m}・メス${f}）`; }
+function keepStep(S2) { const n = (S2.rb && S2.rb.keepN) || 0; return rbStepper('rbkeep', n ? `親として${n}匹残す` : '親は残さない'); }
+{ const _b = bigFish; bigFish = function (S2) { const L = _b(S2), K = S2 && S2.rb && rbOn(S2) ? keepSet(S2) : null; return K ? L.filter(f => !K.has(f)) : L; }; }
+{ const _c = crowdPick; crowdPick = function (S2, k, how) { const K = keepSet(S2); if (!K) return _c(S2, k, how); const L = S2.fish.filter(f => !f.dead && !(f.brood > 0) && !K.has(f)).sort((a, b) => how === 'big' ? b.w - a.w : a.w - b.w); return L.slice(0, k); }; }
+// 魚を減らす：減らしたあとに残る数と、オス・メスの内訳
+function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ : f++; return `オス${m}・メス${f}`; }
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'crowd' || !ROBOT.de) return h;
+  const E = ROBOT.de, pick = new Set(crowdPick(S2, E.d, E.cw)), rest = S2.fish.filter(f => !f.dead && !pick.has(f));
+  const line = `<div class="fact">残るのは${rest.length}匹（${sexCount(rest)}）${keepFact(S2).replace('／', '・')}</div>`;
+  return h.replace(/<div class="row"><button data-rbcw=/, line + '$&').replace('<div class="opts">', keepStep(S2) + '<div class="opts">'); }; }
+// 決まりごと：親として残す
+RB_NO_NAME.keep = '親として残す魚';
+{ const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大きい順に、オス1にメス3くらいで残します${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2)) return h; const n = (S2.rb && S2.rb.keepN) || 0;
+  const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
+  const i = h.indexOf('<span class="k">魚を減らす</span>'); if (i < 0) return h.replace('</details>', row + '</details>'); const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb;
+  if (b.dataset.rbkeep) { R.keepN = Math.max(0, Math.min(KEEP_MAX, (R.keepN || 0) + +b.dataset.rbkeep)); e.stopImmediatePropagation(); save(); ROBOT.uiKey = null; rbRender(); return; }
+  if (b.dataset.rb === 'keepok' && R.asks[0] && R.asks[0].id === 'keep') { e.stopImmediatePropagation(); R.asks.shift(); if (b.dataset.k0) R.keepN = 0; const n = R.keepN || 0; addLog(S, n ? `ロボ：わかりました。出荷するときも、親として${n}匹残します（${keepFact(S).replace(/^.*（|）$/g, '')}）。` : 'ロボ：わかりました。親は残さずに出荷します。', 'info'); save(); ROBOT.uiKey = null; rbRender(); if (typeof rbRulesRender === 'function') rbRulesRender(); }
+}, true);
 
 // ===== 見学・研修（2026-12-11）=====
 // 評判が上がると、平日に申し込みが来る。ロボが「受けますか」と聞く（次回から受ける・しない、も選べる）。受けると2日後に来る。
