@@ -45,6 +45,7 @@ function crowdDens(S2) { return fishBiomass(S2) / Math.max(1, S2.vol); }
 }; }
 RB_NO_NAME.crowd = '魚の数を減らすこと';
 RB_TIP.crowd = 'stocking';
+function rbW(w) { return w >= 1000 ? (w / 1000).toFixed(1) + 'kg' : w >= 10 ? Math.round(w) + 'g' : w.toFixed(1) + 'g'; }
 function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.brood > 0)).sort((a, b) => how === 'big' ? b.w - a.w : a.w - b.w); return L.slice(0, k); }
 { const _h = rbHtml; rbHtml = function (S2) {
   const R = rbOf(S2), a = R.asks[0];
@@ -57,6 +58,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">魚は今${n}匹です。何匹か減らしますか？${more}<div class="fact">合計${(fishBiomass(S2) / 1000).toFixed(1)}kg・水1Lあたり${crowdDens(S2).toFixed(1)}g${fry ? `・2g未満の稚魚${fry}匹` : ''}${big ? `・出荷できる大きさ${big}匹` : ''}${R.crowdAt != null ? `／前に決めたときは${R.crowdAt}匹` : ''}</div></div>
     <div class="row"><button data-rbcw="small" aria-pressed="${E.cw === 'small'}">小さい魚から</button><button data-rbcw="big" aria-pressed="${E.cw === 'big'}">大きい魚から</button></div>
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
+    ${pick.length ? `<div class="fact">出荷する魚：${pick.length > 1 ? `${rbW(Math.min(...pick.map(f => f.w)))}〜${rbW(Math.max(...pick.map(f => f.w)))}` : rbW(pick[0].w)}${Math.max(...pick.map(f => f.w)) < fishSp(pick[0]).sellMinW ? `（${fishSp(pick[0]).sellMinW}g未満なので安い）` : ''}${E.cw === 'big' && pick.every(f => f.w < fishSp(f).sellMinW) && bigFish(S2).length === 0 && alive.some(f => f.w >= fishSp(f).sellMinW) ? '。出荷できる大きさの魚は、みな親として残しています' : ''}</div>` : ''}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
 }; }
 document.addEventListener('click', e => {
