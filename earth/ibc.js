@@ -190,12 +190,13 @@ function ibcDraw(time) {
     for (const { f, len, s } of shown) if (pp.length < 60 && Math.random() < dt * Math.min(0.25, f.w / 2000)) pp.push({ x: s.x - s.dir * len * 0.7, y: s.y + 1, vx: -s.vx * 0.2, vy: 0.5, life: 10 + Math.random() * 8, c: 0 }); // 大きい魚ほどよく出す
     // 魚だけは2倍細かいドットで描く（アップの見ごたえ。2026-12-11）
     const F2 = ibcFine(), R2 = (x, y, w, h, c) => { F2.g.fillStyle = c; F2.g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
-    shown.sort((a, b) => a.len - b.len).forEach(({ f, k, len, s }) => {
+    IBCV.shown = shown; IBCV.lsurf = surf; IBCV.lbot = bot; IBCV.lBx = Bx;
+    if (!IBCV.line) shown.sort((a, b) => a.len - b.len).forEach(({ f, k, len, s }) => {
       const sat = f.satAvg == null ? 1 : f.satAvg, wk = f.hp < 60 ? (60 - f.hp) / 60 : 0;
       ibcFish(R2, Math.round(s.x * 2), Math.round(s.y * 2), len * 2, s.dir, f.sp, t, k, s.gulp > 0, { ph: s.ph, amp: s.amp * 2, tilt: s.tilt + (s.mode === 'rest' && wk > 0.6 ? 0.35 : 0), sq: 0.3 + 0.7 * s.turn, ymin: (surf + 1) * 2, ymax: (bot - 1) * 2, thin: Math.max(0, Math.min(1, (0.65 - sat) / 0.5)), pale: Math.min(0.7, wk * 0.8), ich: S.ich && S.ich.on ? Math.min(1, 0.5 + (1 - (S.ich.cure || 0)) * 0.5) : 0 });
     });
     // 死んだ魚：腹を上にして水面に浮かぶ（回収するまで）
-    S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
+    if (!IBCV.line) S.fish.filter(f => f.dead).filter((f, i) => i % NT === ti).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((Bx.x1 - Bx.x0) * 0.4), Math.round(cm * 1.15)));
       let d = IBC_ST.get(f); if (!d) { d = { x: Bx.x0 + len + ibcHash(j + 5) * Math.max(1, Bx.x1 - Bx.x0 - len * 2), dir: ibcHash(j) < 0.5 ? 1 : -1 }; IBC_ST.set(f, d); } d.x += Math.sin(t * 0.3 + j) * dt * 0.6; d.x = Math.max(Bx.x0 + len, Math.min(Bx.x1 - len, d.x));
       const yy = (surf + 2 + Math.round(len * 0.1)) * 2, gc = F2.g; gc.save(); gc.translate(0, yy * 2); gc.scale(1, -1);
       ibcFish(R2, Math.round(d.x * 2), yy, len * 2, d.dir, f.sp, 0, j, false, { ph: 0, amp: 0, tilt: 0.1, pale: 0.75 }); gc.restore(); });
@@ -211,8 +212,39 @@ function ibcDraw(time) {
     if (S.outage && ((t * 2 | 0) % 2)) R(X + 2, Y + 2, 3, 1, '#d9533f');
   }
   // 画面へ
-  const c = IBCV.cv, G = IBCV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(IBCV.off, 0, 0, c.width, c.height); if (IBCV.f2) G.drawImage(IBCV.f2.c, 0, 0, c.width, c.height);
+  const c = IBCV.cv, G = IBCV.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(IBCV.off, 0, 0, c.width, c.height); if (IBCV.f2) G.drawImage(IBCV.f2.c, 0, 0, c.width, c.height); if (IBCV.line) ibcLineFish(G, c, time / 1000); ibcLineBtn();
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) { const avg = alive.length ? alive.reduce((a, f) => a + f.w, 0) / alive.length : 0; nm.textContent = `魚タンク　${alive.length}匹・平均${avg < 100 ? avg.toFixed(0) : Math.round(avg)}g${food > 0.3 ? '・食べている' : ''}${heating ? '・加温中' : ''}${air ? '' : '・エアレーション停止'}`; }
 }
 (function ibcLoop(time) { requestAnimationFrame(ibcLoop); if (!IBCV.cv || IBCV.cv.hidden || !S || !isMain(S)) return; if (time - IBCV.last < 66) return; IBCV.last = time; ibcDraw(time); })(0);
+
+// ---- 試し：魚だけ線画（練習の部屋と同じ描き方）で描く。右上のボタンで切り替え（2026-12-11）----
+IBCV.line = true;
+function ibcLineFish(G, c, t) {
+  const sh = IBCV.shown || [], k = Math.min(cv.width / IBCV.W, cv.height / IBCV.H); if (!k) return;
+  const W2 = Math.round(IBCV.W * k), H2 = Math.round(IBCV.H * k), keep = { y: TANK_RECT.y, h: TANK_RECT.h }, mag = FV.mag, saved = {};
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W2, H2);
+  ctx.beginPath(); ctx.rect((IBCV.lBx.x0 - 3) * k, IBCV.lsurf * k - 2 * k, (IBCV.lBx.x1 - IBCV.lBx.x0 + 13) * k, (IBCV.lbot - IBCV.lsurf + 2) * k); ctx.clip(); // 水の中だけ
+  TANK_RECT.y = IBCV.lbot * k - TANK_RECT.h + 16; FV.mag = true;
+  try {
+    const list = sh.slice().sort((a, b) => a.len - b.len);
+    for (const { f, len, s } of list) { saved[f.id] = fishAnim[f.id];
+      const sp01 = Math.min(1, Math.hypot(s.vx, s.vy) / Math.max(6, len) / 3);
+      fishAnim[f.id] = { z: 1, face: s.dir * (0.3 + 0.7 * s.turn), bank: 0, pitch: -s.tilt * 0.5 + (s.mode === 'rest' && f.hp < 25 ? 0.4 : 0), sp01, wagPhase: s.ph, gill: t * 3, sat: f.sat };
+      const L2 = len * k * 0.62, sat = f.satAvg == null ? 1 : f.satAvg, thin = Math.max(0, Math.min(1, (0.65 - sat) / 0.5));
+      ctx.save(); if (thin > 0 || f.hp < 60) { ctx.filter = `saturate(${(1 - Math.min(0.7, (f.hp < 60 ? (60 - f.hp) / 60 : 0) * 0.8)).toFixed(2)})`; }
+      const cx = (s.x - s.dir * len * 0.5) * k, cy = s.y * k; ctx.translate(cx, cy); ctx.scale(1, 1 - 0.35 * thin); ctx.translate(-cx, -cy); // やせると薄く
+      drawFish(cx, cy, L2, s.dir, f, t, 0, s.gulp > 0 ? 1 : 0); ctx.restore(); }
+    S.fish.filter(f => f.dead).slice(0, 12).forEach((f, j) => { const cm = Math.cbrt(Math.max(1, f.w) / 0.012), len = Math.max(5, Math.min(40, Math.round((IBCV.lBx.x1 - IBCV.lBx.x0) * 0.4), Math.round(cm * 1.15)));
+      let d = IBC_ST.get(f); if (!d || d.x == null) { d = { x: IBCV.lBx.x0 + len + ibcHash(j + 5) * Math.max(1, IBCV.lBx.x1 - IBCV.lBx.x0 - len * 2), dir: ibcHash(j) < 0.5 ? 1 : -1 }; IBC_ST.set(f, d); }
+      saved[f.id] = fishAnim[f.id]; fishAnim[f.id] = { z: 1, face: d.dir }; drawFish((d.x - d.dir * len * 0.5) * k, (IBCV.lsurf + len * 0.1) * k, len * k * 0.62, d.dir, f, t); });
+  } catch (e) { console.warn(e); }
+  for (const id in saved) { if (saved[id] === undefined) delete fishAnim[id]; else fishAnim[id] = saved[id]; }
+  TANK_RECT.y = keep.y; TANK_RECT.h = keep.h; FV.mag = mag; ctx.restore();
+  G.save(); G.imageSmoothingEnabled = true; G.drawImage(cv, 0, 0, W2, H2, 0, 0, c.width, c.height); G.restore();
+}
+function ibcLineBtn() { const vis = document.getElementById('cd-vis'); if (!vis) return; let b = document.getElementById('ibcline');
+  if (!b) { b = document.createElement('button'); b.id = 'ibcline'; b.style.cssText = 'position:absolute;right:10px;top:40px;z-index:5;background:rgba(20,26,30,.8);color:#cfd6d9;border:1px solid #3a464c;border-radius:6px;padding:4px 10px;font:600 12px system-ui;cursor:pointer';
+    b.onclick = e => { e.stopPropagation(); IBCV.line = !IBCV.line; }; if (getComputedStyle(vis).position === 'static') vis.style.position = 'relative'; vis.appendChild(b); }
+  b.hidden = !ibcShown(); b.textContent = IBCV.line ? '線画 → ドット' : 'ドット → 線画'; }
+setInterval(() => { const b = document.getElementById('ibcline'); if (b && typeof ibcShown === 'function') b.hidden = !ibcShown(); }, 500);
