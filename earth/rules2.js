@@ -46,13 +46,14 @@ const RR_HELP = {
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
   '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
+  '仕込み場': '出荷サイズの魚を、ロボがさばいて切り身にして冷凍しておく。お客さんにフライやフライのせボウルを出すのに使う。',
   'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
   '見学・研修': '見学や研修の申し込みを受けるか。',
   '増設': 'タンクやベッドを増やす。土地の残りの幅まで。',
 };
 // その場で切り替わる行（ロボに聞き直さない）。押したら何が起きるかを言葉で出す
-const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell'];
+const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell', 'kitFish'];
 function rr2BtnLabel(k, t) {
   if (k === 'never' || k === 'autoTour') return 'また聞くようにする';
   if (k === 'bsfKeep') return '残す量を変える（押すたびに次の量）';

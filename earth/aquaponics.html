@@ -12788,6 +12788,69 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-rules 
   addLog(S, R.autoShell ? `ロボ：わかりました。カキ殻が目安より10kg以上減ったら、毎朝9時に10kg足します（1回¥${(SHOP.find(x => x.id === 'shellbig') || { price: 0 }).price.toLocaleString()}）。` : 'ロボ：わかりました。カキ殻は足しません。', 'info'); }, true);
 { const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; return h && a && a.id === 'equip' && isMain(S2) ? h.replace('設備や消耗品を足しますか？', '設備を足しますか？') : h; }; }
 
+// ===== 仕込み場（2026-12-12）：サラダボウルと魚のフライ =====
+// 売り場の奥に一度だけ置ける設備（業務用冷凍庫・調理台・フライヤー）。店ゲーにはしない：メニューも人の手配もなく、ロボが仕込むだけ。
+// ・魚：出荷サイズの食用魚を、ロボが毎朝8時にさばいて切り身（体重の4割）にして冷凍する（冷凍庫は40kgまで・45日もつ）
+// ・お客さんは、棚の野菜のほかに次を買っていく（その場で作る）
+//   サラダボウル：棚の野菜から違う種類を2〜3つ1つずつ。値段は野菜の合計の1.6倍。種類が多いほど評判が上がりやすい
+//   フライ：切り身120g。¥450（魚の名前で「ティラピアのフライ」など）
+//   フライのせボウル：両方。いちばん高い
+// ・野菜も魚も「その日に売れた」に数えるので、棚が空でも切り身があれば評判は下がらない
+const KIT = { CAP: 40000, LIFE: 24 * 45, PORTION: 120, FRY_YEN: 450, BOWL_MUL: 1.6, YIELD: 0.4, PER_DAY: 6 };
+function kitOf(S2) { if (!S2.kitchen) S2.kitchen = { lots: [], bowl: 0, fry: 0, both: 0, made: 0 }; return S2.kitchen; }
+function kitOn(S2) { return isMain(S2) && S2.eq && S2.eq.kitchen && uriOn(S2); }
+function kitG(S2) { return S2.kitchen ? S2.kitchen.lots.reduce((a, l) => a + l.g, 0) : 0; }
+function kitTake(S2, g) { const K = kitOf(S2); let need = g; K.lots.sort((a, b) => a.t - b.t); for (const l of K.lots) { const q = Math.min(need, l.g); l.g -= q; need -= q; if (need <= 0) break; } K.lots = K.lots.filter(l => l.g > 0.5); return K.lots[0] ? K.lots[0].sp : null; }
+function kitFishName(S2) { const K = kitOf(S2), sp = K.lots.length ? K.lots[0].sp : S2.mainFish; return (FISH[sp] && FISH[sp].name) || '魚'; }
+// 設備
+SHOP.push({ id: 'kitchen', cat: '機材', name: '仕込み場（業務用冷凍庫・調理台・フライヤー）', what: '魚を切り身にして冷凍。サラダボウルとフライを売る', price: 350000, eq: 'kitchen', note: '売り場の奥に置く。ロボが出荷サイズの魚をさばいて冷凍し、来たお客さんにサラダボウル・フライ・フライのせボウルを作って出す。' });
+if (typeof SHOP_NM === 'object') SHOP_NM.kitchen = ['仕込み場', '切り身・サラダボウル・フライ'];
+// 毎朝8時：出荷サイズの食用魚をさばく（親として残す魚・抱卵中は除く）
+{ const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try {
+  if (!kitOn(S2) || hourOf(S2) !== 8) return r; const R = rbOf(S2); if (R.kitFish === false) return r;
+  const K = kitOf(S2); K.lots = K.lots.filter(l => { if (S2.t - l.t < KIT.LIFE) return true; const put = S2.bsf ? bsfAdd(S2, l.g, true) : 0; addLog(S2, `仕込み場：冷凍して${KIT.LIFE / 24}日たった切り身${(l.g / 1000).toFixed(1)}kgを${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}へ。`, 'info'); return false; });
+  let room = KIT.CAP - kitG(S2); if (room < 300) return r;
+  const P = typeof brProtect === 'function' ? brProtect(S2) : new Set(), ks = typeof keepSet === 'function' ? keepSet(S2) : null;
+  const L = bigFish(S2).filter(f => isFood(f) && !P.has(f) && !(ks && ks.has && ks.has(f))).sort((a, b) => b.w - a.w);
+  const took = []; let g = 0; for (const f of L) { if (took.length >= KIT.PER_DAY) break; const y = f.w * KIT.YIELD; if (y > room) break; took.push(f); room -= y; g += y; }
+  if (!took.length) return r;
+  const set = new Set(took); S2.fish = S2.fish.filter(f => !set.has(f)); K.lots.push({ g, t: S2.t, sp: took[0].sp }); S2.stats.fishSold = (S2.stats.fishSold || 0) + took.length;
+  addLog(S2, `ロボ：${FISH[took[0].sp].name}${took.length}匹をさばいて、切り身${(g / 1000).toFixed(1)}kgを冷凍しました（冷凍庫 ${(kitG(S2) / 1000).toFixed(1)}kg）。`, 'info');
+  if (typeof rbUse === 'function') rbUse(S2, 2 + took.length * 0.5);
+  rbTask('fillet', { tx: rbHome(ZEN.L || zenLayout()) - 0.4, pose: 'work', dir: 1, dur: 4 });
+} catch (e) { console.warn(e); } return r; }; }
+// お客さん：仕込み場があれば、ボウル・フライを買っていく
+function kitSell(S2, U) {
+  const live = U.stock.filter(l => l.n > 0), by = {}; for (const l of live) if (!by[l.sp] || by[l.sp].q < l.q) by[l.sp] = l;
+  const kinds = Object.values(by).sort(() => Math.random() - 0.5).slice(0, 3), fishOK = kitG(S2) >= KIT.PORTION, bowlOK = kinds.length >= 2, r = Math.random();
+  const kind = fishOK && bowlOK && r < 0.4 ? 'both' : bowlOK && r < 0.65 ? 'bowl' : fishOK && r < 0.8 ? 'fry' : null; if (!kind) return false;
+  let yen = 0, vy = 0, fy = 0, g = 0;
+  if (kind !== 'fry') { let s = 0, qs = 0; for (const l of kinds) { s += uriUnitYen(S2, l); qs += l.q; l.n -= 1; } U.stock = U.stock.filter(l => l.n > 0);
+    vy = Math.round(s * KIT.BOWL_MUL); const q = qs / kinds.length, bonus = 1 + 0.3 * (kinds.length - 1);
+    g = (q >= 85 ? 0.06 * (1 - S2.rep / 110) : q >= 65 ? (0.015 + 0.045 * (q - 65) / 20) * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - q) / 30) ** 2)) * kinds.length * bonus; // 種類が多いほど喜ばれる
+    if (typeof uriMonVeg === 'function') uriMonVeg(S2, kinds.length); }
+  if (kind !== 'bowl') { kitTake(S2, KIT.PORTION); fy = Math.round(KIT.FRY_YEN * (kind === 'both' ? 0.85 : 1) * uriMul(S2)); g += 0.02 * (1 - S2.rep / 110); }
+  yen = vy + fy; S2.money += yen; S2.stats.earned += yen; if (vy) ledger(S2, 'veg', vy); if (fy) ledger(S2, 'fish', fy);
+  S2.rep = Math.max(0, Math.min(100, S2.rep + g));
+  const K = kitOf(S2); K[kind]++; K.made++; const M = U.mon; if (M) { M.kit = M.kit || { bowl: 0, fry: 0, both: 0 }; M.kit[kind]++; }
+  U.n += 1; U.yen += yen; U.day.n += 1; U.day.yen += yen; if (U.mon) { U.mon.n += 1; U.mon.yen += yen; }
+  if (typeof uriWalkIn === 'function') uriWalkIn(S2, true, kind !== 'bowl');
+  if (kind !== 'bowl' && typeof rbTask === 'function' && Math.random() < 0.3) rbTask('fry', { tx: rbHome(ZEN.L || zenLayout()) - 0.4, pose: 'work', dir: 1, dur: 2 });
+  return true;
+}
+{ const _c = uriCustomer; uriCustomer = function (S2, U) {
+  if (kitOn(S2)) { try { U.day.c++; if (U.mon) U.mon.c = (U.mon.c || 0) + 1; if (kitSell(S2, U)) return; U.day.c--; if (U.mon) U.mon.c--; } catch (e) { console.warn(e); } }
+  return _c.apply(this, arguments); }; }
+// 売り場のカード：仕込み場の行
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const K = kitOf(S), M = (uriOf(S).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S);
+    html = html.replace('<div class="fx">', `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}</div><div class="fx">`); }
+  return _p(id, html); }; }
+// 決まりごと：成魚を切り身にするか
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;
+  return h.replace('</details>', `<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div></details>`); }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="kitFish"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.kitFish = R.kitFish === false ? true : false;
+  addLog(S, R.kitFish ? 'ロボ：わかりました。出荷サイズの魚を毎朝さばいて冷凍します。' : 'ロボ：わかりました。魚はさばきません。冷凍庫にある分だけ使います。', 'info'); }, true);
+
 // くわしい数字（2026-12-11）：計器の下に、判断の材料になる数字をまとめて並べる。見た目は計器と同じ横棒。
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
@@ -12855,7 +12918,7 @@ function dataHtml(S) {
   cardsPut('cd-data', dataHtml(S)); }; }
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
   ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['植える野菜', '空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
@@ -13218,13 +13281,14 @@ const RR_HELP = {
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
   '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
+  '仕込み場': '出荷サイズの魚を、ロボがさばいて切り身にして冷凍しておく。お客さんにフライやフライのせボウルを出すのに使う。',
   'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
   '見学・研修': '見学や研修の申し込みを受けるか。',
   '増設': 'タンクやベッドを増やす。土地の残りの幅まで。',
 };
 // その場で切り替わる行（ロボに聞き直さない）。押したら何が起きるかを言葉で出す
-const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell'];
+const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell', 'kitFish'];
 function rr2BtnLabel(k, t) {
   if (k === 'never' || k === 'autoTour') return 'また聞くようにする';
   if (k === 'bsfKeep') return '残す量を変える（押すたびに次の量）';
