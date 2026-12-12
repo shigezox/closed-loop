@@ -39,7 +39,7 @@ function doorHtml() {
   const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
   const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
   return `<div class="in">
-    <div><h1>設備を選ぶ</h1><p class="lead">${stageName()}。1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。${STAGE_YEARS}年、お金を切らさずに回せばクリア。</p></div>
+    <div><h1>設備を選ぶ</h1><p class="lead">${stageName()}。1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。評判を${CLEAR_REP}より上に上げればクリア。お金が尽きたら終わり。</p></div>
     <h2>栽培の方式</h2>
     <div class="opts">
       ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}

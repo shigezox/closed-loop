@@ -1,4 +1,4 @@
-// ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と5年ずつ。手持ち300万円、マイナスでおしまい =====
+// ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と評判が80を超えたら次へ。手持ち300万円、マイナスでおしまい =====
 // タイトル画面・クリア画面・ゲームオーバー画面もここ。進み具合は localStorage 'aq-stage'（セーブとは別。やり直しても残る）
 const STAGES = [
   { climate: 'tropic', name: '熱帯', place: '一年中暑い町の郊外。雨季がある' },
@@ -6,6 +6,7 @@ const STAGES = [
   { climate: 'cold', name: '寒冷地', place: '夏も涼しく冬の長い町の郊外' },
 ];
 const STAGE_YEARS = 5;
+const CLEAR_REP = 80; // 2026-12-12 クリアは「評判が80を超えたら」。年数の区切りはなし。お金が尽きたら終わりは今まで通り
 const TITLE_JA = '', TITLE_EN = 'Closed Loop'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
 function stageGet() { try { const o = JSON.parse(localStorage.getItem('aq-stage')); if (o && o.cur >= 0) return o; } catch (e) {} return { cur: 0, best: 0 }; }
 function stageSet(o) { try { localStorage.setItem('aq-stage', JSON.stringify(o)); } catch (e) {} }
@@ -55,7 +56,7 @@ function titleOpen() {
   el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">${pic}
     <h1 class="ttl">${TITLE_JA || TITLE_EN}</h1>${TITLE_JA ? `<div class="en">${TITLE_EN}</div>` : ''}
     <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>
-    <p>${STAGE_YEARS}年、お金を切らさずに回せばクリア。</p>
+    <p>評判を${CLEAR_REP}より上に上げればクリア。お金が尽きたら終わり。</p>
     <div class="stgl">${stageName(TITLE.pick)}　${STAGES[TITLE.pick].place}</div>${chips}
     <button class="go" data-t="go">はじめる</button></div>`;
 }
@@ -71,21 +72,21 @@ setInterval(() => {
   if (!isMain(S)) { if (!TITLE.done) { const t = document.getElementById('title'); if (!t || t.hidden) titleOpen(); } return; }
   if (S.over || document.querySelector('#stclear:not([hidden])')) return;
   if (S.money < 0) { stageOver(); return; }
-  if (!S.cleared && S.stageN != null && elapsedYMD(S).y >= STAGE_YEARS) stageClear();
+  if (!S.cleared && S.stageN != null && S.rep > CLEAR_REP) stageClear();
 }, 500);
 
 function stageTotals() { const T = resultTotals(resultYears()); T.kit = S.kit || 0; T.profit = Math.round(S.money - MAIN_FUND); return T; }
 function stageNew(i) { const g = stageGet(); g.cur = i; stageSet(g); S = newGame(); save(); TITLE.done = false; TITLE.pick = i; ['stclear', 'stover'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; }); if (typeof renderAll === 'function') renderAll(true); }
 
-// ---- クリア：5年回してお金が残った ----
+// ---- クリア：評判がCLEAR_REPを超えた ----
 function stageClear() {
   S.cleared = true; setSpeed(0); const i = S.stageN, g = stageGet(); g.best = Math.max(g.best, Math.min(STAGES.length - 1, i + 1)); stageSet(g); save();
   const T = stageTotals(), last = i >= STAGES.length - 1, el = stageEl('stclear');
   el.innerHTML = `<div class="in">
     <div class="stgl">${stageName(i)}</div><h1>クリア</h1>
-    <p>${STAGE_YEARS}年、お金を切らさずに回しました。</p>
+    <p>評判が${CLEAR_REP}を超えました。始めてから${(e => (e.y ? e.y + '年' : '') + e.m + 'か月' + e.d + '日')(elapsedYMD(S))}。</p>
     <div class="nums">
-      <span class="k">売上（${STAGE_YEARS}年）</span><span class="v big">${SY(T.sales)}</span>
+      <span class="k">売上（ここまで）</span><span class="v big">${SY(T.sales)}</span>
       <span class="k">　野菜</span><span class="v">${SY(T.veg)}</span><span class="k">　魚</span><span class="v">${SY(T.fishYen)}</span>
       <span class="k">経費（電気・水道・餌・種など）</span><span class="v">${SY(-T.run)}</span>
       <span class="k">粗利（売上 − 経費）</span><span class="v ${T.net >= 0 ? 'pos' : 'neg'}">${SY(T.net)}</span>
