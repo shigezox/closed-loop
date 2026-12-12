@@ -41,6 +41,7 @@ function stageCss() {
 .stg .robo i{position:absolute;background:#c9cfd2;border-radius:6px}
 .stg .glow{position:absolute;left:50%;top:-30px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(220,120,200,.18),transparent 65%)}`;
   document.head.appendChild(st);
+  const s2 = document.createElement('style'); s2.textContent = `#title .tpic{margin:0 -16px 4px;position:relative}#title .tpic img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}@media (min-width:700px){#title .tpic{margin:0 0 4px;border-radius:10px;overflow:hidden}}`; document.head.appendChild(s2);
 }
 function stageEl(id, cls) { stageCss(); let el = document.getElementById(id); if (!el) { el = document.createElement('div'); el.id = id; document.body.appendChild(el); } el.className = 'stg ' + (cls || ''); el.hidden = false; return el; }
 const SY = n => (n < 0 ? '−' : '') + '¥' + Math.abs(Math.round(n)).toLocaleString();
@@ -50,7 +51,8 @@ const TITLE = { done: false, pick: null };
 function titleOpen() {
   const g = stageGet(); if (TITLE.pick == null) TITLE.pick = g.cur; const el = stageEl('title');
   const chips = g.best > 0 ? `<div class="chips">${STAGES.map((st, i) => `<button data-st="${i}" aria-pressed="${i === TITLE.pick}"${i > g.best ? ' disabled' : ''}>${i + 1}　${st.name}</button>`).join('')}</div>` : '';
-  el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">
+  const pic = typeof TITLE_IMG === 'string' ? `<div class="tpic"><img src="${TITLE_IMG}" alt=""></div>` : ''; // タイトルの絵（2026-12-12 試しに）
+  el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">${pic}
     <h1 class="ttl">${TITLE_JA || TITLE_EN}</h1>${TITLE_JA ? `<div class="en">${TITLE_EN}</div>` : ''}
     <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>
     <p>${STAGE_YEARS}年、お金を切らさずに回せばクリア。</p>
