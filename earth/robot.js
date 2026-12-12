@@ -105,6 +105,11 @@ function rbStrip(S, R, h) {
     if (k <= 4 && (k0 == null || k < k0 || k <= 1)) { const pw = R.pw && R.pw.kind ? `いまの粉は${{ lime: `消石灰${limeG(S) * (R.pw.m || 1)}g`, k2co3: `炭酸カリウム${potashG(S) * (R.pw.m || 1)}g`, alt: '消石灰と炭酸カリウムを交互に' }[R.pw.kind]}、${R.pw.d}日おき` : 'KHの粉はまだ決めていません';
       if (S.t - (R.khSaidT ?? -1e9) >= 24 * 3 || k <= 1) { R.khSaidT = S.t; addLog(S, `ロボ：試験紙のKHが${k}です${k0 != null ? `（前回${k0}）` : ''}。pH ${S.test.ph}。${pw}。`, k <= 2 ? 'bad' : 'warn'); }
       if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7) { R.khAskT = S.t; rbAsk(S, 'powder'); } } }
+  { const L = S.testLog || [], n = S.test.no3, n0 = L.length > 1 ? L[L.length - 2].no3 : null, top = STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1], tx = v => v >= top ? `${top}mg/L以上` : v + 'mg/L'; // 硝酸の知らせ（2026-12-12）：高いときは事実だけ。目盛りの上限なら「実際はもっと高いかもしれない」
+    if (n >= 100 && (S.t - (R.no3SaidT ?? -1e9) >= 24 * 3 || n >= top)) { R.no3SaidT = S.t;
+      addLog(S, `ロボ：試験紙の硝酸が${tx(n)}です${n0 != null ? `（前回${tx(n0)}）` : ''}。${n >= top ? `${top}は試験紙の目盛りのいちばん上なので、実際はもっと高いかもしれません。` : ''}水換えは${R.wcD ? `${R.wcD}日おき` : 'していません'}。`, n >= top ? 'bad' : 'warn'); }
+    if (n >= 100 && (!R.wcD || R.wcD > 3) && S.t - (R.no3AskT ?? -1e9) >= 24 * 7) { R.no3AskT = S.t; if (R.later) delete R.later.wc;
+      R.asks = R.asks.filter(a => a.id !== 'wc'); rbAsk(S, 'wc', { no3: n, sug: !R.wcD || R.wcD > 14 ? 7 : Math.max(3, Math.floor(R.wcD / 2)) }); } }
   if (R.nh3 && rbHave(S, R, 'nh3test', 1)) testNH3(S); // アンモニアも（決めていれば）
   if (R.feTest && (S.inv.fetest || 0) <= 0 && S.money >= 1800 && !buy(S, 'fetest')) addLog(S, 'ロボ：鉄の試薬を買いました（約20回分 ¥1,800）。', 'info'); // 決まり「鉄も測る」：切れたら買う
   if ((S.inv.fetest || 0) > 0 && R.feTest !== false) testFe(S); // 鉄の試薬は買ってあれば一緒に（「測らない」にしたら使わない）
@@ -508,8 +513,8 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: 1 };
-    return head + `<div class="q">水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
+  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: a.sug || R.wcD || 1 };
+    return head + `<div class="q">${a.no3 ? `試験紙の硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.min(24, Math.round(S.heaterSet)) }; /* ヒーターも例外：はじめは24℃（26℃のままだと温帯は電気代で破産した） */
