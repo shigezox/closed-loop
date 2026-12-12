@@ -13216,10 +13216,11 @@ function rr2Open(row) {
   const head = `<div class="hd"><b>${rr2Esc(RR_NAME[k] || k)}</b><button class="x" data-rr2x="1">閉じる</button></div>${RR_HELP[k] ? `<div class="help">${rr2Esc(RR_HELP[k])}</div>` : ''}${W ? `<div class="warn">! ${rr2Esc(W)}</div>` : ''}<div class="now"><small>いまの決まり</small>${full}</div>`;
   RULES2.sheet = { k, key, ask: null, home: null };
   if (!key) { sh.innerHTML = head + `<div class="note">${k === '増設' ? 'もう置ける場所がありません。' : 'ここはロボが自分でやるか、そのときに聞いてきます。'}</div>`; return; }
+  if (key === 'never') { const R0 = rbOf(S), ids = Object.keys(R0.never || {}); sh.innerHTML = head + `<div class="acts">${ids.map(id => `<button data-rr2nv="${id}">${rr2Esc(rbNoName(id))}を、また聞くようにする</button>`).join('')}</div>`; return; }
   if (RR_TOGGLE.includes(key)) { sh.innerHTML = head + `<div class="acts"><button data-rr2do="1">${rr2Esc(rr2BtnLabel(key, b.textContent))}</button></div>`; return; }
   // ロボに聞き直す決まり：今までのボタンを押して質問を作り、その質問を紙の中に出す
   const R = rbOf(S), before = R.asks[0]; b.click(); const a = R.asks[0];
-  if (!a || a === before) { sh.innerHTML = head + `<div class="note">${Object.keys(R.never || {}).length ? 'いまは聞いてきません。「しないこと」（買い物・ほか）に入っていると聞かないので、そこで「また聞くようにする」を押すと戻ります。' : 'いまは聞くことがありません。'}</div>`; return; }
+  if (!a || a === before) { const nv = R.never && R.never[key]; sh.innerHTML = head + (nv ? `<div class="note">「しないこと」に入っているので、ロボは聞いてきません。</div><div class="acts"><button data-rr2nv="${key}" data-rr2re="1">${rr2Esc(rbNoName(key))}を、また聞くようにする</button></div>` : `<div class="note">いまは聞くことがありません。</div>`); return; }
   RULES2.sheet.ask = a; ROBOT.uiKey = null; try { rbRender(); } catch (e) { }
   const ask = document.getElementById('cd-ask'); sh.innerHTML = head;
   if (ask) { RULES2.sheet.home = { parent: ask.parentNode, next: ask.nextSibling }; sh.appendChild(ask); }
@@ -13229,6 +13230,12 @@ document.addEventListener('click', e => {
   if (e.target.closest('#cd-rules button[data-rr]')) return; /* 中に隠した元のボタン（こちらから押す） */
   const r = e.target.closest('#cd-rules .rr2'); if (r) { rr2Open(r); return; }
   if (e.target.closest('#rr2sheet [data-rr2x]') || e.target.id === 'rr2bg') { rr2Close(false); return; }
+  const nvb = e.target.closest('#rr2sheet [data-rr2nv]');
+  if (nvb && S && RULES2.sheet) { const R = rbOf(S), id = nvb.dataset.rr2nv, k0 = RULES2.sheet.k; if (R.never) delete R.never[id];
+    if (id === 'feed' && R.feedT && !R.feedT.length) R.feedT = null; if (id === 'heat' && !R.heat) R.heat = null; if (id === 'fan') R.fan = null; if (id === 'cool') R.cool = null;
+    addLog(S, `ロボ：わかりました。${rbNoName(id)}は、また聞きます。`, 'info');
+    const el = document.getElementById('cd-rules'); if (el) el._k = null; try { rbRulesRender(); } catch (er) { }
+    const row = [...document.querySelectorAll('#cd-rules .rr2')].find(x => x.dataset.rr2 === k0); if (row) rr2Open(row); else rr2Close(true); return; }
   const d = e.target.closest('#rr2sheet [data-rr2do]');
   if (d && RULES2.sheet) { const row = [...document.querySelectorAll('#cd-rules .rr2')].find(x => x.dataset.rr2 === RULES2.sheet.k), b = row && row.querySelector('button[data-rr]'); if (b) b.click();
     const el = document.getElementById('cd-rules'); if (el) el._k = null; try { rbRulesRender(); } catch (er) { }
