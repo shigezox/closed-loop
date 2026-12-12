@@ -12765,6 +12765,23 @@ function solDraw(g, Wd, P) {
   if (P.cleanT != null && S.t - P.cleanT < 3) { const x = x0 + 3 * (pw + gap) + 14, y = base; R(x, y - 10, 4, 4, dk('#d9dcdc')); R(x + 1, y - 8, 1, 1, '#1c1714'); R(x + 3, y - 8, 1, 1, '#1c1714'); R(x, y - 6, 4, 6, dk('#b8bcbc')); R(x + 4, y - 7, 5, 1, dk('#b8bcbc')); R(x + 9, y - 9, 1, 3, dk('#6fb0d0')); } // 拭いているロボ
 }
 
+// ===== 設備の相談と消耗品を分ける（2026-12-12）=====
+// 季節の相談（設備・消耗品）に消耗品が混ざっていて、1回ずつ買うのが煩わしく「もう聞かない」を押して迷子になった。
+// ・本編の季節の相談は設備だけ（消耗品は出さない）
+// ・カキ殻は決まりごと「カキ殻」で「減ったら足す」。鉄の試薬は「鉄の試薬」、鉄は「鉄の肥料」、立ち上げの菌は始めの質問で足りる
+{ const _l = rbEquipList; rbEquipList = function (S2) { const L = _l(S2); return isMain(S2) ? L.filter(it => it.cat !== '消耗品') : L; }; }
+// 毎朝9時：カキ殻が目安から10kg以上減っていたら、10kg足す
+{ const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try {
+  const R = S2.rb; if (!R || !R.autoShell || !isMain(S2) || hourOf(S2) !== 9) return r;
+  if ((S2.shell || 0) <= shellMax(S2) * 1000 - 10000) { buy(S2, 'shellbig'); } /* 買ったことは buy が記録に出す */
+} catch (e) { } return r; }; }
+// 決まりごとの行（「水」にまとめる）
+{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !isMain(S2)) return h; const R = rbOf(S2), kg = Math.round((S2.shell || 0) / 1000), mx = shellMax(S2);
+  return h.replace('</details>', `<div class="rr"><span class="k">カキ殻</span><span class="v">${R.autoShell ? `減ったら足す（今${kg}kg／目安${mx}kg）` : `足さない（今${kg}kg／目安${mx}kg）`}</span><button data-rr="autoShell">${R.autoShell ? '足さない' : '減ったら足す'}</button></div></details>`); }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="autoShell"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.autoShell = !R.autoShell;
+  addLog(S, R.autoShell ? `ロボ：わかりました。カキ殻が目安より10kg以上減ったら、毎朝9時に10kg足します（1回¥${(SHOP.find(x => x.id === 'shellbig') || { price: 0 }).price.toLocaleString()}）。` : 'ロボ：わかりました。カキ殻は足しません。', 'info'); }, true);
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; return h && a && a.id === 'equip' && isMain(S2) ? h.replace('設備や消耗品を足しますか？', '設備を足しますか？') : h; }; }
+
 // くわしい数字（2026-12-11）：計器の下に、判断の材料になる数字をまとめて並べる。見た目は計器と同じ横棒。
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
@@ -12833,7 +12850,7 @@ function dataHtml(S) {
 // 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
 const RR_GROUPS = [
   ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
-  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
+  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
   ['野菜', ['植える野菜', '空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
   ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
@@ -13084,7 +13101,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#result bu
 // ・押せる印は右端の「›」にそろえる。行に出す文は「（」の前まで。細かい数字は紙の中で
 // ・試験紙の結果から、見直したほうがいい決まりに「!」（事実だけ。いくつだったか）
 const RULES2 = { tab: null, sheet: null };
-const RR_NAME = { '排泥': '底の泥抜き', 'KHの粉': 'pHの粉（KH）', '試験紙': '水の検査', '試験紙切れ': '試験紙が切れたら', '鉄キレート': '鉄の肥料', 'ミズアブの糞砂': 'ミズアブの糞', '重さの上限': '魚の量の上限', '設備・消耗品': '設備・消耗品の相談' };
+const RR_NAME = { '排泥': '底の泥抜き', 'KHの粉': 'pHの粉（KH）', '試験紙': '水の検査', '試験紙切れ': '試験紙が切れたら', '鉄キレート': '鉄の肥料', 'ミズアブの糞砂': 'ミズアブの糞', '重さの上限': '魚の量の上限', '設備・消耗品': '設備の相談' };
 const RR_HELP = {
   '餌': '1日に何回、どれだけ餌をやるか。多すぎるとアンモニアと亜硝酸が増え、少ないと魚が育たず野菜の肥料も減る。',
   '死んだ魚': '死んだ魚を見つけたときにどうするか。放っておくと水が傷む。',
@@ -13123,13 +13140,14 @@ const RR_HELP = {
   '太陽光発電': '屋根の太陽光パネル。',
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
-  '設備・消耗品': 'お店の設備や消耗品を買うか、ロボが季節ごとに相談してくる。',
+  '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
+  'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
   '見学・研修': '見学や研修の申し込みを受けるか。',
   '増設': 'タンクやベッドを増やす。土地の残りの幅まで。',
 };
 // その場で切り替わる行（ロボに聞き直さない）。押したら何が起きるかを言葉で出す
-const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour'];
+const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell'];
 function rr2BtnLabel(k, t) {
   if (k === 'never' || k === 'autoTour') return 'また聞くようにする';
   if (k === 'bsfKeep') return '残す量を変える（押すたびに次の量）';
