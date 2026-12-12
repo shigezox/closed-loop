@@ -12820,7 +12820,8 @@ if (typeof SHOP_NM === 'object') SHOP_NM.kitchen = ['仕込み場', '切り身�
   const took = []; let g = 0; for (const f of L) { if (took.length >= KIT.PER_DAY) break; const y = f.w * KIT.YIELD; if (y > room) break; took.push(f); room -= y; g += y; }
   if (!took.length) return r;
   const set = new Set(took); S2.fish = S2.fish.filter(f => !set.has(f)); K.lots.push({ g, t: S2.t, sp: took[0].sp }); S2.stats.fishSold = (S2.stats.fishSold || 0) + took.length;
-  addLog(S2, `ロボ：${FISH[took[0].sp].name}${took.length}匹をさばいて、切り身${(g / 1000).toFixed(1)}kgを冷凍しました（冷凍庫 ${(kitG(S2) / 1000).toFixed(1)}kg）。`, 'info');
+  const waste = took.reduce((a, f) => a + f.w, 0) - g, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, waste, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + waste; // 頭・骨・皮・内臓（食べない6割）はコンポストへ
+  addLog(S2, `ロボ：${FISH[took[0].sp].name}${took.length}匹をさばいて、切り身${(g / 1000).toFixed(1)}kgを冷凍しました（冷凍庫 ${(kitG(S2) / 1000).toFixed(1)}kg）。頭や骨など${(waste / 1000).toFixed(1)}kgは${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}へ。`, 'info');
   if (typeof rbUse === 'function') rbUse(S2, 2 + took.length * 0.5);
   kitCookFx(); rbTask('fillet', { tx: kitRoomX(), pose: 'lean', dir: 1, dur: 6 });
 } catch (e) { console.warn(e); } return r; }; }
