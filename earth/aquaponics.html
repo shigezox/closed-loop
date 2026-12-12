@@ -9902,8 +9902,21 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
   const sp = p.sp, P = PLANT[sp], units = (P.type === 'fruit' ? p.ripe : 1) * (p.n || 1), mul = priceMul(S2, sp);
   const yel = Math.min(1, p.yellow || 0), why = uriWhy(p), qx = q => Math.max(0, Math.round(q * (1 - 0.5 * yel))); // 黄色い葉はお客さんの目にも悪い
   URI.cap = []; URI.why = why; let r; try { r = _h(S2, i); } finally { const got = URI.cap; URI.cap = null; URI.why = '';
-    if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; U.stock.push({ sp, n: units, q: qx(g.q), base: g.yen / mul / units, t: S2.t }); } } }
+    if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; const q = qx(g.q);
+      if (q >= URI_QOK) { U.stock.push({ sp, n: units, q, base: g.yen / mul / units, t: S2.t }); continue; }
+      const L = S2.log[0], tag = P.type === 'fruit' ? `（品質${q}${why ? '。' + why : ''}）` : ''; // 品質が低い物は棚に出さない（2026-12-12）：評判を落とさないよう八百屋さんへ、ひどい物は廃棄
+      let tail; if (q < URI_QTOSS) tail = '店頭にも八百屋さんにも出せないので、廃棄します。';
+      else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); tail = `店頭には出さず、八百屋さんに安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
+      if (L && typeof L.msg === 'string' && L.msg.includes('売り場に並べました')) L.msg = L.msg.replace('売り場に並べました', '').replace(/^(.*?)(摘んで|収穫して)/, (m0, a, v) => a + (v === '摘んで' ? '摘みました' : '収穫しました')).replace(/。また伸びてきます。$/, '。') .replace(/。?$/, '') + tag + '。' + tail + (P.type === 'cut' ? 'また伸びてきます。' : '');
+      if (L) L.kind = 'warn'; } } }
   return r; }; }
+const URI_QOK = 65, URI_QTOSS = 10; // 65を切ったら棚に出さない（評判が下がるから）、10を切ったら廃棄
+// 品質が落ちてきたら、収穫の前にロボが一言（気づきにくいので）。65を切ったとき・10を切ったときに1回ずつ。70に戻ったら忘れる
+{ const _t = tick; tick = function (S2) { _t(S2); if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
+  S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
+    if (q >= 70) { p.qWarn = 0; return; }
+    const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); }; }
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
