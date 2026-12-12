@@ -6,7 +6,11 @@
 //   フライ：切り身120g。¥450（魚の名前で「ティラピアのフライ」など）
 //   フライのせボウル：両方。いちばん高い
 // ・野菜も魚も「その日に売れた」に数えるので、棚が空でも切り身があれば評判は下がらない
-const KIT = { CAP: 40000, LIFE: 24 * 45, PORTION: 120, FRY_YEN: 450, BOWL_MUL: 1.6, YIELD: 0.4, PER_DAY: 6 };
+const KIT = { CAP: 40000, LIFE: 24 * 45, PORTION: 120, FRY_YEN: 450, BOWL_MUL: 1.6, YIELD: 0.4, PER_DAY: 6, SMALL_CAP: 2000, SMALL_BAG: 10, SMALL_YEN: 300 };
+// 小魚の唐揚げ（2026-12-12）：熱帯魚屋さんが引き取らなかった稚魚を、コンポストの代わりに冷凍しておき、丸ごと揚げて1袋10匹で売る
+function kitSmallN(S2) { return S2.kitchen && S2.kitchen.small ? S2.kitchen.small.reduce((a, l) => a + l.n, 0) : 0; }
+function kitSmallAdd(S2, n) { if (!kitOn(S2)) return 0; const K = kitOf(S2); K.small = K.small || []; const k = Math.max(0, Math.min(n, KIT.SMALL_CAP - kitSmallN(S2))); if (k) K.small.push({ n: k, t: S2.t }); return k; }
+function kitSmallTake(S2, n) { const K = kitOf(S2); let need = n; for (const l of K.small) { const q = Math.min(need, l.n); l.n -= q; need -= q; if (!need) break; } K.small = K.small.filter(l => l.n > 0); }
 function kitOf(S2) { if (!S2.kitchen) S2.kitchen = { lots: [], bowl: 0, fry: 0, both: 0, made: 0 }; return S2.kitchen; }
 function kitOn(S2) { return isMain(S2) && S2.eq && S2.eq.kitchen && uriOn(S2); }
 function kitG(S2) { return S2.kitchen ? S2.kitchen.lots.reduce((a, l) => a + l.g, 0) : 0; }
@@ -19,6 +23,7 @@ if (typeof SHOP_NM === 'object') SHOP_NM.kitchen = ['仕込み場', '切り身�
 { const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try {
   if (!kitOn(S2) || hourOf(S2) !== 8) return r; const R = rbOf(S2); if (R.kitFish === false) return r;
   const K = kitOf(S2); K.lots = K.lots.filter(l => { if (S2.t - l.t < KIT.LIFE) return true; const put = S2.bsf ? bsfAdd(S2, l.g, true) : 0; addLog(S2, `仕込み場：冷凍して${KIT.LIFE / 24}日たった切り身${(l.g / 1000).toFixed(1)}kgを${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}へ。`, 'info'); return false; });
+  if (K.small) K.small = K.small.filter(l => { if (S2.t - l.t < KIT.LIFE) return true; if (S2.bsf) bsfAdd(S2, l.n * 3, true); return false; });
   let room = KIT.CAP - kitG(S2); if (room < 300) return r;
   const P = typeof brProtect === 'function' ? brProtect(S2) : new Set(), ks = typeof keepSet === 'function' ? keepSet(S2) : null;
   const L = bigFish(S2).filter(f => isFood(f) && !P.has(f) && !(ks && ks.has && ks.has(f))).sort((a, b) => b.w - a.w);
@@ -33,6 +38,10 @@ if (typeof SHOP_NM === 'object') SHOP_NM.kitchen = ['仕込み場', '切り身�
 function kitSell(S2, U) {
   const live = U.stock.filter(l => l.n > 0), by = {}; for (const l of live) if (!by[l.sp] || by[l.sp].q < l.q) by[l.sp] = l;
   const kinds = Object.values(by).sort(() => Math.random() - 0.5).slice(0, 3), fishOK = kitG(S2) >= KIT.PORTION, bowlOK = kinds.length >= 2, r = Math.random();
+  if (kitSmallN(S2) >= KIT.SMALL_BAG && Math.random() < 0.15) { // 小魚の唐揚げ（ほかの物と別に、ついでに買っていく人も）
+    kitSmallTake(S2, KIT.SMALL_BAG); const y = Math.round(KIT.SMALL_YEN * uriMul(S2)); S2.money += y; S2.stats.earned += y; ledger(S2, 'fish', y); S2.stats.fishSold = (S2.stats.fishSold || 0) + KIT.SMALL_BAG; S2.rep = Math.min(100, S2.rep + 0.01);
+    const K0 = kitOf(S2); K0.smallSold = (K0.smallSold || 0) + 1; if (U.mon) { U.mon.kit = U.mon.kit || { bowl: 0, fry: 0, both: 0 }; U.mon.kit.small = (U.mon.kit.small || 0) + 1; }
+    U.n += 1; U.yen += y; U.day.n += 1; U.day.yen += y; if (U.mon) { U.mon.n += 1; U.mon.yen += y; } if (Math.random() < 0.6) { if (typeof uriWalkIn === 'function') uriWalkIn(S2, true, true); return true; } }
   const kind = fishOK && bowlOK && r < 0.4 ? 'both' : bowlOK && r < 0.65 ? 'bowl' : fishOK && r < 0.8 ? 'fry' : null; if (!kind) return false;
   let yen = 0, vy = 0, fy = 0, g = 0;
   if (kind !== 'fry') { let s = 0, qs = 0; for (const l of kinds) { s += uriUnitYen(S2, l); qs += l.q; l.n -= 1; } U.stock = U.stock.filter(l => l.n > 0);
@@ -53,7 +62,7 @@ function kitSell(S2, U) {
   return _c.apply(this, arguments); }; }
 // 売り場のカード：仕込み場の行
 { const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const K = kitOf(S), M = (uriOf(S).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S);
-    html = html.replace('<div class="fx">', `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}</div><div class="fx">`); }
+    html = html.replace('<div class="fx">', `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S)}匹）` : ''}</div><div class="fx">`); }
   return _p(id, html); }; }
 // 決まりごと：成魚を切り身にするか
 { const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;

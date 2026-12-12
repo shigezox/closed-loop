@@ -61,8 +61,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 { const _cl = uriClose; uriClose = function (S2, U) { _cl(S2, U); const F = U.fry; if (!F) return;
   let wn = 0; F.lots = F.lots.filter(l => { if (S2.t - l.t < FRY_LIFE) return true; wn += l.n; return false; });
   const mk = dateOf(S2).y + '-' + dateOf(S2).m; if (F.wKey !== mk) { F.wKey = mk; F.wMon = 0; }
-  const wk = Math.min(wn, Math.max(0, FRY_WHOLE_MON - (F.wMon || 0))), wc = wn - wk, wy = wk * FRY_WHOLE; if (wk) { frySell(S2, wk, wy); F.whole += wk; F.wMon = (F.wMon || 0) + wk; }
-  let cp = ''; if (wc) { const gr = wc * 3, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, gr, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; F.comp = (F.comp || 0) + wc; cp = `。引き取り手のない${wc}匹は${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}に入れた`; }
+  const wk = Math.min(wn, Math.max(0, FRY_WHOLE_MON - (F.wMon || 0))), wy = wk * FRY_WHOLE; let wc = wn - wk; if (wk) { frySell(S2, wk, wy); F.whole += wk; F.wMon = (F.wMon || 0) + wk; }
+  let cp = ''; const kk = wc && typeof kitSmallAdd === 'function' ? kitSmallAdd(S2, wc) : 0; if (kk) cp = `。${kk}匹は仕込み場で小魚の唐揚げ用に冷凍した`; if (wc - kk > 0) { const wc0 = wc; wc = wc - kk; const gr = wc * 3, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, gr, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; F.comp = (F.comp || 0) + wc; cp += `。引き取り手のない${wc}匹は${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}に入れた`; wc = wc0; }
   if (F.day || wn) addLog(S2, `売り場の稚魚：${F.day ? `今日${F.day}匹売れた（¥${F.dayYen.toLocaleString()}）` : '今日は売れなかった'}${wk ? `。${FRY_LIFE / 24}日売れ残った${wk}匹を熱帯魚屋さんに引き取ってもらった（¥${wy.toLocaleString()}。今月${F.wMon}／${FRY_WHOLE_MON}匹）` : ''}${cp}。`, 'info');
   F.day = 0; F.dayYen = 0; }; }
 // ---- カード：棚の行の下に稚魚の水槽 ----
