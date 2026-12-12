@@ -2321,9 +2321,9 @@ const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
 const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
-const FFX = FF * 3, FFX3 = FF * 9, FFX4 = FF * 30, FFX5 = FF * 90, FFX6 = FF * 180; // 1・3・9・30・90・180倍。180倍＝前の「次まで」（1日1秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
+const FFX = FF * 3, FFX3 = FF * 9, FFX4 = FF * 30, FFX5 = FF * 90, FFX6 = FF * 180, FFX7 = FF * 360; // 1・3・9・30・90・180倍。180倍＝前の「次まで」（1日1秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
 const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
-const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : +b.dataset.sp;
+const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : b.dataset.sp === 'ffx7' ? FFX7 : +b.dataset.sp;
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
@@ -2396,7 +2396,7 @@ function start(data) {
 
 const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
 function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : v === FF3 ? '超速' : v === NEXT ? '次まで' : '×' + v; }
-function spKey(v) { return v === RT ? 'rt' : v === FF2 ? 'ff2' : v === FF3 ? 'ff3' : v === NEXT ? 'next' : v === FFX ? 'ffx' : v === FFX3 ? 'ffx3' : v === FFX4 ? 'ffx4' : v === FFX5 ? 'ffx5' : v === FFX6 ? 'ffx6' : 'ff'; }
+function spKey(v) { return v === RT ? 'rt' : v === FF2 ? 'ff2' : v === FF3 ? 'ff3' : v === NEXT ? 'next' : v === FFX ? 'ffx' : v === FFX3 ? 'ffx3' : v === FFX4 ? 'ffx4' : v === FFX5 ? 'ffx5' : v === FFX6 ? 'ffx6' : v === FFX7 ? 'ffx7' : 'ff'; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;
@@ -6539,7 +6539,7 @@ function cardsRender(force) {
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
     const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX3, FFX4, FFX6] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX3, FFX4, FFX6, FFX7] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
     cardsPut('cd-date', isMain(S) ? `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}　<span class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</span></div><div class="sp sp5">${sp}</div>${cardsTbHtml()}` : `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
   // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
   { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;
@@ -7100,7 +7100,7 @@ function holdShow(msg) {
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
-  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ffx3' ? FFX3 : S.spd === 'ffx4' ? FFX4 : S.spd === 'ffx5' ? FFX5 : S.spd === 'ffx6' ? FFX6 : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
+  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ffx3' ? FFX3 : S.spd === 'ffx4' ? FFX4 : S.spd === 'ffx5' ? FFX5 : S.spd === 'ffx6' ? FFX6 : S.spd === 'ffx7' ? FFX7 : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
   const t0 = S.t; let stop = null;
   S.safe = true;
   try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } if (S._askStop) { S._askStop = false; stop = 'ロボが聞いています'; break; } } }
@@ -9151,7 +9151,7 @@ function cutDraw(now) {
 // ---- 聞く札（日付の下） ----
 const RB_TIMES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 function rbCss() { if (document.getElementById('rbcss')) return; const st = document.createElement('style'); st.id = 'rbcss'; st.textContent = `
-body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
+body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
 body.cards .c-date .e .m { color: #e6e9ea; font-size: 13px; }
 body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10px; display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; }
 body.cards .c-ask[hidden] { display: none; }
@@ -13338,8 +13338,8 @@ setInterval(() => { const sh = RULES2.sheet; if (!sh || !sh.ask || !S || !S.rb) 
 
 // 速さボタン（2026-12-12）：本編は 一時停止／1×／2×／次の決断まで。一時停止は RT（本編では時間を進めない。聞かれたとき・困ったことが起きたときもここに落ちる）
 // どれだけ速いかは、日付の行に「1日 ≈ 3分」のように出す
-{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S))) return _l(v); const su = S.setup && !S.setup.done; /* 据え付け中は時計が実時間で動くので、左は「実時間」 */ return v === RT ? (su ? '▶ 実時間' : '❚❚ 停止') : v === FF ? '1×' : v === FFX ? '3×' : v === FFX3 ? '9×' : v === FFX4 ? '30×' : v === FFX5 ? '90×' : v === FFX6 ? '180×' : v === NEXT ? '次の決断まで »' : _l(v); }; }
-function speedPace(v) {  if (S && S.setup && !S.setup.done) return '据え付けのあいだ、時計は実時間。速さはロボの手の速さだけ'; return v === RT ? '止まっています' : v === FF ? '1日 ≈ 3分' : v === FFX ? '1日 ≈ 1分' : v === FFX3 ? '1日 ≈ 20秒' : v === FFX4 ? '1日 ≈ 6秒' : v === FFX5 ? '1日 ≈ 2秒' : v === FFX6 ? '1日 ≈ 1秒' : v === FF2 ? '1日 ≈ 20秒' : v === FF3 ? '1日 ≈ 5秒' : v === NEXT ? '次に聞かれるまで飛ばす' : ''; }
+{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S))) return _l(v); const su = S.setup && !S.setup.done; /* 据え付け中は時計が実時間で動くので、左は「実時間」 */ return v === RT ? (su ? '▶ 実時間' : '❚❚ 停止') : v === FF ? '1×' : v === FFX ? '3×' : v === FFX3 ? '9×' : v === FFX4 ? '30×' : v === FFX5 ? '90×' : v === FFX6 ? '180×' : v === FFX7 ? '360×' : v === NEXT ? '次の決断まで »' : _l(v); }; }
+function speedPace(v) {  if (S && S.setup && !S.setup.done) return '据え付けのあいだ、時計は実時間。速さはロボの手の速さだけ'; return v === RT ? '止まっています' : v === FF ? '1日 ≈ 3分' : v === FFX ? '1日 ≈ 1分' : v === FFX3 ? '1日 ≈ 20秒' : v === FFX4 ? '1日 ≈ 6秒' : v === FFX5 ? '1日 ≈ 2秒' : v === FFX6 ? '1日 ≈ 1秒' : v === FFX7 ? '1日 ≈ 0.5秒' : v === FF2 ? '1日 ≈ 20秒' : v === FF3 ? '1日 ≈ 5秒' : v === NEXT ? '次に聞かれるまで飛ばす' : ''; }
 { const _p = cardsPut; cardsPut = function (id, html) {
   if (id === 'cd-date' && S && isMain(S) && !S.hold) { const t = speedPace(speed); const i = html.indexOf('<div class="sp sp5">'), j = i < 0 ? -1 : html.indexOf('</div>', i); if (t && j > 0) html = html.slice(0, j + 6) + `<div class="pace">${t}</div>` + html.slice(j + 6); }
   return _p(id, html); }; }
