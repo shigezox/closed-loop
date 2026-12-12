@@ -9456,7 +9456,7 @@ function rbRulesHtml(S) {
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
   row('feed', '餌', R.feedT ? `${R.feedT.map(h => h + '時').join('・')} ${rbFeedTxt(S, R)}` : 'まだ', '変える', 'feed');
   if (S.eq.heater) row('heat', 'ヒーター', R.heat == null ? 'まだ' : R.heat ? R.heat + '℃' : '切', R.heat != null ? '変える' : '', 'heat');
-  { const pl = rbPlanSum(S, R); if (pl) row('plan', '植える野菜', pl, '変える', 'plan'); }
+  { let pl = ''; try { pl = rbPlanSum(S, R); } catch (e) { } row('plan', '植える野菜', pl || 'まだ決めていない', '変える', 'plan'); } /* 何も植えていなくても出す */
   row('plant', '空いたベッド', R.replant ? '同じものを種から' : '毎回聞く', R.replant ? '聞いて' : '', 'replant');
   if (rbNurs(S).length) { const g = {}; rbNurs(S).forEach(x => { const st = x.at <= S.t ? 'ベッドが空いたら植える' : 'あと' + Math.ceil((x.at - S.t) / 24) + '日', k = x.sp + '|' + st; (g[k] = g[k] || { sp: x.sp, st, n: 0, b: [] }).n += x.n; g[k].b.push(x.bed + 1); });
     row('nurs', '苗床', Object.values(g).map(o => `${PLANT[o.sp].short}${o.n}株（ベッド${o.b.join('・')}用）${o.st}`).join('<br>'), '', ''); }
@@ -9575,7 +9575,7 @@ function rbNeverName(id) { if (id === 'buystrip') return '試験紙'; if (id ===
 // 「空いたら替える」＝いまの株は育てきり、次から新しい作物。「いま植え替える」＝いまの株を採れる分だけ採って抜き、苗床にまく
 function rbPlanOf(S, R, i) { const p = S.plants[i], nu = rbNurs(S).find(x => x.bed === i); return (R.plan && R.plan[i]) || (nu && nu.sp) || (p && p.sp) || (R.lastSp || [])[i] || null; }
 function rbNowOf(S, i) { const p = S.plants[i], nu = rbNurs(S).find(x => x.bed === i); return nu ? nu.sp : p ? p.sp : null; }
-function rbPlanSum(S, R) { if (!isMain(S)) return ''; const n = Math.max(1, S.slots || 1), L = []; let a = 0;
+function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 0;
   for (let i = 1; i <= n; i++) { const sp = i < n ? rbPlanOf(S, R, i) : '#', sp0 = rbPlanOf(S, R, a); if (sp !== sp0) { if (sp0) L.push(`${a + 1}${i - 1 > a ? '〜' + i : ''} ${PLANT[sp0].short}`); a = i; } }
   return L.join('・'); }
 { const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'plan') return _h(S2);
