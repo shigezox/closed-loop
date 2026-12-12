@@ -52,7 +52,7 @@ document.addEventListener('click', e => {
   if (b.dataset.rb === 'later' || b.dataset.rb === 'no') ROBOT.xp = null; // 下の処理（robot.js）に任せる
 }, true);
 // 決まりごと：いつでも「増設を頼む」
-{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2); if (!isMain(S2) || !xpRoom(S2)) return h;
-  return h.replace('</details>', `<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m</span><button data-rr="xpask">頼む</button></div></details>`); }; }
+{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2); if (!isMain(S2)) return h; const room = xpRoom(S2); /* 置けないときも行は出す（どこにあるか探さなくていいように） */
+  return h.replace('</details>', `<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m${room ? '' : '（もう何も置けません）'}</span>${room ? '<button data-rr="xpask">頼む</button>' : ''}</div></details>`); }; }
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="xpask"]'); if (!b || !S) return; e.stopImmediatePropagation();
   const R = rbOf(S); R.asks = R.asks.filter(a => a.id !== 'expand'); if (R.never) delete R.never.expand; if (R.later) delete R.later.expand; R.asks.unshift({ id: 'expand', t: S.t, manual: true }); ROBOT.xp = null; ROBOT.uiKey = null; rbRender(); }, true);

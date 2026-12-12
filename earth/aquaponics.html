@@ -10415,8 +10415,8 @@ document.addEventListener('click', e => {
   if (b.dataset.rb === 'later' || b.dataset.rb === 'no') ROBOT.xp = null; // 下の処理（robot.js）に任せる
 }, true);
 // 決まりごと：いつでも「増設を頼む」
-{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2); if (!isMain(S2) || !xpRoom(S2)) return h;
-  return h.replace('</details>', `<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m</span><button data-rr="xpask">頼む</button></div></details>`); }; }
+{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2); if (!isMain(S2)) return h; const room = xpRoom(S2); /* 置けないときも行は出す（どこにあるか探さなくていいように） */
+  return h.replace('</details>', `<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m${room ? '' : '（もう何も置けません）'}</span>${room ? '<button data-rr="xpask">頼む</button>' : ''}</div></details>`); }; }
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="xpask"]'); if (!b || !S) return; e.stopImmediatePropagation();
   const R = rbOf(S); R.asks = R.asks.filter(a => a.id !== 'expand'); if (R.never) delete R.never.expand; if (R.later) delete R.later.expand; R.asks.unshift({ id: 'expand', t: S.t, manual: true }); ROBOT.xp = null; ROBOT.uiKey = null; rbRender(); }, true);
 
@@ -12824,7 +12824,7 @@ function dataHtml(S) {
 const RR_GROUPS = [
   ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
   ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', '排泥']],
-  ['野菜', ['空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
+  ['野菜', ['植える野菜', '空いたベッド', '苗床', 'とう立ち', 'ベッドのLED']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
   ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
 ];
