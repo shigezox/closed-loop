@@ -2321,7 +2321,7 @@ const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
 const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
-const FFX = FF * 2, FFX3 = FF * 3, FFX4 = FF * 4, FFX5 = FF * 5, FFX6 = FF * 6; // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
+const FFX = FF * 2, FFX3 = FF * 4, FFX4 = FF * 8, FFX5 = FF * 16, FFX6 = FF * 36; // 1・2・4・8・16・36倍。36倍＝前の超速（1日5秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
 const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
 const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : +b.dataset.sp;
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
@@ -9964,7 +9964,7 @@ function uriHour(S2) {
   // 月の締め：先月の売上と固定費を残して、今月を始める
   const key = D.y + '-' + D.m;
   if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
-    U.mon = { key, yen: 0, n: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
+    U.mon = { key, yen: 0, n: 0, c: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
     S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
   if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.3); } // 評判は20を切ると忘れられない（ご近所は覚えている）
   if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
@@ -9976,7 +9976,7 @@ function uriHour(S2) {
   if (h === 18) uriClose(S2, U);
 }
 function uriCustomer(S2, U) {
-  U.day.c++; const live = U.stock.filter(l => l.n > 0); let bought = 0, yen = 0, fish = false;
+  U.day.c++; if (U.mon) U.mon.c = (U.mon.c || 0) + 1; const live = U.stock.filter(l => l.n > 0); let bought = 0, yen = 0, fish = false;
   // 魚：出荷サイズがいれば、ときどき「1匹ください」
   const big = bigFish(S2);
   if (big.length && Math.random() < 0.12 + Math.max(0, S2.rep) / 1000) { const f = big[Math.floor(Math.random() * big.length)], y = Math.round(fishPrice(f) * (1 + Math.max(0, S2.rep) / 100));
@@ -10101,7 +10101,7 @@ function uriCard() {
   const by = {}; for (const l of U.stock) { const b = by[l.sp] || (by[l.sp] = { n: 0, y: 0 }); b.n += l.n; b.y = Math.max(b.y, uriUnitYen(S, l)); }
   const shelf = Object.entries(by).map(([sp, b]) => `<b>${PLANT[sp].short}</b> ${b.n}${PLANT[sp].type === 'fruit' ? '個' : '株'}（${Y(b.y)}）`).join('・') || '空っぽ';
   const elec = (S.stats.elec || 0) - mo.e0, water = (S.stats.waterBill || 0) - mo.w0, open = hourOf(S) >= URI_HOURS[0] && hourOf(S) <= URI_HOURS[1];
-  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b>${Y(mo.yen)}</b></span><span><small>今月の出荷</small><b>${mo.n}<small>点</small></b></span><span><small>今日のお客さん</small><b>${U.day.c}<small>人</small></b></span></div>
+  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b>${Y(mo.yen)}</b></span><span><small>今月の出荷</small><b>${mo.n}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
@@ -13232,8 +13232,8 @@ setInterval(() => { const sh = RULES2.sheet; if (!sh || !sh.ask || !S || !S.rb) 
 
 // 速さボタン（2026-12-12）：本編は 一時停止／1×／2×／次の決断まで。一時停止は RT（本編では時間を進めない。聞かれたとき・困ったことが起きたときもここに落ちる）
 // どれだけ速いかは、日付の行に「1日 ≈ 3分」のように出す
-{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S)) || (S.setup && !S.setup.done)) return _l(v); return v === RT ? '❚❚ 停止' : v === FF ? '1×' : v === FFX ? '2×' : v === FFX3 ? '3×' : v === FFX4 ? '4×' : v === FFX5 ? '5×' : v === FFX6 ? '6×' : v === NEXT ? '次の決断まで »' : _l(v); }; }
-function speedPace(v) { return v === RT ? '止まっています' : v === FF ? '1日 ≈ 3分' : v === FFX ? '1日 ≈ 1分30秒' : v === FFX3 ? '1日 ≈ 1分' : v === FFX4 ? '1日 ≈ 45秒' : v === FFX5 ? '1日 ≈ 36秒' : v === FFX6 ? '1日 ≈ 30秒' : v === FF2 ? '1日 ≈ 20秒' : v === FF3 ? '1日 ≈ 5秒' : v === NEXT ? '次に聞かれるまで飛ばす' : ''; }
+{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S)) || (S.setup && !S.setup.done)) return _l(v); return v === RT ? '❚❚ 停止' : v === FF ? '1×' : v === FFX ? '2×' : v === FFX3 ? '4×' : v === FFX4 ? '8×' : v === FFX5 ? '16×' : v === FFX6 ? '36×' : v === NEXT ? '次の決断まで »' : _l(v); }; }
+function speedPace(v) { return v === RT ? '止まっています' : v === FF ? '1日 ≈ 3分' : v === FFX ? '1日 ≈ 1分30秒' : v === FFX3 ? '1日 ≈ 45秒' : v === FFX4 ? '1日 ≈ 23秒' : v === FFX5 ? '1日 ≈ 11秒' : v === FFX6 ? '1日 ≈ 5秒' : v === FF2 ? '1日 ≈ 20秒' : v === FF3 ? '1日 ≈ 5秒' : v === NEXT ? '次に聞かれるまで飛ばす' : ''; }
 { const _p = cardsPut; cardsPut = function (id, html) {
   if (id === 'cd-date' && S && isMain(S) && !S.hold) { const t = speedPace(speed); const i = html.indexOf('<div class="sp sp5">'), j = i < 0 ? -1 : html.indexOf('</div>', i); if (t && j > 0) html = html.slice(0, j + 6) + `<div class="pace">${t}</div>` + html.slice(j + 6); }
   return _p(id, html); }; }

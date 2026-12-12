@@ -49,7 +49,7 @@ function uriHour(S2) {
   // 月の締め：先月の売上と固定費を残して、今月を始める
   const key = D.y + '-' + D.m;
   if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
-    U.mon = { key, yen: 0, n: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
+    U.mon = { key, yen: 0, n: 0, c: 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
     S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
   if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.3); } // 評判は20を切ると忘れられない（ご近所は覚えている）
   if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
@@ -61,7 +61,7 @@ function uriHour(S2) {
   if (h === 18) uriClose(S2, U);
 }
 function uriCustomer(S2, U) {
-  U.day.c++; const live = U.stock.filter(l => l.n > 0); let bought = 0, yen = 0, fish = false;
+  U.day.c++; if (U.mon) U.mon.c = (U.mon.c || 0) + 1; const live = U.stock.filter(l => l.n > 0); let bought = 0, yen = 0, fish = false;
   // 魚：出荷サイズがいれば、ときどき「1匹ください」
   const big = bigFish(S2);
   if (big.length && Math.random() < 0.12 + Math.max(0, S2.rep) / 1000) { const f = big[Math.floor(Math.random() * big.length)], y = Math.round(fishPrice(f) * (1 + Math.max(0, S2.rep) / 100));
@@ -186,7 +186,7 @@ function uriCard() {
   const by = {}; for (const l of U.stock) { const b = by[l.sp] || (by[l.sp] = { n: 0, y: 0 }); b.n += l.n; b.y = Math.max(b.y, uriUnitYen(S, l)); }
   const shelf = Object.entries(by).map(([sp, b]) => `<b>${PLANT[sp].short}</b> ${b.n}${PLANT[sp].type === 'fruit' ? '個' : '株'}（${Y(b.y)}）`).join('・') || '空っぽ';
   const elec = (S.stats.elec || 0) - mo.e0, water = (S.stats.waterBill || 0) - mo.w0, open = hourOf(S) >= URI_HOURS[0] && hourOf(S) <= URI_HOURS[1];
-  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b>${Y(mo.yen)}</b></span><span><small>今月の出荷</small><b>${mo.n}<small>点</small></b></span><span><small>今日のお客さん</small><b>${U.day.c}<small>人</small></b></span></div>
+  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b>${Y(mo.yen)}</b></span><span><small>今月の出荷</small><b>${mo.n}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>

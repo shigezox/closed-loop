@@ -5,7 +5,7 @@ const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
 const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
-const FFX = FF * 2, FFX3 = FF * 3, FFX4 = FF * 4, FFX5 = FF * 5, FFX6 = FF * 6; // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
+const FFX = FF * 2, FFX3 = FF * 4, FFX4 = FF * 8, FFX5 = FF * 16, FFX6 = FF * 36; // 1・2・4・8・16・36倍。36倍＝前の超速（1日5秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
 const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
 const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : +b.dataset.sp;
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
