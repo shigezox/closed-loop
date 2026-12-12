@@ -12522,11 +12522,11 @@ function signLogo(Rc, cx, cy) { // 線画のロゴに寄せた（2026-12-12）�
 }
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
   if (typeof zb === 'function' && zb('shelf') !== 2) return;
-  const L = ZEN.L || zenLayout(), sx = Math.round(m(L.shop)), sw = Math.round(m(2.0)), w = 108, h = 16, x = sx - 2, y = F - 88;
+  const L = ZEN.L || zenLayout(), sx = Math.round(m(L.shop)), sw = Math.round(m(2.0)), w = 108, h = 18, x = sx - 2, y = F - 90;
   Rc(x + 10, 0, 1, y, '#6f7a80'); Rc(x + w - 11, 0, 1, y, '#6f7a80'); // 吊り下げのワイヤー
   Rc(x - 1, y - 1, w + 2, h + 2, '#5a3e26'); Rc(x, y, w, h, '#efe8d6'); Rc(x, y + h - 2, w, 2, '#d9cfb8'); Rc(x, y, w, 1, '#fbf7ec');
   signLogo(Rc, x + 10, y + 8);
-  signText(Rc, x + 21, y + 3, 'CLOSED LOOP', 2, '#24363a');
+  signText(Rc, x + 21, y + 4, 'CLOSED LOOP', 2, '#24363a');
 }; }
 
 // ===== 太陽光発電（2026-12-11）：お金に余裕が出てきたころの、とどめの大きな買い物 =====
