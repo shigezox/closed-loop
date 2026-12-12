@@ -4,7 +4,7 @@
 const URI_RENT = 10000;              // 地代（月）
 const URI_HOURS = [9, 17];           // 開いている時間（9時〜17時台）
 const URI_HW = { 9: 0.6, 10: 1, 11: 1.3, 12: 0.9, 13: 0.8, 14: 1, 15: 1.3, 16: 1.1, 17: 0.6 }; // 時間ごとの来やすさ
-const URI_LIFE = { head: 96, cut: 96, fruit: 168 }; // 棚に置ける時間（h）。2026-12-12 保冷ショーケースで葉物4日・実7日（2日だと棚がすぐ空になり、評判が上がらなかった）
+const URI_LIFE = { head: 120, cut: 120, fruit: 240 }; // 棚に置ける時間（h）。2026-12-12 保冷ショーケースで葉物5日・実10日（少しフィクション。2日だと棚がすぐ空になり、評判が上がらなかった）
 const URI = { cap: null, cust: [], lt: 0, seq: 0 }; // cap：収穫を棚へ回している最中 / cust：全景を歩くお客さん（保存しない）
 function uriOn(S2) { return !!S2 && isMain(S2) && !(S2.setup && !S2.setup.done); }
 function uriOf(S2) { if (!S2.uri) S2.uri = { stock: [], n: 0, yen: 0, qa: 75, day: { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }, mon: null, prev: null }; return S2.uri; }
@@ -74,7 +74,7 @@ function uriCustomer(S2, U) {
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, k);
       const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
-  } else if (!fish) { U.day.miss++; if (U.mon) U.mon.miss = (U.mon.miss || 0) + 1; const dr = Math.min(0.03, Math.max(0, 0.4 - (U.day.missRep || 0))); U.day.missRep = (U.day.missRep || 0) + dr; S2.rep = Math.max(0, S2.rep - dr); } // 棚が空っぽ：がっかりして帰る（1人−0.03、1日で−0.4まで）
+  } else if (!fish) { U.day.miss++; if (U.mon) U.mon.miss = (U.mon.miss || 0) + 1; const dr = U.day.n > 0 ? 0 : Math.min(0.01, Math.max(0, 0.15 - (U.day.missRep || 0))); /* その日に1つでも売れていれば売り切れ＝評判は下げない。一日じゅう空なら1人−0.01・1日−0.15まで */ U.day.missRep = (U.day.missRep || 0) + dr; S2.rep = Math.max(0, S2.rep - dr); } // 棚が空っぽ：がっかりして帰る
   U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }
   uriWalkIn(S2, bought > 0, fish);
 }

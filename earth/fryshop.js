@@ -2,7 +2,8 @@
 // 稚魚は1匹ずつの魚ではなく「水槽に何匹」の数だけで持つ（セーブが軽い）。3日売れ残った分は熱帯魚屋さんが引き取る（出荷したものは必ずお金になる）。
 const FRY_CAP = 60;      // 売り場の水槽（45cm）に入れておける数
 const FRY_YEN = 200;     // 売り場の値段（1匹）
-const FRY_WHOLE = 100;   // 熱帯魚屋さんの引き取り値（通販の手取りと同じ）
+const FRY_WHOLE = 50;    // 熱帯魚屋さんの引き取り値（2026-12-12 100→50。ティラピアの稚魚を欲しがる店は少ない）
+const FRY_WHOLE_MON = 20; // 熱帯魚屋さんが引き取るのは月にこれだけ。残りはミズアブの箱（コンポスト）へ
 const FRY_LIFE = 72;     // 売り場に置いておく時間（h）
 const FRY_W = 5;         // これより小さい生まれた魚を「稚魚」として移す
 function fryOf(S2) { const U = uriOf(S2); if (!U.fry) U.fry = { lots: [], sold: 0, yen: 0, day: 0, dayYen: 0, whole: 0 }; return U.fry; }
@@ -48,8 +49,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // ---- お客さん：水槽に稚魚がいれば、ときどき「何匹かください」 ----
 { const _c = uriCustomer; uriCustomer = function (S2, U) {
   const miss0 = U.day.miss, rep0 = S2.rep; _c(S2, U);
-  const F = U.fry, n = fryN(S2); if (!F || !n || Math.random() >= 0.15 + Math.max(0, S2.rep) / 600) return;
-  let want = Math.min(n, 3 + Math.floor(Math.random() * 10)); const k0 = want;
+  const F = U.fry, n = fryN(S2); if (!F || !n || Math.random() >= 0.03 + Math.max(0, S2.rep) / 4000) return; // 稚魚を買うのは、アクアポニックス好きや熱帯魚好きのごく一部（2026-12-12 0.15→0.03）
+  let want = Math.min(n, 1 + Math.floor(Math.random() * 3)); const k0 = want;
   for (const l of F.lots) { const q = Math.min(want, l.n); l.n -= q; want -= q; if (!want) break; }
   F.lots = F.lots.filter(l => l.n > 0); const yen = k0 * FRY_YEN; frySell(S2, k0, yen);
   F.sold += k0; F.yen += yen; F.day += k0; F.dayYen += yen;
@@ -59,12 +60,14 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // ---- 閉店：売れ残りを熱帯魚屋さんへ・今日の稚魚の売上 ----
 { const _cl = uriClose; uriClose = function (S2, U) { _cl(S2, U); const F = U.fry; if (!F) return;
   let wn = 0; F.lots = F.lots.filter(l => { if (S2.t - l.t < FRY_LIFE) return true; wn += l.n; return false; });
-  const wy = wn * FRY_WHOLE; if (wn) { frySell(S2, wn, wy); F.whole += wn; }
-  if (F.day || wn) addLog(S2, `売り場の稚魚：${F.day ? `今日${F.day}匹売れた（¥${F.dayYen.toLocaleString()}）` : '今日は売れなかった'}${wn ? `。${FRY_LIFE / 24}日売れ残った${wn}匹を熱帯魚屋さんに引き取ってもらった（¥${wy.toLocaleString()}）` : ''}。`, 'info');
+  const mk = dateOf(S2).y + '-' + dateOf(S2).m; if (F.wKey !== mk) { F.wKey = mk; F.wMon = 0; }
+  const wk = Math.min(wn, Math.max(0, FRY_WHOLE_MON - (F.wMon || 0))), wc = wn - wk, wy = wk * FRY_WHOLE; if (wk) { frySell(S2, wk, wy); F.whole += wk; F.wMon = (F.wMon || 0) + wk; }
+  let cp = ''; if (wc) { const gr = wc * 3, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, gr, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; F.comp = (F.comp || 0) + wc; cp = `。引き取り手のない${wc}匹は${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}に入れた`; }
+  if (F.day || wn) addLog(S2, `売り場の稚魚：${F.day ? `今日${F.day}匹売れた（¥${F.dayYen.toLocaleString()}）` : '今日は売れなかった'}${wk ? `。${FRY_LIFE / 24}日売れ残った${wk}匹を熱帯魚屋さんに引き取ってもらった（¥${wy.toLocaleString()}。今月${F.wMon}／${FRY_WHOLE_MON}匹）` : ''}${cp}。`, 'info');
   F.day = 0; F.dayYen = 0; }; }
 // ---- カード：棚の行の下に稚魚の水槽 ----
 { const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.fryShop) { const F = fryOf(S);
-    html = html.replace('<div class="fx">', `<div class="sh">稚魚の水槽：<b>${fryN(S)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}</div><div class="fx">`); }
+    html = html.replace('<div class="fx">', `<div class="sh">稚魚の水槽：<b>${fryN(S)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}${F.comp ? `・コンポストへ${F.comp}匹` : ''}</div><div class="fx">`); }
   return _p(id, html); }; }
 
 // ---- 全景：棚の上に小さな水槽。稚魚が泳いでいる ----
