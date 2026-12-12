@@ -443,7 +443,7 @@ function cutDraw(now) {
 // ---- 聞く札（日付の下） ----
 const RB_TIMES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 function rbCss() { if (document.getElementById('rbcss')) return; const st = document.createElement('style'); st.id = 'rbcss'; st.textContent = `
-body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.7fr; } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
+body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.9fr; } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
 body.cards .c-date .e .m { color: #e6e9ea; font-size: 13px; }
 body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10px; display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; }
 body.cards .c-ask[hidden] { display: none; }

@@ -54,7 +54,7 @@ function holdShow(msg) {
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
-  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
+  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ffx3' ? FFX3 : S.spd === 'ffx4' ? FFX4 : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
   const t0 = S.t; let stop = null;
   S.safe = true;
   try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } if (S._askStop) { S._askStop = false; stop = 'ロボが聞いています'; break; } } }
