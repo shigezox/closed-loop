@@ -173,7 +173,7 @@ function cardsRender(force) {
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
     const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX, FFX3, FFX4, NEXT] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX, FFX3, FFX4] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
     cardsPut('cd-date', isMain(S) ? `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}　<span class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</span></div><div class="sp sp5">${sp}</div>${cardsTbHtml()}` : `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
   // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
   { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;
