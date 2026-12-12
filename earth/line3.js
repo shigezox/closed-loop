@@ -377,9 +377,12 @@ function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
           for (let m = 0; m < nfl; m++) { const fx = tx + d * m * 1.4, fy = ty + 0.6 + (m % 2) * 0.8; g.moveTo(fx, fy - 0.4); g.lineTo(fx, fy); for (let r = 0; r < 5; r++) { const a = r / 5 * 6.283 + 1.57, rr = 0.75 * open; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr * 0.6 - rr * 0.35); } } g.stroke(); return; }
         mine.forEach((f, m) => { const r = f > 1 ? 1.5 : 0.5 + Math.min(1, f) * 1.0, fx = tx + d * (m * 2.8 - 0.6), fy = ty + (m % 2) * 1.4 + r;
           const col = f > 1 ? (overR ? '#a8443a' : '#ec5d4c') : f > 0.8 ? '#e8a656' : '#9ccc72';
+          if (LB.green) { /* 緑で塗る版：実も色で塗る（線画のままだった 2026-12-12） */ g.fillStyle = col; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.fill();
+            g.strokeStyle = zenMix(col, '#000000', 0.45); g.lineWidth = 0.3; g.stroke();
+            g.globalAlpha = 0.7; g.strokeStyle = '#fff6e8'; g.lineWidth = 0.3; g.beginPath(); g.arc(fx, fy, r * 0.6, -2.4, -1.6); g.stroke(); g.globalAlpha = 1; } else {
           g.globalAlpha = 0.6; g.fillStyle = '#0b1215'; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.fill(); g.globalAlpha = 1;
           g.strokeStyle = col; g.lineWidth = f > 1 ? 0.55 : 0.42; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.stroke();
-          g.globalAlpha = 0.5; g.lineWidth = 0.25; g.beginPath(); g.arc(fx, fy, r * 0.6, -2.4, -1.6); g.stroke(); g.globalAlpha = 1; // 照り
+          g.globalAlpha = 0.5; g.lineWidth = 0.25; g.beginPath(); g.arc(fx, fy, r * 0.6, -2.4, -1.6); g.stroke(); g.globalAlpha = 1; } // 照り
           g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); for (let r2 = 0; r2 < 5; r2++) { const a = r2 / 5 * 6.283 - 1.57; g.moveTo(fx, fy - r); g.lineTo(fx + Math.cos(a) * 0.7, fy - r + Math.sin(a) * 0.35 + 0.2); } g.stroke(); // がく
           if (st.ber > 0.1 && r >= 1 && l2H(m + k * 7) < st.ber) { g.strokeStyle = '#1e140a'; g.lineWidth = 0.7; g.beginPath(); g.arc(fx, fy, r * 0.75, 0.5, 2.6); g.stroke(); } // 尻腐れ：実の尻が黒い
           if (overR && f > 1 && (m + k) % 2 === 0) { g.strokeStyle = '#f0d49a'; g.lineWidth = 0.25; lbLine(g, [[fx - 0.2, fy - r * 0.6], [fx + 0.3, fy], [fx, fy + r * 0.5]]); } }); }); // 熟れすぎ：割れ
