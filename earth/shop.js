@@ -27,7 +27,8 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
     if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; const q = qx(g.q);
       if (q >= URI_QOK) { U.stock.push({ sp, n: units, q, base: g.yen / mul / units, t: S2.t }); continue; }
       const L = S2.log[0], tag = P.type === 'fruit' ? `（品質${q}${why ? '。' + why : ''}）` : ''; // 品質が低い物は棚に出さない（2026-12-12）：評判を落とさないよう八百屋さんへ、ひどい物は廃棄
-      let tail; if (q < URI_QTOSS) tail = '店頭にも八百屋さんにも出せないので、廃棄します。';
+      let tail; if (q < URI_QTOSS) { const gr = units * (P.type === 'head' ? 300 : P.type === 'fruit' ? 80 : 30), put = S2.bsf ? bsfAdd(S2, gr, true) : 0; if (!S2.bsf) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; // 廃棄はコンポストへ（ミズアブの箱。入りきらない分は外の堆肥）
+        tail = `店頭にも八百屋さんにも出せないので、${put > 0 ? 'ミズアブの箱（コンポスト）に入れました' + (put < gr ? '。入りきらない分は外の堆肥へ' : '') : '外の堆肥に積みました'}。`; }
       else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); tail = `店頭には出さず、八百屋さんに安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
       if (L && typeof L.msg === 'string' && L.msg.includes('売り場に並べました')) L.msg = L.msg.replace('売り場に並べました', '').replace(/^(.*?)(摘んで|収穫して)/, (m0, a, v) => a + (v === '摘んで' ? '摘みました' : '収穫しました')).replace(/。また伸びてきます。$/, '。') .replace(/。?$/, '') + tag + '。' + tail + (P.type === 'cut' ? 'また伸びてきます。' : '');
       if (L) L.kind = 'warn'; } } }
