@@ -9605,6 +9605,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
     R.asks.shift(); ROBOT.pe = null; save(); }
   e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 
+const TITLE_IMG = 'title.jpg'; // タイトルの絵（別ファイル。公開時に title.jpg を一緒に出す）
 // ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と評判が80を超えたら次へ。手持ち300万円、マイナスでおしまい =====
 // タイトル画面・クリア画面・ゲームオーバー画面もここ。進み具合は localStorage 'aq-stage'（セーブとは別。やり直しても残る）
 const STAGES = [
