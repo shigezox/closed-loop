@@ -493,7 +493,7 @@ function rbHtml(S) {
       ${pe.sp ? `<div class="row"><button data-rbbed="all" style="width:auto;padding:0 12px">空いているベッドを全部${PLANT[pe.sp].short}に</button></div>` : ''}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から空いたら、そのベッドに同じものを植えて</label></div>
       <div class="opts"><button class="go" data-rb="plantok"${nSet ? '' : ' disabled'}>${nSet ? `${nSet}台にまいて（¥${tot.toLocaleString()}）` : 'ベッドを選んでください'}</button><button data-rb="later">今は空けておく</button></div>`; }
-  if (a.id === 'strip') { if (!ROBOT.de) ROBOT.de = { d: 1 };
+  if (a.id === 'strip') { if (!ROBOT.de) ROBOT.de = { d: R.stripD || 1 };
     return head + `<div class="q">試験紙は何日おきに測りますか？${more}<div class="fact">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り${S.inv.strip || 0}枚／測るのは9時</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '日おき')}
       <div class="opts"><button class="go" data-rb="stripok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
@@ -513,7 +513,7 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: a.sug || R.wcD || 1 };
+  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 1 }; /* いまの設定から始める（勧めた数字に引っぱられないように） */
     return head + `<div class="q">${a.no3 ? `試験紙の硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button></div>`; }
@@ -531,7 +531,7 @@ function rbHtml(S) {
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
       ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい</button>`).join('')}</div>` : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: 1 };
+  if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: R.feD || 1 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : '入れない')}
       <div class="opts"><button class="go" data-rb="ironok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
@@ -582,7 +582,7 @@ function rbHtml(S) {
   if (a.id === 'starter') { if (!(S.inv.starter > 0)) { R.asks.shift(); return ''; }
     return head + `<div class="q">硝化菌スターターが${S.inv.starter}本あります。入れますか？${more}<div class="fact">1回に1本／いまのアンモニア ${S.nh3Test ? S.nh3Test.v + 'mg/L（' + Math.floor((S.t - S.nh3Test.t) / 24) + '日前）' : '測っていない'}</div></div>
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
-  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 || 0; const P = S.sep || {};
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: R.drainP || 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 || 0; const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="fact">または、前の排泥から</div>${rbStepper('rbdd', ROBOT.de.dd ? ROBOT.de.dd + '日たったら' : '日数では抜かない')}
@@ -797,7 +797,7 @@ document.addEventListener('click', e => {
   else if (k === 'feTest') { R.feTest = !R.feTest; addLog(S, R.feTest ? 'ロボ：わかりました。試験紙の日に鉄も測ります。試薬が切れたら買います（約20回分 ¥1,800）。' : 'ロボ：わかりました。鉄は測りません。', 'info'); }
   else if (k === 'bsfKeep') { if (S.bsf) { const L = BSF_KEEPS, i = L.indexOf(bsfKeep(S)); S.bsf.keep = L[(i + 1) % L.length]; addLog(S, `ロボ：ミズアブは${S.bsf.keep}g残して集めます。`, 'info'); } }
   else if (['replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy'].includes(k)) { R[k] = k === 'fishTarget' ? 0 : k === 'autoBuy' ? {} : false; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); }
-  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1 } : null; rbHalt(); }
+  else { if (R.later) delete R.later[k]; R.asks = R.asks.filter(a => a.id !== k); if (k === 'feed') rbEditInit(S); rbAsk(S, k); const a = R.asks.pop(); R.asks.unshift(a); if (k === 'feed' || k === 'weigh') ROBOT.edit = null; ROBOT.de = k === 'drain' ? { d: R.drainP || 5 } : k === 'strip' ? { d: R.stripD || 1 } : k === 'wc' ? { d: R.wcD || 1 } : k === 'heat' ? { d: R.heat != null ? R.heat : 24 } : k === 'iron' ? { d: R.feD || 1 } : null; if (k === 'powder') ROBOT.pe = R.pw ? { kind: R.pw.kind, d: R.pw.d || 1, m: R.pw.m || 1 } : null; /* すくう数も引き継ぐ（抜けていて、答えると1すくいに戻っていた） */ rbHalt(); }
   save(); rbRulesRender(); rbRender();
 });
 
