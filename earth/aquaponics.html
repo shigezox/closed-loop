@@ -9564,7 +9564,6 @@ function rbNeverName(id) { if (id === 'buystrip') return '試験紙'; if (id ===
   const ps = S2.plants.filter(p => p && p.qc && (p.qc.k || 0) > 8); if (!ps.length) return; R.kSeenT = S2.t;
   addLog(S2, `ロボ：${ps.length}つのベッドで、葉のふちが茶色く焼けています（カリ不足の跡）。` + (R.pw && R.pw.kind ? `いまの粉は${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]}を${R.pw.d}日おき（1回${potashG(S2)}g）。` : 'KHの粉はまだ決めていません。'), 'warn'); } catch (e) { console.warn(e); } }; }
 
-const TITLE_IMG = 'title.jpg';
 // ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と5年ずつ。手持ち300万円、マイナスでおしまい =====
 // タイトル画面・クリア画面・ゲームオーバー画面もここ。進み具合は localStorage 'aq-stage'（セーブとは別。やり直しても残る）
 const STAGES = [
