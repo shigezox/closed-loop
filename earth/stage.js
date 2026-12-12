@@ -6,7 +6,7 @@ const STAGES = [
   { climate: 'cold', name: '寒冷地', place: '夏も涼しく冬の長い町の郊外' },
 ];
 const STAGE_YEARS = 5;
-const TITLE_JA = '', TITLE_EN = 'Closed Loop: Earth'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
+const TITLE_JA = '', TITLE_EN = 'Closed Loop'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
 function stageGet() { try { const o = JSON.parse(localStorage.getItem('aq-stage')); if (o && o.cur >= 0) return o; } catch (e) {} return { cur: 0, best: 0 }; }
 function stageSet(o) { try { localStorage.setItem('aq-stage', JSON.stringify(o)); } catch (e) {} }
 function stageIdx() { return Math.min(STAGES.length - 1, typeof S === 'object' && S && S.stageN != null ? S.stageN : stageGet().cur); }
