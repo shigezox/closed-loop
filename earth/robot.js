@@ -104,7 +104,7 @@ function rbStrip(S, R, h) {
   { const L = S.testLog || [], k = S.test.kh, k0 = L.length > 1 ? L[L.length - 2].kh : null; // KHの知らせ（2026-12-11）：4以下で、前回より下がったら事実だけ伝える。2以下なら粉を聞き直す
     if (k <= 4 && (k0 == null || k < k0 || k <= 1)) { const pw = R.pw && R.pw.kind ? `いまの粉は${{ lime: `消石灰${limeG(S) * (R.pw.m || 1)}g`, k2co3: `炭酸カリウム${potashG(S) * (R.pw.m || 1)}g`, alt: '消石灰と炭酸カリウムを交互に' }[R.pw.kind]}、${R.pw.d}日おき` : 'KHの粉はまだ決めていません';
       if (S.t - (R.khSaidT ?? -1e9) >= 24 * 3 || k <= 1) { R.khSaidT = S.t; addLog(S, `ロボ：試験紙のKHが${k}です${k0 != null ? `（前回${k0}）` : ''}。pH ${S.test.ph}。${pw}。`, k <= 2 ? 'bad' : 'warn'); }
-      if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7) { R.khAskT = S.t; rbAsk(S, 'powder'); } } }
+      if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7 && S.t - (R.pwAnsT ?? -1e9) >= 24 * Math.max(14, 2 * ((R.pw && R.pw.d) || 0))) { R.khAskT = S.t; rbAsk(S, 'powder'); } } } /* 答えてから、粉の効き目が出るまで（14日か、間隔の2倍の長いほう）は聞き直さない（2026-12-12 毎週出てうるさかった） */
   { const L = S.testLog || [], n = S.test.no3, n0 = L.length > 1 ? L[L.length - 2].no3 : null, top = STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1], tx = v => v >= top ? `${top}mg/L以上` : v + 'mg/L'; // 硝酸の知らせ（2026-12-12）：高いときは事実だけ。目盛りの上限なら「実際はもっと高いかもしれない」
     if (n >= 100 && (S.t - (R.no3SaidT ?? -1e9) >= 24 * 3 || n >= top)) { R.no3SaidT = S.t;
       addLog(S, `ロボ：試験紙の硝酸が${tx(n)}です${n0 != null ? `（前回${tx(n0)}）` : ''}。${n >= top ? `${top}は試験紙の目盛りのいちばん上なので、実際はもっと高いかもしれません。` : ''}水換えは${R.wcD ? `${R.wcD}日おき` : 'していません'}。`, n >= top ? 'bad' : 'warn'); }
@@ -653,7 +653,7 @@ document.addEventListener('click', e => {
   if (v === 'wcok') { R.wcD = ROBOT.de.d; R.wcT = S.t; addLog(S, R.wcD ? `ロボ：水換えは${R.wcD}日おき、11時にします。` : 'ロボ：水換えはしません。', 'info'); return done(); }
   if (v === 'heatok') { R.heat = ROBOT.de.d; S.heaterSet = R.heat; addLog(S, R.heat ? `ロボ：ヒーターを${R.heat}℃にしました。` : 'ロボ：ヒーターを切りました。', 'info'); return done(); }
   if (v === 'buyok') { const inv = a.id.slice(4), q = document.getElementById('rbsame'); if (q && q.checked) (R.autoBuy = R.autoBuy || {})[inv] = true; const it = SHOP.find(x => x.id === RB_BUY[inv]); const r = buy(S, it.id); if (r) { toast(r); return; } addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return done(); }
-  if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d, m: ROBOT.pe.m || 1 }; R.pwT = S.t; return done(); }
+  if (v === 'powderok') { R.pw = { kind: ROBOT.pe.kind, d: ROBOT.pe.d, m: ROBOT.pe.m || 1 }; R.pwT = S.t; R.pwAnsT = S.t; return done(); }
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
   if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `ロボ：ミズアブは${bsfKeep(S)}g残して集めます。`, 'info'); return done(); }
   if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
