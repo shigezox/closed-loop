@@ -12512,11 +12512,13 @@ const BIGQ = { off: false };
 const SIGN_FONT = { c: ['###', '#..', '#..', '#..', '###'], l: ['#..', '#..', '#..', '#..', '###'], o: ['###', '#.#', '#.#', '#.#', '###'], s: ['###', '#..', '###', '..#', '###'],
   e: ['###', '#..', '##.', '#..', '###'], d: ['##.', '#.#', '#.#', '#.#', '##.'], p: ['###', '#.#', '###', '#..', '#..'], ' ': ['..', '..', '..', '..', '..'] };
 function signText(Rc, x, y, str, k, col) { for (const ch of str.toLowerCase()) { const g = SIGN_FONT[ch]; if (!g) continue; for (let r = 0; r < 5; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === '#') Rc(x + c * k, y + r * k, k, k, col); x += (g[0].length + 1) * k; } return x; }
-function signLogo(Rc, cx, cy) {
-  for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; if (a > 33 && a < 37) continue; Rc(Math.round(cx + Math.cos(t) * 7), Math.round(cy + Math.sin(t) * 7), 1, 1, '#3a6a5a'); } // 輪（右上が切れて矢印）
-  Rc(cx + 5, cy - 7, 2, 1, '#3a6a5a'); Rc(cx + 6, cy - 6, 1, 1, '#3a6a5a');
-  Rc(cx - 1, cy - 5, 2, 1, '#6fae55'); Rc(cx - 2, cy - 4, 4, 1, '#5a9a4a'); Rc(cx - 2, cy - 3, 4, 1, '#4a8a3e'); Rc(cx - 1, cy - 2, 2, 1, '#3f7a35'); Rc(cx, cy - 1, 1, 1, '#3f7a35'); // 葉っぱ
-  Rc(cx - 4, cy + 1, 6, 3, '#4f86a8'); Rc(cx - 3, cy + 3, 4, 1, '#3a6a8a'); Rc(cx + 2, cy + 1, 1, 1, '#4f86a8'); Rc(cx + 3, cy + 1, 2, 3, '#3a6a8a'); Rc(cx - 3, cy + 2, 1, 1, '#1c1714'); // 魚
+function signLogo(Rc, cx, cy) { // 線画のロゴに寄せた（2026-12-12）：右上が切れて矢印になった輪、中に葉っぱと魚
+  const ink = '#24363a', P = (x, y, c) => Rc(cx + x, cy + y, 1, 1, c || ink);
+  for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2 - Math.PI; const dg = t * 180 / Math.PI; if (dg > -62 && dg < -26) continue; P(Math.round(Math.cos(t) * 7), Math.round(Math.sin(t) * 7)); }
+  P(4, -7); P(5, -6); P(4, -5); // 矢印の先
+  const leaf = ['..#..', '.#.#.', '#...#', '#.#.#', '.#.#.', '..#..'], fish = ['..####...#', '.#....#.##', '#.#....##.', '.#....#.##', '..####...#'];
+  leaf.forEach((r, y) => [...r].forEach((c, x) => c === '#' && P(x - 2, y - 6, '#3f7a35')));
+  fish.forEach((r, y) => [...r].forEach((c, x) => c === '#' && P(x - 5, y + 1, '#3a6a8a')));
 }
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
   if (typeof zb === 'function' && zb('shelf') !== 2) return;
@@ -12524,7 +12526,7 @@ function signLogo(Rc, cx, cy) {
   Rc(x + 10, 0, 1, y, '#6f7a80'); Rc(x + w - 11, 0, 1, y, '#6f7a80'); // 吊り下げのワイヤー
   Rc(x - 1, y - 1, w + 2, h + 2, '#5a3e26'); Rc(x, y, w, h, '#efe8d6'); Rc(x, y + h - 2, w, 2, '#d9cfb8'); Rc(x, y, w, 1, '#fbf7ec');
   signLogo(Rc, x + 10, y + 8);
-  signText(Rc, x + 21, y + 3, 'CLOSED LOOP', 2, '#2a3a3a');
+  signText(Rc, x + 21, y + 3, 'CLOSED LOOP', 2, '#24363a');
 }; }
 
 // ===== 太陽光発電（2026-12-11）：お金に余裕が出てきたころの、とどめの大きな買い物 =====
