@@ -2345,7 +2345,7 @@ function start(data) {
   }
   if (!S.touched) S.touched = {};
   if (S.eq.thermo === undefined && S.eq.thermod === undefined) S.eq.thermo = true; // 水温計をお店に出す前のデータ：ガラス棒を持っていた扱い
-  bind(); bindPan(); setSpeed(speed); renderAll(true);
+  bind(); setSpeed(speed); renderAll(true);
   let last = performance.now();
   let hiddenAt = null;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = performance.now(); else { last = performance.now(); hiddenAt = null; } });
@@ -2392,7 +2392,7 @@ function start(data) {
 const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
 function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : '×' + v; } // 家の水槽の速さ（本編は speedui.js）
 function spKey(v) { if (typeof S === 'object' && S && typeof isMain === 'function' && isMain(S)) { const m = MAIN_SPEEDS.find(x => x[1] === v); if (m) return m[0]; } return v === RT ? 'rt' : v === FF2 ? 'ff2' : 'ff'; }
-function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
+ // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;
   document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', String(spOf(b) === v)));
@@ -2439,7 +2439,6 @@ function bind() {
   try { const v = localStorage.getItem('aqp-sound'); if (v === '0') SFX.on = false; } catch (e) {}
   document.addEventListener('pointerdown', () => SFX.init(), { capture: true });
   $('toast').addEventListener('click', () => { $('toast').hidden = true; });
-  bindDrag(); bindPick();
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#smenu')) closeMenu(); }, { capture: true });
   $('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(spOf(b)); });
   $('dock').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.getAttribute('aria-pressed') === 'true' ? closeSheets() : openSheet(b.dataset.pane); });
@@ -3330,12 +3329,6 @@ function placeHandle() {
 // ===== 絵の中をタップ → その場に小さなメニュー（作業はボタン一覧ではなく、物をさわって行う） =====
 const MENU = { rebuild: null, sellId: null };
 const WCHIP = { q: null, t: null };
-function showWaterChip(q) { // 水をタップしたあと数秒だけ、水槽のふちに「水槽の作業 …」を出す（長押しや右クリックを知らなくても届く）
-  const c = $('wchip'); WCHIP.q = { x: TANK_RECT.x + TANK_RECT.w / 2, y: TANK_RECT.y + 40 };
-  const s = sceneToScreen({ x: TANK_RECT.x + TANK_RECT.w / 2, y: TANK_RECT.y - 6 });
-  c.style.left = Math.max(70, Math.min(innerWidth - 70, s.x)) + 'px'; c.style.top = Math.max(60, s.y) + 'px'; c.hidden = false;
-  clearTimeout(WCHIP.t); WCHIP.t = setTimeout(() => { c.hidden = true; }, 4000);
-}
 function sceneToScreen(p) { const r = cv.getBoundingClientRect(), TW = W + 2 * (VIEW.mx || 0), TH = H + (VIEW.my || 0) + (VIEW.myB || 0); return { x: r.left + (p.x + (VIEW.mx || 0)) / TW * r.width, y: r.top + (p.y + (VIEW.my || 0) + sceneExtra()) / TH * r.height }; }
 function sceneMenu(title, items, q) {
   const m = $('smenu'); items = items.filter(Boolean);
@@ -3356,10 +3349,6 @@ function fishAt(sx, sy) {
   for (const f of S.fish) { const a = fishAnim[f.id]; if (!a || !a.len) continue; const d = Math.hypot((sx - a.x) / (a.len * 0.6), (sy - a.y) / (a.len * 0.35)); if (d < 1 && d < bd) { bd = d; best = f; } }
   return best;
 }
-function emptySlotAt(sx, sy) {
-  for (let i = 0; i < S.slots; i++) { if (S.plants[i]) continue; const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2; if (Math.abs(sx - cx) < B.w / 8 && sy > base - 60 && sy < base + 14) return i; }
-  return null;
-}
 const inRect = (q, x, y, w, h) => q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h;
 // 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
 function plantCanH(i) { const p = S.plants[i]; if (!p) return false; const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 0.6); }
@@ -3368,19 +3357,6 @@ function pullPlant(i) {
   const p = S.plants[i]; if (!p) return;
   if (confirmKey === 'u' + i && performance.now() - (pullPlant.t || 0) < 4000) { confirmKey = null; act(() => uproot(S, i), `${PLANT[p.sp].short}を抜きました（売り物にはなりません）`); return; }
   confirmKey = 'u' + i; pullPlant.t = performance.now(); toast(PLANT[p.sp].type === 'fruit' ? '熟した実がまだ無い。もう一度引っぱると株ごと抜きます' : 'まだ小さい。もう一度引っぱると抜きます（売り物にはなりません）'); renderAll(true);
-}
-function fishMenu(f, q) {
-  const build = () => {
-    if (!S.fish.includes(f)) return closeMenu();
-    const sp = fishSp(f), ask = MENU.sellId === f.id;
-    if (f.dead) return sceneMenu(`${sp.name}（死んでいる）`, [{ a: 'corpse', label: '死骸を回収する', sub: '放っておくとアンモニアが増える', cls: 'primary' }], q);
-    sceneMenu(`${sp.name} ${f.sex === 'm' ? 'オス' : 'メス'}・${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm・元気${Math.round(f.hp)}`, [
-      { a: 'feed1', label: '餌をひとつまみ', sub: `0.2g・在庫${S.inv.feed.toFixed(0)}g`, dis: S.inv.feed < 0.2 },
-      { a: 'sellask', id: f.id, label: ask ? `本当に売る（¥${fishPrice(f).toLocaleString()}）` : `この魚を売る ¥${fishPrice(f).toLocaleString()}`, sub: ask ? 'もう一度押すと売ります' : fishPriceLabel(f), dis: f.brood > 0, cls: ask ? 'primary' : '' },
-      { a: 'tip', id: isFood(f) ? 'tilapia' : 'goldfish', label: 'この魚について' },
-    ], q);
-  };
-  MENU.rebuild = build; build();
 }
 function drawerShown() { const d = document.getElementById('drawer'); return !!d && getComputedStyle(d).display !== 'none'; }
 function waterMenu(q) {
@@ -3406,23 +3382,6 @@ function waterMenu(q) {
   };
   MENU.rebuild = build; build();
 }
-function sceneTap(q) {
-  if (Math.hypot(q.x - 358, q.y - (sceneTopY - 180)) < 24) { cycleSpeed(); return; } // 壁の時計：クリックで早送りの段階を切り替える
-  if (typeof MAG !== 'undefined' && MAG.on && Math.hypot(q.x - MAG.x, q.y - MAG.y) < MAG.r) { magOff(); return; }
-  if (S.eq.scope && S.scopeAt != null) { const P = lensPos(); if (Math.hypot(q.x - P.x, q.y - P.y) < P.r) return sceneMenu('顕微鏡（培地の粒の表面・想像図）', [{ a: 'tip', id: 'lens', label: '見方' }, { a: 'scopeoff', label: 'しまう' }], q); }
-  const bd = BADGES.find(b => Math.hypot(q.x - b.x, q.y - b.y) < 13);
-  if (bd) { const info = bd.info; MENU.rebuild = null; return sceneMenu(info.title, [{ a: 'noop', label: info.why, cls: 'why' }, ...(info.items || [])], q); }
-  const f = fishAt(q.x, q.y);
-  if (f) { S.touched.fish = true; return fishMenu(f, q); }
-  const e = emptySlotAt(q.x, q.y);
-  if (e != null) return openPicker(e);
-  if (typeof equipTap === 'function' && equipTap(q)) return; // 機材は本体を触って切り替える（黒メニューは出さない）
-  if (!drawerShown() && S.eq.wormbin && inRect(q, WORM_RECT.x - 6, WORM_RECT.y - 10, WORM_RECT.w + 12, WORM_RECT.h + 14)) { S.touched.worm = true; return sceneMenu(`ミミズコンポスト・堆肥 ${(S.castings || 0).toFixed(0)}g・未分解 ${(S.wormFood || 0).toFixed(0)}g`, [
-    { a: 'castings', label: '堆肥50gをベッドにまく', sub: 'カリウム・鉄・微量要素がゆっくり出る', dis: (S.castings || 0) < 50, cls: (S.castings || 0) >= 50 ? 'primary' : '' },
-    { a: 'scraps', label: '台所の野菜くずを入れる', sub: '1日1回・約150g', dis: S.scrapsDay === Math.floor(S.t / 24) },
-    { a: 'tip', id: 'compost', label: 'ミミズコンポストについて' }], q); }
-  if (inWater(q)) { tankKnock(q); S.touched.water = true; showWaterChip(q); }
-}
 const FEEDER_RECT = { x: 560, y: 226, w: 36, h: 24 }; // 位置は applyTankGeom() で水槽に合わせる
 const WORM_RECT = { x: 36, y: 392, w: 58, h: 48 }; // ミミズコンポスト（台の上の左端）
 // 画面上の点 → 絵の中の座標
@@ -3440,57 +3399,6 @@ function plantAt(sx, sy) {
 }
 const flicks = [], bugFall = [], knocks = [];
 // 水槽のガラスをトントン：お腹の空いた魚は「餌かな」と寄ってきて、満腹の魚はおどろいて逃げる
-function tankKnock(q) {
-  const now = performance.now() / 1000;
-  knocks.push({ x: q.x, y: q.y, t0: now });
-  SFX.knock();
-  let came = 0, fled = 0;
-  for (const f of S.fish) {
-    if (f.dead) continue; const a = fishAnim[f.id]; if (!a) continue;
-    const d = Math.hypot(a.x - q.x, a.y - q.y); if (d > 260) continue;
-    const hungry = f.sat < 0.7 && fishAppetite(S.T, f.sp) > 0.2 && f.hp > 30 && sleepLv(S) < 0.8;
-    if (hungry) { a.mode = 'come'; a.modeUntil = now + 3.5 + Math.random(); a.tx = q.x; a.hy = Math.max(TANK_RECT.y + 24, Math.min(TANK_RECT.y + TANK_RECT.h - 20, q.y)); a.vx = Math.sign(q.x - a.x || 1) * Math.abs(a.vx); came++; }
-    else { a.mode = 'startle'; a.modeUntil = now + 0.7 + Math.random() * 0.4; a.dartBoost = 4.5; a.vx = Math.sign(a.x - q.x || 1) * Math.abs(a.vx); a.hy = a.y + (a.y > q.y ? 28 : -28); fled++; }
-  }
-  S.stats.knocks = (S.stats.knocks || 0) + 1;
-  if (S.stats.knocks === 1) toast('トントン。お腹が空いた魚は寄ってきて、満腹の魚はおどろいて逃げます。');
-  else if (S.stats.knocks % 10 === 0 && fled) toast('叩きすぎると魚が落ち着きません。ほどほどに。');
-}
-function bindPick() {
-  cv.addEventListener('click', e => {
-    if (DRAG.on) return;
-    const q = sceneFromEvent(e);
-    if (BADGES.some(b => Math.hypot(q.x - b.x, q.y - b.y) < 13)) { sceneTap(q); return; }
-    const i = plantAt(q.x, q.y);
-    if (i == null) { sceneTap(q); return; }
-    const pl = S.plants[i], P = PLANT[pl.sp]; S.touched.plant = true;
-    if (pl.pest <= 0.01) { if (!bindPick.hinted) { bindPick.hinted = true; toast('株は上に引っぱると収穫（小さいうちは抜くだけ）。アブラムシが付いたらタップで取れる'); } return; } // 黒メニューは出さない
-    pl.pest *= 0.72; if (pl.pest < 0.015) pl.pest = 0;
-    S.stats.picked = (S.stats.picked || 0) + 1;
-    flicks.push({ x: q.x, y: q.y, t0: performance.now() / 1000 });
-    for (let k = 0; k < 7; k++) bugFall.push({ x: q.x + (Math.random() - 0.5) * 22, y: q.y + (Math.random() - 0.5) * 10, vx: (Math.random() - 0.5) * 40, vy: -25 - Math.random() * 35, life: 1 });
-    SFX.pick();
-    if (pl.pest === 0) toast(`${P.short}のアブラムシを取りきりました。`);
-    renderAll(true); save();
-  });
-  cv.addEventListener('mousemove', e => { const q = sceneFromEvent(e), i = plantAt(q.x, q.y); cv.style.cursor = (i != null && S.plants[i].pest > 0.01) || Math.hypot(q.x - 358, q.y - (sceneTopY - 180)) < 24 ? 'pointer' : 'default'; });
-}
-function bindDrag() {
-  const hd = $('feedhandle'); if (!hd) return;
-  const toScene = sceneFromEvent;
-  hd.addEventListener('pointerdown', e => {
-    if (S.inv.feed < 0.2) { toast('餌がありません。ショップで買えます。'); return; }
-    S.touched.bag = true; hd.setPointerCapture(e.pointerId); DRAG.on = true; Object.assign(DRAG, toScene(e)); DRAG.over = false; SFX.init(); e.preventDefault();
-  });
-  hd.addEventListener('pointermove', e => { if (!DRAG.on) return; Object.assign(DRAG, toScene(e)); DRAG.over = inWater(DRAG); });
-  const end = e => {
-    if (!DRAG.on) return; DRAG.on = false;
-    const p = toScene(e);
-    if (inWater(p)) { pelletDropX = p.x; S.stats.dragFeeds = (S.stats.dragFeeds || 0) + 1; act(() => feed(S, 0.2), '餌をひとつまみ（0.2g）'); SFX.plop(3); }
-  };
-  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', () => { DRAG.on = false; });
-  hd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pelletDropX = TANK_RECT.x + TANK_RECT.w / 2; act(() => feed(S, 0.2), '餌をひとつまみ（0.2g）'); SFX.plop(3); } });
-}
 const W = 800; let H = 480, sceneTopY = 214;
 // 棚の段が増えるぶん、絵を上に伸ばす
 function sceneExtra() { return 0; }
@@ -3524,24 +3432,7 @@ function fit() { // 絵を画面いっぱいに（短い辺に合わせて拡大
   placeHandle(); checkOrientation();
 }
 // 縦持ちなどで絵が横にはみ出すとき、指やマウスで横に動かせる（餌袋のドラッグや株のタップとは別。動かしたらタップ扱いにしない）
-const PAN = { on: false, x0: 0, l0: 0, moved: false };
 const LP = { timer: null, fired: false };
-function longPress(e) { // 長押し・右クリック：水の上なら作業メニュー（トントンはしない）
-  const q = sceneFromEvent(e);
-  if (inWater(q) && fishAt(q.x, q.y) == null && !BADGES.some(b => Math.hypot(q.x - b.x, q.y - b.y) < 13)) { LP.fired = true; waterMenu(q); return true; }
-  return false;
-}
-function bindPan() {
-  cv.addEventListener('pointerdown', e => {
-    if (DRAG.on) return; PAN.on = true; PAN.moved = false; PAN.x0 = e.clientX; PAN.l0 = VIEW.left; LP.fired = false;
-    clearTimeout(LP.timer); if (e.button === 0) LP.timer = setTimeout(() => { if (PAN.on && !PAN.moved) longPress(e); }, 450);
-  });
-  window.addEventListener('pointermove', e => { if (!PAN.on || DRAG.on) return; const dx = e.clientX - PAN.x0; if (!PAN.moved && Math.abs(dx) < 8) return; PAN.moved = true; clearTimeout(LP.timer); VIEW.userLeft = PAN.l0 + dx; fit(); });
-  const end = () => { PAN.on = false; clearTimeout(LP.timer); };
-  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-  cv.addEventListener('click', e => { if (PAN.moved || LP.fired) { e.stopImmediatePropagation(); PAN.moved = false; LP.fired = false; } }, true);
-  cv.addEventListener('contextmenu', e => { if (longPress(e)) { e.preventDefault(); LP.fired = false; } });
-}
 window.addEventListener('resize', fit);
 
 function lerpC(a, b, t) { // '#rrggbb'
@@ -3720,7 +3611,7 @@ function bubble(x, y, r) {
 // 葉面散布の霧
 
 // 共通のバッジ：赤「！」＝すぐ手当て、橙「！」＝気にかけて、緑「✓」＝収穫どき
-const BADGES = []; // このフレームに描いたバッジ（タップで説明を出すため）
+ // このフレームに描いたバッジ（タップで説明を出すため）
 // 株ごとの状態を見て、いちばん大事なバッジを1つ出す
 
 // ローボードの上の観葉植物（モンステラ・白い鉢）：VGA流、平らな形に切れ込みと揺れで本物らしさを出す
@@ -3957,7 +3848,6 @@ function drawerTiles(k) {
 }
 // 虫眼鏡：魚や株を2.6倍に拡大して追いかける。背景はいまの絵をそのまま拡大し、魚は線画を描き直してくっきりさせる
 const MAG = { on: false, kind: null, id: null, x: 0, y: 0, r: 64, z: 2.6 };
-function magOff() { MAG.on = false; }
 function drawerHtml() {
   const tabs = drawerTabs(), open = DRAWER.open;
   const tabHtml = tabs.map(t => `<button class="dtab${open === t.k ? ' on' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
@@ -4070,10 +3960,6 @@ function eqItems() {
   return L;
 }
 function eqAt(q) { return eqItems().find(it => inRect(q, ...it.r)) || null; }
-function equipTap(q) {
-  const it = eqAt(q); if (!it) return false;
-  it.tap(); EQL.last = it.k; EQL.t = performance.now(); renderAll(true); save(); return true;
-}
 cv.addEventListener('mousemove', e => { if (DRAWER.drag || PHOV.drag) return; const it = eqAt(sceneFromEvent(e)); EQL.hover = it ? it.k : null; if (it) cv.style.cursor = 'pointer'; });
 cv.addEventListener('mouseleave', () => { EQL.hover = null; });
 

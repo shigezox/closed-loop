@@ -52,7 +52,6 @@ function drawerTiles(k) {
 }
 // 虫眼鏡：魚や株を2.6倍に拡大して追いかける。背景はいまの絵をそのまま拡大し、魚は線画を描き直してくっきりさせる
 const MAG = { on: false, kind: null, id: null, x: 0, y: 0, r: 64, z: 2.6 };
-function magOff() { MAG.on = false; }
 function drawerHtml() {
   const tabs = drawerTabs(), open = DRAWER.open;
   const tabHtml = tabs.map(t => `<button class="dtab${open === t.k ? ' on' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
@@ -165,9 +164,5 @@ function eqItems() {
   return L;
 }
 function eqAt(q) { return eqItems().find(it => inRect(q, ...it.r)) || null; }
-function equipTap(q) {
-  const it = eqAt(q); if (!it) return false;
-  it.tap(); EQL.last = it.k; EQL.t = performance.now(); renderAll(true); save(); return true;
-}
 cv.addEventListener('mousemove', e => { if (DRAWER.drag || PHOV.drag) return; const it = eqAt(sceneFromEvent(e)); EQL.hover = it ? it.k : null; if (it) cv.style.cursor = 'pointer'; });
 cv.addEventListener('mouseleave', () => { EQL.hover = null; });
