@@ -1,5 +1,5 @@
 // ---- 完全おまかせ（2026-12-13）：ロボの動きと音楽を眺めるためのモード。右端の「おまかせ」で入れる・切る ----
-// ・ロボの質問はロボの標準で黙って答える（お金のかかる設備は断る）。質問の札・普及員さん・困ったときの止まりと知らせは出さない（記録には残る）
+// ・ロボの質問はロボの標準で黙って答える（お金のかかる設備は断る。ただし仕込み場は手持ちに100万円の余裕があれば建て、メディアならミミズも入れる）。質問の札・普及員さん・困ったときの止まりと知らせは出さない（記録には残る）
 // ・速さは 停止／1×／9× だけ（30×以上は押せない）
 // ・ロボの標準：試験紙7日おき・水換え14日（硝酸が高い知らせのときはその数字）・排泥ヘドロ20%・pHの粉は交互に10日おき・鉄14日おき・LED6〜18時
 // ・おまかせのあいだ、評判は79で頭打ち（クリアの80には届かない）
@@ -10,6 +10,10 @@ function autoPrep(a) {
   if (a.id === 'wc') ROBOT.de = { d: a.sug || 14 };
   else if (a.id === 'powder') ROBOT.pe = { kind: 'alt', d: 10, m: 1 };
   else if (AUTO_PRESET[a.id]) ROBOT.de = AUTO_PRESET[a.id]();
+  else if (a.id === 'equip') { // 季節の設備の相談：仕込み場は、手持ちに100万円の余裕があれば建てる。メディアならミミズも入れる。ほかの設備は買わない（2026-12-13）
+    const L = rbEquipList(S), want = [], has = id => L.some(it => it.id === id), price = id => (SHOP.find(it => it.id === id) || { price: 0 }).price;
+    if (has('kitchen') && S.money >= price('kitchen') + 1000000) want.push('kitchen'); if (has('worms') && S.money >= 300000) want.push('worms');
+    ROBOT.pe = { eq: want }; a._buy = want.length > 0; }
   else if (a.id === 'plant') { // 空いたベッド：気候に合う作物を混ぜて植え、次からは同じものを種から（2026-12-13 おまかせで種をまかなかった）
     const mix = { tropic: ['kangkong', 'basil', 'tomato', 'kangkong', 'chard', 'basil'], temperate: ['lettuce', 'chard', 'tomato', 'basil', 'lettuce', 'kangkong'], cold: ['lettuce', 'cress', 'chard', 'lettuce', 'tomato', 'cress'] }[S.climate] || ['lettuce', 'chard', 'basil', 'tomato'];
     const R = rbOf(S), map = {}; rbEmpty(S).forEach(i => { map[i] = (R.plan && R.plan[i]) || (R.lastSp || [])[i] || mix[i % mix.length]; }); ROBOT.pe = { map, sp: null, how: 'seed' }; R.replant = true; }
@@ -34,7 +38,7 @@ setInterval(() => { try {
   if (a) {
     const box = document.getElementById('cd-ask'); if (!box || box.hidden) return;
     if (AUTO.last === a) { if (++AUTO.n > 6) { autoOff('おまかせを止めました（ロボが答えを選べない質問が来たため）。'); return; } } else { AUTO.last = a; AUTO.n = 0; autoPrep(a); ROBOT.uiKey = null; rbRender(); return; }
-    const no = AUTO_NO.includes(a.id) && (box.querySelector('button[data-rb="later"]') || box.querySelector('button[data-rb$="no"]'));
+    const no = AUTO_NO.includes(a.id) && !(a.id === 'equip' && a._buy) && (box.querySelector('button[data-rb="later"]') || box.querySelector('button[data-rb$="no"]'));
     const b = no || box.querySelector('button.go:not([disabled])') || box.querySelector('button[data-rb="later"]');
     if (!b) { autoOff('おまかせを止めました（ロボが答えを選べない質問が来たため）。'); return; }
     b.click(); return;
