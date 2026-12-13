@@ -206,7 +206,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
   const gS = ease('gS', gk === 'stretch' ? 1 : 0, 3), gY = ease('gY', gk === 'sky' ? 1 : 0, 3), gW = ease('gW', gk === 'wipe' ? 1 : 0, 4), gR = ease('gR', gk === 'rest' ? 1 : 0, 1.5);
-  const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : gk === 'look' ? 0.32 : gk === 'rest' ? 0.1 : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3); /* 夜の休みは膝を曲げず、少しうつむいてゆっくり舟をこぐ */
+  const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : gk === 'look' ? 0.32 : gk === 'rest' ? 0.1 : gk === 'stretch' ? -0.12 : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3); /* 夜の休みは膝を曲げず、少しうつむいてゆっくり舟をこぐ */
   const d = ROBOT.dir || -1, P = RBP.b, x0 = Math.round(m(ROBOT.x)), RB_DC = 0.9, /* 体の位置は整数にそろえる（部位ごとに丸めがずれてガタついていた） */ ph = (ROBOT.dist || 0) / RB_DC * Math.PI * 2; // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
   const idle = !c0 && wa < 0.05 && rc < 0.05;
@@ -247,7 +247,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     let ua = sw + rc * (far ? 0.7 : 1.15) + hang + Math.sin(t * 1.3) * 0.03, fa = ua + 0.2 + rc * (far ? 0.6 : 0.5) - cr * 0.5 + Math.sin(t * 3.2) * 0.08 * rc;
     if (pl > 0.01) { const ph2 = t * 5 + (far ? Math.PI : 0), pk = Math.max(0, Math.sin(ph2)); // 手で植える：肘を曲げ、手先を培地へ交互に差し込む
       ua += (-0.1 + 0.1 * pk - ua) * pl; fa += (1.95 - 0.4 * pk - fa) * pl; }
-    if (gS > 0.01) { ua += (2.95 - ua) * gS; fa += (3.15 - fa) * gS; } // 伸び：両腕を上へ
+    if (gS > 0.01) { ua += (2.65 - ua) * gS; fa += (4.15 - fa) * gS; } // 伸び：肘を張って手を頭の後ろで組み、胸を少し反らす（まっすぐ上だと、けのびに見えた）
     if (!far && gY > 0.01) { ua += (2.25 - ua) * gY; fa += (3.45 - fa) * gY; } // 空を見る：手をひさしにして目の上にかざす
     if (!far && gW > 0.01) { ua += (1.75 - ua) * gW; fa += (3.45 + Math.sin(t * 9) * 0.3 - fa) * gW; } // 暑い：バイザーをぬぐう
     if (!far && job === 'feed') { // 餌やり：手前の腕を後ろへ引いて、前上へ振り出して撒く（1.4秒で1回）

@@ -65,3 +65,7 @@ setInterval(() => { try {
   if (!su.done) { const box = document.getElementById('cd-ask'); if (!box) return; const b = su.q === 'shell' ? box.querySelector('button[data-su="shellauto"]') : box.querySelector('button.go:not([disabled])'); if (b && su.q !== 'hello') b.click(); return; }
   if (!su.autoOn) { su.autoOn = true; AUTO.on = true; AUTO.n = 0; AUTO.paused = false; if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(FF); AUTO.spd = FF; addLog(S, 'おまかせで始めました。ロボが自分の標準で決めて回します。おまかせのあいだ、評判は80に届きません。', 'info'); if (typeof cardsRender === 'function') cardsRender(true); }
 } catch (e) { console.warn(e); } }, 400);
+// おまかせ中は何もポップさせない（2026-12-13）：作業のアップ・ロボの一言・止まりの札・小さな通知（記録には残る）
+if (typeof cutDraw === 'function') { const _c = cutDraw; cutDraw = function (now) { if (AUTO.on) ROBOT.cut = null; return _c.apply(this, arguments); }; }
+if (typeof toast === 'function') { const _t = toast; toast = function (msg) { if (AUTO.on) return; return _t.apply(this, arguments); }; }
+{ const css = document.createElement('style'); css.textContent = `body.omakase #cd-say, body.omakase #cd-hold, body.omakase #toast { display: none !important; }`; document.head.appendChild(css); }
