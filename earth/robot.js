@@ -118,7 +118,7 @@ function rbStrip(S, R, h) {
 // 死んだ魚：見つけたら回収するか聞く（「次回からすぐ」にしたら聞かずに回収）
 function rbCorpse(S, R, h) {
   const n = S.fish.filter(f => f.dead).length; if (!n) return;
-  if (R.autoCorpse) { removeCorpses(S); addLog(S, `ロボ：死んだ魚を${n}匹回収しました。`, 'info'); rbTask('corpse', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); return; }
+  if (R.autoCorpse) { removeCorpses(S); addLog(S, `ロボ：死んだ魚を${n}匹回収しました。`, 'info'); rbTask('corpse', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 4 }); return; }
   rbAsk(S, 'corpse');
 }
 // 魚：出荷できる大きさの魚がいたら売るか聞く。数が減ったら買い足すか聞く
@@ -262,6 +262,8 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (!far && job === 'fry') { ua = 1.1; fa = 1.45 + 0.22 * Math.sin(jw * 6); } // 揚げる：フライヤーのかごをゆする
     if (!far && job === 'dose') { ua = 1.35; fa = 1.55 + Math.max(0, Math.sin(jw * 7)) * 0.35; } // 粉まき：すくいを水面の上に出して、手首を返してパラパラ
     if (!far && job === 'wc') { ua = 1.3 + Math.sin(jw * 1.3) * 0.06; fa = 1.15; } // 水換え：ホースの先を水面へ向けて持つ
+    if (!far && (job === 'corpse' || job === 'net')) { const sm = v => v * v * (3 - 2 * v); // 網：柄を水へ差し入れてさらう → 持ち上げる → 見せて水を切る
+      if (jw < 1.5) { ua = 1.15 + Math.sin(jw * 4) * 0.08; fa = 0.95; } else { const e = sm(Math.min(1, (jw - 1.5) / 0.8)); ua = 1.15 + 0.4 * e; fa = 0.95 + 0.95 * e; } }
     if (!far && job === 'strip') { if (jw < 1.6) { ua = 0.35; fa = 0.15 + Math.sin(jw * 6) * 0.08; } else { ua = 1.45; fa = 2.55; } } // 浸す：手を水へ下ろす／読む：紙を目の前に立てて持つ
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
@@ -303,6 +305,12 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     for (let k = 1; k <= 6; k++) Rc(Math.round(sx(hx2 - 1.5 * k)), Math.min(F - 2, hy + 2 + k * k), 2, 2, '#4a7a58'); // 背中側へ垂れるホース
     for (let i = 0; i < 8; i++) { const a = ((t * 2.4 + i / 8) % 1), py = hy + 2 + Math.round(a * 18); if (py < F - 43) Rc(hx + d, py, 1, 2, a < 0.5 ? '#cfe9ef' : '#9fd0dd'); } // 水の筋
     if ((t * 3) % 1 < 0.5) Rc(hx + d - 1, F - 44, 3, 1, '#e6f4f7'); } // 水面のしぶき
+  if (job === 'corpse' || job === 'net') { const hx = sx(hx2), hy = hy2, e = jw < 1.5 ? 0 : Math.min(1, (jw - 1.5) / 0.8), sw = jw < 1.5 ? Math.sin(jw * 4) * 2 : 0;
+    const tx = hx + d * (9 + 4 * e) + d * sw, ty = hy + 17 - 22 * e; // 網の先（さらうときは水の中、上げると目の高さ）
+    const n = Math.ceil(Math.hypot(tx - hx, ty - hy)); for (let i = 0; i <= n; i++) { const u = i / n; Rc(Math.round(hx + (tx - hx) * u), Math.round(hy + (ty - hy) * u), 1, 1, '#7a6a52'); } // 柄
+    const rx = Math.round(tx), ry = Math.round(ty); Rc(rx - 3, ry, 7, 1, '#3b4a52'); Rc(rx - 3, ry, 1, 3, '#3b4a52'); Rc(rx + 3, ry, 1, 3, '#3b4a52'); Rc(rx - 2, ry + 3, 5, 1, '#5e6e76'); Rc(rx - 2, ry + 1, 5, 2, '#9fb0b8'); // 輪と網
+    if (e > 0.5) { const dead = job === 'corpse'; Rc(rx - 2, ry + 1, 4, 1, dead ? '#c9cdc8' : '#d8dee2'); Rc(rx + (d > 0 ? 1 : -2), ry + 1, 1, 1, dead ? '#5a5f5c' : '#2b3034'); // 網の中の魚（死んだ魚は白っぽい）
+      for (let i = 0; i < 3; i++) { const a = ((t * 2 + i / 3) % 1); Rc(rx - 1 + i, ry + 4 + Math.round(a * 10), 1, 1, '#bfe3ee'); } } } // しずく
   if (job === 'strip') { if (jw < 1.6) dot(hx2, hy2, 1, 4, '#f4f2ea'); else { dot(hx2, hy2 - 7, 1, 7, '#f4f2ea'); dot(hx2, hy2 - 6, 1, 1, '#e3c94a'); dot(hx2, hy2 - 4, 1, 1, '#d77aa5'); dot(hx2, hy2 - 2, 1, 1, '#8a6fb8'); } } // 試験紙（読むときは色の付いたマス）
   // 全景はロボットを追って横に送る（指で動かしたら5秒は追わない）
   if (ZEN.wrap && Date.now() > ROBOT.follow && c0) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x0 * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }
@@ -690,7 +698,7 @@ document.addEventListener('click', e => {
     addLog(S, ok.length ? `ロボ：ベッド${ok.map(i => i + 1).join('・')}に${PLANT[pe.sp].short}を植えました。` : 'ロボ：お金が足りず、植えられませんでした。', ok.length ? 'info' : 'warn'); return done(); }
   if (v === 'stripok') { R.stripD = ROBOT.de.d; ROBOT.de = null; addLog(S, `ロボ：試験紙は${R.stripD}日おき、9時に測ります。`, 'info'); return done(); }
   if (v === 'buystripok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoStrip = true; const r = buy(S, 'strip'); if (r) { toast(r); return; } addLog(S, 'ロボ：試験紙を買いました（25枚 ¥2,200）。', 'info'); return done(); }
-  if (v === 'corpseok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoCorpse = true; const n = S.fish.filter(f => f.dead).length; removeCorpses(S); addLog(S, `ロボ：死んだ魚を${n}匹回収しました。`, 'info'); rbTask('corpse', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); return done(); }
+  if (v === 'corpseok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoCorpse = true; const n = S.fish.filter(f => f.dead).length; removeCorpses(S); addLog(S, `ロボ：死んだ魚を${n}匹回収しました。`, 'info'); rbTask('corpse', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 4 }); return done(); }
   if (v === 'sellok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoSell = true; sellBigFish(S); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); R.fishN = rbAlive(S); return done(); }
   if (v === 'restockok') { const q = document.getElementById('rbsame'), want = ROBOT.de.d; if (q && q.checked) R.fishTarget = rbAlive(S) + want; const k = rbBuyFry(S, want); if (!k) { toast('お金が足りません'); return; } addLog(S, `ロボ：稚魚を${k}匹買って入れました。`, 'info'); R.fishN = rbAlive(S); return done(); }
   if (v === 'wcno') { R.wcD = 0; R.wcT = S.t; addLog(S, 'ロボ：水換えはしません（減った分の足し水だけします）。', 'info'); return done(); }

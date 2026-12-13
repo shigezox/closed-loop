@@ -94,7 +94,7 @@ function uriWalkIn(S2, bought, fish) {
   if (typeof speed === 'undefined' || speed > FF2 || URI.cust.length >= 4) return;
   const L = ZEN.L || zenLayout();
   URI.cust.push({ x: -0.4 - URI.cust.length * 0.3, st: 'in', w: 0, bx: L.shop + 0.3 + Math.random() * 1.4, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
-  if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 3 });
+  if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 4 });
   if (!ROBOT.q.some(c => c.kind === 'serve') && !(ROBOT.cur && ROBOT.cur.kind === 'serve')) ROBOT.q.push({ kind: 'serve', tx: L.reg + 0.72, dir: -1, pose: 'lean', dur: 2.2 });
 }
 // お客さん：入口から入って棚の前で品物を見る → レジの向こう側に並ぶ → 袋を持って入口へ。ロボはレジの手前（右）で応対
