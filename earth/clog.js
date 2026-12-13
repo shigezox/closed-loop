@@ -27,7 +27,7 @@ function clogMax(S2) { const C = clogOf(S2); let m = 0, i = 0; C.forEach((v, k) 
 const CLOG_E = 25; // 洗うのは大仕事：粒を掘り出して洗って戻す。ロボの電池を25%使う
 function clogWash(S2, i, why) { const C = clogOf(S2), c = C[i]; if (typeof rbE === 'function' && rbE(S2) < CLOG_E) { addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いたいのですが、電池が${Math.round(rbE(S2))}%で足りません（洗うのに${CLOG_E}%使う）。次に抜いたときにします。`, 'warn'); return; } C[i] = 0; S2.aob *= 0.97; S2.nob *= 0.97; S2.stats.washes = (S2.stats.washes || 0) + 1;
   addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いました（目詰まり${Math.round(c)}%→0%${why ? '・' + why : ''}）。粒に住む菌も少し流れました。電池を${CLOG_E}%使いました。`, 'info');
-  if (typeof rbTask === 'function' && typeof rbBedX === 'function') rbTask('wash', { tx: rbBedX(i), pose: 'crouch', dir: 1, dur: 12 }); if (typeof rbUse === 'function') rbUse(S2, CLOG_E); }
+  if (typeof rbTask === 'function' && typeof rbBedX === 'function') rbTask('wash', { tx: rbBedX(i), dir: 1, dur: 12 }); if (typeof rbUse === 'function') rbUse(S2, CLOG_E); }
 { const _u = uproot; uproot = function (S2, i) { const had = !!S2.plants[i]; const r = _u.apply(this, arguments); try {
   if (had && clogOn(S2)) { const C = clogOf(S2); C[i] = Math.min(100, C[i] + CLOG.ROOT * (S2.eq && S2.eq.worms ? 0.5 : 1)); const R = S2.rb || {}, th = R.washP == null ? 30 : R.washP; if (th > 0 && C[i] >= th) clogWash(S2, i, `${th}%を超えていたので`); }
 } catch (e) { } return r; }; }

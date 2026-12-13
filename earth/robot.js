@@ -245,6 +245,10 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (!far && carry) { ua = 0.12; fa = 1.3; } // かごを提げて歩く：肘を曲げて腰の前で持つ
     if (!far && job === 'shelve') { const u = (jw % 1.3) / 1.3, hi = Math.floor(jw / 1.3) % 2 === 0, sm = v => v * v * (3 - 2 * v), e = u < 0.5 ? sm(u / 0.5) : 1 - sm((u - 0.5) / 0.5); // 品出し：かごから取って、棚の上段・中段へ交互に並べる
       ua = 0.3 + e * (hi ? 1.35 : 0.95); fa = ua + 0.35 - e * 0.2; }
+    if (!far && job === 'wash') { const u = (jw % 1.6) / 1.6, sm = v => v * v * (3 - 2 * v); // 培地の洗浄：スコップで粒を掘る → 持ち上げる → ゆすって水を切る
+      if (u < 0.35) { const e = sm(u / 0.35); ua = 1.75 - 0.4 * e; fa = 2.3 - 1.4 * e; } else if (u < 0.6) { const e = sm((u - 0.35) / 0.25); ua = 1.35 + 0.4 * e; fa = 0.9 + 1.4 * e; } else { ua = 1.75 + Math.sin(jw * 32) * 0.07; fa = 2.3 + Math.sin(jw * 32 + 1) * 0.08; } }
+    if (!far && job === 'fillet') { ua = 1.0; fa = 1.15 + 0.55 * Math.abs(Math.sin(jw * 8)); } // さばく：包丁をトントン
+    if (!far && job === 'fry') { ua = 1.1; fa = 1.45 + 0.22 * Math.sin(jw * 6); } // 揚げる：フライヤーのかごをゆする
     if (!far && job === 'strip') { if (jw < 1.6) { ua = 0.35; fa = 0.15 + Math.sin(jw * 6) * 0.08; } else { ua = 1.45; fa = 2.55; } } // 浸す：手を水へ下ろす／読む：紙を目の前に立てて持つ
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
@@ -274,6 +278,11 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     const basket = (bx, by) => { Rc(bx - 3, by, 7, 4, '#9a7444'); Rc(bx - 3, by, 7, 1, '#c49a5c'); Rc(bx - 2, by - 1, 2, 1, col); Rc(bx + 1, by - 2, 2, 2, col); Rc(bx, by - 1, 1, 1, col); if (sp === 'chard') Rc(bx + 2, by - 1, 1, 2, '#b8433a'); };
     if (carry) basket(Math.round(sx(hx2)), Math.round(hy2) + 1); // 手に提げたかご
     else if (job === 'shelve') { basket(Math.round(x0 + d * 5), F - 5); const u = (jw % 1.3) / 1.3; if (u > 0.15 && u < 0.85) Rc(Math.round(sx(hx2)) - 1, Math.round(hy2) - 1, 2, 2, col); } } // 品出しのあいだは、かごを足もとに置き、手に1つずつ持って並べる
+  if (job === 'wash') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), u = (jw % 1.6) / 1.6; Rc(hx - 1, hy, 4, 2, '#8d9297'); Rc(hx - 1, hy + 2, 4, 1, '#6c7378'); // スコップ
+    if (u > 0.4) { Rc(hx, hy - 1, 2, 1, '#8a6a4a'); Rc(hx + 1, hy - 1, 1, 1, '#a88460'); } // すくった粒
+    if (u > 0.6) for (let i = 0; i < 4; i++) { const a = ((jw * 2.2 + i * 0.27) % 1); Rc(hx + (i % 3) - 1, hy + 3 + Math.round(a * 14), 1, 1, a < 0.5 ? '#bfe3ee' : '#86b8c8'); } } // 水のしずく
+  if (job === 'fillet') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx + (d > 0 ? 1 : -1), hy - 2, 1, 4, '#e8eef0'); Rc(hx + (d > 0 ? 1 : -1), hy + 2, 1, 1, '#3b3f42'); } // 包丁
+  if (job === 'fry') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx - 1, hy + 1, 4, 3, '#c9d0d2'); Rc(hx, hy + 2, 2, 1, '#d9a441'); } // フライヤーのかご（中に揚げ物）
   if (job === 'strip') { if (jw < 1.6) dot(hx2, hy2, 1, 4, '#f4f2ea'); else { dot(hx2, hy2 - 7, 1, 7, '#f4f2ea'); dot(hx2, hy2 - 6, 1, 1, '#e3c94a'); dot(hx2, hy2 - 4, 1, 1, '#d77aa5'); dot(hx2, hy2 - 2, 1, 1, '#8a6fb8'); } } // 試験紙（読むときは色の付いたマス）
   // 全景はロボットを追って横に送る（指で動かしたら5秒は追わない）
   if (ZEN.wrap && Date.now() > ROBOT.follow && c0) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x0 * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }

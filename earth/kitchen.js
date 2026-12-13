@@ -33,7 +33,7 @@ if (typeof SHOP_NM === 'object') SHOP_NM.kitchen = ['仕込み場', '切り身�
   const waste = took.reduce((a, f) => a + f.w, 0) - g, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, waste, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + waste; // 頭・骨・皮・内臓（食べない6割）はコンポストへ
   addLog(S2, `ロボ：${FISH[took[0].sp].name}${took.length}匹をさばいて、切り身${(g / 1000).toFixed(1)}kgを冷凍しました（冷凍庫 ${(kitG(S2) / 1000).toFixed(1)}kg）。頭や骨など${(waste / 1000).toFixed(1)}kgは${put ? 'ミズアブの箱（コンポスト）' : '外の堆肥'}へ。`, 'info');
   if (typeof rbUse === 'function') rbUse(S2, 2 + took.length * 0.5);
-  kitCookFx(); rbTask('fillet', { tx: kitRoomX(), pose: 'lean', dir: 1, dur: 6 });
+  kitCookFx(); rbTask('fillet', { tx: kitRoomX() - 0.2, pose: 'lean', dir: -1, dur: 6 }); /* まな板の前 */
 } catch (e) { console.warn(e); } return r; }; }
 // お客さん：仕込み場があれば、ボウル・フライを買っていく
 function kitSell(S2, U) {
@@ -55,7 +55,7 @@ function kitSell(S2, U) {
   const K = kitOf(S2); K[kind]++; K.made++; const M = U.mon; if (M) { M.kit = M.kit || { bowl: 0, fry: 0, both: 0 }; M.kit[kind]++; }
   U.n += 1; U.yen += yen; U.day.n += 1; U.day.yen += yen; if (U.mon) { U.mon.n += 1; U.mon.yen += yen; }
   if (typeof uriWalkIn === 'function') uriWalkIn(S2, true, kind !== 'bowl');
-  if (kind !== 'bowl' && typeof rbTask === 'function' && Math.random() < 0.3) rbTask('fry', { tx: kitRoomX(), pose: 'lean', dir: 1, dur: 4 });
+  if (kind !== 'bowl' && typeof rbTask === 'function' && Math.random() < 0.3) rbTask('fry', { tx: kitRoomX() + 0.25, pose: 'lean', dir: 1, dur: 4 }); /* フライヤーの前 */
   return true;
 }
 { const _c = uriCustomer; uriCustomer = function (S2, U) {
@@ -98,7 +98,7 @@ function kitRoomDraw(Rc, shadow, m, F, front) {
   const dx = x + w - 14; Rc(dx, y + 16, 10, H - 16, '#c4c8c1'); Rc(dx + 7, y + 46, 2, 2, '#6b7378'); Rc(dx, y + 16, 10, 1, '#e8eae4'); // 扉
   Rc(x + 6, gy + gh + 6, 14, 5, '#2f5a6a'); Rc(x + 7, gy + gh + 7, 12, 1, '#cfe9ef'); // 許可証の札
 }
-function kitRobotIn() { const c = typeof ROBOT === 'object' && ROBOT.cur; return !!(c && (c.kind === 'fillet' || c.kind === 'fry') && c.ph === 'work' && Math.abs(ROBOT.x - kitRoomX()) < 0.15); }
+function kitRobotIn() { const c = typeof ROBOT === 'object' && ROBOT.cur; return !!(c && (c.kind === 'fillet' || c.kind === 'fry') && c.ph === 'work' && Math.abs(ROBOT.x - kitRoomX()) < 0.45); }
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t); if (S && kitOn(S)) kitRoomDraw(Rc, shadow, m, F, false); }; }
 { const _zr = zenRobot; zenRobot = function (Rc, box, shadow, lights, m, F, t) { const r = _zr.apply(this, arguments); try { if (S && kitOn(S) && kitRobotIn()) kitRoomDraw(Rc, shadow, m, F, true); } catch (e) { } return r; }; }
 // 調理したら湯気を出す
