@@ -13695,6 +13695,7 @@ document.addEventListener('click', e => {
 }, true);
 setInterval(() => { try {
   if (!AUTO.on || !S || !isMain(S) || S.over || (S.setup && !S.setup.done)) return;
+  if (typeof RULES2 === 'object' && RULES2.sheet) return; // 2026-12-13 自分で決まりごとを開いているあいだは、横から答えない（設備の相談が勝手に閉じていた）
   const R = S.rb, a = R && R.asks && R.asks[0];
   if (a) {
     const box = document.getElementById('cd-ask'); if (!box || box.hidden) return;
@@ -13737,6 +13738,11 @@ setInterval(() => { try {
 if (typeof cutDraw === 'function') { const _c = cutDraw; cutDraw = function (now) { if (AUTO.on) ROBOT.cut = null; return _c.apply(this, arguments); }; }
 if (typeof toast === 'function') { const _t = toast; toast = function (msg) { if (AUTO.on) return; return _t.apply(this, arguments); }; }
 { const css = document.createElement('style'); css.textContent = `body.omakase #cd-say, body.omakase #cd-hold, body.omakase #toast { display: none !important; }`; document.head.appendChild(css); }
+// おまかせの入り切りは、そのゲームに覚えておく（2026-12-13）：別のゲームに切り替えたら持ち越さない、読み込み直しても続く
+setInterval(() => { try { if (typeof S !== 'object' || !S) return;
+  if (AUTO.forS !== S) { AUTO.forS = S; const want = !!S.omakase && isMain(S) && !(S.setup && !S.setup.done); if (AUTO.on !== want) { AUTO.on = want; AUTO.last = null; AUTO.paused = false; if (typeof cardsRender === 'function') cardsRender(true); } return; }
+  S.omakase = !!AUTO.on;
+} catch (e) { } }, 300);
 
 // ===== お客さんのひとこと（2026-12-12）=====
 // 出来を感じる手がかり。買った物の品質・前に買ったときとの違い・棚が空っぽ、から短く静かに言う。記録に「お客さん「…」」で残る
