@@ -113,3 +113,5 @@ function kitWhy(S2) { const w = [], big = bigFish(S2).filter(isFood), mx = Math.
 // 置いたとき、どうなれば動き出すかを一度だけ知らせる
 { const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try { if (kitOn(S2)) { const K = kitOf(S2); if (!K.hello) { K.hello = true; try { if (typeof fit === 'function') setTimeout(fit, 0); } catch (e) { }
   addLog(S2, `仕込み場ができました。ロボは毎朝8時に、出荷サイズ（${(FISH[S2.mainFish] || {}).sellMinW || 250}g以上）の魚をさばいて冷凍します。サラダボウルは棚に野菜が2種類以上あると作れます。売れ残った稚魚は小魚の唐揚げ用に冷凍します。`, 'good'); } } } catch (e) { } return r; }; }
+// 買った直後に全景を組み直す（ハウスが広がり、部屋が描かれる）
+{ const _b = buy; buy = function (S2, id) { const r = _b.apply(this, arguments); if (!r && id === 'kitchen') { try { if (typeof fit === 'function') setTimeout(fit, 0); } catch (e) { } } return r; }; }

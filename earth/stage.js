@@ -6,7 +6,9 @@ const STAGES = [
   { climate: 'cold', name: '寒冷地', place: '夏も涼しく冬の長い町の郊外' },
 ];
 const STAGE_YEARS = 5;
-const CLEAR_REP = 80; // 2026-12-12 クリアは「評判が80を超えたら」。年数の区切りはなし。お金が尽きたら終わりは今まで通り
+const CLEAR_REP = 80, CLEAR_DAYS = 30; // 2026-12-13 クリアは「評判80超え」と「黒字（手元が元手300万円以上）」を両方そろえて30日保つ。年数の区切りはなし。お金が尽きたら終わりは今まで通り
+function clearOk(S2) { return S2.rep > CLEAR_REP && S2.money >= MAIN_FUND; }
+function clearHeld(S2) { return S2.clearT0 != null ? Math.floor((S2.t - S2.clearT0) / 24) : 0; }
 const TITLE_JA = '', TITLE_EN = 'Closed Loop'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
 function stageGet() { try { const o = JSON.parse(localStorage.getItem('aq-stage')); if (o && o.cur >= 0) return o; } catch (e) {} return { cur: 0, best: 0 }; }
 function stageSet(o) { try { localStorage.setItem('aq-stage', JSON.stringify(o)); } catch (e) {} }
@@ -56,7 +58,7 @@ function titleOpen() {
   el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">${pic}
     <h1 class="ttl">${TITLE_JA || TITLE_EN}</h1>${TITLE_JA ? `<div class="en">${TITLE_EN}</div>` : ''}
     <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>
-    <p>評判を${CLEAR_REP}より上に上げればクリア。お金が尽きたら終わり。</p>
+    <p>評判${CLEAR_REP}超えと黒字（手元が元手300万円以上）を、${CLEAR_DAYS}日続けて保てばクリア。お金が尽きたら終わり。</p>
     <div class="stgl">${stageName(TITLE.pick)}　${STAGES[TITLE.pick].place}</div>${chips}
     <button class="go" data-t="go">はじめる</button></div>`;
 }
@@ -72,7 +74,7 @@ setInterval(() => {
   if (!isMain(S)) { if (!TITLE.done) { const t = document.getElementById('title'); if (!t || t.hidden) titleOpen(); } return; }
   if (S.over || document.querySelector('#stclear:not([hidden])')) return;
   if (S.money < 0) { stageOver(); return; }
-  if (!S.cleared && S.stageN != null && S.rep > CLEAR_REP) stageClear();
+  if (!S.cleared && S.stageN != null) { if (clearOk(S)) { if (S.clearT0 == null) { S.clearT0 = S.t; addLog(S, `評判が${CLEAR_REP}を超え、黒字になりました。このまま${CLEAR_DAYS}日保てばクリア。`, 'good'); } if (clearHeld(S) >= CLEAR_DAYS) stageClear(); } else if (S.clearT0 != null) { S.clearT0 = null; addLog(S, `クリアの条件（評判${CLEAR_REP}超え・黒字）から外れました。数え直しです。`, 'warn'); } }
 }, 500);
 
 function stageTotals() { const T = resultTotals(resultYears()); T.kit = S.kit || 0; T.profit = Math.round(S.money - MAIN_FUND); return T; }
@@ -84,7 +86,7 @@ function stageClear() {
   const T = stageTotals(), last = i >= STAGES.length - 1, el = stageEl('stclear');
   el.innerHTML = `<div class="in">
     <div class="stgl">${stageName(i)}</div><h1>クリア</h1>
-    <p>評判が${CLEAR_REP}を超えました。始めてから${(e => (e.y ? e.y + '年' : '') + e.m + 'か月' + e.d + '日')(elapsedYMD(S))}。</p>
+    <p>評判${CLEAR_REP}超えと黒字を${CLEAR_DAYS}日保ちました。始めてから${(e => (e.y ? e.y + '年' : '') + e.m + 'か月' + e.d + '日')(elapsedYMD(S))}。</p>
     <div class="nums">
       <span class="k">売上（ここまで）</span><span class="v big">${SY(T.sales)}</span>
       <span class="k">　野菜</span><span class="v">${SY(T.veg)}</span><span class="k">　魚</span><span class="v">${SY(T.fishYen)}</span>
@@ -142,3 +144,14 @@ document.addEventListener('click', e => {
 // ---- 種だけ（苗は売らない）・カキ殻は漁港のもらい物で安く ----
 { const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'カキ殻 10kg（漁港のもらい物）'; it.price = 300; it.what = '入れっぱなしでpHを支える。軽トラのガソリン代だけ'; } }
 document.title = TITLE_JA ? `${TITLE_JA}｜${TITLE_EN}` : TITLE_EN;
+// 売り場の欄に、クリアまでの道のり（2026-12-13）
+{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && S.cleared) { // クリアしたあと続けているとき：次のステージへの入口
+    const last = S.stageN >= STAGES.length - 1;
+    html = html.replace('<div class="fx">', `<div class="sh">${stageName(S.stageN)}はクリア済み。<button class="stnext" data-stnext="1">${last ? 'クリアの画面を見る' : `次へ　${stageName(S.stageN + 1)}`}</button></div><div class="fx">`); }
+  else if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && !S.cleared) {
+    const rep = S.rep > CLEAR_REP, black = S.money >= MAIN_FUND, d = clearHeld(S);
+    const t = `クリアの条件：評判${CLEAR_REP}超え${rep ? '✓' : `（いま${Math.floor(S.rep)}）`}・黒字${black ? '✓' : `（手元 ¥${Math.round(S.money / 10000)}万／元手¥300万）`}${rep && black ? `・${d}／${CLEAR_DAYS}日` : `・そろえて${CLEAR_DAYS}日`}`;
+    html = html.replace('<div class="fx">', `<div class="sh">${t}</div><div class="fx">`); }
+  return _p(id, html); }; }
+document.addEventListener('click', e => { const b = e.target.closest('button[data-stnext]'); if (!b || !S || !S.cleared) return; stageClear(); });
+{ const css = document.createElement('style'); css.textContent = `body.cards .c-uri .stnext { margin-left: 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid #6aa58a; background: #1f3a30; color: #cdeee0; font-size: 12px; }`; document.head.appendChild(css); }
