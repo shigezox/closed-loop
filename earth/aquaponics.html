@@ -10092,7 +10092,8 @@ function uriStall(Rc, box, shadow, m, F, t) {
     Rc(rx + 9, F - 41, 9, 7, '#2a2f33'); Rc(rx + 10, F - 40, 5, 3, '#8fd0a0'); Rc(rx + 9, F - 41, 9, 1, '#4a5258'); Rc(rx + 2, F - 36, 6, 2, '#c9cfcc'); } // レジと釣り銭トレー
 }
 { const _zr = zenRobot; zenRobot = function (Rc, box, shadow, lights, m, F, t) {
-  if (isMain(S)) { const now = performance.now() / 1000, dt = Math.min(0.1, now - (URI.lt || now)); URI.lt = now; uriStepCust(dt);
+  if (isMain(S)) { if (URI.forS !== S || (S.setup && !S.setup.done) || !(S.uri && S.uri.opened)) { URI.cust.length = 0; URI.forS = S; } // 前のゲームのお客さんが残っていた（2026-12-13）。店を開けるまでは誰も来ない
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - (URI.lt || now)); URI.lt = now; uriStepCust(dt);
     uriStall(Rc, box, shadow, m, F, t); const oT = outdoorT(S), cl = S.climate;
     for (const c of URI.cust) { shadow(m(c.x) - 5, 10, 0.25); uriPerson(Rc, m(c.x), F, c, c.dir || 1, oT, cl); } }
   return _zr(Rc, box, shadow, lights, m, F, t); }; }
