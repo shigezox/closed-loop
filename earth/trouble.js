@@ -40,6 +40,9 @@ const TROUBLE = {
     fact: '食べ残しは底で腐り、エラや鰭を傷める。弱りは目に見えないまま少しずつ進む。水が冷たいと魚は食べる量が減る（ティラピアは24℃を切ると食いが落ちる）。',
     acts: [['feed', '餌の表を見直す', '残らない量にすると水が汚れない。減らしすぎるとやせる'],
       ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
+  clog: { name: '培地が詰まったとき', q: a => `ベッド${a.b}の粒が${a.c}%詰まっています（${a.nm}が植わっている）。`, // 2026-12-13 長く採るトマトは抜かないので、洗う機会が来なかった
+    fact: '粒は株を抜いたときに洗う。50%を超えると根のまわりの水が入れ替わらず、根が傷んで品質が下がる。シマミミズがいると、たまり方が半分になる。',
+    acts: [['wash', '株を抜いて洗う', 'いまの株は失う。粒はきれいになる。電池を25%使う']] },
   qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.sy ? `（${a.sy}）` : ''}。`, // 見た目の症状だけ。原因は言わない
     fact: `品質が${URI_QOK}を切ると棚に出せず加工用に安く、${URI_QTOSS}を切ると売り物にならずコンポストへ。暑さ・寒さ・光・肥料（窒素・カリ・鉄）・pHで品質は下がる。`,
     acts: [['plan', '植える野菜を見直す', '季節や水温に合う野菜に替える。植え替えのあいだベッドが空く'],
@@ -66,6 +69,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else if (v === 'quiet') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${X.name}は、もう聞きません（決まりごとから戻せます）。`, 'info'); }
   else { const k = X.acts[+v][0];
     if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
+    else if (k === 'wash') { const i = a.b - 1; if (typeof rbE === 'function' && rbE(S) < CLOG_E) { (R.later = R.later || {})[a.id] = S.t; addLog(S, `ロボ：電池が${Math.round(rbE(S))}%で、洗うのに足りません（${CLOG_E}%使う）。株はそのままにして、また聞きます。`, 'warn'); }
+      else { if (S.plants[i]) uproot(S, i); if (clogOf(S)[i] > 0) clogWash(S, i, '聞いて決めた'); } }
     else { if (R.later) delete R.later[k]; if (R.never) delete R.never[k]; R.asks = R.asks.filter(q => q.id !== k); ROBOT.de = null; ROBOT.pe = null; if (k === 'feed') rbEditInit(S);
       rbAsk(S, k, k === 'wc' && a.id === 'no3hi' ? { no3: a.v } : null); const q = R.asks.pop(); if (q) R.asks.unshift(q); } }
   save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);

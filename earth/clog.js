@@ -15,6 +15,7 @@ TICK_AFTER.push(S2 => {
   for (let i = 0; i < n; i++) { const before = C[i]; C[i] = Math.min(100, C[i] + (feed * CLOG.FEED + sol * CLOG.SOLID) * w * (0.85 + 0.3 * ((i * 37) % 10) / 10));
     if (before < 20 && C[i] >= 20) addLog(S2, `ロボ：ベッド${i + 1}の水の引きが遅くなっています（目詰まり${Math.round(C[i])}%）。粒のすき間に汚れがたまっています。`, 'warn');
     if (before < 50 && C[i] >= 50) addLog(S2, `ロボ：ベッド${i + 1}の目詰まりが${Math.round(C[i])}%です。根のまわりの水が入れ替わらず、根が傷み始めています。`, 'bad'); }
+  if (typeof rbTrouble === 'function' && rbOn(S2)) { const M = C.map((v, i) => [v, i]).filter(([v, i]) => v >= 50 && S2.plants[i]).sort((a, b) => b[0] - a[0])[0]; if (M) { const P = PLANT[S2.plants[M[1]].sp]; rbTrouble(S2, 'clog', { b: M[1] + 1, c: Math.round(M[0]), nm: P.short || P.name }); } } // 50%を超えた植わっているベッド：抜いて洗うか聞く（7日に1回まで）
 });
 // 育ちと品質への影響（1時間ごと）
 { const _t = tick; tick = function (S2) { let g0 = null; if (clogOn(S2)) g0 = S2.plants.map(p => p ? p.g : null);
