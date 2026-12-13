@@ -424,7 +424,8 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
         Rc(right ? lx + 1 : lx + L - 2, ly + 2, 2, 1, Lc(1)); if (j % 2 === 0) Rc(lx + (right ? 1 : L - 2), ly - 1, 1, 1, Lc(4)); }
       if (gr >= 1) {
         const fr = (p.fruits || []).length, ripe = p.ripe || 0, nShow = Math.min(9, Math.round((fr + ripe) / 4)), nRipe = Math.min(nShow, Math.round(ripe / 2));
-        for (let k = 0; k < nShow; k++) { const fy = by - 10 - k * (h - 16) / Math.max(1, nShow), fx = cx + (k % 2 ? 3 : -3), R2 = k < nRipe ? ZR.red : (k % 3 === 0 && fr > 0 ? ['#7a4a1e', '#b0652a', '#d98a3a', '#eaa552', '#f4c27a'] : ZR.leaf);
+        for (let k = 0; k < nShow; k++) { const fy = by - 10 - k * (h - 16) / Math.max(1, nShow), fx = cx + (k % 2 ? 3 : -2), R2 = k < nRipe ? ZR.red : (k % 3 === 0 && fr > 0 ? ['#7a4a1e', '#b0652a', '#d98a3a', '#eaa552', '#f4c27a'] : ZR.leaf);
+          Rc(k % 2 ? cx + 3 : cx - 1, fy - 1, 1, 1, Lc(1)); // 実は茎の脇から短い柄でぶら下がる（2026-12-13 前は茎から離れて浮いていた）
           Rc(fx, fy, 2, 2, R2[2]); Rc(fx, fy, 1, 1, R2[4]); Rc(fx + 1, fy + 1, 1, 1, R2[1]); }
       }
     }
