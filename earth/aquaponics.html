@@ -3598,7 +3598,11 @@ function zenDraw(time) {
   Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
   { const c0 = ZR.hdpe[4], x = 4 + M + 3, y = Hd - 8; Rc(x + 1, y, 1, 5, c0); Rc(x, y + 1, 1, 1, c0); Rc(x, y + 4, 3, 1, c0); // 「1m」の小さな字
     Rc(x + 4, y + 2, 1, 3, c0); Rc(x + 5, y + 2, 1, 1, c0); Rc(x + 6, y + 3, 1, 2, c0); Rc(x + 7, y + 2, 1, 1, c0); Rc(x + 8, y + 3, 1, 2, c0); }
-  const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);
+  // 画面に見えている幅だけ写す（全景は横に長く、全部を毎回写すと重い。2026-12-13）
+  const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false;
+  { const cw = c.clientWidth || 1, k = c.width / Wd, sl = ZEN.wrap.scrollLeft, vw = ZEN.wrap.clientWidth || cw;
+    const sx = Math.max(0, Math.floor(sl / cw * Wd) - 2), ex = Math.min(Wd, Math.ceil((sl + vw) / cw * Wd) + 2);
+    G.clearRect(sx * k, 0, (ex - sx) * k, c.height); G.drawImage(ZEN.off, sx, 0, ex - sx, Hd, sx * k, 0, (ex - sx) * k, c.height); }
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) nm.textContent = `${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　外 ${outT.toFixed(0)}℃${out ? '　停電中' : ''}`; // 土地と外気温だけ（水温は計器カード）
 }
@@ -3684,7 +3688,7 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
     }
   }
 }
-(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; if (time - (ZEN.last || 0) < 66) return; ZEN.last = time; zenDraw(time); })(0); // 15コマ/秒で十分
+(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; if (time - (ZEN.last || 0) < 31) return; ZEN.last = time; zenDraw(time); })(0); // 30コマ/秒（2026-12-13 15→30：ロボの歩きがカクつく）
 
 // ===== 顕微鏡 — ドット絵で描き起こし（2026-12-08） =====
 // 接眼レンズの丸い視野に、培地の粒の表面（素焼きの穴）とぬめり（バイオフィルム）。菌は数が住みかの埋まり具合に比例（最大120匹ずつ）、2倍の細かさで描く
@@ -3870,7 +3874,8 @@ function rbFeedTxt(S, R) { return R.feedU === 'auto' ? `目安どおり（いま
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
   return v < FISH_MAINT ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
-function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {})); }
+function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {}));
+  if (!rbAsk.soon && typeof rbRender === 'function') { rbAsk.soon = true; setTimeout(() => { rbAsk.soon = false; try { rbRender(); } catch (e) { } }, 0); } } // 聞いたらすぐ出す（前は次の描き直しまで0.2〜0.5秒待った）。中身が変わったときだけ描き直す（押しかけのボタンを消さない）
 // 聞かれたら実時間に落とす（「次まで」もここで止まる）
 function rbHalt() { if (typeof speed !== 'undefined' && speed > RT && !ROBOT.resume) ROBOT.resume = speed; if (typeof setSpeed === 'function') setSpeed(RT); } // 聞かれたら実時間に。答え終わったら元の速さへ戻す（rbRender）
 function rbResume() { const v = ROBOT.resume; if (!v || !S || !S.rb || S.rb.asks.length) return; ROBOT.resume = null; if (typeof speed !== 'undefined' && speed === RT) { setSpeed(v); if (typeof cardsRender === 'function') cardsRender(true); } }
@@ -4078,10 +4083,11 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!ROBOT.look || now > ROBOT.look.until || (!idle && ROBOT.look.mode === 'front')) { const r = Math.random();
     ROBOT.look = { mode: !idle ? 'side' : r < 0.45 ? 'side' : r < 0.75 ? 'head' : 'front', tilt: [-1, 0, 0, 1][Math.floor(Math.random() * 4)], until: now + 2 + Math.random() * 5 }; }
   const look = ROBOT.look; if (gk) look.mode = 'side'; // 仕草のあいだは横向き
-  const hipY = F - 33 + cr * 12 + wa * (1.3 - 0.2 * Math.cos(ph * 2)) + Math.sin(t * 1.6) * 0.3 * (1 - wa); // 1歩ごとの腰の上下はごく小さく（2026-12-13 1ドット跳ねてヒョコヒョコ見えた）
+  const hipY = F - 33 + cr * 12 + wa * 0.4 + Math.sin(t * 1.6) * 0.3 * (1 - wa); /* 2026-12-13 歩くときの腰の上下をなくした（丸めで1ドット跳ねてヒョコヒョコ見えた）。腰は同じ高さで滑るように進む */ // 1歩ごとの腰の上下はごく小さく（2026-12-13 1ドット跳ねてヒョコヒョコ見えた）
   shadow(x0 - 8, 16, 0.32);
   if (look.mode === 'front' && idle) return rbFront(Rc, x0, hipY, F, t, look);
   if (pl > 0.4) return rbBackBend(Rc, x0, F, t, pl); // 植える・採る：ベッドに向かってかがむ（こちらに背中）
+  if (job === 'shelve' && c0.pose === 'shelf') return rbBackShelf(Rc, x0, F, t, jw); // 品出し：棚の前で奥を向き、中腰で並べる
   const hb = -ln * 3 - cr * 2; // 前かがみ・しゃがみでは腰を後ろへ引いて釣り合いをとる
   const sx = fx => x0 + d * fx;
   const dot = (fx, y, w, h, c) => Rc(Math.round(d > 0 ? sx(fx) : sx(fx) - w + 1), Math.round(y), w, h, c);
@@ -4093,7 +4099,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
       [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = F - 2; }
     else { // 歩く：足先の位置を先に決め、膝はそれに合わせて曲げる。踏んでいる間は足が床に止まったまま、体だけが前へ進む
       const u = ((p / (Math.PI * 2)) % 1 + 1) % 1, R6 = 0.6, half = R6 * 0.5 * 40 * RB_DC; let fxw, lf = 0; // 踏んでいる間に足が後ろへ動く量＝その間に体が進む量（ぴったり同じなので滑らない）
-      if (u < R6) fxw = half - (u / R6) * half * 2; else { const s2 = (u - R6) / (1 - R6), e = s2 * s2 * (3 - 2 * s2); fxw = -half + half * 2 * e; lf = Math.sin(Math.PI * s2) * 2.2; } /* 足を上げる高さを控えめに */
+      if (u < R6) fxw = half - (u / R6) * half * 2; else { const s2 = (u - R6) / (1 - R6), e = s2 * s2 * (3 - 2 * s2); fxw = -half + half * 2 * e; lf = Math.sin(Math.PI * s2) * 1.4; } /* 足を上げる高さを控えめに（2026-12-13 2.2→1.4：膝が上がりすぎて行進に見えた） */
       const fx = (far ? -1 : 1.5) * (1 - wa) + fxw * wa, fy = F - 2 - lf * wa, dx = fx - hb, dy = fy - hipY, D = Math.min(30.8, Math.hypot(dx, dy)), base = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (256 + D * D - 225) / (32 * D))));
       [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = fy; }
     const lift = Math.max(0, ay - F + 2), pa = far ? P[1] : P[3], pb = far ? P[0] : P[2], jc = far ? '#202326' : RBP.j;
@@ -4109,9 +4115,8 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (gS > 0.01) { ua += (2.65 - ua) * gS; fa += (4.15 - fa) * gS; } // 伸び：肘を張って手を頭の後ろで組み、胸を少し反らす（まっすぐ上だと、けのびに見えた）
     if (!far && gY > 0.01) { ua += (2.25 - ua) * gY; fa += (3.45 - fa) * gY; } // 空を見る：手をひさしにして目の上にかざす
     if (!far && gW > 0.01) { ua += (1.75 - ua) * gW; fa += (3.45 + Math.sin(t * 9) * 0.3 - fa) * gW; } // 暑い：バイザーをぬぐう
-    if (!far && job === 'feed') { // 餌やり：手前の腕を後ろへ引いて、前上へ振り出して撒く（1.4秒で1回）
-      const u = (jw % 1.4) / 1.4, sm = v => v * v * (3 - 2 * v); ua = u < 0.4 ? 0.9 - 0.35 * sm(u / 0.4) : u < 0.6 ? 0.55 + 0.85 * sm((u - 0.4) / 0.2) : 1.4 - 0.5 * sm((u - 0.6) / 0.4); fa = ua + 0.35; /* 2026-12-13 振りすぎだったので、手首で軽く放る程度に */
-      if (ROBOT.fu != null && ROBOT.fu < 0.55 && u >= 0.55) ROBOT.throwNow = true; ROBOT.fu = u; }
+    if (!far && job === 'feed') { // 餌やり：手を水面の上へ出し、手首を小さく振って上からパラパラ落とす（2026-12-13 放り投げ → 落とす）
+      const u = (jw % 0.7) / 0.7; ua = 1.5; fa = 1.95 + Math.sin(jw * 14) * 0.07; if (ROBOT.fu != null && u < ROBOT.fu) ROBOT.throwNow = true; ROBOT.fu = u; }
     if (!far && carry) { ua = 0.12; fa = 1.3; } // かごを提げて歩く：肘を曲げて腰の前で持つ
     if (!far && job === 'shelve') { const u = (jw % 1.3) / 1.3, hi = Math.floor(jw / 1.3) % 2 === 0, sm = v => v * v * (3 - 2 * v), e = u < 0.5 ? sm(u / 0.5) : 1 - sm((u - 0.5) / 0.5); // 品出し：かごから取って、棚の上段・中段へ交互に並べる
       ua = 0.3 + e * (hi ? 1.35 : 0.95); fa = ua + 0.35 - e * 0.2; }
@@ -4124,6 +4129,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (!far && (job === 'corpse' || job === 'net')) { const sm = v => v * v * (3 - 2 * v); // 網：柄を水へ差し入れてさらう → 持ち上げる → 見せて水を切る
       if (jw < 1.5) { ua = 1.15 + Math.sin(jw * 4) * 0.08; fa = 0.95; } else { const e = sm(Math.min(1, (jw - 1.5) / 0.8)); ua = 1.15 + 0.4 * e; fa = 0.95 + 0.95 * e; } }
     if (!far && job === 'strip') { if (jw < 1.6) { ua = 0.35; fa = 0.15 + Math.sin(jw * 6) * 0.08; } else { ua = 1.45; fa = 2.55; } } // 浸す：手を水へ下ろす／読む：紙を目の前に立てて持つ
+    { const kk = far ? 'aF' : 'aN', o = ROBOT[kk]; if (o) { const r = Math.min(1, dt * 12); ua = o[0] + (ua - o[0]) * r; fa = o[1] + (fa - o[1]) * r; } ROBOT[kk] = [ua, fa]; } // 腕は目標の角度へなめらかに寄せる（作業の切り替わりで腕が跳んでバタバタ見えた。2026-12-13）
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
     dot(ex - 1, ey - 1, 2, 2, far ? '#202326' : RBP.j); dot(hx - 1, hy - 1, 3, 4, far ? '#202326' : RBP.j2); return [hx, hy]; };
@@ -4145,7 +4151,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if ((t % 5) > 0.12) dot(hx + 2, hy + 4 + (look.tilt > 0 ? 1 : 0), 1, 1, RBP.eye); } } // 横顔の目は点ひとつ
   leg(ph, false);
   const [hx2, hy2] = arm(ph + Math.PI, false);
-  if (job === 'feed' && ROBOT.throwNow) { ROBOT.throwNow = false; const n0 = performance.now() / 1000; ROBOT.pel = (ROBOT.pel || []).filter(q => n0 - q.b < 2); for (let i = 0; i < 7; i++) ROBOT.pel.push({ x: sx(hx2), y: hy2, vx: d * (18 + Math.random() * 22), vy: -(18 + Math.random() * 22), b: n0 }); } // 餌の粒を放る
+  if (job === 'feed' && ROBOT.throwNow) { ROBOT.throwNow = false; const n0 = performance.now() / 1000; ROBOT.pel = (ROBOT.pel || []).filter(q => n0 - q.b < 2); for (let i = 0; i < 3; i++) ROBOT.pel.push({ x: sx(hx2) + d * (Math.random() * 2), y: hy2 + 2, vx: (Math.random() - 0.5) * 6, vy: 4 + Math.random() * 8, b: n0 }); } // 手から粒がこぼれ落ちる
   if (ROBOT.pel && ROBOT.pel.length) { const n1 = performance.now() / 1000; ROBOT.pel = ROBOT.pel.filter(q => { const a = n1 - q.b, px = q.x + q.vx * a, py = q.y + q.vy * a + 60 * a * a; if (py > F - 44 || a > 1.6) { if (a < 1.8 && py > F - 46) Rc(Math.round(px) - 1, F - 45, 3, 1, '#cfe9ef'); return a < 1.8 && py <= F - 44 + 3; } Rc(Math.round(px), Math.round(py), 1, 1, '#8a5a2a'); return true; }); } // 弧を描いて水面へ。落ちたところに小さな波紋
   if (job === 'feed') { const [fx3, fy3] = [hx2, hy2]; if (!(ROBOT.fu > 0.4 && ROBOT.fu < 0.7)) { dot(fx3, fy3 - 2, 2, 2, '#8a5a2a'); } } // 手のひらの餌
   { const sp = c0 && c0.sp, col = { tomato: '#d0503c', lettuce: '#9fcf6a', basil: '#4f8f3a', chard: '#5f9a45', kangkong: '#6aa84f', cress: '#7ab85a' }[sp] || '#6aa84f';
@@ -4183,6 +4189,21 @@ function rbHeadFront(Rc, x, hy, t, look) {
   if ((t % 4) > 0.12) { Rc(ox - 2, Math.round(hy + 4 + (look.tilt < 0 ? 1 : 0)), 1, 1, RBP.eye); Rc(ox + 2, Math.round(hy + 4 + (look.tilt > 0 ? 1 : 0)), 1, 1, RBP.eye); }
 }
 // 背中向きで前かがみ（ベッドに手を入れる）。胴は奥へ倒れて短く見え、頭は肩の向こうに少しだけ。肘が左右に張り、交互に動く
+// 品出し（2026-12-13）：棚に向かって奥を向き、腰を少し落とす。左右の手で交互に、かごから取って上の段・下の段へ置く
+function rbBackShelf(Rc, x0, F, t, jw) {
+  const P = RBP.b, x = Math.round(x0), hipY = Math.round(F - 26), R = (dx, dy, w, h, c) => Rc(x + dx, hipY + dy, w, h, c), shY = -21;
+  for (const [lx, sd, c1, c2] of [[-4, -1, P[2], P[1]], [1, 1, P[3], P[2]]]) { R(lx, 0, 3, 4, c1); R(lx + sd, 4, 3, 3, c1); R(lx + sd * 2, 7, 3, 3, c1); R(lx + sd * 2, 9, 3, 2, RBP.j); // 腿：膝を外へ開いて中腰
+    R(lx + sd * 2, 11, 3, 6, c2); R(lx + sd, 17, 3, 6, c2); R(lx + sd, 23, 3, 2, P[1]); } // すね：足もとへすぼまる
+  for (let r = 0; r < 4; r++) R(-2, -6 - r + 1, 5, 1, RBP.j); R(-4, -5, 9, 6, P[3]); R(-4, 0, 9, 1, P[1]); R(-3, -5, 7, 1, P[4]); // 腰の関節・骨盤
+  for (let y = shY; y < -8; y++) { R(-5, y, 11, 1, P[3]); R(-5, y, 1, 1, P[2]); R(5, y, 1, 1, P[2]); } R(0, shY + 1, 1, -9 - shY - 1, P[2]); R(-5, shY + 2, 1, 4, RBP.red); R(-6, shY, 13, 2, P[4]); // 背中・背骨・肩
+  R(0, shY - 3, 1, 3, RBP.j); for (let r = 0; r < 8; r++) R(r < 2 || r > 6 ? -2 : -3, shY - 11 + r, r < 2 || r > 6 ? 5 : 7, 1, r < 3 ? P[4] : P[3]); // 首と後ろ頭
+  const u = (jw % 1.3) / 1.3, hi = Math.floor(jw / 1.3) % 2 === 0, e = u < 0.5 ? u / 0.5 : 1 - (u - 0.5) / 0.5, sm = v => v * v * (3 - 2 * v);
+  for (const sd of [-1, 1]) { const act = (sd > 0) === hi, k = act ? sm(e) : 0, ex = sd * 7, ey = shY + 7 - Math.round(k * 4), hx = sd * (6 - Math.round(k * 2)), hy = act ? shY + 12 - Math.round(k * (hi ? 18 : 6)) : shY + 14;
+    for (let i = 0; i <= 3; i++) { const q = i / 3; R(Math.round(sd * 5 + (ex - sd * 5) * q) - (sd < 0 ? 1 : 0), Math.round(shY + 1 + (ey - shY - 1) * q), 2, 2, P[2]); } // 上腕
+    R(ex - (sd < 0 ? 1 : 0), ey, 2, 2, RBP.j); for (let i = 1; i <= 3; i++) { const q = i / 3; R(Math.round(ex + (hx - ex) * q) - (sd < 0 ? 1 : 0), Math.round(ey + (hy - ey) * q), 2, 2, P[3]); } // 肘と前腕
+    if (act && u > 0.15 && u < 0.85) R(hx - 1, hy - 2, 2, 2, '#7fbf5a'); } // 手に持った野菜
+  R(-12, 20, 6, 4, '#8a6a3a'); R(-12, 20, 6, 1, '#a88452'); R(-11, 18, 1, 2, '#6fae4c'); R(-9, 19, 2, 1, '#8fcf62'); // 足もとのかご
+}
 function rbBackBend(Rc, x0, F, t, k) {
   const P = RBP.b, x = Math.round(x0), hipY = Math.round(F - 33), R = (dx, dy, w, h, c) => Rc(x + dx, hipY + dy, w, h, c);
   const sway = Math.round(Math.sin(t * 2.5) * 0.6), shY = -18 + Math.round((1 - k) * -4); /* 2026-12-13 前屈しすぎだったので、背中を長く見せて上体を起こす */
@@ -4803,7 +4824,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 
 // 収穫したら、かごを持って売り場へ行き、棚に並べる（2026-12-13）。続けて収穫したときは1回にまとめる
 { const _t = rbTask; rbTask = function (kind, o) { const r = _t.apply(this, arguments);
-  try { if (kind === 'harvest' && typeof uriOn === 'function' && S && uriOn(S) && !ROBOT.q.some(q => q.kind === 'shelve')) { const L = ZEN.L || zenLayout(); _t('shelve', { sp: o && o.sp, tx: L.shop + 2.2, dir: -1, dur: 3.9 }); } } catch (e) { } return r; }; }
+  try { if (kind === 'harvest' && typeof uriOn === 'function' && S && uriOn(S) && !ROBOT.q.some(q => q.kind === 'shelve')) { const L = ZEN.L || zenLayout(); _t('shelve', { sp: o && o.sp, tx: L.shop + 1.1, dir: -1, pose: 'shelf', dur: 3.9 }); /* 棚の前まで来て奥を向いて並べる（2026-12-13 前はレジ台から腕を伸ばしていた） */ } } catch (e) { } return r; }; }
 
 const TITLE_IMG = 'title.jpg'; // タイトルの絵（別ファイル。公開時に title.jpg を一緒に出す）
 // ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と評判が80を超えたら次へ。手持ち300万円、マイナスでおしまい =====

@@ -336,7 +336,11 @@ function zenDraw(time) {
   Rc(4, Hd - 4, M, 1, ZR.hdpe[4]); Rc(4, Hd - 6, 1, 3, ZR.hdpe[4]); Rc(4 + M, Hd - 6, 1, 3, ZR.hdpe[4]);
   { const c0 = ZR.hdpe[4], x = 4 + M + 3, y = Hd - 8; Rc(x + 1, y, 1, 5, c0); Rc(x, y + 1, 1, 1, c0); Rc(x, y + 4, 3, 1, c0); // 「1m」の小さな字
     Rc(x + 4, y + 2, 1, 3, c0); Rc(x + 5, y + 2, 1, 1, c0); Rc(x + 6, y + 3, 1, 2, c0); Rc(x + 7, y + 2, 1, 1, c0); Rc(x + 8, y + 3, 1, 2, c0); }
-  const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false; G.clearRect(0, 0, c.width, c.height); G.drawImage(ZEN.off, 0, 0, c.width, c.height);
+  // 画面に見えている幅だけ写す（全景は横に長く、全部を毎回写すと重い。2026-12-13）
+  const c = ZEN.cv, G = ZEN.g; G.imageSmoothingEnabled = false;
+  { const cw = c.clientWidth || 1, k = c.width / Wd, sl = ZEN.wrap.scrollLeft, vw = ZEN.wrap.clientWidth || cw;
+    const sx = Math.max(0, Math.floor(sl / cw * Wd) - 2), ex = Math.min(Wd, Math.ceil((sl + vw) / cw * Wd) + 2);
+    G.clearRect(sx * k, 0, (ex - sx) * k, c.height); G.drawImage(ZEN.off, sx, 0, ex - sx, Hd, sx * k, 0, (ex - sx) * k, c.height); }
   const nm = document.querySelector('#cd-vis .nm');
   if (nm) nm.textContent = `${CLIMATE[cl] ? CLIMATE[cl].short || '' : ''}　外 ${outT.toFixed(0)}℃${out ? '　停電中' : ''}`; // 土地と外気温だけ（水温は計器カード）
 }
@@ -422,4 +426,4 @@ function zenBed(g, Rc0, A, box, shadow, x, F, back, p, idx, t) {
     }
   }
 }
-(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; if (time - (ZEN.last || 0) < 66) return; ZEN.last = time; zenDraw(time); })(0); // 15コマ/秒で十分
+(function zenLoop(time) { requestAnimationFrame(zenLoop); if (!ZEN.cv || ZEN.wrap.hidden || !S || !isMain(S)) return; if (time - (ZEN.last || 0) < 31) return; ZEN.last = time; zenDraw(time); })(0); // 30コマ/秒（2026-12-13 15→30：ロボの歩きがカクつく）
