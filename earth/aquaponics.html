@@ -8912,13 +8912,21 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
   const peek = !!(c0 && c0.ph === 'work' && c0.pose), job = c0 && c0.ph === 'work' ? c0.kind : null, jw = c0 ? c0.w || 0 : 0, carry = !!(c0 && c0.kind === 'shelve' && c0.ph === 'go');
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
-  const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3);
+  const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
+  const gS = ease('gS', gk === 'stretch' ? 1 : 0, 3), gY = ease('gY', gk === 'sky' ? 1 : 0, 3), gW = ease('gW', gk === 'wipe' ? 1 : 0, 4), gR = ease('gR', gk === 'rest' ? 1 : 0, 1.5);
+  const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : gk === 'look' ? 0.32 : gk === 'rest' ? 0.1 : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3); /* 夜の休みは膝を曲げず、少しうつむいてゆっくり舟をこぐ */
   const d = ROBOT.dir || -1, P = RBP.b, x0 = Math.round(m(ROBOT.x)), RB_DC = 0.9, /* 体の位置は整数にそろえる（部位ごとに丸めがずれてガタついていた） */ ph = (ROBOT.dist || 0) / RB_DC * Math.PI * 2; // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
-  const idle = !c0 && wa < 0.05 && rc < 0.05 && ln < 0.05;
+  const idle = !c0 && wa < 0.05 && rc < 0.05;
+  // 仕草を選ぶ：伸び・タンクをのぞく。雨の日は空を見上げて手をかざす、暑い日はバイザーをぬぐう、夜は少し腰を落として休む。仕草のあとは数秒〜十数秒なにもしない
+  if (!idle) ROBOT.gest = null;
+  else if (!ROBOT.gest || now > ROBOT.gest.until) { if (ROBOT.gest && ROBOT.gest.k) ROBOT.gest = { k: null, until: now + 5 + Math.random() * 9 };
+    else { const h = hourOf(S), w = S.weather, hot = typeof outdoorT === 'function' && outdoorT(S) >= 30, o = ['stretch', 'look', 'look'];
+      if (w === 'rain' || w === 'typhoon') o.push('sky', 'sky', 'sky'); if (hot) o.push('wipe', 'wipe', 'wipe'); if (h >= 20 || h < 6) o.push('rest', 'rest', 'rest', 'rest');
+      const k = o[Math.floor(Math.random() * o.length)]; ROBOT.gest = { k, until: now + (k === 'rest' ? 9 : 2.5 + Math.random() * 1.5) }; } }
   if (!ROBOT.look || now > ROBOT.look.until || (!idle && ROBOT.look.mode === 'front')) { const r = Math.random();
     ROBOT.look = { mode: !idle ? 'side' : r < 0.45 ? 'side' : r < 0.75 ? 'head' : 'front', tilt: [-1, 0, 0, 1][Math.floor(Math.random() * 4)], until: now + 2 + Math.random() * 5 }; }
-  const look = ROBOT.look;
+  const look = ROBOT.look; if (gk) look.mode = 'side'; // 仕草のあいだは横向き
   const hipY = F - 33 + cr * 12 + wa * (1.3 - 0.2 * Math.cos(ph * 2)) + Math.sin(t * 1.6) * 0.3 * (1 - wa); // 1歩ごとの腰の上下はごく小さく（2026-12-13 1ドット跳ねてヒョコヒョコ見えた）
   shadow(x0 - 8, 16, 0.32);
   if (look.mode === 'front' && idle) return rbFront(Rc, x0, hipY, F, t, look);
@@ -8947,6 +8955,9 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     let ua = sw + rc * (far ? 0.7 : 1.15) + hang + Math.sin(t * 1.3) * 0.03, fa = ua + 0.2 + rc * (far ? 0.6 : 0.5) - cr * 0.5 + Math.sin(t * 3.2) * 0.08 * rc;
     if (pl > 0.01) { const ph2 = t * 5 + (far ? Math.PI : 0), pk = Math.max(0, Math.sin(ph2)); // 手で植える：肘を曲げ、手先を培地へ交互に差し込む
       ua += (-0.1 + 0.1 * pk - ua) * pl; fa += (1.95 - 0.4 * pk - fa) * pl; }
+    if (gS > 0.01) { ua += (2.95 - ua) * gS; fa += (3.15 - fa) * gS; } // 伸び：両腕を上へ
+    if (!far && gY > 0.01) { ua += (2.25 - ua) * gY; fa += (3.45 - fa) * gY; } // 空を見る：手をひさしにして目の上にかざす
+    if (!far && gW > 0.01) { ua += (1.75 - ua) * gW; fa += (3.45 + Math.sin(t * 9) * 0.3 - fa) * gW; } // 暑い：バイザーをぬぐう
     if (!far && job === 'feed') { // 餌やり：手前の腕を後ろへ引いて、前上へ振り出して撒く（1.4秒で1回）
       const u = (jw % 1.4) / 1.4, sm = v => v * v * (3 - 2 * v); ua = u < 0.4 ? 0.9 - 1.2 * sm(u / 0.4) : u < 0.6 ? -0.3 + 2.4 * sm((u - 0.4) / 0.2) : 2.1 - 1.2 * sm((u - 0.6) / 0.4); fa = ua + 0.25;
       if (ROBOT.fu != null && ROBOT.fu < 0.55 && u >= 0.55) ROBOT.throwNow = true; ROBOT.fu = u; }
@@ -8971,7 +8982,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (r === 0) dot(ox - 4, y, 8, 1, P[4]); if (r === 11) dot(ox - 3, y, 7, 1, P[1]); if (r === 16) dot(ox - 3, y, 6, 1, P[2]);
     if (r >= 3 && r <= 8) dot(ox - 3, y, 1, 1, RBP.red); if (RB_V2) { if (r >= 2 && r <= 5) dot(ox + 1, y, 2, 1, RB_VIS); } else { if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); } });
   // 首と頭。歩くと少し頷き、かがむと下を覗き込む
-  const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.12 * wa + rc * 1.2 + ln * 3, hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
+  const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.12 * wa + rc * 1.2 + ln * 3 + gR * (1.2 + Math.sin(t * 0.7) * 0.8), hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
   seg(sfx, sY, nx, nY + 1, 2, RBP.j);
   if (look.mode === 'head' && idle) rbHeadFront(Rc, Math.round(sx(hx)), hy, t, look);
   else { [[-3, 2], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-3, 3], [-3, 2]].forEach(([bk, fr], r) => {
