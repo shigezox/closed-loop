@@ -115,3 +115,12 @@ function kitWhy(S2) { const w = [], big = bigFish(S2).filter(isFood), mx = Math.
   addLog(S2, `仕込み場ができました。ロボは毎朝8時に、出荷サイズ（${(FISH[S2.mainFish] || {}).sellMinW || 250}g以上）の魚をさばいて冷凍します。サラダボウルは棚に野菜が2種類以上あると作れます。売れ残った稚魚は小魚の唐揚げ用に冷凍します。`, 'good'); } } } catch (e) { } return r; }; }
 // 買った直後に全景を組み直す（ハウスが広がり、部屋が描かれる）
 { const _b = buy; buy = function (S2, id) { const r = _b.apply(this, arguments); if (!r && id === 'kitchen') { try { if (typeof fit === 'function') setTimeout(fit, 0); } catch (e) { } } return r; }; }
+// ---- 棚の絵は、ロボが品出しを終えてから増やす（2026-12-13）。お金や在庫はこれまでどおり収穫の時点で棚に入る（見た目だけ） ----
+{ const _t = rbTask; rbTask = function (kind, o) { const r = _t.apply(this, arguments);
+  try { if (kind === 'harvest' && S && S.uri && ROBOT.q.concat(ROBOT.cur ? [ROBOT.cur] : []).some(q => q.kind === 'shelve')) for (const l of S.uri.stock) if (l.t === S.t && l.pend == null) l.pend = S.t; } catch (e) { } return r; }; }
+{ const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) {
+  const U = S && S.uri; if (!U || !U.stock.some(l => l.pend != null)) return _st.apply(this, arguments);
+  const busy = ROBOT.q.some(q => q.kind === 'shelve') || (ROBOT.cur && ROBOT.cur.kind === 'shelve');
+  if (!busy) { U.stock.forEach(l => { delete l.pend; }); return _st.apply(this, arguments); }
+  U.stock.forEach(l => { if (S.t - l.pend > 24) delete l.pend; });
+  const all = U.stock; U.stock = all.filter(l => l.pend == null); try { return _st.apply(this, arguments); } finally { U.stock = all; } }; }
