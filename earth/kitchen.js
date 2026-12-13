@@ -62,9 +62,8 @@ function kitSell(S2, U) {
   if (kitOn(S2)) { try { U.day.c++; if (U.mon) U.mon.c = (U.mon.c || 0) + 1; if (kitSell(S2, U)) return; U.day.c--; if (U.mon) U.mon.c--; } catch (e) { console.warn(e); } }
   return _c.apply(this, arguments); }; }
 // 売り場のカード：仕込み場の行
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const K = kitOf(S), M = (uriOf(S).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S);
-    html = html.replace('<div class="fx">', `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S)}匹）` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const M = (uriOf(S2).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S2);
+  return `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S2) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S2) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S2)}匹）` : ''}</div>`; });
 // 決まりごと：成魚を切り身にするか
 { const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;
   return h.replace('</details>', `<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div></details>`); }; }
@@ -108,8 +107,7 @@ function kitWhy(S2) { const w = [], big = bigFish(S2).filter(isFood), mx = Math.
   if (!kitG(S2) && !big.length && rbOf(S2).kitFish !== false) w.push(`フライ：出荷サイズ（${fsp.sellMinW || 250}g以上）の魚がまだいない（いちばん大きい魚 ${Math.round(mx)}g）`);
   if (new Set(uriOf(S2).stock.filter(l => l.n > 0).map(l => l.sp)).size < 2) w.push('サラダボウル：棚に野菜が2種類以上そろっていない');
   return w; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const w = kitWhy(S); if (w.length) html = html.replace('<div class="fx">', `<div class="sh" style="opacity:.75">${w.join('<br>')}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const w = kitWhy(S2); return w.length ? `<div class="sh" style="opacity:.75">${w.join('<br>')}</div>` : ''; });
 // 置いたとき、どうなれば動き出すかを一度だけ知らせる
 { const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try { if (kitOn(S2)) { const K = kitOf(S2); if (!K.hello) { K.hello = true; try { if (typeof fit === 'function') setTimeout(fit, 0); } catch (e) { }
   addLog(S2, `仕込み場ができました。ロボは毎朝8時に、出荷サイズ（${(FISH[S2.mainFish] || {}).sellMinW || 250}g以上）の魚をさばいて冷凍します。サラダボウルは棚に野菜が2種類以上あると作れます。売れ残った稚魚は小魚の唐揚げ用に冷凍します。`, 'good'); } } } catch (e) { } return r; }; }

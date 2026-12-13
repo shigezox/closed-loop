@@ -167,13 +167,16 @@ function cardsTbTick() {
 }
 requestAnimationFrame(cardsTbTick);
 // ---- 各カードの中身 ----
+// 売り場の欄に行を足すときは、ここ（URI_LINES）に関数を入れる。売り場の欄は shop.js の uriCard（2026-12-13 整理：前は各層が文字を差し込んでいた）。返した文字がそのまま並ぶ（空なら出ない）
+const URI_LINES = [], URI_FX = []; // URI_LINES：固定費の行の上に並ぶ行／URI_FX：固定費の行の末尾に足す文
+function uriLines(L) { return L.map(f => { try { return f(S) || ''; } catch (e) { return ''; } }).join(''); }
 function cardsPut(id, html) { if (CARDS.html[id] === html) return; const el = document.getElementById(id); if (!el) return; CARDS.html[id] = html; el.innerHTML = html; }
 function cardsRender(force) {
   if (!CARDS.on || !S) return; if (force) CARDS.html = {};
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
     const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX3, FFX4, FFX6, FFX7] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? MAIN_SPEEDS.map(x => x[1]) : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
     cardsPut('cd-date', isMain(S) ? `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}　<span class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</span></div><div class="sp sp5">${sp}</div>${cardsTbHtml()}` : `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
   // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
   { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;

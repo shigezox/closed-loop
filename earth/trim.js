@@ -33,7 +33,7 @@ shopPane = function () {
 };
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
-function trimMigrate() { if (!S) return; if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
+function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
   for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 };
   if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
 // ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
@@ -54,7 +54,7 @@ function holdShow(msg) {
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
-  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ffx3' ? FFX3 : S.spd === 'ffx4' ? FFX4 : S.spd === 'ffx5' ? FFX5 : S.spd === 'ffx6' ? FFX6 : S.spd === 'ffx7' ? FFX7 : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
+  const ms = mainSpeed(S.spd), rate = ms ? (ms[0] === 'rt' ? 0 : ms[1]) : S.spd === 'ff2' ? FF2 : S.spd === 'ff' ? FF : isMain(S) ? FF : RT, /* 本編の一時停止中に閉じたら進めない。前の版の名前は1×で */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
   const t0 = S.t; let stop = null;
   S.safe = true;
   try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } if (S._askStop) { S._askStop = false; stop = 'ロボが聞いています'; break; } } }

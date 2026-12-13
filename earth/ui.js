@@ -4,10 +4,11 @@ let lastLogHead = null;
 const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
-const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
-const FFX = FF * 3, FFX3 = FF * 9, FFX4 = FF * 30, FFX5 = FF * 90, FFX6 = FF * 180, FFX7 = FF * 360; // 1・3・9・30・90・180倍。180倍＝前の「次まで」（1日1秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
-const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
-const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : b.dataset.sp === 'ffx7' ? FFX7 : +b.dataset.sp;
+// 本編の速さ（2026-12-13 整理：速さ1つに名前1つ）。[名前, 1秒あたりに進む時間, ボタン, 1日の長さ]
+const MAIN_SPEEDS = [['rt', RT, '❚❚ 停止', '止まっています'], ['x1', FF, '1×', '1日 ≈ 3分'], ['x9', FF * 9, '9×', '1日 ≈ 20秒'], ['x30', FF * 30, '30×', '1日 ≈ 6秒'], ['x180', FF * 180, '180×', '1日 ≈ 1秒'], ['x360', FF * 360, '360×', '1日 ≈ 0.5秒']];
+const ANIM_MAX = FF * 30; // これより速いと、ロボの作業の動きは描かない
+function mainSpeed(k) { return MAIN_SPEEDS.find(x => x[0] === k); }
+const spOf = b => { const m = mainSpeed(b.dataset.sp); return m ? m[1] : b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff' ? FF : +b.dataset.sp; };
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
@@ -18,7 +19,7 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = speed === NEXT ? 'ff3' : spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
@@ -79,8 +80,8 @@ function start(data) {
 }
 
 const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
-function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : v === FF3 ? '超速' : v === NEXT ? '次まで' : '×' + v; }
-function spKey(v) { return v === RT ? 'rt' : v === FF2 ? 'ff2' : v === FF3 ? 'ff3' : v === NEXT ? 'next' : v === FFX ? 'ffx' : v === FFX3 ? 'ffx3' : v === FFX4 ? 'ffx4' : v === FFX5 ? 'ffx5' : v === FFX6 ? 'ffx6' : v === FFX7 ? 'ffx7' : 'ff'; }
+function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : '×' + v; } // 家の水槽の速さ（本編は speedui.js）
+function spKey(v) { if (typeof S === 'object' && S && typeof isMain === 'function' && isMain(S)) { const m = MAIN_SPEEDS.find(x => x[1] === v); if (m) return m[0]; } return v === RT ? 'rt' : v === FF2 ? 'ff2' : 'ff'; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;

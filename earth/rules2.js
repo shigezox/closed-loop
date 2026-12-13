@@ -5,6 +5,14 @@
 //   ロボに聞き直す種類の決まりは、ロボの質問をその紙の中に出す（上のロボの欄まで探しに行かなくていい）
 // ・押せる印は右端の「›」にそろえる。行に出す文は「（」の前まで。細かい数字は紙の中で
 // ・試験紙の結果から、見直したほうがいい決まりに「!」（事実だけ。いくつだったか）
+// 決まりごとの分類（2026-12-13 data.js から移した）
+const RR_GROUPS = [
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
+  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
+  ['野菜', ['植える野菜', '空いたベッド', '培地の洗浄', '苗床', 'とう立ち', 'ベッドのLED']],
+  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
+  ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
+];
 const RULES2 = { tab: null, sheet: null };
 const RR_NAME = { '排泥': '底の泥抜き', 'KHの粉': 'pHの粉（KH）', '試験紙': '水の検査', '試験紙切れ': '試験紙が切れたら', '鉄キレート': '鉄の肥料', 'ミズアブの糞砂': 'ミズアブの糞', '重さの上限': '魚の量の上限', '設備・消耗品': '設備の相談' };
 const RR_HELP = {
@@ -77,13 +85,14 @@ function rr2Esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;
   const _h = rbRulesHtml; rbRulesHtml = function (S2) {
     const h = _h(S2); if (!h || !h.includes('class="rr')) return h;
     const t = document.createElement('template'); t.innerHTML = h; const d = t.content.querySelector('details'); if (!d) return h;
-    const groups = []; let cur = null; const rest = [];
+    // どの層が足した行も、ここで名前で分類に振り分ける（ほかの層より後に読み込むので、行の足し忘れがない）。知らない名前は「ほか」へ
+    const groups = RR_GROUPS.map(([g]) => ({ g, rows: [] })).concat([{ g: 'ほか', rows: [] }]), rest = [];
     for (const e of [...d.children]) {
       if (e.tagName === 'SUMMARY') continue;
-      if (e.classList.contains('rg')) { cur = { g: e.textContent, rows: [] }; groups.push(cur); continue; }
-      if (e.classList.contains('rr')) { if (!cur) { cur = { g: 'ほか', rows: [] }; groups.push(cur); } cur.rows.push(e); continue; }
+      if (e.classList.contains('rr')) { const k = (e.querySelector('.k') || {}).textContent || ''; let gi = RR_GROUPS.findIndex(([, ks]) => ks.includes(k)); if (gi < 0) gi = groups.length - 1; groups[gi].rows.push(e); continue; }
       rest.push(e);
     }
+    for (let k = groups.length - 1; k >= 0; k--) if (!groups[k].rows.length) groups.splice(k, 1);
     if (!groups.length) return h;
     const W = rr2Warn(S2);
     if (!RULES2.tab || !groups.some(g => g.g === RULES2.tab)) RULES2.tab = groups[0].g;

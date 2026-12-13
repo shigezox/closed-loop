@@ -13,7 +13,7 @@ function monState(S2) {
   const sp = {}; filled.forEach(p => { sp[p.sp] = (sp[p.sp] || 0) + 1; });
   return {
     run: S2.runId, at: Date.now(), date: `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()} ${hourOf(S2)}時`, day: `${E.y}年${E.m}ヶ月${E.d}日目`, t: monR(S2.t, 10),
-    speed: typeof speed !== 'undefined' ? ({ [RT]: '実時間', [FF]: '早送り', [FF2]: '最速', [FF3]: '超速', [NEXT]: '次まで' })[speed] || speed : null, hold: !!S2.hold, over: !!S2.over,
+    speed: typeof speed !== 'undefined' ? speedLabel(speed) : null, hold: !!S2.hold, over: !!S2.over,
     setup: S2.setup ? (S2.setup.done ? 'done' : S2.setup.q + (typeof suRest === 'function' ? ' あと' + suRest() : '')) : null,
     money: Math.round(S2.money), rep: monR(S2.rep, 10), weather: S2.weather, outage: S2.outage || 0,
     fish: { n: alive.length, dead: S2.fish.length - alive.length, bio: Math.round(alive.reduce((a, f) => a + f.w, 0)), avgW: alive.length ? monR(alive.reduce((a, f) => a + f.w, 0) / alive.length) : 0, hpMin: alive.length ? Math.round(Math.min(...alive.map(f => f.hp))) : null, hpAvg: alive.length ? Math.round(alive.reduce((a, f) => a + f.hp, 0) / alive.length) : null, satAvg: alive.length ? monR(alive.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / alive.length, 100) : null },

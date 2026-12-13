@@ -2320,10 +2320,11 @@ let lastLogHead = null;
 const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
-const FF3 = 24 / 5; // 超速：1日＝5秒（本編・2026-12-09）
-const FFX = FF * 3, FFX3 = FF * 9, FFX4 = FF * 30, FFX5 = FF * 90, FFX6 = FF * 180, FFX7 = FF * 360; // 1・3・9・30・90・180倍。180倍＝前の「次まで」（1日1秒） // 2×：1日＝1分30秒（2026-12-12 本編の速さを 一時停止／1×／2×／次の決断まで に）
-const NEXT = 24; // 次まで：次に聞かれるまで1日＝1秒で飛ばす
-const spOf = b => b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff' ? FF : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff3' ? FF3 : b.dataset.sp === 'next' ? NEXT : b.dataset.sp === 'ffx' ? FFX : b.dataset.sp === 'ffx3' ? FFX3 : b.dataset.sp === 'ffx4' ? FFX4 : b.dataset.sp === 'ffx5' ? FFX5 : b.dataset.sp === 'ffx6' ? FFX6 : b.dataset.sp === 'ffx7' ? FFX7 : +b.dataset.sp;
+// 本編の速さ（2026-12-13 整理：速さ1つに名前1つ）。[名前, 1秒あたりに進む時間, ボタン, 1日の長さ]
+const MAIN_SPEEDS = [['rt', RT, '❚❚ 停止', '止まっています'], ['x1', FF, '1×', '1日 ≈ 3分'], ['x9', FF * 9, '9×', '1日 ≈ 20秒'], ['x30', FF * 30, '30×', '1日 ≈ 6秒'], ['x180', FF * 180, '180×', '1日 ≈ 1秒'], ['x360', FF * 360, '360×', '1日 ≈ 0.5秒']];
+const ANIM_MAX = FF * 30; // これより速いと、ロボの作業の動きは描かない
+function mainSpeed(k) { return MAIN_SPEEDS.find(x => x[0] === k); }
+const spOf = b => { const m = mainSpeed(b.dataset.sp); return m ? m[1] : b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff' ? FF : +b.dataset.sp; };
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
 const nq = n => Math.max(1, Math.round(n * PERF.q));
@@ -2334,7 +2335,7 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = speed === NEXT ? 'ff3' : spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
@@ -2395,8 +2396,8 @@ function start(data) {
 }
 
 const SPEEDS = [RT, FF, FF2]; // 実時間と早送りの2本だけ（2026-12-07）。時計をクリックで切り替え
-function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : v === FF3 ? '超速' : v === NEXT ? '次まで' : '×' + v; }
-function spKey(v) { return v === RT ? 'rt' : v === FF2 ? 'ff2' : v === FF3 ? 'ff3' : v === NEXT ? 'next' : v === FFX ? 'ffx' : v === FFX3 ? 'ffx3' : v === FFX4 ? 'ffx4' : v === FFX5 ? 'ffx5' : v === FFX6 ? 'ffx6' : v === FFX7 ? 'ffx7' : 'ff'; }
+function speedLabel(v) { return v === RT ? '実時間' : v === FF ? '早送り' : v === FF2 ? '最速' : '×' + v; } // 家の水槽の速さ（本編は speedui.js）
+function spKey(v) { if (typeof S === 'object' && S && typeof isMain === 'function' && isMain(S)) { const m = MAIN_SPEEDS.find(x => x[1] === v); if (m) return m[0]; } return v === RT ? 'rt' : v === FF2 ? 'ff2' : 'ff'; }
 function cycleSpeed() { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); } // 段階は時計の下の札に出る（トーストは時計に重なるので出さない）
 function setSpeed(v) {
   speed = v;
@@ -6533,13 +6534,16 @@ function cardsTbTick() {
 }
 requestAnimationFrame(cardsTbTick);
 // ---- 各カードの中身 ----
+// 売り場の欄に行を足すときは、ここ（URI_LINES）に関数を入れる。売り場の欄は shop.js の uriCard（2026-12-13 整理：前は各層が文字を差し込んでいた）。返した文字がそのまま並ぶ（空なら出ない）
+const URI_LINES = [], URI_FX = []; // URI_LINES：固定費の行の上に並ぶ行／URI_FX：固定費の行の末尾に足す文
+function uriLines(L) { return L.map(f => { try { return f(S) || ''; } catch (e) { return ''; } }).join(''); }
 function cardsPut(id, html) { if (CARDS.html[id] === html) return; const el = document.getElementById(id); if (!el) return; CARDS.html[id] = html; el.innerHTML = html; }
 function cardsRender(force) {
   if (!CARDS.on || !S) return; if (force) CARDS.html = {};
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather] || '';
     const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + '年' : ''}${E.m ? E.m + 'ヶ月' : ''}${E.d}日目`;
-    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? [RT, FF, FFX3, FFX4, FFX6, FFX7] : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
+    const sp = S.hold ? `<button data-hold="1" class="hold">⏸ 止まっています・押すと再開</button>` : (isMain(S) ? MAIN_SPEEDS.map(x => x[1]) : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
     cardsPut('cd-date', isMain(S) ? `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}　<span class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</span></div><div class="sp sp5">${sp}</div>${cardsTbHtml()}` : `<div class="d">${ymd} ${hourOf(S)}時・${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
   // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
   { const Hh = S.hist || { T: [], ph: [] }, n = Hh.T.length;
@@ -7079,7 +7083,7 @@ shopPane = function () {
 };
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
-function trimMigrate() { if (!S) return; if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
+function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
   for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 };
   if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
 // ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
@@ -7100,7 +7104,7 @@ function holdShow(msg) {
 function catchUp() {
   if (!S || !S.savedAt || S.hold || S.over) return;
   const sec = (Date.now() - S.savedAt) / 1000; if (!(sec > 60)) return;
-  const rate = S.spd === 'ff3' ? FF3 : S.spd === 'ff2' ? FF2 : S.spd === 'ffx' ? FFX : S.spd === 'ffx3' ? FFX3 : S.spd === 'ffx4' ? FFX4 : S.spd === 'ffx5' ? FFX5 : S.spd === 'ffx6' ? FFX6 : S.spd === 'ffx7' ? FFX7 : S.spd === 'ff' ? FF : isMain(S) ? 0 : RT, /* 本編の一時停止中に閉じたら進めない */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
+  const ms = mainSpeed(S.spd), rate = ms ? (ms[0] === 'rt' ? 0 : ms[1]) : S.spd === 'ff2' ? FF2 : S.spd === 'ff' ? FF : isMain(S) ? FF : RT, /* 本編の一時停止中に閉じたら進めない。前の版の名前は1×で */ n = Math.min(24 * 14, Math.floor(sec * rate)); if (n < 1) return;
   const t0 = S.t; let stop = null;
   S.safe = true;
   try { for (let i = 0; i < n; i++) { const before = S.log[0]; tick(S); if (S.log[0] !== before && S.log[0].kind === 'bad') { stop = S.log[0].msg; break; } if (S.fish.some(f => !f.dead && f.hp < 70)) { stop = '魚が弱っています'; break; } if (S._askStop) { S._askStop = false; stop = 'ロボが聞いています'; break; } } }
@@ -8724,7 +8728,7 @@ function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) r
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {})); }
 // 聞かれたら実時間に落とす（「次まで」もここで止まる）
-function rbHalt() { ROBOT.next = false; if (typeof speed !== 'undefined' && speed > RT && !ROBOT.resume) ROBOT.resume = speed; if (typeof setSpeed === 'function') setSpeed(RT); } // 聞かれたら実時間に。答え終わったら元の速さへ戻す（rbRender）
+function rbHalt() { if (typeof speed !== 'undefined' && speed > RT && !ROBOT.resume) ROBOT.resume = speed; if (typeof setSpeed === 'function') setSpeed(RT); } // 聞かれたら実時間に。答え終わったら元の速さへ戻す（rbRender）
 function rbResume() { const v = ROBOT.resume; if (!v || !S || !S.rb || S.rb.asks.length) return; ROBOT.resume = null; if (typeof speed !== 'undefined' && speed === RT) { setSpeed(v); if (typeof cardsRender === 'function') cardsRender(true); } }
 // ---- 毎時：決まりごとどおりに動き、決まっていないことは聞く ----
 function rbTick(S) {
@@ -8883,7 +8887,7 @@ function rbFeedHour(S, h) { if (rbOn(S) && S.rb) return !!(S.rb.feedT && S.rb.fe
 function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length = 0; rbTick(S); ROBOT.q.length = 0; if (R.asks.length > n0) S._askStop = true; } // 留守中の巻き戻し：動きは見せず、聞かれたらそこで止める
 
 // ---- 作業の動き（見た目だけ。効き目は時刻ちょうどに出ている） ----
-function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > FF3 + 0.01) return; if (ROBOT.q.length < 8) ROBOT.q.push(Object.assign({ kind }, o || {})); }
+function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > ANIM_MAX + 0.01) return; if (ROBOT.q.length < 8) ROBOT.q.push(Object.assign({ kind }, o || {})); }
 function rbHome(L) { return L.reg != null ? L.reg + 0.72 : L.sep + 1.1; } // 待つ場所：レジの前（売り場の応対と同じ所。2026-12-11）。売り場が無ければ分離層とベッドの間
 function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' || kind === 'weigh') return L.tanks[0] + 1.25; return rbHome(L); }
 function rbStep(dt) {
@@ -9807,14 +9811,10 @@ document.addEventListener('click', e => {
 { const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'カキ殻 10kg（漁港のもらい物）'; it.price = 300; it.what = '入れっぱなしでpHを支える。軽トラのガソリン代だけ'; } }
 document.title = TITLE_JA ? `${TITLE_JA}｜${TITLE_EN}` : TITLE_EN;
 // 売り場の欄に、クリアまでの道のり（2026-12-13）
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && S.cleared) { // クリアしたあと続けているとき：次のステージへの入口
-    const last = S.stageN >= STAGES.length - 1;
-    html = html.replace('<div class="fx">', `<div class="sh">${stageName(S.stageN)}はクリア済み。<button class="stnext" data-stnext="1">${last ? 'クリアの画面を見る' : `次へ　${stageName(S.stageN + 1)}`}</button></div><div class="fx">`); }
-  else if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && !S.cleared) {
-    const rep = S.rep > CLEAR_REP, black = S.money >= MAIN_FUND, d = clearHeld(S);
-    const t = `クリアの条件：評判${CLEAR_REP}超え${rep ? '✓' : `（いま${Math.floor(S.rep)}）`}・黒字${black ? '✓' : `（手元 ¥${Math.round(S.money / 10000)}万／元手¥300万）`}${rep && black ? `・${d}／${CLEAR_DAYS}日` : `・そろえて${CLEAR_DAYS}日`}`;
-    html = html.replace('<div class="fx">', `<div class="sh">${t}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.unshift(S2 => { if (!isMain(S2) || S2.stageN == null) return ''; // いちばん上に：クリアの道のり／クリアしたあと続けているときは、次のステージへの入口
+  if (S2.cleared) { const last = S2.stageN >= STAGES.length - 1; return `<div class="sh">${stageName(S2.stageN)}はクリア済み。<button class="stnext" data-stnext="1">${last ? 'クリアの画面を見る' : `次へ　${stageName(S2.stageN + 1)}`}</button></div>`; }
+  const rep = S2.rep > CLEAR_REP, black = S2.money >= MAIN_FUND, d = clearHeld(S2);
+  return `<div class="sh">クリアの条件：評判${CLEAR_REP}超え${rep ? '✓' : `（いま${Math.floor(S2.rep)}）`}・黒字${black ? '✓' : `（手元 ¥${Math.round(S2.money / 10000)}万／元手¥300万）`}${rep && black ? `・${d}／${CLEAR_DAYS}日` : `・そろえて${CLEAR_DAYS}日`}</div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-stnext]'); if (!b || !S || !S.cleared) return; stageClear(); });
 { const css = document.createElement('style'); css.textContent = `body.cards .c-uri .stnext { margin-left: 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid #6aa58a; background: #1f3a30; color: #cdeee0; font-size: 12px; }`; document.head.appendChild(css); }
 
@@ -9979,7 +9979,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button[dat
 { const _ss = setSpeed; setSpeed = function (v) { if (typeof S === 'object' && S && S.setup && !S.setup.done && S.rb && S.rb.asks.length) S.rb.asks.length = 0; return _ss(v); }; }
 // 据え付けのあいだは、速さボタンはロボの手の速さにだけ効く。時計は実時間のまま（最速で据え付けると1か月たっていた）
 { let last = 0; const _t = tick; tick = function (S2) { if (S2 && S2.setup && !S2.setup.done && S2 === S) { const now = performance.now(); if (now - last < 3600 * 1000 * 0.98) return; last = now; } return _t(S2); }; }
-{ const _st = rbStep; rbStep = function (dt) { const k = (typeof S === 'object' && S && S.setup && !S.setup.done && speed > RT) ? (speed >= NEXT ? 8 : speed >= FF3 ? 6 : speed >= FF2 ? 4 : 2) : 1; return _st(dt * k); }; }
+{ const _st = rbStep; rbStep = function (dt) { const k = (typeof S === 'object' && S && S.setup && !S.setup.done && speed > RT) ? (speed >= FF * 180 ? 8 : speed >= FF * 30 ? 6 : speed >= FF * 9 ? 4 : 2) : 1; return _st(dt * k); }; }
 
 // ===== 売り場（2026-12-10）：採った野菜は棚に並べ、来たお客さんが買っていく。魚は注文があればロボがすくう =====
 // 値段は評判で上がる（評判100で3倍＝ブランド野菜）。評判は売った物の品質で上がり下がりし、毎日少しずつ忘れられる。
@@ -10074,7 +10074,7 @@ function uriClose(S2, U) {
 
 // ---- 全景：お客さんが歩いてきて、ロボが応対する ----
 function uriWalkIn(S2, bought, fish) {
-  if (typeof speed === 'undefined' || speed > FF2 || URI.cust.length >= 4) return;
+  if (typeof speed === 'undefined' || speed > FF * 9 || URI.cust.length >= 4) return;
   const L = ZEN.L || zenLayout();
   URI.cust.push({ x: -0.4 - URI.cust.length * 0.3, st: 'in', w: 0, bx: L.shop + 0.3 + Math.random() * 1.4, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
   if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 4 });
@@ -10175,7 +10175,7 @@ function uriCard() {
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
-    <div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}</div>`);
+    ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
 }
 { const _cr = cardsRender; cardsRender = function (...a) { const r = _cr.apply(this, a); try { uriCard(); } catch (e) { console.warn(e); } return r; }; }
 
@@ -10655,7 +10655,7 @@ function monState(S2) {
   const sp = {}; filled.forEach(p => { sp[p.sp] = (sp[p.sp] || 0) + 1; });
   return {
     run: S2.runId, at: Date.now(), date: `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()} ${hourOf(S2)}時`, day: `${E.y}年${E.m}ヶ月${E.d}日目`, t: monR(S2.t, 10),
-    speed: typeof speed !== 'undefined' ? ({ [RT]: '実時間', [FF]: '早送り', [FF2]: '最速', [FF3]: '超速', [NEXT]: '次まで' })[speed] || speed : null, hold: !!S2.hold, over: !!S2.over,
+    speed: typeof speed !== 'undefined' ? speedLabel(speed) : null, hold: !!S2.hold, over: !!S2.over,
     setup: S2.setup ? (S2.setup.done ? 'done' : S2.setup.q + (typeof suRest === 'function' ? ' あと' + suRest() : '')) : null,
     money: Math.round(S2.money), rep: monR(S2.rep, 10), weather: S2.weather, outage: S2.outage || 0,
     fish: { n: alive.length, dead: S2.fish.length - alive.length, bio: Math.round(alive.reduce((a, f) => a + f.w, 0)), avgW: alive.length ? monR(alive.reduce((a, f) => a + f.w, 0) / alive.length) : 0, hpMin: alive.length ? Math.round(Math.min(...alive.map(f => f.hp))) : null, hpAvg: alive.length ? Math.round(alive.reduce((a, f) => a + f.hp, 0) / alive.length) : null, satAvg: alive.length ? monR(alive.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / alive.length, 100) : null },
@@ -12620,9 +12620,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   if (F.day || wn) addLog(S2, `売り場の稚魚：${F.day ? `今日${F.day}匹売れた（¥${F.dayYen.toLocaleString()}）` : '今日は売れなかった'}${wk ? `。${FRY_LIFE / 24}日売れ残った${wk}匹を熱帯魚屋さんに引き取ってもらった（¥${wy.toLocaleString()}。今月${F.wMon}／${FRY_WHOLE_MON}匹）` : ''}${cp}。`, 'info');
   F.day = 0; F.dayYen = 0; }; }
 // ---- カード：棚の行の下に稚魚の水槽 ----
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.fryShop) { const F = fryOf(S);
-    html = html.replace('<div class="fx">', `<div class="sh">稚魚の水槽：<b>${fryN(S)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}${F.comp ? `・コンポストへ${F.comp}匹` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!(S2.rb && S2.rb.fryShop)) return ''; const F = fryOf(S2);
+  return `<div class="sh">稚魚の水槽：<b>${fryN(S2)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}${F.comp ? `・コンポストへ${F.comp}匹` : ''}</div>`; });
 
 // ---- 全景：棚の上に小さな水槽。稚魚が泳いでいる ----
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
@@ -12691,9 +12690,8 @@ const BIGQ = { off: false };
   let wn = 0, wy = 0; B.lots = B.lots.filter(l => { if (S2.t - l.t < BIG_LIFE) return true; const y = bigYen(l); bigSell(S2, l, y); wn++; wy += y; return false; });
   if (wn) { B.whole += wn; addLog(S2, `売り場の魚：${BIG_LIFE / 24}日売れ残った${wn}匹を卸値で引き取ってもらった（¥${wy.toLocaleString()}）。`, 'info'); }
   B.dayYen = 0; }; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.bigShop) { const B = bigOf(S), ys = B.lots.map(l => Math.round(bigYen(l) * (1 + Math.max(0, S.rep) / 100)));
-    html = html.replace('<div class="fx">', `<div class="sh">魚の水槽：<b>${B.lots.length}匹</b>／${BIG_CAP}${ys.length ? `（¥${Math.min(...ys).toLocaleString()}〜${Math.max(...ys).toLocaleString()}）` : ''}・これまで${B.sold}匹売れた${B.whole ? `・卸へ${B.whole}匹` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!(S2.rb && S2.rb.bigShop)) return ''; const B = bigOf(S2), ys = B.lots.map(l => Math.round(bigYen(l) * (1 + Math.max(0, S2.rep) / 100)));
+  return `<div class="sh">魚の水槽：<b>${B.lots.length}匹</b>／${BIG_CAP}${ys.length ? `（¥${Math.min(...ys).toLocaleString()}〜${Math.max(...ys).toLocaleString()}）` : ''}・これまで${B.sold}匹売れた${B.whole ? `・卸へ${B.whole}匹` : ''}</div>`; });
 // 全景：稚魚の水槽の右に90cm水槽。大きい魚がゆっくり行き来する
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
   if (!S || !S.rb || !S.rb.bigShop || (typeof zb === 'function' && zb('shelf') !== 2)) return;
@@ -12821,9 +12819,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else if (R.solar === false) row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">付けない</span><button data-rr="solar">変える</button></div>`;
   if (!row) return h; const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
 // 売り場のカード：固定費の行に「太陽光で浮いた分」
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.solar && S.solar.mon) { const m = S.solar.mon;
-    html = html.replace(/(<div class="fx">[^]*?)(<\/div>)/, `$1・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）$2`); }
-  return _p(id, html); }; }
+URI_FX.push(S2 => { if (!(S2.solar && S2.solar.mon)) return ''; const m = S2.solar.mon; return `・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）`; });
 
 // ---- 全景：フィルム越しの外の地面に、架台つきのパネルが並ぶ。汚れは粒で見える。拭いている日はロボが外にいる ----
 { const _zb = zenBg; zenBg = function (Wd, F) { const c = _zb.apply(this, arguments); const P = S && S.solar; if (!P) return c;
@@ -12937,9 +12933,8 @@ function kitSell(S2, U) {
   if (kitOn(S2)) { try { U.day.c++; if (U.mon) U.mon.c = (U.mon.c || 0) + 1; if (kitSell(S2, U)) return; U.day.c--; if (U.mon) U.mon.c--; } catch (e) { console.warn(e); } }
   return _c.apply(this, arguments); }; }
 // 売り場のカード：仕込み場の行
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const K = kitOf(S), M = (uriOf(S).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S);
-    html = html.replace('<div class="fx">', `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S)}匹）` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const M = (uriOf(S2).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S2);
+  return `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S2) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S2) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S2)}匹）` : ''}</div>`; });
 // 決まりごと：成魚を切り身にするか
 { const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;
   return h.replace('</details>', `<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div></details>`); }; }
@@ -12983,8 +12978,7 @@ function kitWhy(S2) { const w = [], big = bigFish(S2).filter(isFood), mx = Math.
   if (!kitG(S2) && !big.length && rbOf(S2).kitFish !== false) w.push(`フライ：出荷サイズ（${fsp.sellMinW || 250}g以上）の魚がまだいない（いちばん大きい魚 ${Math.round(mx)}g）`);
   if (new Set(uriOf(S2).stock.filter(l => l.n > 0).map(l => l.sp)).size < 2) w.push('サラダボウル：棚に野菜が2種類以上そろっていない');
   return w; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && kitOn(S)) { const w = kitWhy(S); if (w.length) html = html.replace('<div class="fx">', `<div class="sh" style="opacity:.75">${w.join('<br>')}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const w = kitWhy(S2); return w.length ? `<div class="sh" style="opacity:.75">${w.join('<br>')}</div>` : ''; });
 // 置いたとき、どうなれば動き出すかを一度だけ知らせる
 { const _t = rbTick; rbTick = function (S2) { const r = _t.apply(this, arguments); try { if (kitOn(S2)) { const K = kitOf(S2); if (!K.hello) { K.hello = true; try { if (typeof fit === 'function') setTimeout(fit, 0); } catch (e) { }
   addLog(S2, `仕込み場ができました。ロボは毎朝8時に、出荷サイズ（${(FISH[S2.mainFish] || {}).sellMinW || 250}g以上）の魚をさばいて冷凍します。サラダボウルは棚に野菜が2種類以上あると作れます。売れ残った稚魚は小魚の唐揚げ用に冷凍します。`, 'good'); } } } catch (e) { } return r; }; }
@@ -13156,23 +13150,6 @@ function dataHtml(S) {
   let el = document.getElementById('cd-data');
   if (!el) { const g = document.getElementById('cd-graph'); if (!g) return; const sec = document.createElement('section'); sec.className = 'card'; sec.innerHTML = '<div class="c-bars c-data" id="cd-data"></div>'; g.closest('section').after(sec); el = document.getElementById('cd-data'); delete CARDS.html['cd-data']; }
   cardsPut('cd-data', dataHtml(S)); }; }
-// 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
-const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
-  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
-  ['野菜', ['植える野菜', '空いたベッド', '培地の洗浄', '苗床', 'とう立ち', 'ベッドのLED']],
-  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
-  ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
-];
-{ const css = document.createElement('style'); css.textContent = `#rbrules .rg { font-size: 9.5px; font-weight: 700; color: #6c787d; letter-spacing: .12em; border-bottom: 1px solid #262f33; padding: 8px 0 2px; }`; document.head.appendChild(css); }
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !h.includes('class="rr')) return h;
-  const t = document.createElement('template'); t.innerHTML = h; const d = t.content.querySelector('details'); if (!d) return h;
-  const rows = [...d.querySelectorAll(':scope > .rr')], rest = [...d.children].filter(e => e.tagName !== 'SUMMARY' && !e.classList.contains('rr'));
-  const box = RR_GROUPS.map(([g]) => [g, []]); box.push(['ほか', []]);
-  for (const r of rows) { const k = (r.querySelector('.k') || {}).textContent || ''; let gi = RR_GROUPS.findIndex(([, ks]) => ks.includes(k)); if (gi < 0) gi = box.length - 1; box[gi][1].push(r); }
-  const sum = d.querySelector('summary'); d.innerHTML = ''; d.appendChild(sum);
-  for (const [g, rs] of box) { if (!rs.length) continue; const hd = document.createElement('div'); hd.className = 'rg'; hd.textContent = g; d.appendChild(hd); rs.forEach(r => d.appendChild(r)); }
-  rest.forEach(e => d.appendChild(e)); return t.innerHTML; }; }
 
 // カキ殻の1日に溶けた量（買い足した日は数えない）
 { const _n = newDay; newDay = function (S2) { _n(S2); const v = S2.shell || 0; if (S2._shY != null && S2._shY >= v) S2._shD = S2._shY - v; S2._shY = v; }; }
@@ -13480,6 +13457,14 @@ document.addEventListener('click', e => { const b = e.target.closest('#result bu
 //   ロボに聞き直す種類の決まりは、ロボの質問をその紙の中に出す（上のロボの欄まで探しに行かなくていい）
 // ・押せる印は右端の「›」にそろえる。行に出す文は「（」の前まで。細かい数字は紙の中で
 // ・試験紙の結果から、見直したほうがいい決まりに「!」（事実だけ。いくつだったか）
+// 決まりごとの分類（2026-12-13 data.js から移した）
+const RR_GROUPS = [
+  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
+  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
+  ['野菜', ['植える野菜', '空いたベッド', '培地の洗浄', '苗床', 'とう立ち', 'ベッドのLED']],
+  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
+  ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
+];
 const RULES2 = { tab: null, sheet: null };
 const RR_NAME = { '排泥': '底の泥抜き', 'KHの粉': 'pHの粉（KH）', '試験紙': '水の検査', '試験紙切れ': '試験紙が切れたら', '鉄キレート': '鉄の肥料', 'ミズアブの糞砂': 'ミズアブの糞', '重さの上限': '魚の量の上限', '設備・消耗品': '設備の相談' };
 const RR_HELP = {
@@ -13552,13 +13537,14 @@ function rr2Esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;
   const _h = rbRulesHtml; rbRulesHtml = function (S2) {
     const h = _h(S2); if (!h || !h.includes('class="rr')) return h;
     const t = document.createElement('template'); t.innerHTML = h; const d = t.content.querySelector('details'); if (!d) return h;
-    const groups = []; let cur = null; const rest = [];
+    // どの層が足した行も、ここで名前で分類に振り分ける（ほかの層より後に読み込むので、行の足し忘れがない）。知らない名前は「ほか」へ
+    const groups = RR_GROUPS.map(([g]) => ({ g, rows: [] })).concat([{ g: 'ほか', rows: [] }]), rest = [];
     for (const e of [...d.children]) {
       if (e.tagName === 'SUMMARY') continue;
-      if (e.classList.contains('rg')) { cur = { g: e.textContent, rows: [] }; groups.push(cur); continue; }
-      if (e.classList.contains('rr')) { if (!cur) { cur = { g: 'ほか', rows: [] }; groups.push(cur); } cur.rows.push(e); continue; }
+      if (e.classList.contains('rr')) { const k = (e.querySelector('.k') || {}).textContent || ''; let gi = RR_GROUPS.findIndex(([, ks]) => ks.includes(k)); if (gi < 0) gi = groups.length - 1; groups[gi].rows.push(e); continue; }
       rest.push(e);
     }
+    for (let k = groups.length - 1; k >= 0; k--) if (!groups[k].rows.length) groups.splice(k, 1);
     if (!groups.length) return h;
     const W = rr2Warn(S2);
     if (!RULES2.tab || !groups.some(g => g.g === RULES2.tab)) RULES2.tab = groups[0].g;
@@ -13645,16 +13631,15 @@ document.addEventListener('click', e => {
 // 質問に答えたら（または別の質問が先頭に来たら）紙を閉じる
 setInterval(() => { const sh = RULES2.sheet; if (!sh || !sh.ask || !S || !S.rb) return; if (S.rb.asks[0] !== sh.ask) rr2Close(true); }, 200);
 
-// 速さボタン（2026-12-12）：本編は 一時停止／1×／2×／次の決断まで。一時停止は RT（本編では時間を進めない。聞かれたとき・困ったことが起きたときもここに落ちる）
+// 速さボタン（本編）。名前・ボタン・1日の長さは ui.js の MAIN_SPEEDS にまとめてある。一時停止は RT（本編では時間を進めない。聞かれたとき・困ったことが起きたときもここに落ちる）
 // どれだけ速いかは、日付の行に「1日 ≈ 3分」のように出す
-{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S))) return _l(v); const su = S.setup && !S.setup.done; /* 据え付け中は時計が実時間で動くので、左は「実時間」 */ return v === RT ? (su ? '▶ 実時間' : '❚❚ 停止') : v === FF ? '1×' : v === FFX ? '3×' : v === FFX3 ? '9×' : v === FFX4 ? '30×' : v === FFX5 ? '90×' : v === FFX6 ? '180×' : v === FFX7 ? '360×' : v === NEXT ? '次の決断まで »' : _l(v); }; }
-function speedPace(v) {  if (S && S.setup && !S.setup.done) return '据え付けのあいだ、時計は実時間。速さはロボの手の速さだけ'; return v === RT ? '止まっています' : v === FF ? '1日 ≈ 3分' : v === FFX ? '1日 ≈ 1分' : v === FFX3 ? '1日 ≈ 20秒' : v === FFX4 ? '1日 ≈ 6秒' : v === FFX5 ? '1日 ≈ 2秒' : v === FFX6 ? '1日 ≈ 1秒' : v === FFX7 ? '1日 ≈ 0.5秒' : v === FF2 ? '1日 ≈ 20秒' : v === FF3 ? '1日 ≈ 5秒' : v === NEXT ? '次に聞かれるまで飛ばす' : ''; }
+{ const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S))) return _l(v); if (v === RT && S.setup && !S.setup.done) return '▶ 実時間'; /* 据え付け中は時計が実時間で動く */ const m = MAIN_SPEEDS.find(x => x[1] === v); return m ? m[2] : _l(v); }; }
+function speedPace(v) { if (S && S.setup && !S.setup.done) return '据え付けのあいだ、時計は実時間。速さはロボの手の速さだけ'; const m = MAIN_SPEEDS.find(x => x[1] === v); return m ? m[3] : ''; }
 { const _p = cardsPut; cardsPut = function (id, html) {
   if (id === 'cd-date' && S && isMain(S) && !S.hold) { const t = speedPace(speed); const i = html.indexOf('<div class="sp sp5">'), j = i < 0 ? -1 : html.indexOf('</div>', i); if (t && j > 0) html = html.slice(0, j + 6) + `<div class="pace">${t}</div>` + html.slice(j + 6); }
   return _p(id, html); }; }
 { const css = document.createElement('style'); css.textContent = `body.cards #cd-date .pace { grid-column: 1 / -1; font-size: 11px; color: #8a959b; text-align: right; margin: 2px 2px 0; }
-body.cards #cd-date .sp5 button { font-size: 13px; }
-body.cards #cd-date .sp5 button[data-sp="next"] { white-space: nowrap; letter-spacing: 0; }`; document.head.appendChild(css); }
+body.cards #cd-date .sp5 button { font-size: 13px; }`; document.head.appendChild(css); }
 
 // ===== お客さんのひとこと（2026-12-12）=====
 // 出来を感じる手がかり。買った物の品質・前に買ったときとの違い・棚が空っぽ、から短く静かに言う。記録に「お客さん「…」」で残る

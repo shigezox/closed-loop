@@ -63,23 +63,6 @@ function dataHtml(S) {
   let el = document.getElementById('cd-data');
   if (!el) { const g = document.getElementById('cd-graph'); if (!g) return; const sec = document.createElement('section'); sec.className = 'card'; sec.innerHTML = '<div class="c-bars c-data" id="cd-data"></div>'; g.closest('section').after(sec); el = document.getElementById('cd-data'); delete CARDS.html['cd-data']; }
   cardsPut('cd-data', dataHtml(S)); }; }
-// 決まりごとを似たもの同士でまとめて並べ替える（2026-12-11）。どの層が足した行も、名前で振り分ける。知らない名前は「ほか」へ
-const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
-  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
-  ['野菜', ['植える野菜', '空いたベッド', '培地の洗浄', '苗床', 'とう立ち', 'ベッドのLED']],
-  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
-  ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
-];
-{ const css = document.createElement('style'); css.textContent = `#rbrules .rg { font-size: 9.5px; font-weight: 700; color: #6c787d; letter-spacing: .12em; border-bottom: 1px solid #262f33; padding: 8px 0 2px; }`; document.head.appendChild(css); }
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !h.includes('class="rr')) return h;
-  const t = document.createElement('template'); t.innerHTML = h; const d = t.content.querySelector('details'); if (!d) return h;
-  const rows = [...d.querySelectorAll(':scope > .rr')], rest = [...d.children].filter(e => e.tagName !== 'SUMMARY' && !e.classList.contains('rr'));
-  const box = RR_GROUPS.map(([g]) => [g, []]); box.push(['ほか', []]);
-  for (const r of rows) { const k = (r.querySelector('.k') || {}).textContent || ''; let gi = RR_GROUPS.findIndex(([, ks]) => ks.includes(k)); if (gi < 0) gi = box.length - 1; box[gi][1].push(r); }
-  const sum = d.querySelector('summary'); d.innerHTML = ''; d.appendChild(sum);
-  for (const [g, rs] of box) { if (!rs.length) continue; const hd = document.createElement('div'); hd.className = 'rg'; hd.textContent = g; d.appendChild(hd); rs.forEach(r => d.appendChild(r)); }
-  rest.forEach(e => d.appendChild(e)); return t.innerHTML; }; }
 
 // カキ殻の1日に溶けた量（買い足した日は数えない）
 { const _n = newDay; newDay = function (S2) { _n(S2); const v = S2.shell || 0; if (S2._shY != null && S2._shY >= v) S2._shD = S2._shY - v; S2._shY = v; }; }

@@ -89,9 +89,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else if (R.solar === false) row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">付けない</span><button data-rr="solar">変える</button></div>`;
   if (!row) return h; const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
 // 売り場のカード：固定費の行に「太陽光で浮いた分」
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.solar && S.solar.mon) { const m = S.solar.mon;
-    html = html.replace(/(<div class="fx">[^]*?)(<\/div>)/, `$1・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）$2`); }
-  return _p(id, html); }; }
+URI_FX.push(S2 => { if (!(S2.solar && S2.solar.mon)) return ''; const m = S2.solar.mon; return `・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）`; });
 
 // ---- 全景：フィルム越しの外の地面に、架台つきのパネルが並ぶ。汚れは粒で見える。拭いている日はロボが外にいる ----
 { const _zb = zenBg; zenBg = function (Wd, F) { const c = _zb.apply(this, arguments); const P = S && S.solar; if (!P) return c;

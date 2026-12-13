@@ -91,7 +91,7 @@ function uriClose(S2, U) {
 
 // ---- 全景：お客さんが歩いてきて、ロボが応対する ----
 function uriWalkIn(S2, bought, fish) {
-  if (typeof speed === 'undefined' || speed > FF2 || URI.cust.length >= 4) return;
+  if (typeof speed === 'undefined' || speed > FF * 9 || URI.cust.length >= 4) return;
   const L = ZEN.L || zenLayout();
   URI.cust.push({ x: -0.4 - URI.cust.length * 0.3, st: 'in', w: 0, bx: L.shop + 0.3 + Math.random() * 1.4, seed: (URI.seq++ * 7919 + Math.floor(S2.t)) % 1000, bought, fish, ph: 0 });
   if (fish) ROBOT.q.push({ kind: 'net', tx: rbTankX(), dir: -1, pose: 'lean', dur: 4 });
@@ -192,7 +192,7 @@ function uriCard() {
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
-    <div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}</div>`);
+    ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
 }
 { const _cr = cardsRender; cardsRender = function (...a) { const r = _cr.apply(this, a); try { uriCard(); } catch (e) { console.warn(e); } return r; }; }
 

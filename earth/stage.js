@@ -145,13 +145,9 @@ document.addEventListener('click', e => {
 { const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'カキ殻 10kg（漁港のもらい物）'; it.price = 300; it.what = '入れっぱなしでpHを支える。軽トラのガソリン代だけ'; } }
 document.title = TITLE_JA ? `${TITLE_JA}｜${TITLE_EN}` : TITLE_EN;
 // 売り場の欄に、クリアまでの道のり（2026-12-13）
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && S.cleared) { // クリアしたあと続けているとき：次のステージへの入口
-    const last = S.stageN >= STAGES.length - 1;
-    html = html.replace('<div class="fx">', `<div class="sh">${stageName(S.stageN)}はクリア済み。<button class="stnext" data-stnext="1">${last ? 'クリアの画面を見る' : `次へ　${stageName(S.stageN + 1)}`}</button></div><div class="fx">`); }
-  else if (id === 'cd-uri' && S && isMain(S) && S.stageN != null && !S.cleared) {
-    const rep = S.rep > CLEAR_REP, black = S.money >= MAIN_FUND, d = clearHeld(S);
-    const t = `クリアの条件：評判${CLEAR_REP}超え${rep ? '✓' : `（いま${Math.floor(S.rep)}）`}・黒字${black ? '✓' : `（手元 ¥${Math.round(S.money / 10000)}万／元手¥300万）`}${rep && black ? `・${d}／${CLEAR_DAYS}日` : `・そろえて${CLEAR_DAYS}日`}`;
-    html = html.replace('<div class="fx">', `<div class="sh">${t}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.unshift(S2 => { if (!isMain(S2) || S2.stageN == null) return ''; // いちばん上に：クリアの道のり／クリアしたあと続けているときは、次のステージへの入口
+  if (S2.cleared) { const last = S2.stageN >= STAGES.length - 1; return `<div class="sh">${stageName(S2.stageN)}はクリア済み。<button class="stnext" data-stnext="1">${last ? 'クリアの画面を見る' : `次へ　${stageName(S2.stageN + 1)}`}</button></div>`; }
+  const rep = S2.rep > CLEAR_REP, black = S2.money >= MAIN_FUND, d = clearHeld(S2);
+  return `<div class="sh">クリアの条件：評判${CLEAR_REP}超え${rep ? '✓' : `（いま${Math.floor(S2.rep)}）`}・黒字${black ? '✓' : `（手元 ¥${Math.round(S2.money / 10000)}万／元手¥300万）`}${rep && black ? `・${d}／${CLEAR_DAYS}日` : `・そろえて${CLEAR_DAYS}日`}</div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-stnext]'); if (!b || !S || !S.cleared) return; stageClear(); });
 { const css = document.createElement('style'); css.textContent = `body.cards .c-uri .stnext { margin-left: 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid #6aa58a; background: #1f3a30; color: #cdeee0; font-size: 12px; }`; document.head.appendChild(css); }

@@ -70,9 +70,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   if (F.day || wn) addLog(S2, `売り場の稚魚：${F.day ? `今日${F.day}匹売れた（¥${F.dayYen.toLocaleString()}）` : '今日は売れなかった'}${wk ? `。${FRY_LIFE / 24}日売れ残った${wk}匹を熱帯魚屋さんに引き取ってもらった（¥${wy.toLocaleString()}。今月${F.wMon}／${FRY_WHOLE_MON}匹）` : ''}${cp}。`, 'info');
   F.day = 0; F.dayYen = 0; }; }
 // ---- カード：棚の行の下に稚魚の水槽 ----
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.fryShop) { const F = fryOf(S);
-    html = html.replace('<div class="fx">', `<div class="sh">稚魚の水槽：<b>${fryN(S)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}${F.comp ? `・コンポストへ${F.comp}匹` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!(S2.rb && S2.rb.fryShop)) return ''; const F = fryOf(S2);
+  return `<div class="sh">稚魚の水槽：<b>${fryN(S2)}匹</b>／${FRY_CAP}（1匹¥${FRY_YEN}）・これまで${F.sold}匹売れた${F.whole ? `・熱帯魚屋さんへ${F.whole}匹` : ''}${F.comp ? `・コンポストへ${F.comp}匹` : ''}</div>`; });
 
 // ---- 全景：棚の上に小さな水槽。稚魚が泳いでいる ----
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
@@ -141,9 +140,8 @@ const BIGQ = { off: false };
   let wn = 0, wy = 0; B.lots = B.lots.filter(l => { if (S2.t - l.t < BIG_LIFE) return true; const y = bigYen(l); bigSell(S2, l, y); wn++; wy += y; return false; });
   if (wn) { B.whole += wn; addLog(S2, `売り場の魚：${BIG_LIFE / 24}日売れ残った${wn}匹を卸値で引き取ってもらった（¥${wy.toLocaleString()}）。`, 'info'); }
   B.dayYen = 0; }; }
-{ const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-uri' && S && S.rb && S.rb.bigShop) { const B = bigOf(S), ys = B.lots.map(l => Math.round(bigYen(l) * (1 + Math.max(0, S.rep) / 100)));
-    html = html.replace('<div class="fx">', `<div class="sh">魚の水槽：<b>${B.lots.length}匹</b>／${BIG_CAP}${ys.length ? `（¥${Math.min(...ys).toLocaleString()}〜${Math.max(...ys).toLocaleString()}）` : ''}・これまで${B.sold}匹売れた${B.whole ? `・卸へ${B.whole}匹` : ''}</div><div class="fx">`); }
-  return _p(id, html); }; }
+URI_LINES.push(S2 => { if (!(S2.rb && S2.rb.bigShop)) return ''; const B = bigOf(S2), ys = B.lots.map(l => Math.round(bigYen(l) * (1 + Math.max(0, S2.rep) / 100)));
+  return `<div class="sh">魚の水槽：<b>${B.lots.length}匹</b>／${BIG_CAP}${ys.length ? `（¥${Math.min(...ys).toLocaleString()}〜${Math.max(...ys).toLocaleString()}）` : ''}・これまで${B.sold}匹売れた${B.whole ? `・卸へ${B.whole}匹` : ''}</div>`; });
 // 全景：稚魚の水槽の右に90cm水槽。大きい魚がゆっくり行き来する
 { const _st = uriStall; uriStall = function (Rc, box, shadow, m, F, t) { _st(Rc, box, shadow, m, F, t);
   if (!S || !S.rb || !S.rb.bigShop || (typeof zb === 'function' && zb('shelf') !== 2)) return;
