@@ -174,6 +174,8 @@ function cardsRender(force) {
       ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（100gは種として残し、130gから集められる）
       ['光', [light], [0, 800], () => false, v => Math.round(v) + 'µmol'],
+      // ベッドごとの品質（2026-12-13）：65を切ると棚に出せず赤（10を切ると廃棄）。しおれる前に気づけるように。名前は「ベッド番号 作物」
+      ...(isMain(S) ? S.plants.map((p, i) => p && PLANT[p.sp] ? [`${S.plants.length > 1 ? (i + 1) + ' ' : ''}${PLANT[p.sp].short}`, [p.q], [0, 100], v => v < 65, v => Math.round(v) + ''] : null).filter(Boolean) : []),
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }

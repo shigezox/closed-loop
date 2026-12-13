@@ -170,7 +170,14 @@ function uriStall(Rc, box, shadow, m, F, t) {
   return _zr(Rc, box, shadow, lights, m, F, t); }; }
 
 // ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
-function uriCss() { if (document.getElementById('uri-css')) return; const st = document.createElement('style'); st.id = 'uri-css'; st.textContent = `
+// 今月・先月の収支（2026-12-13）：毎日の帳簿（S.fin）から月ごとに足す。開業資金は入れない
+function uriMonthBal(S2) {
+  const key = t => { const D = dateOf(Object.assign({}, S2, { t })); return D.y * 12 + D.m; }, now = key(S2.t), B = { [now]: { inc: 0, out: 0 }, [now - 1]: { inc: 0, out: 0 } };
+  const add = (k, o) => { const b = B[k]; if (!b) return; for (const c in o) { if (c === 'day' || c === 'money' || c === 'today' || c === 'fund') continue; const v = o[c]; if (typeof v !== 'number') continue; if (v > 0) b.inc += v; else b.out -= v; } };
+  for (const f of S2.fin || []) add(key(f.day * 24 + 12), f); add(now, S2.led || {});
+  return { now: B[now], prev: B[now - 1] };
+}
+function uriCss() { if (document.getElementById('uri-css')) return; const st = document.createElement('style'); st.id = 'uri-css'; st.textContent = `body.cards .c-uri .bal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}body.cards .c-uri .bal small{flex:0 0 100%;font-size:12px;opacity:.7}body.cards .c-uri .bal b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}body.cards .c-uri .bal span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}body.cards .c-uri .up{color:#9fd8a6}body.cards .c-uri .down{color:#f08a7a}body.cards .c-uri .bal i{font-style:normal}
 body.cards .c-uri { padding: 10px 12px; }
 body.cards .c-uri .big { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
 body.cards .c-uri .big span { display: flex; flex-direction: column; } body.cards .c-uri .big small { color: #8a969c; font-size: 11px; }
@@ -188,7 +195,9 @@ function uriCard() {
   const by = {}; for (const l of U.stock) { const b = by[l.sp] || (by[l.sp] = { n: 0, y: 0 }); b.n += l.n; b.y = Math.max(b.y, uriUnitYen(S, l)); }
   const shelf = Object.entries(by).map(([sp, b]) => `<b>${PLANT[sp].short}</b> ${b.n}${PLANT[sp].type === 'fruit' ? '個' : '株'}（${Y(b.y)}）`).join('・') || '空っぽ';
   const elec = (S.stats.elec || 0) - mo.e0, water = (S.stats.waterBill || 0) - mo.w0, open = hourOf(S) >= URI_HOURS[0] && hourOf(S) <= URI_HOURS[1];
-  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
+  const MB = uriMonthBal(S), net = MB.now.inc - MB.now.out, pn = MB.prev.inc - MB.prev.out, sg = v => (v >= 0 ? '+' : '−') + '¥' + Math.abs(Math.round(v)).toLocaleString();
+  const bal = `<div class="bal"><small>今月の収支</small><b class="${net >= 0 ? 'up' : 'down'}">${sg(net)}</b><span>入 ${Y(MB.now.inc)}・出 ${Y(MB.now.out)}${MB.prev.inc || MB.prev.out ? `／先月 <i class="${pn >= 0 ? 'up' : 'down'}">${sg(pn)}</i>` : ''}</span></div>`;
+  cardsPut('cd-uri', bal + `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>

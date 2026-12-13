@@ -3044,6 +3044,8 @@ function cardsRender(force) {
       ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（100gは種として残し、130gから集められる）
       ['光', [light], [0, 800], () => false, v => Math.round(v) + 'µmol'],
+      // ベッドごとの品質（2026-12-13）：65を切ると棚に出せず赤（10を切ると廃棄）。しおれる前に気づけるように。名前は「ベッド番号 作物」
+      ...(isMain(S) ? S.plants.map((p, i) => p && PLANT[p.sp] ? [`${S.plants.length > 1 ? (i + 1) + ' ' : ''}${PLANT[p.sp].short}`, [p.q], [0, 100], v => v < 65, v => Math.round(v) + ''] : null).filter(Boolean) : []),
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
@@ -4463,9 +4465,9 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から足りなくなったら買って</label>
       <div class="opts"><button class="go" data-rb="buyok">買って</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = R.pw && R.pw.kind ? { kind: R.pw.kind, d: R.pw.d, m: R.pw.m || 1 } : { kind: 'lime', d: 1, m: 1 }; const pe = ROBOT.pe, T = S.test;
-    return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g</div></div>
+    return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／1すくい＝消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g（水${Math.round(S.cap)}Lで KH 約1°dH 上がる量）</div></div>
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
-      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい</button>`).join('')}</div>` : ''}
+      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => { const g = k => Math.round((k === 'lime' ? limeG(S) : potashG(S)) * m), gt = pe.kind === 'alt' ? `${g('lime')}g／${g('k2co3')}g` : `${g(pe.kind)}g`; return `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい<small style="display:block;font-size:11px;opacity:.75">${gt}</small></button>`; }).join('')}</div>` : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: R.feD || 1 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
@@ -4797,6 +4799,16 @@ function rbNowOf(S, i) { const p = S.plants[i], nu = rbNurs(S).find(x => x.bed =
 function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 0;
   for (let i = 1; i <= n; i++) { const sp = i < n ? rbPlanOf(S, R, i) : '#', sp0 = rbPlanOf(S, R, a); if (sp !== sp0) { if (sp0) L.push(`${a + 1}${i - 1 > a ? '〜' + i : ''} ${PLANT[sp0].short}`); a = i; } }
   return L.join('・'); }
+// 植える野菜を選ぶときの比べ表（2026-12-13）：合う水温・pH・肥料の食べ方と、いまの水に合うか（○ 合う・△ 育つが本調子でない・× 合わない）
+function rbPlantTable(S2, pick) {
+  const T = S2.test, ph = T && T.ph, wt = cropT(S2), lv = (v, a, b) => v <= a ? '少' : v <= b ? '中' : '多';
+  const fit = (v, lo, hi, lo2, hi2) => v == null ? '' : v >= lo && v <= hi ? '○' : v >= lo2 && v <= hi2 ? '△' : '×';
+  const rows = Object.keys(PLANT).map(sp => { const P = PLANT[sp];
+    return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}〜${P.tOpt[1]}℃ ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? '弱' : P.dli <= 16 ? '中' : '強'}</td></tr>`; }).join('');
+  return `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap" class="rbpt">
+    <caption style="text-align:left;font-size:12px;opacity:.8;padding-bottom:2px">いまの水：まわり ${wt.toFixed(0)}℃・pH ${ph != null ? ph : '未測定'}${T && T.no3 != null ? `・硝酸 ${T.no3}mg/L` : ''}</caption>
+    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table></div>`;
+}
 rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
@@ -4805,6 +4817,7 @@ rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0];
     <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}・${rbSowOf(sp)[1]}日</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">ベッド${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : '未定'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">全部${PLANT[pe.sp].short}に</button></div>` : ''}</div>
+    ${rbPlantTable(S2, pe.sp)}
     <div class="opts"><button class="go" data-rb="planok">空いたら替える</button><button data-rb="plannow"${ch.length && S2.money >= tot ? '' : ' disabled'}>いま植え替える${ch.length ? `（${ch.length}台・¥${tot.toLocaleString()}）` : ''}</button><button data-rb="plancancel">やめる</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'plan') return;
   const pe = ROBOT.pe, n = Math.max(1, S.slots || 1); if (!pe || !pe.plan) return;
@@ -5312,7 +5325,14 @@ function uriStall(Rc, box, shadow, m, F, t) {
   return _zr(Rc, box, shadow, lights, m, F, t); }; }
 
 // ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
-function uriCss() { if (document.getElementById('uri-css')) return; const st = document.createElement('style'); st.id = 'uri-css'; st.textContent = `
+// 今月・先月の収支（2026-12-13）：毎日の帳簿（S.fin）から月ごとに足す。開業資金は入れない
+function uriMonthBal(S2) {
+  const key = t => { const D = dateOf(Object.assign({}, S2, { t })); return D.y * 12 + D.m; }, now = key(S2.t), B = { [now]: { inc: 0, out: 0 }, [now - 1]: { inc: 0, out: 0 } };
+  const add = (k, o) => { const b = B[k]; if (!b) return; for (const c in o) { if (c === 'day' || c === 'money' || c === 'today' || c === 'fund') continue; const v = o[c]; if (typeof v !== 'number') continue; if (v > 0) b.inc += v; else b.out -= v; } };
+  for (const f of S2.fin || []) add(key(f.day * 24 + 12), f); add(now, S2.led || {});
+  return { now: B[now], prev: B[now - 1] };
+}
+function uriCss() { if (document.getElementById('uri-css')) return; const st = document.createElement('style'); st.id = 'uri-css'; st.textContent = `body.cards .c-uri .bal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}body.cards .c-uri .bal small{flex:0 0 100%;font-size:12px;opacity:.7}body.cards .c-uri .bal b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}body.cards .c-uri .bal span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}body.cards .c-uri .up{color:#9fd8a6}body.cards .c-uri .down{color:#f08a7a}body.cards .c-uri .bal i{font-style:normal}
 body.cards .c-uri { padding: 10px 12px; }
 body.cards .c-uri .big { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
 body.cards .c-uri .big span { display: flex; flex-direction: column; } body.cards .c-uri .big small { color: #8a969c; font-size: 11px; }
@@ -5330,7 +5350,9 @@ function uriCard() {
   const by = {}; for (const l of U.stock) { const b = by[l.sp] || (by[l.sp] = { n: 0, y: 0 }); b.n += l.n; b.y = Math.max(b.y, uriUnitYen(S, l)); }
   const shelf = Object.entries(by).map(([sp, b]) => `<b>${PLANT[sp].short}</b> ${b.n}${PLANT[sp].type === 'fruit' ? '個' : '株'}（${Y(b.y)}）`).join('・') || '空っぽ';
   const elec = (S.stats.elec || 0) - mo.e0, water = (S.stats.waterBill || 0) - mo.w0, open = hourOf(S) >= URI_HOURS[0] && hourOf(S) <= URI_HOURS[1];
-  cardsPut('cd-uri', `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
+  const MB = uriMonthBal(S), net = MB.now.inc - MB.now.out, pn = MB.prev.inc - MB.prev.out, sg = v => (v >= 0 ? '+' : '−') + '¥' + Math.abs(Math.round(v)).toLocaleString();
+  const bal = `<div class="bal"><small>今月の収支</small><b class="${net >= 0 ? 'up' : 'down'}">${sg(net)}</b><span>入 ${Y(MB.now.inc)}・出 ${Y(MB.now.out)}${MB.prev.inc || MB.prev.out ? `／先月 <i class="${pn >= 0 ? 'up' : 'down'}">${sg(pn)}</i>` : ''}</span></div>`;
+  cardsPut('cd-uri', bal + `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>

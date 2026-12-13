@@ -603,9 +603,9 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から足りなくなったら買って</label>
       <div class="opts"><button class="go" data-rb="buyok">買って</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = R.pw && R.pw.kind ? { kind: R.pw.kind, d: R.pw.d, m: R.pw.m || 1 } : { kind: 'lime', d: 1, m: 1 }; const pe = ROBOT.pe, T = S.test;
-    return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g</div></div>
+    return head + `<div class="q">KHを支える粉は、何を何日おきに入れますか？${more}<div class="fact">${T ? `前回の試験紙 KH ${T.kh}・pH ${T.ph}` : 'まだ試験紙で測っていません'}／1すくい＝消石灰${limeG(S)}g・炭酸カリウム${potashG(S)}g（水${Math.round(S.cap)}Lで KH 約1°dH 上がる量）</div></div>
       <div class="row dd dd4">${[['', '入れない'], ['lime', '消石灰'], ['k2co3', '炭酸カリウム'], ['alt', '交互に']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
-      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい</button>`).join('')}</div>` : ''}
+      ${pe.kind ? rbStepper('rbps', pe.d + '日おき') + `<div class="row dd dd4">1回に ${[1, 2, 3].map(m => { const g = k => Math.round((k === 'lime' ? limeG(S) : potashG(S)) * m), gt = pe.kind === 'alt' ? `${g('lime')}g／${g('k2co3')}g` : `${g(pe.kind)}g`; return `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m}すくい<small style="display:block;font-size:11px;opacity:.75">${gt}</small></button>`; }).join('')}</div>` : ''}
       <div class="opts"><button class="go" data-rb="powderok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: R.feD || 1 };
     return head + `<div class="q">鉄キレートは何日おきに入れますか？${more}<div class="fact">1回${ironG(S)}g／残り${(S.inv.fe || 0).toFixed(1)}g</div></div>
@@ -937,6 +937,16 @@ function rbNowOf(S, i) { const p = S.plants[i], nu = rbNurs(S).find(x => x.bed =
 function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 0;
   for (let i = 1; i <= n; i++) { const sp = i < n ? rbPlanOf(S, R, i) : '#', sp0 = rbPlanOf(S, R, a); if (sp !== sp0) { if (sp0) L.push(`${a + 1}${i - 1 > a ? '〜' + i : ''} ${PLANT[sp0].short}`); a = i; } }
   return L.join('・'); }
+// 植える野菜を選ぶときの比べ表（2026-12-13）：合う水温・pH・肥料の食べ方と、いまの水に合うか（○ 合う・△ 育つが本調子でない・× 合わない）
+function rbPlantTable(S2, pick) {
+  const T = S2.test, ph = T && T.ph, wt = cropT(S2), lv = (v, a, b) => v <= a ? '少' : v <= b ? '中' : '多';
+  const fit = (v, lo, hi, lo2, hi2) => v == null ? '' : v >= lo && v <= hi ? '○' : v >= lo2 && v <= hi2 ? '△' : '×';
+  const rows = Object.keys(PLANT).map(sp => { const P = PLANT[sp];
+    return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}〜${P.tOpt[1]}℃ ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? '弱' : P.dli <= 16 ? '中' : '強'}</td></tr>`; }).join('');
+  return `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap" class="rbpt">
+    <caption style="text-align:left;font-size:12px;opacity:.8;padding-bottom:2px">いまの水：まわり ${wt.toFixed(0)}℃・pH ${ph != null ? ph : '未測定'}${T && T.no3 != null ? `・硝酸 ${T.no3}mg/L` : ''}</caption>
+    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table></div>`;
+}
 rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
@@ -945,6 +955,7 @@ rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0];
     <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}・${rbSowOf(sp)[1]}日</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">ベッド${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : '未定'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">全部${PLANT[pe.sp].short}に</button></div>` : ''}</div>
+    ${rbPlantTable(S2, pe.sp)}
     <div class="opts"><button class="go" data-rb="planok">空いたら替える</button><button data-rb="plannow"${ch.length && S2.money >= tot ? '' : ' disabled'}>いま植え替える${ch.length ? `（${ch.length}台・¥${tot.toLocaleString()}）` : ''}</button><button data-rb="plancancel">やめる</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'plan') return;
   const pe = ROBOT.pe, n = Math.max(1, S.slots || 1); if (!pe || !pe.plan) return;
