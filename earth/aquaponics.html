@@ -4651,6 +4651,9 @@ for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx', 'chips']) { const c = C
 }
 { const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) { const W = ZEN.wrap; if (W && !ROBOT.peek && window.event && window.event.type === 'click' && W.scrollWidth > W.clientWidth + 4) { ROBOT.follow = Date.now() + 8000; W.scrollTo({ left: W.scrollLeft + d * W.clientWidth * 0.7, behavior: 'smooth' }); } return; } return _cc(d); }; }
 // ---- 決まりごと：答えたことの一覧。「変える」でもう一度聞いてもらう、「聞いて」で自動をやめる ----
+// 決まりごとの欄に行を足すときは、ここ（RULE_ROWS）に関数を入れる。返した文字（<div class="rr">…）がそのまま並ぶ（空なら出ない）。
+// タブ分けと並び順は rules2.js の RR_GROUPS で決まる（2026-12-13 整理：前は各層が </details> の前に文字を差し込んでいた）
+const RULE_ROWS = [];
 function rbRulesHtml(S) {
   const R = rbOf(S), rows = [];
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
@@ -4685,7 +4688,7 @@ function rbRulesHtml(S) {
   row('top', '足し水', '毎朝8時に減った分', '', '');
   row('wc', '水換え', R.wcD == null ? 'まだ' : R.wcD ? `${R.wcD}日おき 11時` : 'しない', R.wcD != null ? '変える' : '', 'wc');
   { const nv = Object.keys(R.never || {}); if (nv.length) row('never', 'しないこと', nv.map(rbNoName).join('・'), '聞いて', 'never'); }
-  return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
+  return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}${RULE_ROWS.map(f => { try { return f(S) || ''; } catch (e) { console.warn(e); return ''; } }).join('')}</details>`;
 }
 function rbRulesRender() {
   if (!CARDS.on || !S) return; let el = document.getElementById('cd-rules');
@@ -5394,10 +5397,9 @@ document.addEventListener('click', e => {
 }, true);
 
 // 決まりごとから、いつでも魚を減らせる（2026-12-11）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || rbAlive(S2) < 2) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || rbAlive(S2) < 2) return '';
   const row = `<div class="rr"><span class="k">魚を減らす</span><span class="v">今${rbAlive(S2)}匹・${(fishBiomass(S2) / 1000).toFixed(1)}kg</span><button data-rr="crowd">減らす</button></div>`;
-  const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
-  const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+  return row; });
 
 // ===== 親として残す：出荷しても、大人になったばかりの若いオスとメスを残す（2026-12-11） =====
 // オス1に対してメス3くらい（口で子育てするので、メスが多いほど増える）。残す魚は売らない・減らさない
@@ -5422,9 +5424,9 @@ function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ 
 RB_NO_NAME.keep = '親として残す魚';
 { const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2)) return h; const n = (S2.rb && S2.rb.keepN) || 0;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const n = (S2.rb && S2.rb.keepN) || 0;
   const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
-  const i = h.indexOf('<span class="k">魚を減らす</span>'); if (i < 0) return h.replace('</details>', row + '</details>'); const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+  return row; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb;
   if (b.dataset.rbkeep) { R.keepN = Math.max(0, Math.min(KEEP_MAX, (R.keepN || 0) + +b.dataset.rbkeep)); e.stopImmediatePropagation(); save(); ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rb === 'keepok' && R.asks[0] && R.asks[0].id === 'keep') { e.stopImmediatePropagation(); R.asks.shift(); if (b.dataset.k0) R.keepN = 0; const n = R.keepN || 0; addLog(S, n ? `ロボ：わかりました。出荷するときも、親として${n}匹残します（${keepFact(S).replace(/^.*（|）$/g, '')}）。` : 'ロボ：わかりました。親は残さずに出荷します。', 'info'); save(); ROBOT.uiKey = null; rbRender(); if (typeof rbRulesRender === 'function') rbRulesRender(); }
@@ -5562,9 +5564,9 @@ function tourSit(Rc, x0, F, c, oT, cl) { // 研修の人：パイプ椅子に座
   d.textContent = `見学 ${T.n.kengaku}回・研修 ${T.n.kenshu}回・収入 ¥${T.yen.toLocaleString()}${nx}`; } catch (e) { console.warn(e); } }; }
 function dateLabelT(t) { const d = Math.floor(t / 24) - Math.floor(S.t / 24); return (d <= 0 ? '今日' : d === 1 ? 'あした' : d === 2 ? 'あさって' : d + '日後') + ' ' + (t % 24) + '時'; }
 // 決まりごと：「次回から受けて」にしたものを、聞くに戻せる
-{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2), R = rbOf(S2), A = R.autoTour || {}; const ks = Object.keys(TOUR_K).filter(k => A[k]); if (!ks.length) return h;
+RULE_ROWS.push(S2 => { const R = rbOf(S2), A = R.autoTour || {}; const ks = Object.keys(TOUR_K).filter(k => A[k]); if (!ks.length) return '';
   const row = `<div class="rr"><span class="k">見学・研修</span><span class="v">${ks.map(k => TOUR_K[k].name).join('・')}は受ける</span><button data-rr="autoTour">聞いて</button></div>`;
-  return h.replace('</details>', row + '</details>'); }; }
+  return (row); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="autoTour"]'); if (!b || !S) return; e.stopImmediatePropagation(); rbOf(S).autoTour = {}; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); save(); rbRulesRender(); }, true);
 
 // ===== あとから増設（2026-12-11）=====
@@ -5621,8 +5623,8 @@ document.addEventListener('click', e => {
   if (b.dataset.rb === 'later' || b.dataset.rb === 'no') ROBOT.xp = null; // 下の処理（robot.js）に任せる
 }, true);
 // 決まりごと：いつでも「増設を頼む」
-{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2); if (!isMain(S2)) return h; const room = xpRoom(S2); /* 置けないときも行は出す（どこにあるか探さなくていいように） */
-  return h.replace('</details>', `<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m${room ? '' : '（もう何も置けません）'}</span>${room ? '<button data-rr="xpask">頼む</button>' : ''}</div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!isMain(S2)) return ''; const room = xpRoom(S2); /* 置けないときも行は出す（どこにあるか探さなくていいように） */
+  return (`<div class="rr"><span class="k">増設</span><span class="v">土地の残り ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)}m${room ? '' : '（もう何も置けません）'}</span>${room ? '<button data-rr="xpask">頼む</button>' : ''}</div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="xpask"]'); if (!b || !S) return; e.stopImmediatePropagation();
   const R = rbOf(S); R.asks = R.asks.filter(a => a.id !== 'expand'); if (R.never) delete R.never.expand; if (R.later) delete R.later.expand; R.asks.unshift({ id: 'expand', t: S.t, manual: true }); ROBOT.xp = null; ROBOT.uiKey = null; rbRender(); }, true);
 
@@ -5735,8 +5737,8 @@ body.cards .c-date .rbe .bar i { display: block; height: 100%; }
 body.cards .c-date .rbe .v { min-width: 3.2em; text-align: right; font-size: 14px; } body.cards .c-date .rbe .s { color: #8a969c; font-weight: 600; font-size: 11px; white-space: nowrap; }
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h;
-  return h.replace('</details>', `<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
+  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 { const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
@@ -5764,8 +5766,8 @@ setInterval(() => { try {
   el.hidden = !live; el.style.display = live ? 'flex' : 'none'; if (live && el.dataset.k !== k.kind) { el.dataset.k = k.kind; el.querySelector('span').textContent = `次から「${CUT_NM[k.kind] || k.kind}」のアニメを出さない`; el.querySelector('input').checked = !!CUTOFF[k.kind]; }
 } catch (e) { } }, 150);
 // 決まりごとに：出さないことにしたアニメを戻す
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2), off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length || !h.includes('</details>')) return h;
-  return h.replace('</details>', `<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div></details>`); }; }
+RULE_ROWS.push(S2 => { const off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length) return '';
+  return (`<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-cutback]'); if (!b) return; for (const k in CUTOFF) delete CUTOFF[k]; cutOffSave(); if (typeof rbRulesRender === 'function') rbRulesRender(); }, true);
 
 // ===== 一緒にデバッグ（2026-12-11）=====
@@ -7653,9 +7655,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行（タンクが2つ以上のときだけ）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || tankN(S2) < 2 || !h.includes('</details>')) return h; const R = rbOf(S2);
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || tankN(S2) < 2) return ''; const R = rbOf(S2);
   const row = `<div class="rr"><span class="k">大きさで分ける</span><span class="v">${R.grade == null ? 'まだ' : R.grade ? `タンク${tankN(S2)}つに大きさ順（毎朝9時）` : '混ぜたまま'}</span><button data-rr="grade">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 
 // 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
 // 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
@@ -7686,9 +7688,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button[data-rb="crowdok"],#cd-ask button[data-rb="crowdkeep"]'); if (!b || !S || !S.rb || !ROBOT.de) return; const R = S.rb, E = ROBOT.de;
   if (E.cap) { const ch = R.capKg !== E.kg || R.capCw !== E.cw; R.capKg = E.kg; R.capCw = E.cw; if (ch) addLog(S, `ロボ：わかりました。総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から毎朝9時に出荷します。`, 'info'); }
   else if (R.capKg) { delete R.capKg; delete R.capCw; addLog(S, 'ロボ：重さの上限はやめます。増えたらまた聞きます。', 'info'); } }, true);
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (!R.capKg) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const R = rbOf(S2); if (!R.capKg) return '';
   const row = `<div class="rr"><span class="k">重さの上限</span><span class="v">${R.capKg}kgを超えたら${R.capCw === 'big' ? '大きい' : '小さい'}魚から出荷</span><button data-rr="crowd">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 
 // ===== 稚魚の売り場（2026-12-11）：生まれた稚魚は、ロボが毎朝9時に売り場の棚の上の小さな水槽へ移す。来たお客さんが買っていく =====
 // 稚魚は1匹ずつの魚ではなく「水槽に何匹」の数だけで持つ（セーブが軽い）。3日売れ残った分は熱帯魚屋さんが引き取る（出荷したものは必ずお金になる）。
@@ -7734,9 +7736,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (R.fryShop == null) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2); if (R.fryShop == null) return '';
   const row = `<div class="rr"><span class="k">稚魚の売り場</span><span class="v">${R.fryShop ? `売り場の水槽で売る（毎朝9時に移す・育てる分は残す・今${fryN(S2)}匹）` : 'しない'}</span><button data-rr="fryshop">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 
 // ---- お客さん：水槽に稚魚がいれば、ときどき「何匹かください」 ----
 { const _c = uriCustomer; uriCustomer = function (S2, U) {
@@ -7812,9 +7814,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else if (v === 'bigno') { R.bigShop = false; addLog(S, 'ロボ：わかりました。魚はお客さんに頼まれたらタンクからすくいます。', 'info'); }
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (R.bigShop == null) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2); if (R.bigShop == null) return '';
   const row = `<div class="rr"><span class="k">魚の売り場</span><span class="v">${R.bigShop ? `売り場の水槽に並べる（毎朝9時・今${bigN(S2)}匹）` : 'しない（頼まれたらすくう）'}</span><button data-rr="bigshop">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 // お客さん：並べているあいだはタンクからすくわない。水槽に魚がいれば、ときどき1匹（たまに2匹）
 const BIGQ = { off: false };
 { const _b = bigFish; bigFish = function (S2) { return BIGQ.off ? [] : _b(S2); }; }
@@ -7955,11 +7957,11 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2), P = S2.solar; let row = '';
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2), P = S2.solar; let row = '';
   if (P) { row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">${P.kw}kW${P.bat ? `＋蓄電池${P.bat}kWh` : ''}・これまで${Math.round(P.kwh).toLocaleString()}kWh（浮いた電気代 ¥${Math.round(P.self).toLocaleString()}・売電 ¥${Math.round(P.sell).toLocaleString()}）</span>${solUps(S2).length ? '<button data-rr="solarup">増やす</button>' : ''}</div>`;
     if (R.solarClean != null) row += `<div class="rr"><span class="k">パネル掃除</span><span class="v">${R.solarClean ? `汚れが1割を超えたら拭く（今の汚れ${Math.round(P.dirt * 100)}%・${P.cleans || 0}回拭いた）` : `しない（今の汚れ${Math.round(P.dirt * 100)}%）`}</span><button data-rr="solarclean">変える</button></div>`; }
   else if (R.solar === false) row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">付けない</span><button data-rr="solar">変える</button></div>`;
-  if (!row) return h; const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 // 売り場のカード：固定費の行に「太陽光で浮いた分」
 URI_FX.push(S2 => { if (!(S2.solar && S2.solar.mon)) return ''; const m = S2.solar.mon; return `・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）`; });
 
@@ -7992,8 +7994,8 @@ function solDraw(g, Wd, P) {
   if ((S2.shell || 0) <= shellMax(S2) * 1000 - 10000) { buy(S2, 'shellbig'); } /* 買ったことは buy が記録に出す */
 } catch (e) { } return r; }; }
 // 決まりごとの行（「水」にまとめる）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !isMain(S2)) return h; const R = rbOf(S2), kg = Math.round((S2.shell || 0) / 1000), mx = shellMax(S2);
-  return h.replace('</details>', `<div class="rr"><span class="k">カキ殻</span><span class="v">${R.autoShell ? `減ったら足す（今${kg}kg／目安${mx}kg）` : `足さない（今${kg}kg／目安${mx}kg）`}</span><button data-rr="autoShell">${R.autoShell ? '足さない' : '減ったら足す'}</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!isMain(S2)) return ''; const R = rbOf(S2), kg = Math.round((S2.shell || 0) / 1000), mx = shellMax(S2);
+  return (`<div class="rr"><span class="k">カキ殻</span><span class="v">${R.autoShell ? `減ったら足す（今${kg}kg／目安${mx}kg）` : `足さない（今${kg}kg／目安${mx}kg）`}</span><button data-rr="autoShell">${R.autoShell ? '足さない' : '減ったら足す'}</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="autoShell"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.autoShell = !R.autoShell;
   addLog(S, R.autoShell ? `ロボ：わかりました。カキ殻が目安より10kg以上減ったら、毎朝9時に10kg足します（1回¥${(SHOP.find(x => x.id === 'shellbig') || { price: 0 }).price.toLocaleString()}）。` : 'ロボ：わかりました。カキ殻は足しません。', 'info'); }, true);
 { const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; return h && a && a.id === 'equip' && isMain(S2) ? h.replace('設備や消耗品を足しますか？', '設備を足しますか？') : h; }; }
@@ -8078,8 +8080,8 @@ function kitSell(S2, U) {
 URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const M = (uriOf(S2).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S2);
   return `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S2) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S2) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S2)}匹）` : ''}</div>`; });
 // 決まりごと：成魚を切り身にするか
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;
-  return h.replace('</details>', `<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!kitOn(S2)) return ''; const R = rbOf(S2), on = R.kitFish !== false;
+  return (`<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="kitFish"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.kitFish = R.kitFish === false ? true : false;
   addLog(S, R.kitFish ? 'ロボ：わかりました。出荷サイズの魚を毎朝さばいて冷凍します。' : 'ロボ：わかりました。魚はさばきません。冷凍庫にある分だけ使います。', 'info'); }, true);
 // ---- 見た目（2026-12-12）：仕込み場は別室（保健所の許可を取った部屋）。置くとハウスが2.4m広がり、レジの右に部屋ができる ----
@@ -8218,8 +8220,8 @@ SHOP.push({ id: 'worms', cat: '機材', name: 'シマミミズ（メディアベ
 if (typeof SHOP_NM === 'object') SHOP_NM.worms = ['シマミミズ', 'メディアの目詰まりを遅くする'];
 { const _l = rbEquipList; rbEquipList = function (S2) { return _l(S2).filter(it => it.id !== 'worms' || clogOn(S2)); }; }
 // 決まりごと：培地の洗浄
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !clogOn(S2)) return h; const R = rbOf(S2), th = R.washP == null ? 30 : R.washP, M = clogMax(S2);
-  return h.replace('</details>', `<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `株を抜いたとき、目詰まり${th}%を超えていたら洗う` : '洗わない'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!clogOn(S2)) return ''; const R = rbOf(S2), th = R.washP == null ? 30 : R.washP, M = clogMax(S2);
+  return (`<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `株を抜いたとき、目詰まり${th}%を超えていたら洗う` : '洗わない'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="washP"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S), L = [30, 50, 20, 0], cur = R.washP == null ? 30 : R.washP;
   R.washP = L[(L.indexOf(cur) + 1) % L.length]; addLog(S, R.washP ? `ロボ：わかりました。株を抜いたとき、目詰まりが${R.washP}%を超えていたら粒を洗います。` : 'ロボ：わかりました。粒は洗いません。', 'info'); }, true);
 // ベッドの拡大：詰まっているほど粒のすき間が黒っぽい
@@ -8577,11 +8579,11 @@ document.addEventListener('click', e => { const b = e.target.closest('#result bu
 //   ロボに聞き直す種類の決まりは、ロボの質問をその紙の中に出す（上のロボの欄まで探しに行かなくていい）
 // ・押せる印は右端の「›」にそろえる。行に出す文は「（」の前まで。細かい数字は紙の中で
 // ・試験紙の結果から、見直したほうがいい決まりに「!」（事実だけ。いくつだったか）
-// 決まりごとの分類（2026-12-13 data.js から移した）
+// 決まりごとの分類（2026-12-13 data.js から移した）。タブの中の並びも、この順（前の見た目の順に合わせてある）
 const RR_GROUPS = [
-  ['魚', ['餌', '大きくなった魚', '魚を減らす', '親として残す', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場', '魚が減ったら', '死んだ魚', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂']],
-  ['水', ['試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', 'カキ殻', '鉄キレート', '足し水', '水換え', '排泥']],
-  ['野菜', ['植える野菜', '空いたベッド', '培地の洗浄', '苗床', 'とう立ち', 'ベッドのLED']],
+  ['魚', ['餌', '死んだ魚', '大きくなった魚', '魚を減らす', '親として残す', '魚が減ったら', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場']],
+  ['水', ['排泥', '試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', 'カキ殻']],
+  ['野菜', ['植える野菜', '空いたベッド', '苗床', 'とう立ち', 'ベッドのLED', '培地の洗浄']],
   ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
   ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
 ];
@@ -8664,6 +8666,8 @@ function rr2Esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;
       if (e.classList.contains('rr')) { const k = (e.querySelector('.k') || {}).textContent || ''; let gi = RR_GROUPS.findIndex(([, ks]) => ks.includes(k)); if (gi < 0) gi = groups.length - 1; groups[gi].rows.push(e); continue; }
       rest.push(e);
     }
+    // 分類の中の並びは RR_GROUPS に書いた順（どの層が先に足したかに左右されない）
+    groups.forEach((G, gi) => { const ks = (RR_GROUPS[gi] || [, []])[1], at = e => { const i = ks.indexOf((e.querySelector('.k') || {}).textContent); return i < 0 ? 999 : i; }; G.rows.sort((a, b) => at(a) - at(b)); });
     for (let k = groups.length - 1; k >= 0; k--) if (!groups[k].rows.length) groups.splice(k, 1);
     if (!groups.length) return h;
     const W = rr2Warn(S2);

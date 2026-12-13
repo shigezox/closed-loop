@@ -9,8 +9,8 @@
   if ((S2.shell || 0) <= shellMax(S2) * 1000 - 10000) { buy(S2, 'shellbig'); } /* 買ったことは buy が記録に出す */
 } catch (e) { } return r; }; }
 // 決まりごとの行（「水」にまとめる）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !isMain(S2)) return h; const R = rbOf(S2), kg = Math.round((S2.shell || 0) / 1000), mx = shellMax(S2);
-  return h.replace('</details>', `<div class="rr"><span class="k">カキ殻</span><span class="v">${R.autoShell ? `減ったら足す（今${kg}kg／目安${mx}kg）` : `足さない（今${kg}kg／目安${mx}kg）`}</span><button data-rr="autoShell">${R.autoShell ? '足さない' : '減ったら足す'}</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!isMain(S2)) return ''; const R = rbOf(S2), kg = Math.round((S2.shell || 0) / 1000), mx = shellMax(S2);
+  return (`<div class="rr"><span class="k">カキ殻</span><span class="v">${R.autoShell ? `減ったら足す（今${kg}kg／目安${mx}kg）` : `足さない（今${kg}kg／目安${mx}kg）`}</span><button data-rr="autoShell">${R.autoShell ? '足さない' : '減ったら足す'}</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="autoShell"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.autoShell = !R.autoShell;
   addLog(S, R.autoShell ? `ロボ：わかりました。カキ殻が目安より10kg以上減ったら、毎朝9時に10kg足します（1回¥${(SHOP.find(x => x.id === 'shellbig') || { price: 0 }).price.toLocaleString()}）。` : 'ロボ：わかりました。カキ殻は足しません。', 'info'); }, true);
 { const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; return h && a && a.id === 'equip' && isMain(S2) ? h.replace('設備や消耗品を足しますか？', '設備を足しますか？') : h; }; }

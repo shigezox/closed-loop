@@ -80,10 +80,9 @@ document.addEventListener('click', e => {
 }, true);
 
 // 決まりごとから、いつでも魚を減らせる（2026-12-11）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || rbAlive(S2) < 2) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || rbAlive(S2) < 2) return '';
   const row = `<div class="rr"><span class="k">魚を減らす</span><span class="v">今${rbAlive(S2)}匹・${(fishBiomass(S2) / 1000).toFixed(1)}kg</span><button data-rr="crowd">減らす</button></div>`;
-  const i = h.indexOf('<span class="k">大きくなった魚</span>'); if (i < 0) return h.replace('</details>', row + '</details>');
-  const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+  return row; });
 
 // ===== 親として残す：出荷しても、大人になったばかりの若いオスとメスを残す（2026-12-11） =====
 // オス1に対してメス3くらい（口で子育てするので、メスが多いほど増える）。残す魚は売らない・減らさない
@@ -108,9 +107,9 @@ function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ 
 RB_NO_NAME.keep = '親として残す魚';
 { const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2)) return h; const n = (S2.rb && S2.rb.keepN) || 0;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const n = (S2.rb && S2.rb.keepN) || 0;
   const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
-  const i = h.indexOf('<span class="k">魚を減らす</span>'); if (i < 0) return h.replace('</details>', row + '</details>'); const j = h.indexOf('</div>', i) + 6; return h.slice(0, j) + row + h.slice(j); }; }
+  return row; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb;
   if (b.dataset.rbkeep) { R.keepN = Math.max(0, Math.min(KEEP_MAX, (R.keepN || 0) + +b.dataset.rbkeep)); e.stopImmediatePropagation(); save(); ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rb === 'keepok' && R.asks[0] && R.asks[0].id === 'keep') { e.stopImmediatePropagation(); R.asks.shift(); if (b.dataset.k0) R.keepN = 0; const n = R.keepN || 0; addLog(S, n ? `ロボ：わかりました。出荷するときも、親として${n}匹残します（${keepFact(S).replace(/^.*（|）$/g, '')}）。` : 'ロボ：わかりました。親は残さずに出荷します。', 'info'); save(); ROBOT.uiKey = null; rbRender(); if (typeof rbRulesRender === 'function') rbRulesRender(); }

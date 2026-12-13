@@ -38,8 +38,8 @@ SHOP.push({ id: 'worms', cat: '機材', name: 'シマミミズ（メディアベ
 if (typeof SHOP_NM === 'object') SHOP_NM.worms = ['シマミミズ', 'メディアの目詰まりを遅くする'];
 { const _l = rbEquipList; rbEquipList = function (S2) { return _l(S2).filter(it => it.id !== 'worms' || clogOn(S2)); }; }
 // 決まりごと：培地の洗浄
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !clogOn(S2)) return h; const R = rbOf(S2), th = R.washP == null ? 30 : R.washP, M = clogMax(S2);
-  return h.replace('</details>', `<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `株を抜いたとき、目詰まり${th}%を超えていたら洗う` : '洗わない'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!clogOn(S2)) return ''; const R = rbOf(S2), th = R.washP == null ? 30 : R.washP, M = clogMax(S2);
+  return (`<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `株を抜いたとき、目詰まり${th}%を超えていたら洗う` : '洗わない'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="washP"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S), L = [30, 50, 20, 0], cur = R.washP == null ? 30 : R.washP;
   R.washP = L[(L.indexOf(cur) + 1) % L.length]; addLog(S, R.washP ? `ロボ：わかりました。株を抜いたとき、目詰まりが${R.washP}%を超えていたら粒を洗います。` : 'ロボ：わかりました。粒は洗いません。', 'info'); }, true);
 // ベッドの拡大：詰まっているほど粒のすき間が黒っぽい

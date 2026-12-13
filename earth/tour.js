@@ -130,7 +130,7 @@ function tourSit(Rc, x0, F, c, oT, cl) { // 研修の人：パイプ椅子に座
   d.textContent = `見学 ${T.n.kengaku}回・研修 ${T.n.kenshu}回・収入 ¥${T.yen.toLocaleString()}${nx}`; } catch (e) { console.warn(e); } }; }
 function dateLabelT(t) { const d = Math.floor(t / 24) - Math.floor(S.t / 24); return (d <= 0 ? '今日' : d === 1 ? 'あした' : d === 2 ? 'あさって' : d + '日後') + ' ' + (t % 24) + '時'; }
 // 決まりごと：「次回から受けて」にしたものを、聞くに戻せる
-{ const _rr = rbRulesHtml; rbRulesHtml = function (S2) { const h = _rr(S2), R = rbOf(S2), A = R.autoTour || {}; const ks = Object.keys(TOUR_K).filter(k => A[k]); if (!ks.length) return h;
+RULE_ROWS.push(S2 => { const R = rbOf(S2), A = R.autoTour || {}; const ks = Object.keys(TOUR_K).filter(k => A[k]); if (!ks.length) return '';
   const row = `<div class="rr"><span class="k">見学・研修</span><span class="v">${ks.map(k => TOUR_K[k].name).join('・')}は受ける</span><button data-rr="autoTour">聞いて</button></div>`;
-  return h.replace('</details>', row + '</details>'); }; }
+  return (row); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="autoTour"]'); if (!b || !S) return; e.stopImmediatePropagation(); rbOf(S).autoTour = {}; addLog(S, 'ロボ：わかりました。次からは聞きます。', 'info'); save(); rbRulesRender(); }, true);

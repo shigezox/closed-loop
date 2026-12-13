@@ -65,8 +65,8 @@ function kitSell(S2, U) {
 URI_LINES.push(S2 => { if (!kitOn(S2)) return ''; const M = (uriOf(S2).mon || {}).kit || { bowl: 0, fry: 0, both: 0 }, fn = kitFishName(S2);
   return `<div class="sh">仕込み場：冷凍の切り身 <b>${(kitG(S2) / 1000).toFixed(1)}kg</b>／${KIT.CAP / 1000}kg・今月 サラダボウル${M.bowl}・${fn}のフライ${M.fry}・フライのせボウル${M.both}${kitSmallN(S2) || M.small ? `・小魚の唐揚げ${M.small || 0}袋（冷凍の稚魚${kitSmallN(S2)}匹）` : ''}</div>`; });
 // 決まりごと：成魚を切り身にするか
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!h || !kitOn(S2)) return h; const R = rbOf(S2), on = R.kitFish !== false;
-  return h.replace('</details>', `<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!kitOn(S2)) return ''; const R = rbOf(S2), on = R.kitFish !== false;
+  return (`<div class="rr"><span class="k">仕込み場</span><span class="v">${on ? `出荷サイズの魚を切り身にして冷凍（毎朝8時・1日${KIT.PER_DAY}匹まで・冷凍庫${(kitG(S2) / 1000).toFixed(1)}kg）` : '切り身にしない（冷凍庫の分だけ使う）'}</span><button data-rr="kitFish">${on ? '切り身にしない' : '切り身にする'}</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="kitFish"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S); R.kitFish = R.kitFish === false ? true : false;
   addLog(S, R.kitFish ? 'ロボ：わかりました。出荷サイズの魚を毎朝さばいて冷凍します。' : 'ロボ：わかりました。魚はさばきません。冷凍庫にある分だけ使います。', 'info'); }, true);
 // ---- 見た目（2026-12-12）：仕込み場は別室（保健所の許可を取った部屋）。置くとハウスが2.4m広がり、レジの右に部屋ができる ----

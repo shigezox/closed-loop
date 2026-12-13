@@ -44,8 +44,8 @@ body.cards .c-date .rbe .bar i { display: block; height: 100%; }
 body.cards .c-date .rbe .v { min-width: 3.2em; text-align: right; font-size: 14px; } body.cards .c-date .rbe .s { color: #8a969c; font-weight: 600; font-size: 11px; white-space: nowrap; }
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h;
-  return h.replace('</details>', `<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div></details>`); }; }
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
+  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 { const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
@@ -73,6 +73,6 @@ setInterval(() => { try {
   el.hidden = !live; el.style.display = live ? 'flex' : 'none'; if (live && el.dataset.k !== k.kind) { el.dataset.k = k.kind; el.querySelector('span').textContent = `次から「${CUT_NM[k.kind] || k.kind}」のアニメを出さない`; el.querySelector('input').checked = !!CUTOFF[k.kind]; }
 } catch (e) { } }, 150);
 // 決まりごとに：出さないことにしたアニメを戻す
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2), off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length || !h.includes('</details>')) return h;
-  return h.replace('</details>', `<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div></details>`); }; }
+RULE_ROWS.push(S2 => { const off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length) return '';
+  return (`<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-cutback]'); if (!b) return; for (const k in CUTOFF) delete CUTOFF[k]; cutOffSave(); if (typeof rbRulesRender === 'function') rbRulesRender(); }, true);

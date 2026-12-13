@@ -795,6 +795,9 @@ for (const id of ['ibc', 'sep', 'bsf', 'scope', 'bedpx', 'chips']) { const c = C
 }
 { const _cc = cardsCam; cardsCam = function (d) { if (S && CARDS.on && rbOn(S)) { const W = ZEN.wrap; if (W && !ROBOT.peek && window.event && window.event.type === 'click' && W.scrollWidth > W.clientWidth + 4) { ROBOT.follow = Date.now() + 8000; W.scrollTo({ left: W.scrollLeft + d * W.clientWidth * 0.7, behavior: 'smooth' }); } return; } return _cc(d); }; }
 // ---- 決まりごと：答えたことの一覧。「変える」でもう一度聞いてもらう、「聞いて」で自動をやめる ----
+// 決まりごとの欄に行を足すときは、ここ（RULE_ROWS）に関数を入れる。返した文字（<div class="rr">…）がそのまま並ぶ（空なら出ない）。
+// タブ分けと並び順は rules2.js の RR_GROUPS で決まる（2026-12-13 整理：前は各層が </details> の前に文字を差し込んでいた）
+const RULE_ROWS = [];
 function rbRulesHtml(S) {
   const R = rbOf(S), rows = [];
   const row = (k, label, val, btn, act) => rows.push(`<div class="rr"><span class="k">${label}</span><span class="v">${val}</span>${btn ? `<button data-rr="${act}">${btn}</button>` : ''}</div>`);
@@ -829,7 +832,7 @@ function rbRulesHtml(S) {
   row('top', '足し水', '毎朝8時に減った分', '', '');
   row('wc', '水換え', R.wcD == null ? 'まだ' : R.wcD ? `${R.wcD}日おき 11時` : 'しない', R.wcD != null ? '変える' : '', 'wc');
   { const nv = Object.keys(R.never || {}); if (nv.length) row('never', 'しないこと', nv.map(rbNoName).join('・'), '聞いて', 'never'); }
-  return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}</details>`;
+  return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>決まりごと</summary>${rows.join('')}${RULE_ROWS.map(f => { try { return f(S) || ''; } catch (e) { console.warn(e); return ''; } }).join('')}</details>`;
 }
 function rbRulesRender() {
   if (!CARDS.on || !S) return; let el = document.getElementById('cd-rules');

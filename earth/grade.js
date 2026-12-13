@@ -39,9 +39,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行（タンクが2つ以上のときだけ）
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || tankN(S2) < 2 || !h.includes('</details>')) return h; const R = rbOf(S2);
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || tankN(S2) < 2) return ''; const R = rbOf(S2);
   const row = `<div class="rr"><span class="k">大きさで分ける</span><span class="v">${R.grade == null ? 'まだ' : R.grade ? `タンク${tankN(S2)}つに大きさ順（毎朝9時）` : '混ぜたまま'}</span><button data-rr="grade">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 
 // 重さの上限（2026-12-11）：総重量がN kgを超えたら、超えた分をロボが毎朝9時に出荷する（小さい魚から／大きい魚から）。
 // 「魚を減らしますか」の質問で決める。上限があるあいだは、その質問は出さない
@@ -72,6 +72,6 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button[data-rb="crowdok"],#cd-ask button[data-rb="crowdkeep"]'); if (!b || !S || !S.rb || !ROBOT.de) return; const R = S.rb, E = ROBOT.de;
   if (E.cap) { const ch = R.capKg !== E.kg || R.capCw !== E.cw; R.capKg = E.kg; R.capCw = E.cw; if (ch) addLog(S, `ロボ：わかりました。総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から毎朝9時に出荷します。`, 'info'); }
   else if (R.capKg) { delete R.capKg; delete R.capCw; addLog(S, 'ロボ：重さの上限はやめます。増えたらまた聞きます。', 'info'); } }, true);
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (!R.capKg) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const R = rbOf(S2); if (!R.capKg) return '';
   const row = `<div class="rr"><span class="k">重さの上限</span><span class="v">${R.capKg}kgを超えたら${R.capCw === 'big' ? '大きい' : '小さい'}魚から出荷</span><button data-rr="crowd">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });

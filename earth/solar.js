@@ -83,11 +83,11 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2), P = S2.solar; let row = '';
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2), P = S2.solar; let row = '';
   if (P) { row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">${P.kw}kW${P.bat ? `＋蓄電池${P.bat}kWh` : ''}・これまで${Math.round(P.kwh).toLocaleString()}kWh（浮いた電気代 ¥${Math.round(P.self).toLocaleString()}・売電 ¥${Math.round(P.sell).toLocaleString()}）</span>${solUps(S2).length ? '<button data-rr="solarup">増やす</button>' : ''}</div>`;
     if (R.solarClean != null) row += `<div class="rr"><span class="k">パネル掃除</span><span class="v">${R.solarClean ? `汚れが1割を超えたら拭く（今の汚れ${Math.round(P.dirt * 100)}%・${P.cleans || 0}回拭いた）` : `しない（今の汚れ${Math.round(P.dirt * 100)}%）`}</span><button data-rr="solarclean">変える</button></div>`; }
   else if (R.solar === false) row = `<div class="rr"><span class="k">太陽光発電</span><span class="v">付けない</span><button data-rr="solar">変える</button></div>`;
-  if (!row) return h; const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 // 売り場のカード：固定費の行に「太陽光で浮いた分」
 URI_FX.push(S2 => { if (!(S2.solar && S2.solar.mon)) return ''; const m = S2.solar.mon; return `・太陽光 ${Math.round(m.kwh)}kWh（電気代 −¥${Math.round(m.self).toLocaleString()}・売電 ¥${Math.round(m.sell).toLocaleString()}）`; });
 

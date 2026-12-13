@@ -42,9 +42,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 // 決まりごとの行
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (R.fryShop == null) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2); if (R.fryShop == null) return '';
   const row = `<div class="rr"><span class="k">稚魚の売り場</span><span class="v">${R.fryShop ? `売り場の水槽で売る（毎朝9時に移す・育てる分は残す・今${fryN(S2)}匹）` : 'しない'}</span><button data-rr="fryshop">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 
 // ---- お客さん：水槽に稚魚がいれば、ときどき「何匹かください」 ----
 { const _c = uriCustomer; uriCustomer = function (S2, U) {
@@ -120,9 +120,9 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   else if (v === 'bigno') { R.bigShop = false; addLog(S, 'ロボ：わかりました。魚はお客さんに頼まれたらタンクからすくいます。', 'info'); }
   else return;
   e.stopImmediatePropagation(); R.asks.shift(); ROBOT.de = null; save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
-{ const _h = rbRulesHtml; rbRulesHtml = function (S2) { const h = _h(S2); if (!rbOn(S2) || !isMain(S2) || !h.includes('</details>')) return h; const R = rbOf(S2); if (R.bigShop == null) return h;
+RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(S2); if (R.bigShop == null) return '';
   const row = `<div class="rr"><span class="k">魚の売り場</span><span class="v">${R.bigShop ? `売り場の水槽に並べる（毎朝9時・今${bigN(S2)}匹）` : 'しない（頼まれたらすくう）'}</span><button data-rr="bigshop">変える</button></div>`;
-  const i = h.indexOf('<div class="fact"'); return i > 0 ? h.slice(0, i) + row + h.slice(i) : h.replace('</details>', row + '</details>'); }; }
+  return row; });
 // お客さん：並べているあいだはタンクからすくわない。水槽に魚がいれば、ときどき1匹（たまに2匹）
 const BIGQ = { off: false };
 { const _b = bigFish; bigFish = function (S2) { return BIGQ.off ? [] : _b(S2); }; }
