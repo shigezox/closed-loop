@@ -13004,9 +13004,10 @@ function clogMax(S2) { const C = clogOf(S2); let m = 0, i = 0; C.forEach((v, k) 
       if (c > CLOG.ROT0) { const hit = 0.03 * (c - CLOG.ROT0) / 50; p.q = Math.max(0, p.q - hit); p.qc = p.qc || {}; p.qc.root = (p.qc.root || 0) + hit; } });
   } catch (e) { } return r; }; }
 // 株を抜いたとき：根が残る。決まりごとどおりなら洗う
-function clogWash(S2, i, why) { const C = clogOf(S2), c = C[i]; C[i] = 0; S2.aob *= 0.97; S2.nob *= 0.97; S2.stats.washes = (S2.stats.washes || 0) + 1;
-  addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いました（目詰まり${Math.round(c)}%→0%${why ? '・' + why : ''}）。粒に住む菌も少し流れました。`, 'info');
-  if (typeof rbTask === 'function' && typeof rbBedX === 'function') rbTask('wash', { tx: rbBedX(i), pose: 'crouch', dir: 1, dur: 5 }); if (typeof rbUse === 'function') rbUse(S2, 6); }
+const CLOG_E = 25; // 洗うのは大仕事：粒を掘り出して洗って戻す。ロボの電池を25%使う
+function clogWash(S2, i, why) { const C = clogOf(S2), c = C[i]; if (typeof rbE === 'function' && rbE(S2) < CLOG_E) { addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いたいのですが、電池が${Math.round(rbE(S2))}%で足りません（洗うのに${CLOG_E}%使う）。次に抜いたときにします。`, 'warn'); return; } C[i] = 0; S2.aob *= 0.97; S2.nob *= 0.97; S2.stats.washes = (S2.stats.washes || 0) + 1;
+  addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いました（目詰まり${Math.round(c)}%→0%${why ? '・' + why : ''}）。粒に住む菌も少し流れました。電池を${CLOG_E}%使いました。`, 'info');
+  if (typeof rbTask === 'function' && typeof rbBedX === 'function') rbTask('wash', { tx: rbBedX(i), pose: 'crouch', dir: 1, dur: 12 }); if (typeof rbUse === 'function') rbUse(S2, CLOG_E); }
 { const _u = uproot; uproot = function (S2, i) { const had = !!S2.plants[i]; const r = _u.apply(this, arguments); try {
   if (had && clogOn(S2)) { const C = clogOf(S2); C[i] = Math.min(100, C[i] + CLOG.ROOT * (S2.eq && S2.eq.worms ? 0.5 : 1)); const R = S2.rb || {}, th = R.washP == null ? 30 : R.washP; if (th > 0 && C[i] >= th) clogWash(S2, i, `${th}%を超えていたので`); }
 } catch (e) { } return r; }; }
@@ -13456,7 +13457,7 @@ const RR_HELP = {
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
   '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
-  '培地の洗浄': 'メディアの粒のすき間に汚泥や根がたまると、水の引きが悪くなり（20%から育ちが遅く、50%を超えると根が傷む）。株を抜いたときに粒を洗えば0%に戻る。粒の菌も少し流れる。ミミズを入れると、たまるのが半分になる。',
+  '培地の洗浄': '大仕事でロボの電池を25%使う（足りなければ次に回す）。メディアの粒のすき間に汚泥や根がたまると、水の引きが悪くなり（20%から育ちが遅く、50%を超えると根が傷む）。株を抜いたときに粒を洗えば0%に戻る。粒の菌も少し流れる。ミミズを入れると、たまるのが半分になる。',
   '仕込み場': '出荷サイズの魚を、ロボがさばいて切り身にして冷凍しておく。お客さんにフライやフライのせボウルを出すのに使う。',
   'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
