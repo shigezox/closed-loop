@@ -17,6 +17,7 @@ function rbPctApply(S, R) { if (R.feedU === 'auto') { R.feedU = 'size'; R.feedTa
   if (!R.feedT || !R.feedT.length) return; if (R.feedU === 'size') S.feederG = rbTabG(S, R.feedTab || [], R.feedT.length); else if (R.feedU === 'pct') S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
 function rbFeedTxt(S, R) { return R.feedU === 'size' ? `大きさ別（${FEED_BANDS.map((b, i) => b[1] + ' ' + rbPctStr((R.feedTab || [])[i] || 0)).join('・')}／日・各${S.feederG}g）` : R.feedU === 'auto' ? `目安どおり（いま体重の${rbPctStr(R.feedPct)}／日・各${S.feederG}g）` : R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
+  if ((S.wFood || 0) / Math.max(1, S.vol) > 0.002) return '底に食べ残しがたまっている' + (v < 0.7 ? '・魚の食いが鈍い' : ''); // 2026-12-13 前は底に残っていても「すぐ食べきる」と言っていた（寒くて食いが落ちたとき）
   return v < FISH_MAINT ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {}));

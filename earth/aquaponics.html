@@ -3891,6 +3891,7 @@ function rbPctApply(S, R) { if (R.feedU === 'auto') { R.feedU = 'size'; R.feedTa
   if (!R.feedT || !R.feedT.length) return; if (R.feedU === 'size') S.feederG = rbTabG(S, R.feedTab || [], R.feedT.length); else if (R.feedU === 'pct') S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
 function rbFeedTxt(S, R) { return R.feedU === 'size' ? `大きさ別（${FEED_BANDS.map((b, i) => b[1] + ' ' + rbPctStr((R.feedTab || [])[i] || 0)).join('・')}／日・各${S.feederG}g）` : R.feedU === 'auto' ? `目安どおり（いま体重の${rbPctStr(R.feedPct)}／日・各${S.feederG}g）` : R.feedU === 'pct' ? `体重の${rbPctStr(R.feedPct)}／日（各${S.feederG}g）` : `各${Math.round(S.feederG)}g`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
+  if ((S.wFood || 0) / Math.max(1, S.vol) > 0.002) return '底に食べ残しがたまっている' + (v < 0.7 ? '・魚の食いが鈍い' : ''); // 2026-12-13 前は底に残っていても「すぐ食べきる」と言っていた（寒くて食いが落ちたとき）
   return v < FISH_MAINT ? '魚はやせてきている・餌はすぐ食べきる' : v < 0.7 ? '餌はすぐ食べきる' : v > 1.3 ? '餌が残ることがある' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {}));
@@ -5828,7 +5829,8 @@ RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
   return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌は自動給餌器）。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
-  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし' }); } }); // 2026-12-13 打つ手を選ぶ質問も
+  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし' }); }
+  if (h.includes('食べ残し') && S2.t - (R.leftT || -1e9) >= 72) { R.leftT = S2.t; const g = Math.round(S2.wFood || 0); addLog(S2, `ロボ：底に食べ残しがたまっています（約${g}g）。${h.includes('鈍い') ? '魚の食いが鈍い。' : ''}`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'left', { g, slow: h.includes('鈍い') }); } }); // 2026-12-13 打つ手を選ぶ質問も
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
 // ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
@@ -8744,6 +8746,10 @@ const TROUBLE = {
     fact: '魚は餌が足りないか、狭くて弱い魚が食べられないとやせる。水が冷たいと食べる量が減る。',
     acts: [['feed', '餌の表を見直す', '食べる量が増える。食べ残しは水を汚す'],
       ['crowd', '魚の数を見直す', '1匹あたりの餌と場所が増える。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2],
+      ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
+  left: { name: '底に食べ残しがたまったとき', q: a => `底に食べ残しがたまっています（約${a.g}g${a.slow ? '・魚の食いが鈍い' : ''}）。`, // 2026-12-13 これが続くと、気づかないうちに魚が一斉に弱って死んでいた
+    fact: '食べ残しは底で腐り、エラや鰭を傷める。弱りは目に見えないまま少しずつ進む。水が冷たいと魚は食べる量が減る（ティラピアは24℃を切ると食いが落ちる）。',
+    acts: [['feed', '餌の表を見直す', '残らない量にすると水が汚れない。減らしすぎるとやせる'],
       ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
   qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.sy ? `（${a.sy}）` : ''}。`, // 見た目の症状だけ。原因は言わない
     fact: `品質が${URI_QOK}を切ると棚に出せず加工用に安く、${URI_QTOSS}を切ると売り物にならずコンポストへ。暑さ・寒さ・光・肥料（窒素・カリ・鉄）・pHで品質は下がる。`,
