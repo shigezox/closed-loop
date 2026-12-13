@@ -60,6 +60,31 @@ function lbBtnSync() { const vis = document.getElementById('cd-vis'); if (!vis) 
 window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-mode'); if (!b) return; e.stopPropagation(); e.preventDefault();
   LB.green = !LB.green; try { localStorage.setItem('lbGreen', LB.green ? '1' : '0'); } catch (e2) { } LB.plk = ''; lbBtnSync(); }, true);
 setInterval(() => { try { lbBtnSync(); } catch (e) { } }, 300);
+// どのベッドを見ているか（robot.js が入れる）と、ベッドの状態のまとめ。昔はドット絵の bedpx.js にあった（2026-12-13 移す）
+const BEDV = { bi: 0 };
+const bedpxC01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+function bedpxSol() { return bedpxC01((S.bedSolids || 0) / (Math.max(1, S.slots || 1) * 400)); }
+function bedpxState(p) {
+  const P = PLANT[p.sp], qc = p.qc || {}, sv = k => bedpxC01(((qc[k] || 0) - 1.5) / 10), Tc = cropT(S), yel = Math.min(1, p.yellow || 0);
+  const feDom = p.feLow || (qc.fe || 0) > (qc.n || 0) * 1.2; // 黄ばみの元が鉄か窒素か
+  const dryH = p.dryH || 0;
+  return {
+    nY: Math.max(feDom ? yel * 0.25 : yel, sv('n') * 0.55),        // 窒素不足（とトマトの連続光）：古い外葉から一様に黄色く
+    feY: feDom ? Math.max(yel, p.feLow ? 0.35 : 0) : 0,              // 鉄不足：新しい葉が葉脈を残して黄色く
+    k: sv('k'), ph: sv('ph') * 0.8,
+    tip: Math.max(sv('ca'), sv('heat'), p.caLow && p.g > 0.3 ? 0.35 : 0), // 葉先の焼け（カルシウムが届かない・暑さ）
+    ber: P.type === 'fruit' ? Math.max(sv('ca'), p.caLow ? 0.5 : 0) : 0,    // トマトの尻腐れ
+    cold: Math.max(sv('cold'), Tc < P.tMin + 2 ? 0.5 : 0),
+    hot: Math.max(sv('hot'), Tc > P.tMax ? 0.6 : 0),
+    dry: Math.max(sv('dry'), dryH > 6 ? bedpxC01((dryH - 6) / 24) : 0),
+    wilt: Math.max(p.hp < 60 ? (60 - p.hp) / 60 : 0, dryH > 4 ? bedpxC01((dryH - 4) / 14) : 0, Tc > P.tMax ? 0.3 : 0),
+    pest: p.pest || 0, mummy: (S.predator || 0) > 0 && (p.pest || 0) > 0.03,
+    over: P.type === 'fruit' ? 0 : p.over ? Math.max(0.6, bedpxC01((p.g - 1) / 0.3)) : bedpxC01((p.g - 1.15) / 0.2),
+    old: P.life ? bedpxC01((p.age / P.life - 0.8) / 0.2) : 0,
+    dead: p.hp < 45 ? (45 - p.hp) / 45 : 0,
+    root: Math.max(dryH > 6 ? bedpxC01((dryH - 6) / 30) : 0, sv('dry') * 0.6) // 根の傷み（乾き）
+  };
+}
 // 本編の栽培槽は線画だけ：ドット絵のベッドへ行くところを振り替える（どのベッドかは robot.js が BEDV.bi に入れる）
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'bedpx' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'lbed'; id = 'lbed'; } return _c(id); }; }
 

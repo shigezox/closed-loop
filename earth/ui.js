@@ -866,7 +866,6 @@ function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 // 餌袋のドラッグ＆ドロップ
 const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウチ（台の上）
-const TANK_RECT = { x: 330, y: 250, w: 440, h: 190 };
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
 function placeHandle() {
   const hd = $('feedhandle'); if (!hd) return;
@@ -926,7 +925,6 @@ function lerpC(a, b, t) { // '#rrggbb'
   const r = (pa >> 16) + (((pb >> 16) - (pa >> 16)) * t), g = ((pa >> 8) & 255) + ((((pb >> 8) & 255) - ((pa >> 8) & 255)) * t), bl = (pa & 255) + (((pb & 255) - (pa & 255)) * t);
   return `rgb(${r | 0},${g | 0},${bl | 0})`;
 }
-const BEDS = [{ x: 340, y: 196, w: 420, tier: 0 }, { x: 24, y: 392, w: 286, tier: 1, above: 2 }, { x: 24, y: 300, w: 286, tier: 1, above: 3 }, { x: 24, y: 208, w: 286, tier: 1, above: 4 }, { x: 24, y: 116, w: 286, tier: 1 }];
 
 // 水槽の中の棒状水温計：吸盤でガラスに付ける。赤い液柱の高さで読む（目盛りは10〜40℃、5℃ごとに数字）
 // デジタル水温計：水槽のふちに表示器、センサーのコードが水の中へ。数字で0.1℃まで読める
@@ -936,15 +934,5 @@ function roomRH(S) { const base = { sunny: 45, cloudy: 60, rain: 80, typhoon: 90
 // ルーペ：ハイドロコーンの表面を拡大して、2種類の硝化菌が働く様子を見せる（実際には目に見えない）
 // 茶＝ニトロソモナス（アンモニア→亜硝酸）、紫＝ニトロスピラ（亜硝酸→硝酸）
 // ルーペの位置：画面の右上に必ず全部見えるように（シーンの見えている範囲から決める）。ベッドの右寄りの粒をのぞく
-function lensPos() {
-  const rc = cv.getBoundingClientRect(), TW = W + (VIEW.mx || 0) * 2, k = rc.width / TW; // 画面px / シーン単位
-  const toScene = (px, py) => ({ x: (px - rc.left) / k - (VIEW.mx || 0), y: (py - rc.top) / (rc.height / (H + (VIEW.my || 0) + (VIEW.myB || 0))) - (VIEW.my || 0) - sceneExtra() });
-  const r = 54, hdr = (document.getElementById('top') || { offsetHeight: 44 }).offsetHeight || 44;
-  const right = toScene(Math.min(innerWidth, rc.right) - 14, 0).x, top = toScene(0, Math.max(rc.top, 0) + hdr + 28).y;
-  const B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.8 : S.scopeAt));
-  const fx = B.x + 30 + u * (B.w - 60); // のぞいている粒（置いた場所）
-  const x = Math.max(r + 6, Math.min(Math.min(right - r - 4, W - r - 6), fx + 30)), y = Math.max(r + 6, top + r);
-  return { x, y: Math.min(y, B.y - r - 26), r, fx };
-}
 
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

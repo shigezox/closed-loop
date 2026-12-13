@@ -3,6 +3,7 @@
 // ドット絵＝目で見た断面、線画＝カメラの映像。切り替わるときは映像が粗いモザイクから鮮明になる（つながる途中のように）。
 // 魚・餌・泡・フン・底の山は、昔の線画版の水槽から移したもの。見た目だけで、計算には触らない。セーブもしない。
 const LN = { cv: null, g: null, W: 400, H: 225, last: 0, lt: 0, on0: 0, st: new WeakMap(), pel: [], poops: [], puffs: [], rip: [], spl: [], lastFood: null, lastFoodS: null, gc: new WeakMap(), ms: 0, n: 0, sm: null };
+const IBCV = { ti: 0 }; // どのタンクを見ているか（robot.js が入れる）。昔はドット絵の ibc.js にあった
 const LN_PIPE = 372;
 // 大きさの物差し：水深（約85cm）が画面の水の高さ（約196画素）に入る＝1cm≈2.3画素。魚の絵は口から尾の先まで体長の1.32倍あるので、その分を割り戻す
 // 体長は体重から（ティラピア 3g≈5.6cm、100g≈18cm、500g≈31cm、800g≈36cm）。2026-12-11：前の3.2画素は尾の分を数えておらず大きすぎた
@@ -13,8 +14,7 @@ function lnEnsure() {
   const c = document.createElement('canvas'); c.hidden = true; c.style.cssText = 'display:block;margin:0 auto;touch-action:pan-y;border-radius:6px';
   vis.insertBefore(c, vis.querySelector('.osd')); LN.cv = c; LN.g = c.getContext('2d');
 }
-{ const i = CARD_CAMS.findIndex(c => c.id === 'ibc');
-  CARD_CAMS.splice(i + 1, 0, { id: 'ucam', name: '水中カメラ', px: true, hide: () => !(isMain(S) && typeof ROBOT === 'object' && ROBOT.peek === 'ucam'), r: () => ({ x: 0, y: 0, w: W, h: H }) }); }
+CARD_CAMS.push({ id: 'ucam', name: '水中カメラ', px: true, hide: () => !(isMain(S) && typeof ROBOT === 'object' && ROBOT.peek === 'ucam'), r: () => ({ x: 0, y: 0, w: W, h: H }) });
 { const _fit = fit; fit = function () {
   _fit(); if (!CARDS.on) return; lnEnsure(); const c = LN.cv; if (!c) return;
   const on = lnShown(), was = !c.hidden; c.hidden = !on; if (!on) return; $('stage').style.display = 'none';
@@ -31,20 +31,9 @@ window.addEventListener('click', e => {
   if (typeof S !== 'object' || !S || !CARDS.on || typeof ROBOT !== 'object' || !isMain(S)) return;
   const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
   if (ROBOT.peek === 'ucam') { e.stopPropagation(); e.preventDefault(); if (typeof rbPeekEnd === 'function') rbPeekEnd(); else cardsCamTo('zen'); return; }
-  if (ROBOT.peek === 'ibc' && IBCV.cv && !IBCV.cv.hidden && IBCV.surf) {
-    const r = IBCV.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * IBCV.W, y = (e.clientY - r.top) / r.height * IBCV.H;
-    if (y > IBCV.surf + 1 && y < IBCV.bot + 1 && x > 22 && x < 170) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'ucam'; cardsCamTo('ucam'); }
-  }
 }, true);
 // 本編の魚タンクは線画だけ（2026-12-11 繁田さん）：ドット絵の断面へ行くところを、水中カメラへ振り替える
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'ibc' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'ucam'; id = 'ucam'; } return _c(id); }; }
-// ドット絵の方にも、沈めてあるカメラを小さく描く（ここをのぞける、の手がかり）
-{ const _d = ibcDraw; ibcDraw = function (time) {
-  _d(time); const c = IBCV.cv, G = IBCV.g; if (!c || !IBCV.surf) return; const s = c.width / IBCV.W, R = (x, y, w, h, col) => { G.fillStyle = col; G.fillRect(Math.round(x * s), Math.round(y * s), Math.ceil(w * s), Math.ceil(h * s)); };
-  const cx = 44, cy = IBCV.surf + 9; R(cx + 2, 16, 1, cy - 16, '#2a3236'); R(cx, cy, 6, 4, '#2c3338'); R(cx, cy, 6, 1, '#4b545a'); R(cx - 1, cy + 1, 1, 2, '#8fb3bb');
-  if (((time / 1000) % 3) < 0.15) R(cx + 4, cy + 1, 1, 1, '#7fd0a0');
-  const nm = document.querySelector('#cd-vis .nm'); if (nm && ROBOT.peek === 'ibc') nm.textContent += '　水中をタップでカメラ';
-}; }
 
 // ---- ミズアブの幼虫（2026-12-11）：集めた幼虫は餌の在庫に混ざる。その割合だけ、水槽に白いうねうねが入る ----
 { const _c = bsfCollect; bsfCollect = function (S2) { const b0 = S2.stats.bsfFeed || 0, r = _c(S2); const d = (S2.stats.bsfFeed || 0) - b0; if (d > 0) S2.inv.feedBsf = (S2.inv.feedBsf || 0) + d; return r; }; }

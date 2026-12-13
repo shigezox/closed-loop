@@ -2,10 +2,7 @@
 // 縦持ちのスマホで自動で入る。?ui=cards で強制、?ui=pc で従来の画面
 var CARDS = { on: false, cam: 0, html: {}, R: null };
 var CARD_CAMS = [
-  { id: 'tank', name: '魚タンク', r: () => ({ x: TANK_RECT.x - 30, y: TANK_RECT.y - 36, w: TANK_RECT.w + 60, h: TANK_RECT.h + 60 }) },
-  { id: 'bed', name: '栽培槽', r: () => { const B = BEDS[0]; return { x: B.x - 20, y: B.y - 150, w: B.w + 60, h: 210 }; } },
-  { id: 'scope', name: '顕微鏡', r: () => { const P = lensPos(); return { x: P.x - P.r - 20, y: P.y - P.r - 16, w: P.r * 2 + 40, h: P.r * 2 + 60 }; } },
-  { id: 'room', name: '部屋', r: () => ({ x: 0, y: 0, w: W, h: H }) },
+  { id: 'scope', name: '顕微鏡', px: true, r: () => ({ x: 0, y: 0, w: W, h: H }) }, // 中身は scopepx.js が描く。ほかの場面は各層が足す（全景 zen・線画 line*）
 ];
 function cardsWanted() {
   try { const q = new URLSearchParams(location.search).get('ui'); if (q === 'cards') return true; if (q === 'pc') return false; } catch (e) {}
@@ -127,7 +124,6 @@ function cardsEnable(on) {
 }; }
 { const _co = checkOrientation; checkOrientation = function () { if (CARDS.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
-{ const _lp = lensPos; lensPos = function () { if (!CARDS.on) return _lp(); const r = 54, B = BEDS[0], u = Math.max(0, Math.min(1, S.scopeAt == null ? 0.5 : S.scopeAt)), fx = B.x + 30 + u * (B.w - 60); return { x: Math.max(r + 6, Math.min(W - r - 6, fx)), y: B.y - r - 40, r, fx }; }; }
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
 CARDS.tbWeek = false; // 1日（1本＝24時間）だけ。1週間の7本はやめた（2026-12-09）
 function cardsTbHtml() {
