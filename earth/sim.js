@@ -198,11 +198,6 @@ function feedBudget(S) {
   const limit = rec >= want * 1.15 - 1e-9 ? 'fish' : 'bact';
   return { want, bact, plant, rec, limit, over: want > 0 ? want / Math.max(bact, 0.3) : 0 };
 }
-function smartMeal(S) { // 魚の大きさと水温から1日に食べきれる量を、朝夕2回に分けて出す。菌の処理能力は少し超えてよい（超えた分で菌が増えるので、ずっと頭打ちにならない）
-  const want = S.fish.filter(f => !f.dead).reduce((a, f) => a + rationOf(f) * fishAppetite(S.T, f.sp), 0);
-  const bactCap = S.aob * Math.max(0.3, S.actA || 0.5) / 32 * 1.3;
-  return Math.round(Math.min(want * 1.15, Math.max(bactCap, 0.3)) * 0.5 * 100) / 100; // 1割ほど余裕を見る（足りないより少し残るほうが育つ）
-}
 function refillFeeder(S, quiet) {
   if (!hasFeeder(S)) return '自動給餌器がありません。';
   const need = Math.max(0, feederCap(S) - (S.feederStock || 0)), g = Math.min(need, S.inv.feed);
@@ -1078,11 +1073,6 @@ function startMain(S, o) {
 
 // ---- プレイヤーの操作 ----
 // 沈む餌：浮かずに底へ。食べ残しはその時間のうちに底の食べ残しになる（浮いた餌の合図が出ない）
-function feedSink(S, g) {
-  if ((S.inv.feedS || 0) < g) return '沈む餌が足りません。ショップで買えます。';
-  S.inv.feedS -= g; S.foodS = (S.foodS || 0) + g; S.sinkDrop = (S.sinkDrop || 0) + g; S.fedToday = (S.fedToday || 0) + g;
-  return null;
-}
 function feed(S, g, auto) {
   if (S.inv.feed < g) { if (!auto) return '餌が足りません。ショップで買えます。'; return; }
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;

@@ -5,7 +5,6 @@ const STAGES = [
   { climate: 'temperate', name: '温暖地', place: '四季のある町の郊外。夏は暑く冬は寒い' },
   { climate: 'cold', name: '寒冷地', place: '夏も涼しく冬の長い町の郊外' },
 ];
-const STAGE_YEARS = 5;
 const CLEAR_REP = 80, CLEAR_DAYS = 30; // 2026-12-13 クリアは「評判80超え」と「黒字（手元が元手300万円以上）」を両方そろえて30日保つ。年数の区切りはなし。お金が尽きたら終わりは今まで通り
 function clearOk(S2) { return S2.rep > CLEAR_REP && S2.money >= MAIN_FUND; }
 function clearHeld(S2) { return S2.clearT0 != null ? Math.floor((S2.t - S2.clearT0) / 24) : 0; }

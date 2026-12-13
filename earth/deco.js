@@ -5,21 +5,6 @@ function decoRng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D
 function plantN(S) { if (!S.plantN) S.plantN = { vallis: 0, anubias: 0 }; return S.plantN; }
 function coverEff(S) { const p = plantN(S); return Math.min(3, coverN(S) + 0.25 * (p.vallis + p.anubias)); } // 隠れ家の効き（流木1本＝1、水草1つ＝0.25、上限3）
 // 数を合わせる：流木＝coverN、カキ殻＝袋の数、水草＝買った数。足りなければランダムな形で足し、多ければ消す
-function decoSync(S) {
-  if (!S.deco) { S.deco = []; if (coverN(S) > 0 && S.plantN == null) S.plantN = { vallis: 2, anubias: 1 }; } // 前の保存：昔の見た目に近い水草を付けておく
-  const want = { wood: coverN(S), shell: Math.ceil((S.shell || 0) / 1000 - 1e-6), vallis: plantN(S).vallis, anubias: plantN(S).anubias };
-  let added = false;
-  for (const k in want) {
-    let have = S.deco.filter(d => d.k === k);
-    while (have.length > want[k]) { const d = have.shift(); S.deco.splice(S.deco.indexOf(d), 1); have = S.deco.filter(d => d.k === k); }
-    for (let n = have.length; n < want[k]; n++) {
-      const home = { wood: [0.22, 0.52, 0.8], shell: [0.1, 0.2, 0.3, 0.4], vallis: [0.08, 0.72, 0.9, 0.35], anubias: [0.3, 0.6, 0.45, 0.15] }[k];
-      S.deco.push({ k, u: home[n % home.length] + (Math.random() - 0.5) * 0.06, v: 60, s: (Math.random() * 1e9) | 0, f: Math.random() < 0.5 });
-      added = true;
-    }
-  }
-  if (added) decoSettle(S);
-}
 // 形（120cm基準の大きさ）。流木は種から枝ぶりを作る
 const DECO_GEOM = {};
 function decoGeom(d) {
@@ -56,14 +41,6 @@ function decoGeom(d) {
   else g = { W: 40, H: 34 };
   return DECO_GEOM[key] = g;
 }
-function woodLayer(d) {
-  const key = 'dw' + d.s; if (LAYERS[key]) return LAYERS[key]; const G = decoGeom(d), pad = 4;
-  return LAYERS[key] = mkLayer(G.W + pad * 2, G.H + pad, g => { g.translate(G.W / 2 + pad, G.H);
-    g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 1, G.W * 0.45, 3, 0, 0, 7); g.fill();
-    const dark = '#31200f', base = '#5c3f25', light = '#9b7a52';
-    G.br.forEach(b => woodBranch(g, b.pts, b.w0, b.w1, dark, base, light)); G.knots.forEach(k => woodKnot(g, k[0], k[1], k[2]));
-    g.fillStyle = 'rgba(60,90,50,.12)'; g.fillRect(-G.W / 2 - pad, -G.H, G.W + pad * 2, G.H); });
-}
 // 箱（シーン座標）
 function decoBox(d, T) { const T0 = T || TANK_RECT, k = T0.w / DECO_REF, G = decoGeom(d), floor = T0.y + T0.h - 14;
   const cx = T0.x + d.u * T0.w, by = floor - d.v * k; return { x: cx - G.W * k / 2, y: by - G.H * k, w: G.W * k, h: G.H * k, cx, by, k }; }
@@ -78,31 +55,6 @@ function decoSettle(S, keepTop) {
     d.v = v; done.push(d);
   }
   S.deco.sort((a, b) => a.v - b.v);
-}
-function drawDeco(x, y, w, h, time) {
-  decoSync(S); const T = { x, y, w, h };
-  const shells = S.deco.filter(d => d.k === 'shell'), partK = Math.max(0.15, ((S.shell || 0) - (shells.length - 1) * 1000) / 1000);
-  for (const d of S.deco) {
-    const dragging = DECO.drag && DECO.drag.d === d && DECO.drag.moved;
-    const b = dragging ? Object.assign(decoBox(d, T), { cx: DECO.drag.x, by: DECO.drag.y }) : decoBox(d, T), k = b.k;
-    ctx.save(); ctx.translate(b.cx, b.by); ctx.scale(k * (d.f ? -1 : 1), k); if (dragging) ctx.globalAlpha = 0.8;
-    if (d.k === 'wood') { const G = decoGeom(d), L = woodLayer(d); ctx.drawImage(L, -G.W / 2 - 4, -G.H, G.W + 8, G.H + 4);
-      G.tufts.forEach(([tx, ty, tw], j) => mossTuft(tx, ty, tw, time, j + d.s % 7)); if (G.anub) anubias(G.anub[0], G.anub[1] + 2, time); }
-    else if (d.k === 'shell') { ctx.translate(-20, -18); shellNet(0, 0, d === shells[0] ? partK : 1, d.s % 5); }
-    else if (d.k === 'vallis') { const G = decoGeom(d); vallis(0, 0, G.n, G.H, time, d.s % 6); }
-    else anubias(0, -2, time);
-    ctx.restore();
-  }
-}
-function mossTuft(tx, ty, tw, time, j) {
-  const nS = Math.round(tw / 2.2);
-  for (let i = 0; i < nS; i++) {
-    const u = i / Math.max(1, nS - 1), bx = tx + (u - 0.5) * tw, ang = (u - 0.5) * 1.6 + Math.sin(time * 1.2 + i * 0.9 + j) * 0.08, len = 5 + ((i * 7) % 6) + Math.sin(u * Math.PI) * 3;
-    ctx.strokeStyle = i % 3 ? '#3b7a33' : '#56973f'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(bx, ty + 1);
-    const ex = bx + Math.sin(ang) * len, ey = ty + 1 - Math.cos(ang) * len; ctx.quadraticCurveTo(bx + Math.sin(ang) * len * 0.5 + 1.5, ty - len * 0.5, ex, ey); ctx.stroke();
-    ctx.fillStyle = i % 2 ? '#4a8a3a' : '#2f6428';
-    for (let q = 1; q <= 3; q++) { const t = q / 3.5, px = bx + (ex - bx) * t, py = ty + 1 + (ey - ty - 1) * t, side = q % 2 ? 1 : -1; ctx.beginPath(); ctx.ellipse(px + side * 1.3, py, 1.5, 0.7, ang + side * 0.6, 0, 7); ctx.fill(); }
-  }
 }
 // ---- さわる：飾りを押してずらすと持ち上がる。離すとその下の物（なければ砂利）の上に乗る。押すだけならメニュー ----
 const DECO = { drag: null, tap: null };
@@ -133,19 +85,6 @@ decoBind();
 
 // 部屋のエアコン（壁の上）。押すとメニュー
 const AC_RECT = { x: 404, y: 24, w: 116, h: 28 };
-function drawAircon(time) {
-  const R = AC_RECT, on = acOn(S), y = sceneTopY - 208 + R.y;
-  ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(R.x + 3, y + 4, R.w, R.h);
-  const g = ctx.createLinearGradient(0, y, 0, y + R.h); g.addColorStop(0, '#fbfbf9'); g.addColorStop(1, '#e4e3df'); ctx.fillStyle = g;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(R.x, y, R.w, R.h, 6) : ctx.rect(R.x, y, R.w, R.h); ctx.fill();
-  ctx.fillStyle = '#cfcdc8'; ctx.fillRect(R.x + 6, y + R.h - 8, R.w - 12, 3); // 吹き出し口
-  ctx.fillStyle = on ? (roomRaw(S) > S.ac.set ? '#4fa3e0' : '#f08a3c') : '#bbb'; ctx.beginPath(); ctx.arc(R.x + R.w - 10, y + 9, 2, 0, 7); ctx.fill();
-  ctx.font = '600 9px ui-monospace,monospace'; ctx.fillStyle = on ? '#4a5a64' : '#aaa'; ctx.textAlign = 'right'; ctx.fillText(on ? S.ac.set + '℃' : '切', R.x + R.w - 16, y + 13); ctx.textAlign = 'left';
-  if (on) {
-    const col = roomRaw(S) > S.ac.set ? '150,200,240' : '250,180,130';
-    for (let i = 0; i < 4; i++) { const ph = (time * 0.5 + i * 0.25) % 1; ctx.strokeStyle = `rgba(${col},${0.35 * (1 - ph)})`; ctx.lineWidth = 1.2; ctx.beginPath();
-      const x0 = R.x + 14 + i * 26, y0 = y + R.h + ph * 40; ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + 6, y0 + 6, x0 + 2 + Math.sin(time + i) * 3, y0 + 12); ctx.stroke(); } }
-}
 // エアコン：クリックで 切 → 18℃ → 19 … → 30℃ → 切 と順に回る（時計と同じ流儀。黒メニューは出さない）
 const AC_IN = q => { const R = AC_RECT, y = sceneTopY - 208 + R.y; return q.x >= R.x && q.x <= R.x + R.w && q.y >= y && q.y <= y + R.h + 4; };
 cv.addEventListener('click', e => { const q = sceneFromEvent(e); if (!AC_IN(q)) return; e.stopImmediatePropagation();

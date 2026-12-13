@@ -11,7 +11,6 @@ function mainSpeed(k) { return MAIN_SPEEDS.find(x => x[0] === k); }
 const spOf = b => { const m = mainSpeed(b.dataset.sp); return m ? m[1] : b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff' ? FF : +b.dataset.sp; };
 let S, speed = RT, acc = 0, tab = 'shop', autoPause = true, confirmKey = null, tipOpen = null;
 const PERF = { q: 1, ms: 16, slow: 0 }; // 描画の軽さ：q は粒・泡・きらめきの数に掛ける倍率（1＝全部、0.5＝半分）。フレームが重い端末では自動で下げる
-const nq = n => Math.max(1, Math.round(n * PERF.q));
 const $ = id => document.getElementById(id);
 const yen = n => (n < 0 ? '-¥' : '¥') + Math.abs(Math.round(n)).toLocaleString();
 
@@ -52,7 +51,7 @@ function start(data) {
         if (autoPause && S.log[0] !== before && S.log[0].kind === 'bad') { if (typeof holdOn === 'function') holdOn(S.log[0].msg); break; }
       }
     }
-    frame.at = (frame.at || now / 1000) + dt * animRate(); draw(frame.at); // 早送り中は動きも少し速く（ぱぱっと）
+    frame.at = (frame.at || now / 1000) + dt * animRate(); // 動きの時計（早送り中は少し速く）。昔の部屋の絵 draw() は 2026-12-13 に外した（本編は zen・line などが自分で描く）
     // 出来事の音
     if (S.log[0] !== lastLogHead) {
       let k = 0, played = 0;
@@ -88,12 +87,11 @@ function setSpeed(v) {
   document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', String(spOf(b) === v)));
 }
 let toastT;
-let hintOpen = false; try { hintOpen = localStorage.getItem('aqp-hint') === '1'; } catch (e) {}
+ try { hintOpen = localStorage.getItem('aqp-hint') === '1'; } catch (e) {}
 // ---- ドックとシート（下から出る4枚） ----
 let curSheet = null, recView = '', shopTab = 'all', tankTab = 'look';
 function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === name))); closeMenu(); renderAll(true); }
 function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
-function openAcc(name) { openSheet(name === 'menu' ? 'shop' : name); }
 
 function toast(msg) { // 文の長さに合わせて表示時間を延ばす。タップで消える
   const t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -388,22 +386,6 @@ function gaugeCls(v, good, warn) { // good=[lo,hi] warn=[lo,hi]
   return 'bad';
 }
 // 試薬・試験紙の色見本（実物の色に寄せた近似）
-const CHART = {
-  ph: [[6.0, '#e8c33a'], [6.4, '#d8c63c'], [6.8, '#a9c24a'], [7.2, '#5fae5a'], [7.6, '#3f9a8a'], [8.0, '#3c76a8'], [8.4, '#4b55a0']],
-  fe: [[0, '#f4f2ee'], [0.1, '#f0dce6'], [0.25, '#e6bcd3'], [0.5, '#d48fb8'], [1, '#b35d99'], [2, '#7e3a7a']],
-  nh4: [[0, '#e9d84c'], [0.25, '#cfd64e'], [0.5, '#a9cc55'], [1, '#7cbf62'], [3, '#3fa38a'], [5, '#2f7f95']],
-  no2: [[0, '#f4f1ee'], [0.5, '#f3d6e2'], [1, '#eab4cd'], [3, '#d97aac'], [5, '#c3528f'], [10, '#94306f']],
-  no3: [[0, '#f6f2ec'], [10, '#f6dccc'], [25, '#f0b8a6'], [50, '#e58b7c'], [100, '#cf5a57'], [250, '#a3303a']],
-};
-function chartColor(name, v) {
-  const c = CHART[name];
-  if (v <= c[0][0]) return c[0][1];
-  for (let i = 1; i < c.length; i++) if (v <= c[i][0]) {
-    const t = (v - c[i - 1][0]) / (c[i][0] - c[i - 1][0]);
-    return lerpC(c[i - 1][1], c[i][1], t);
-  }
-  return c[c.length - 1][1];
-}
 const SVG = (w, h, body) => `<svg class="gi" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 function thermo(T) {
   const lo = 0, hi = 36, top = 6, bot = 58, y = v => bot - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (bot - top);
@@ -419,95 +401,6 @@ function tube(color, known) {
   return SVG(26, 74, `<path d="M7 4 h12 v54 a6 6 0 0 1 -12 0 z" fill="var(--bg)" stroke="var(--line)"/>
     ${known ? `<path d="M8 28 h10 v30 a5 5 0 0 1 -10 0 z" fill="${color}"/>` : `<text x="13" y="48" text-anchor="middle" font-size="14" fill="var(--mute)">?</text>`}
     <rect x="5" y="2" width="16" height="4" rx="1" fill="var(--line)"/>`);
-}
-function phBar(v, known) {
-  const w = 96, x = p => 4 + (p - 6) / 2.4 * (w - 8);
-  const stops = CHART.ph.map(([p, c]) => `<stop offset="${(p - 6) / 2.4}" stop-color="${c}"/>`).join('');
-  const id = 'phg' + Math.random().toString(36).slice(2, 6);
-  return SVG(w, 34, `<defs><linearGradient id="${id}">${stops}</linearGradient></defs>
-    <rect x="4" y="8" width="${w - 8}" height="12" rx="3" fill="url(#${id})" opacity="${known ? 1 : 0.35}"/>
-    <rect x="${x(6.6)}" y="22" width="${x(7.4) - x(6.6)}" height="3" fill="var(--good)"/>
-    ${[6, 7, 8].map(p => `<text x="${x(p)}" y="33" text-anchor="middle" font-size="8" fill="var(--mute)">${p}</text>`).join('')}
-    ${known ? `<path d="M${x(Math.max(6, Math.min(8.4, v)))} 7 l-4 -6 h8 z" fill="var(--ink)"/>` : ''}`);
-}
-function cushions(kh, known) {
-  let s = '';
-  const n = known ? Math.min(8, Math.round(kh)) : 0;
-  for (let i = 0; i < 8; i++) s += `<rect x="${4 + i * 11}" y="${known ? 10 : 10}" width="9" height="14" rx="3" fill="${i < n ? (n <= 1 ? 'var(--bad)' : n < 3 ? 'var(--warn)' : 'var(--water)') : 'var(--line)'}" opacity="${known ? 1 : 0.5}"/>`;
-  return SVG(96, 34, s + `<text x="4" y="33" font-size="8" fill="var(--mute)">クッション（酸を受け止める）</text>`);
-}
-function fishIcons(alive) {
-  let s = '';
-  alive.slice(0, 10).forEach((f, i) => {
-    const c = f.hp >= 80 ? '#f26b1d' : f.hp >= 45 ? '#d9a14a' : '#9a9a9a';
-    const x = 6 + (i % 5) * 18, y = 9 + Math.floor(i / 5) * 14;
-    s += `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="6" ry="3.6" fill="${c}"/><path d="M-5 0 l-5 -4 v8 z" fill="${c}"/></g>`;
-  });
-  if (alive.length > 10) s += `<text x="92" y="32" text-anchor="end" font-size="8" fill="var(--mute)">+${alive.length - 10}</text>`;
-  return SVG(96, 34, s || `<text x="4" y="20" font-size="10" fill="var(--mute)">いない</text>`);
-}
-function lightMeter(sunP, ledP) {
-  const w = 96, sc = v => Math.min(w - 8, v / 800 * (w - 8));
-  return SVG(w, 34, `<rect x="4" y="10" width="${w - 8}" height="10" rx="3" fill="var(--line)"/>
-    <rect x="4" y="10" width="${sc(sunP)}" height="10" rx="3" fill="var(--sun)"/>
-    <rect x="${4 + sc(sunP)}" y="10" width="${Math.max(0, sc(sunP + ledP) - sc(sunP))}" height="10" fill="var(--led)"/>
-    <line x1="${4 + sc(300)}" x2="${4 + sc(300)}" y1="7" y2="23" stroke="var(--ink)" stroke-dasharray="2 2"/>
-    <text x="4" y="32" font-size="8" fill="var(--mute)">窓</text><text x="${4 + sc(300) + 3}" y="32" font-size="8" fill="var(--mute)">レタスに十分</text>`);
-}
-function feedBag(inv, left) {
-  const fill = Math.min(1, inv / 200);
-  let dots = '';
-  for (let i = 0; i < Math.min(14, Math.ceil(left * 12)); i++) dots += `<rect x="${44 + (i % 7) * 7}" y="${24 - Math.floor(i / 7) * 4}" width="4" height="3" fill="#8a5a2b"/>`;
-  return SVG(96, 34, `<path d="M6 6 h24 l2 24 h-28 z" fill="var(--bg)" stroke="var(--line)"/>
-    <path d="M${6 - 2 * fill} ${30 - 24 * fill} h${24 + 4 * fill} l${2 - 2 * fill} ${24 * fill} h-28 z" fill="#c9893f"/>
-    <line x1="40" x2="94" y1="29" y2="29" stroke="var(--line)"/>${dots}
-    <text x="40" y="9" font-size="8" fill="var(--mute)">水中の食べ残し</text>`);
-}
-function stars(rep) {
-  let s = '';
-  for (let i = 0; i < 5; i++) {
-    const f = Math.max(0, Math.min(1, rep / 20 - i));
-    s += `<g transform="translate(${10 + i * 18},16)"><path d="M0 -7 L2 -2 7 -2 3 1 4.5 6.5 0 3.3 -4.5 6.5 -3 1 -7 -2 -2 -2z" fill="var(--line)"/>
-      <path d="M0 -7 L2 -2 7 -2 3 1 4.5 6.5 0 3.3 -4.5 6.5 -3 1 -7 -2 -2 -2z" fill="var(--sun)" clip-path="inset(0 ${(1 - f) * 100}% 0 0)" style="clip-path:inset(0 ${(1 - f) * 100}% 0 0)"/></g>`;
-  }
-  return SVG(96, 34, s);
-}
-function miniThermo(T) {
-  const y = v => 24 - (Math.max(0, Math.min(36, v)) / 36) * 21;
-  const col = T < 10 ? '#4a8fd6' : T > 29 ? '#e0452f' : '#e06a3a';
-  return SVG(14, 32, `<rect x="4" y="1" width="6" height="25" rx="3" fill="var(--bg)" stroke="var(--line)"/><rect x="5.5" y="${y(T)}" width="3" height="${27 - y(T)}" fill="${col}"/><circle cx="7" cy="27" r="4.5" fill="${col}"/>`);
-}
-function miniTube(color, known) {
-  return SVG(12, 32, `<path d="M2 2 h8 v24 a4 4 0 0 1 -8 0 z" fill="var(--bg)" stroke="var(--line)"/>${known ? `<path d="M3 12 h6 v14 a3 3 0 0 1 -6 0 z" fill="${color}"/>` : ''}`);
-}
-function swatch(color, known) {
-  return SVG(14, 32, `<rect x="1" y="6" width="12" height="20" rx="3" fill="${known ? color : 'var(--bg)'}" stroke="var(--line)"/>`);
-}
-function miniCush(kh, known) {
-  const n = known ? Math.min(4, Math.round(kh / 1.5)) : 0, c = !known ? 'var(--line)' : kh <= 1 ? 'var(--bad)' : kh < 3 ? 'var(--warn)' : 'var(--water)';
-  let s = ''; for (let i = 0; i < 4; i++) s += `<rect x="1" y="${25 - i * 7}" width="12" height="5" rx="2" fill="${i < n ? c : 'var(--line)'}" opacity="${i < n ? 1 : 0.5}"/>`;
-  return SVG(14, 32, s);
-}
-function miniBact(a, b, need) {
-  const H = 26, y = v => 29 - Math.min(1, v) * H;
-  const nl = need > 0.01 ? `<line x1="1" x2="17" y1="${y(need)}" y2="${y(need)}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 1"/>` : '';
-  return SVG(18, 32, `<rect x="2" y="3" width="6" height="${H}" rx="2" fill="var(--line)"/><rect x="2" y="${y(a)}" width="6" height="${29 - y(a)}" rx="2" fill="#c98a3a"/>
-    <rect x="10" y="3" width="6" height="${H}" rx="2" fill="var(--line)"/><rect x="10" y="${y(b)}" width="6" height="${29 - y(b)}" rx="2" fill="#8a5cc0"/>${nl}`);
-}
-function miniFish(hp, n) {
-  const c = !n ? 'var(--line)' : hp >= 80 ? '#f26b1d' : hp >= 45 ? '#d9a14a' : '#9a9a9a';
-  return SVG(18, 32, `<ellipse cx="11" cy="16" rx="6" ry="4" fill="${c}"/><path d="M6 16 l-5 -4 v8 z" fill="${c}"/>`);
-}
-function miniSun(led, p) {
-  const c = led ? 'var(--led)' : p > 30 ? 'var(--sun)' : 'var(--line)';
-  return SVG(16, 32, `<circle cx="8" cy="16" r="4.5" fill="${c}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return `<line x1="${8 + Math.cos(a) * 6.5}" y1="${16 + Math.sin(a) * 6.5}" x2="${8 + Math.cos(a) * 8}" y2="${16 + Math.sin(a) * 8}" stroke="${c}" stroke-width="1.4"/>`; }).join('')}`);
-}
-function miniBag(inv, left) {
-  const f = Math.min(1, inv / 200);
-  return SVG(16, 32, `<path d="M2 7 h12 l1 20 h-14 z" fill="var(--bg)" stroke="var(--line)"/><path d="M${2 - f} ${27 - 20 * f} h${12 + 2 * f} l${1 - f} ${20 * f} h-14 z" fill="#c9893f"/>${left > 0.25 ? '<circle cx="13" cy="5" r="3" fill="var(--warn)"/>' : ''}`);
-}
-function miniStar(rep) {
-  return SVG(16, 32, `<path transform="translate(8,16)" d="M0 -7 L2 -2 7 -2 3 1 4.5 6.5 0 3.3 -4.5 6.5 -3 1 -7 -2 -2 -2z" fill="${rep >= 60 ? 'var(--sun)' : 'var(--mute)'}"/>`);
 }
 // 7日の推移：水温は常時、pHはpH計があれば線、試験紙・試薬は点。帯は目標の範囲。開閉は覚える
 let trendOpen = (() => { try { return localStorage.getItem('aq_trend') !== '0'; } catch (e) { return true; } })();
@@ -601,15 +494,6 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
 }
 
 const TIP_OF = { '魚の重さ': 'feedratio', '硝化菌': 'bacteria', '室温': 'temp', '外気': 'temp', '水温': 'temp', '水量': 'evap', 'pH（計器）': 'ph', 'pH': 'ph', 'KH（緩衝力）': 'kh', 'アンモニア': 'nh3', '鉄': 'iron', '亜硝酸': 'no2', '硝酸': 'no3', '魚': 'goldfish', '光（ベッド）': 'ppfd', '餌の在庫': 'feeding', '浮いている餌': 'feedbudget', '底の食べ残し': 'siphon', '底のフン': 'siphon', '評判': 'channel' };
-const COACH_TIP = [[/ろ過が追いつか/, 'stocking'], [/硝酸が溜まりすぎ/, 'feedratio'], [/給餌/, 'feeding'], [/白く濁/, 'cloudy'], [/緑色/, 'greenwater'], [/追い回/, 'mixing'], [/卵を産み/, 'breeding'], [/寒すぎ/, 'tilapia'], [/過密/, 'stocking'], [/死骸/, 'corpse'], [/ポンプ/, 'pump'], [/停電/, 'do'], [/水位/, 'evap'], [/鼻上げ/, 'gasp'], [/白点/, 'ich'], [/食べ残し/, 'feeding'], [/測って/, 'cycle'], [/亜硝酸/, 'no2'], [/pHが下/, 'kh'], [/pHが高/, 'freenh3'], [/黄色/, 'iron'], [/アブラムシ/, 'nopesticide'], [/収穫できる/, 'bolting'], [/トマトが熟/, 'tomato'], [/トマトの花/, 'pollination'], [/冷たく/, 'temp'], [/硝酸/, 'feedratio'], [/立ち上げ/, 'startup']];
-function coach() {
-  const html = coachInner();
-  const head = (html.match(/<b>(.*?)<\/b>/) || [])[1] || '';
-  const hit = COACH_TIP.find(([re]) => re.test(head));
-  if (hit) showTip(hit[1]);
-  const main = hit ? html + `<button class="linkb" data-a="tip" data-id="${hit[1]}">詳しく</button>` : html;
-  return `<div>${main}</div><button class="diagbtn" data-a="diag" aria-expanded="${diagOpen}">${diagOpen ? '診断をたたむ' : '総合診断を見る'}</button>` + (diagOpen ? diagnosis() : '');
-}
 // ---- 総合診断（いまの状態を項目ごとに評価） ----
 let diagOpen = true;
 try { diagOpen = localStorage.getItem('aqp-diag') !== '0'; } catch (e) {}
@@ -863,33 +747,6 @@ function coachInner() {
   return T('順調です。', `時間を早めて育てましょう。<br>今日の豆知識「${tp.t}」${tp.b.split('。')[0]}。<button class="linkb" data-a="tip" data-id="${tp.id}">続き</button>`);
 }
 
-function actions() {
-  const has = S.plants.some(p => p && PLANT[p.sp].type === 'fruit' && p.g >= 1) && !S.eq.pollinator;
-  const dead = S.fish.some(f => f.dead);
-  const big = bigFish(S).length;
-  const fry = S.fish.filter(f => !f.dead && f.w < 2).length;
-  const anyPest = S.plants.some(p => p && p.pest > 0);
-  const B = (a, label, sub, opt = {}) => `<button class="btn ib ${opt.cls || ''}" data-a="${a}" ${opt.dis ? 'disabled' : ''}>${icon(ACTION_ICON[a])}<span>${label}<small>${sub}</small></span></button>`;
-  const out = [];
-  if (dead) out.push(B('corpse', '死骸を回収', '急いで', { cls: 'primary' }));
-  out.push(B('feed1', '餌をひとつまみ', `0.2g・在庫${S.inv.feed.toFixed(0)}g`, { dis: S.inv.feed < 0.2, cls: dead ? '' : 'primary' }));
-  if (hasFeeder(S)) out.push(B('refill', '給餌器に餌を補充', `残り ${gStr(S.feederStock)}/${feederCap(S)}g`, { cls: (S.feederStock || 0) < feederCap(S) * 0.2 ? 'primary' : '' }));
-  out.push(B('strip', '試験紙で測る', `残り${S.inv.strip}枚`, { dis: S.inv.strip <= 0 }));
-  if (S.inv.fetest > 0 || S.feTest) out.push(B('fetest', '鉄を測る', `残り${S.inv.fetest || 0}回`, { dis: !(S.inv.fetest > 0) }));
-  if (S.inv.nh3test > 0 || S.nh3Test) out.push(B('nh3', 'アンモニアを測る', `残り${S.inv.nh3test}回`, { dis: S.inv.nh3test <= 0 }));
-  out.push(B('top', '足し水', `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回`));
-  out.push(B('change', '水換え（1/4）', 'アンモニア・亜硝酸を薄める'));
-  if (S.inv.k2co3 >= 1) out.push(B('potash', '炭酸カリウム 1g', `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g`));
-  if (S.inv.fe >= 0.4) out.push(B('iron', '鉄キレート 0.4g', `残り${S.inv.fe.toFixed(1)}g`));
-  if (S.inv.spray > 0) out.push(B('spray', '葉面散布（鉄）', `残り${S.inv.spray}回・黄色い葉の応急処置`));
-  if (S.inv.starter > 0) out.push(B('starter', '硝化菌スターター', `残り${S.inv.starter}本`));
-  out.push(B('pick', 'アブラムシを手で取る', S.pickCd ? `あと${S.pickCd}時間` : (anyPest ? '付いている' : '見回り'), { dis: S.pickCd > 0 }));
-  if (has) out.push(B('pollen', 'トマトを受粉させる', S.pollen ? `有効あと${Math.ceil(S.pollen / 24)}日` : '花を揺らす'));
-  if (S.eggs && !S.eggs.sep) out.push(B('sepEggs', '卵を隔離する', `約${S.eggs.n}個・親が食べる前に`, { cls: 'primary' }));
-  if (S.fish.some(f => !f.dead)) out.push(B('sellfish', '魚を売る', big ? `出荷サイズ ${big}匹（約¥${bigFish(S).reduce((a, f) => a + fishPrice(f), 0).toLocaleString()}）` : '1匹ずつ選べる・小さい魚は安い'));
-  if (fry >= 6) out.push(B('cull', '小さい魚を間引く', `2g未満の稚魚 ${fry}匹`));
-  return out.join('');
-}
 
 function slots() {
   return S.plants.map((p, i) => {
@@ -1144,79 +1001,14 @@ function goals() {
 const cv = $('cv'), ctx = cv.getContext('2d');
 const fishAnim = {};
 function helperNext(S) { const d = Math.floor(S.t / 24) % 7, n = helperDays(S); if (d < n) return S.t % 24 < 10 ? '今日10時に来る' : '今日は来た'; return `次は${7 - d}日後`; }
-function shellNet(sx, sy, k, seed) { // 赤いラッセル網の袋。中に白いカキ殻、上で口を縛る
-  const cx = sx + 20, cy = sy + 7, rx = 21, ry = 11 * (0.55 + 0.45 * k), top = cy - ry;
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(cx + 2, cy + ry - 1, rx, 3, 0, 0, 7); ctx.fill();
-  const bag = () => { ctx.beginPath(); ctx.moveTo(cx - 3, top - 4); ctx.bezierCurveTo(cx - rx - 2, top, cx - rx - 4, cy + ry, cx, cy + ry); ctx.bezierCurveTo(cx + rx + 4, cy + ry, cx + rx + 2, top, cx + 3, top - 4); ctx.closePath(); };
-  ctx.save(); bag(); ctx.clip();
-  for (let i = 0; i < 16 * k + 4; i++) { const r = (i * 0.618 + seed * 0.37) % 1, q = (i * 0.382 + seed * 0.21) % 1; ctx.fillStyle = i % 3 ? '#e8e4da' : i % 2 ? '#c9c2b4' : '#b8ad99'; ctx.beginPath(); ctx.ellipse(cx - rx + 4 + r * (rx * 2 - 8), top + 2 + q * (ry * 2 - 2), 4.5, 2.6, i * 1.3, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,110,95,.5)'; ctx.lineWidth = 0.5; ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(205,60,45,.85)'; ctx.lineWidth = 0.8; const st = 5.5; // ひし形の網目（左右の斜め糸を少したるませる）
-  for (let d = -40; d <= 40; d += st) { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d + (yy - cy) * 0.9 + Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
-    ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.1) { const yy = top - 4 + t * (ry * 2 + 6), xx = cx + d - (yy - cy) * 0.9 - Math.sin(t * Math.PI) * 1.2; t ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(190,55,40,.95)'; ctx.lineWidth = 1.1; bag(); ctx.stroke();
-  ctx.fillStyle = '#c23a2c'; ctx.fillRect(cx - 3, top - 7, 6, 4); ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, top - 7); ctx.quadraticCurveTo(cx + 5, top - 12, cx + 8, top - 9); ctx.stroke(); // 縛った口
-}
 function animRate() { return speed >= 6 ? 2.2 : speed > 1 ? 1.5 : 1; } // 早送りの速さに合わせて、魚・餌・フンの動きを速める（ゲームの時間ほどではない）
-function pickPellet(a, fi, n, x0, w) { // 魚ごとに「持ち場」をずらして、餌に全員が一か所へ固まらないように
-  const lane = x0 + w * (fi + 0.5) / Math.max(1, n); let best = null, bd = 1e9;
-  for (const p of pellets) { if (p.eaten) continue; const d = Math.abs(p.x - lane) * 0.7 + Math.abs(p.x - a.x) * 0.5 + (p.air ? 60 : 0); if (d < bd) { bd = d; best = p; } }
-  return best;
-}
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
-const feederFx = { t0: -9, n: 0, left: 0 };
-function drawWormBin(time) {
-  if (!S.eq.wormbin) return;
-  const { x, y, w, h } = WORM_RECT;
-  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x + w / 2 + 4, y + h + 1, w * 0.6, 4, 0, 0, 7); ctx.fill();
-  const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#2f3d33'); g.addColorStop(0.5, '#3f5245'); g.addColorStop(1, '#263129');
-  for (let t = 0; t < 3; t++) { const ty = y + 6 + t * ((h - 6) / 3); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x + 2, ty); ctx.lineTo(x + w - 2, ty); ctx.lineTo(x + w - 4, ty + (h - 6) / 3 - 1); ctx.lineTo(x + 4, ty + (h - 6) / 3 - 1); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 4, ty + (h - 6) / 3 - 2, w - 8, 1.5); } // 3段のトレー
-  ctx.fillStyle = '#4a5e4f'; ctx.beginPath(); ctx.moveTo(x, y + 7); ctx.lineTo(x + w, y + 7); ctx.lineTo(x + w - 6, y); ctx.lineTo(x + 6, y); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x + 8, y + 1, w - 16, 1.5); // ふた
-  ctx.fillStyle = '#1b2420'; for (let i = 0; i < 5; i++) ctx.fillRect(x + 10 + i * 9, y + 3, 3, 1.5); // 通気の穴
-  ctx.fillStyle = '#3a3a3a'; ctx.fillRect(x + 10, y + h - 2, 5, 3); ctx.fillRect(x + w - 15, y + h - 2, 5, 3); // 脚
-  ctx.fillStyle = '#7a8a7e'; ctx.fillRect(x + w - 14, y + h - 12, 6, 6); // 下の液肥の蛇口
-  const c = Math.min(1, (S.castings || 0) / 200); if (c > 0.05) { ctx.fillStyle = `rgba(90,60,30,${0.5 + 0.5 * c})`; ctx.fillRect(x + 8, y + h - 14, (w - 16) * c, 3); } // 堆肥の量（下段）
-}
-function drawSpots(time) { // 「触れる物」の印：触るまで細い輪がゆっくり脈打つ。説明文の代わり
-  if (!S.touched) S.touched = {};
-  const spots = [];
-  const f0 = S.fish.find(f => !f.dead && fishAnim[f.id]); if (f0 && !S.touched.fish) { const a = fishAnim[f0.id]; spots.push([a.x, a.y]); }
-  const pi = S.plants.findIndex((p, i) => p && p.g >= 0.12); if (pi >= 0 && !S.touched.plant && BEDS[Math.floor(pi / 4)]) { const B = BEDS[Math.floor(pi / 4)]; spots.push([B.x + B.w * ((pi % 4) + 0.5) / 4, B.y - 40]); }
-  if (!S.touched.bag) spots.push([BAG.x + BAG.w / 2, BAG.y + BAG.h / 2]);
-  if (hasFeeder(S) && !S.touched.feeder) spots.push([FEEDER_RECT.x + FEEDER_RECT.w / 2, FEEDER_RECT.y + FEEDER_RECT.h / 2]);
-  if (!S.touched.water) spots.push([TANK_RECT.x + TANK_RECT.w * 0.3, TANK_RECT.y + TANK_RECT.h * 0.55]);
-  if (S.eq.wormbin && !S.touched.worm) spots.push([WORM_RECT.x + WORM_RECT.w / 2, WORM_RECT.y + WORM_RECT.h / 2]);
-  for (const [x, y] of spots) {
-    const t = (time * 0.7) % 1;
-    ctx.strokeStyle = `rgba(255,255,255,${0.75 * (1 - t)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6 + t * 16, 0, 7); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.stroke();
-  }
-}
-function drawAirFx(time) { // ベッドの手前：空中を飛ぶ餌と、撒く手
-  ctx.fillStyle = '#a8702f';
-  for (const p of pellets) if (p.air) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin + time * 9); ctx.fillRect(-1.5, -1.2, 3, 2.4); ctx.restore(); }
-  if (scatterFx && time - scatterFx.t0 < 0.7) drawScatterHand(scatterFx, time); else scatterFx = null;
-}
 // 餌袋のドラッグ＆ドロップ
 const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウチ（台の上）
 const DRAG = { on: false, x: 0, y: 0, over: false };
 const TANK_RECT = { x: 330, y: 250, w: 440, h: 190 };
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
-function tankGeom(S) {
-  const cm = tankWidthCm(S), k = 0.58 + 0.42 * (cm - 45) / 75, hk = 0.72 + 0.28 * (k - 0.58) / 0.42;
-  const w = Math.round(440 * k), h = Math.round(190 * hk), x = Math.round(550 - w / 2), y = 440 - h;
-  return { x, y, w, h };
-}
-function applyTankGeom() {
-  const g = tankGeom(S);
-  if (TANK_RECT.w === g.w && TANK_RECT.x === g.x) return;
-  Object.assign(TANK_RECT, g);
-  BEDS[0].x = g.x + 10; BEDS[0].w = g.w - 20; BEDS[0].y = g.y - 54;
-  FEEDER_RECT.x = Math.round(g.x + g.w * 0.52); FEEDER_RECT.y = g.y - 24;
-  placeHandle();
-}
 function inWater(p) { return p.x >= TANK_RECT.x && p.x <= TANK_RECT.x + TANK_RECT.w && p.y >= TANK_RECT.y - 10 && p.y <= TANK_RECT.y + TANK_RECT.h; }
 function placeHandle() {
   const hd = $('feedhandle'); if (!hd) return;
@@ -1265,24 +1057,6 @@ function pullPlant(i) {
   const p = S.plants[i]; if (!p) return;
   if (confirmKey === 'u' + i && performance.now() - (pullPlant.t || 0) < 4000) { confirmKey = null; act(() => uproot(S, i), `${PLANT[p.sp].short}を抜きました（売り物にはなりません）`); return; }
   confirmKey = 'u' + i; pullPlant.t = performance.now(); toast(PLANT[p.sp].type === 'fruit' ? '熟した実がまだ無い。もう一度引っぱると株ごと抜きます' : 'まだ小さい。もう一度引っぱると抜きます（売り物にはなりません）'); renderAll(true);
-}
-function plantMenu(i, q) {
-  const build = () => {
-    const p = S.plants[i]; if (!p) return closeMenu();
-    const P = PLANT[p.sp], canH = P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 0.6);
-    const pct = Math.min(100, Math.floor(p.g * 100));
-    const price = P.type === 'fruit' ? (p.ripe > 0 ? `約¥${salePrice(S, p)}（${p.ripe}個）` : `熟した実はまだ無い`) : canH ? `約¥${salePrice(S, p)}${p.g < 1 ? `・100%で約¥${salePrice(S, p, 1)}` : ''}` : `育つと約¥${salePrice(S, p, 1)}`;
-    const u = confirmKey === 'u' + i;
-    sceneMenu(`${P.name}・生育${pct}%・品質${Math.round(p.q)}`, [
-      { a: 'harvest', i, label: P.type === 'fruit' ? '熟した実を収穫' : P.type === 'cut' ? '摘んで出荷' : '収穫して出荷', sub: price, dis: !canH, cls: canH ? 'primary' : '' },
-      p.pest > 0.01 ? { a: 'pick', label: 'アブラムシを手で取る', sub: '株を直接タップしても取れる' } : null,
-      S.inv.spray > 0 ? { a: 'spray', label: '葉に鉄をスプレー', sub: `残り${S.inv.spray}回${p.yellow > 0.2 ? '・葉が黄色い' : ''}` } : null,
-      P.type === 'fruit' && p.g >= 1 && !S.eq.pollinator ? { a: 'pollen', label: 'トマトの花を揺らす（受粉）', sub: S.pollen ? `有効あと${Math.ceil(S.pollen / 24)}日` : '' } : null,
-      { a: 'uproot', i, label: u ? '本当に抜く' : '抜く', sub: u ? 'もう一度押すと抜きます' : '' },
-      { a: 'tip', id: p.sp, label: 'この作物について' },
-    ], q);
-  };
-  MENU.rebuild = build; build();
 }
 function fishMenu(f, q) {
   const build = () => {
@@ -1338,7 +1112,6 @@ function sceneTap(q) {
     { a: 'tip', id: 'compost', label: 'ミミズコンポストについて' }], q); }
   if (inWater(q)) { tankKnock(q); S.touched.water = true; showWaterChip(q); }
 }
-function airStoneXs(x, w, ns) { return ns === 1 ? [x + w / 2] : ns === 2 ? [x + w * 0.36, x + w * 0.66] : [x + w * 0.3, x + w * 0.52, x + w * 0.72]; }
 const FEEDER_RECT = { x: 560, y: 226, w: 36, h: 24 }; // 位置は applyTankGeom() で水槽に合わせる
 const WORM_RECT = { x: 36, y: 392, w: 58, h: 48 }; // ミミズコンポスト（台の上の左端）
 // 画面上の点 → 絵の中の座標
@@ -1465,464 +1238,15 @@ function lerpC(a, b, t) { // '#rrggbb'
   const r = (pa >> 16) + (((pb >> 16) - (pa >> 16)) * t), g = ((pa >> 8) & 255) + ((((pb >> 8) & 255) - ((pa >> 8) & 255)) * t), bl = (pa & 255) + (((pb & 255) - (pa & 255)) * t);
   return `rgb(${r | 0},${g | 0},${bl | 0})`;
 }
-const TIER_Y = [392, 300, 208, 116];
-let tankWY = 262;
 const BEDS = [{ x: 340, y: 196, w: 420, tier: 0 }, { x: 24, y: 392, w: 286, tier: 1, above: 2 }, { x: 24, y: 300, w: 286, tier: 1, above: 3 }, { x: 24, y: 208, w: 286, tier: 1, above: 4 }, { x: 24, y: 116, w: 286, tier: 1 }];
 
-function drawTank(time) {
-  applyTankGeom();
-  const { x, y, w, h } = TANK_RECT;
-  const lvl = Math.max(0.1, Math.min(1, S.vol / S.cap));
-  const wy = y + 12 + (1 - lvl) * (h - 12) * 1.6; tankWY = wy;
-  tankBack(x, y, w, h, wy, time);
-  if (S.eq.heater) drawHeater(x + 14, y, h);
-  drawPump(x + w - 60, y + h - 40, time);
-  if (!S.pumpOk) badge(x + w - 40, y + h - 56, 'bad', time, '!', { title: 'ポンプ：故障', why: 'ポンプが壊れて水が回っていません。ベッドに水が行かず作物がしおれ、ろ材の菌も弱ります。', items: [{ a: 'goshop', label: 'ポンプを買い直す', cls: 'primary' }] }); // ポンプの故障
-  if (hasFeeder(S)) { // 自動給餌器：ふちに掛けた小箱。透明のホッパーに餌が見え、落とす口が水面の上
-    const R = FEEDER_RECT, lv = Math.max(0, Math.min(1, (S.feederStock || 0) / feederCap(S)));
-    ctx.fillStyle = '#2b3338'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(R.x, R.y, R.w, 2);
-    ctx.fillStyle = 'rgba(200,220,230,.35)'; ctx.fillRect(R.x + 4, R.y + 4, R.w - 8, R.h - 10);                                   // 透明ホッパー
-    ctx.fillStyle = '#c9893f'; ctx.fillRect(R.x + 4, R.y + 4 + (R.h - 10) * (1 - lv), R.w - 8, (R.h - 10) * lv);                   // 中の餌
-    ctx.fillStyle = '#1b2226'; ctx.fillRect(R.x + R.w / 2 - 4, R.y + R.h, 8, 4);                                                    // 落とし口
-    { const spin = time - feederFx.t0 < 1.6 ? (time - feederFx.t0) * 6 : 0;                                                            // 給餌中はドラムが回る
-      ctx.save(); ctx.translate(R.x + R.w / 2, R.y + R.h - 2); ctx.rotate(spin); ctx.fillStyle = '#5b6871'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 7); ctx.fill(); ctx.fillStyle = '#2b3338'; ctx.fillRect(-4.5, -0.8, 9, 1.6); ctx.fillRect(-0.8, -4.5, 1.6, 9); ctx.restore(); }
-    ctx.fillStyle = lv < 0.2 ? '#ef6b5a' : '#5cc27e'; ctx.beginPath(); ctx.arc(R.x + R.w - 5, R.y + R.h - 4, 1.4, 0, 7); ctx.fill(); // 残量ランプ
-    if (lv >= 0.2 && feederShort(S)) badge(R.x + R.w / 2, R.y - 10, 'warn', time, '!', { title: '自動給餌器：量が足りない', why: `魚が大きくなり1回 約${feederShort(S).toFixed(1)}g 必要ですが、この給餌器は1回${feederMax(S)}gが上限です。足りない分だけ魚が痩せます。`, items: [{ a: 'goshop', label: '大型の給餌器をショップで', cls: 'primary' }, { a: 'feed1', label: '今は手で足す（ひとつまみ）' }] });
-    if (lv < 0.2) badge(R.x + R.w / 2, R.y - 10, lv <= 0.01 ? 'bad' : 'warn', time, '!', { title: '自動給餌器：' + (lv <= 0.01 ? '空' : '残りわずか'), why: `餌が${lv <= 0.01 ? '空です。魚に餌が行きません' : `残り${gStr(S.feederStock)}gです`}。`, items: [{ a: 'refill', label: '餌を補充する', cls: 'primary', dis: S.inv.feed < 1 }, S.inv.feed < 1 ? { a: 'goshop', label: '餌を買う' } : null] });
-  }
-  ctx.strokeStyle = '#2b3d48'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + w - 40, y + h - 40); ctx.lineTo(x + w - 40, y - 52); ctx.lineTo(x + w - 70, y - 52); ctx.stroke();
-  if (pumpRunning(S)) {
-    ctx.strokeStyle = 'rgba(160,220,235,.8)'; ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) { const yy = y - 44 + ((time * 40 + i * 14) % 40); ctx.beginPath(); ctx.moveTo(x + 30 + i * 6, y - 4); ctx.lineTo(x + 30 + i * 6, y + 4 + (yy - y + 44) * 0.2); ctx.stroke(); }
-  }
-  // エアストーン
-  if (S.eq.air) {
-    ctx.fillStyle = '#e9e5df'; ctx.fillRect(x + w / 2 - 14, y + h - 16, 28, 7);
-    if (airRunning(S)) { // エアストーンの細かい泡：上がるほど広がり、ゆらゆら揺れる
-      const ns = airStones(S), lpmEach = airLpm(S) / ns, span = Math.max(20, y + h - 18 - wy);
-      const n = nq(30 + Math.min(150, lpmEach * 30));
-      const xs = airStoneXs(x, w, ns);
-      xs.forEach((sx, si) => {
-        ctx.fillStyle = '#6f7a80'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - 7, y + h - 21, 14, 5, 2) : ctx.rect(sx - 7, y + h - 21, 14, 5); ctx.fill(); // エアストーン本体
-        ctx.strokeStyle = 'rgba(190,210,220,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + 7, y + h - 19); ctx.lineTo(x + w - 40, y + h - 19 - si * 2); ctx.stroke(); // チューブ
-        for (let k = 0; k < n; k++) {
-          const sp = 55 + (k * 37 % 40), prog = ((time * sp + k * 19.7 + si * 7) % span) / span, by = y + h - 18 - prog * span;
-          const spread = 3 + prog * (10 + Math.min(30, lpmEach * 2)), bx = sx + Math.sin(k * 12.9 + si) * spread + Math.sin(time * 4 + k) * 1.2;
-          const r = 0.5 + (k % 4) * 0.25 + prog * 0.4;
-          ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.35 * (1 - prog)})`; ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill();
-        }
-        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(sx, y + h - 18, 10, 4, 0, 0, 7); ctx.fill(); // 吹き出し口のもや
-      });
-    }
-  }
-  // ファン
-  if (S.eq.fan) {
-    ctx.fillStyle = '#d6dadc'; ctx.fillRect(x + w - 120, y - 6, 38, 30);
-    ctx.save(); ctx.translate(x + w - 101, y + 9); if (S.fanOn) ctx.rotate(time * 20);
-    ctx.fillStyle = '#4b585f'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-2, 0, 4, 11); } ctx.restore();
-  }
-  // ウィローモス付きの流木（3本）
-  drawDeco(x, y, w, h, time); // 流木・カキ殻・水草（好きな場所に置ける）
-  // 鉄釘と錆
-  if (S.nails > 0) {
-    for (let i = 0; i < S.nails * 5; i++) { ctx.strokeStyle = i % 2 ? '#6b6b70' : '#8a5a3a'; ctx.lineWidth = 1.6; ctx.beginPath(); const nx = x + 190 + (i * 11 % 40), ny = y + h - 13 + (i % 3); ctx.moveTo(nx, ny); ctx.lineTo(nx + 10, ny - 1.5); ctx.stroke(); }
-    ctx.fillStyle = `rgba(180,90,40,${Math.min(0.5, (S.rust || 0) * 0.6)})`; ctx.beginPath(); ctx.ellipse(x + 215, y + h - 12, 34, 5, 0, 0, 7); ctx.fill();
-  }
-  if ((S.rust || 0) > 0.03) { ctx.fillStyle = `rgba(200,110,50,${Math.min(0.35, S.rust * 0.35)})`; ctx.fillRect(x, Math.min(y + h - 4, wy), w, y + h - Math.min(y + h - 4, wy)); }
-  // 金魚の卵（ベッドの根と水槽のすみ）
-  if (S.eggs) {
-    const n = Math.min(60, Math.ceil(S.eggs.n / 6));
-    ctx.fillStyle = S.eggs.sep ? 'rgba(255,230,140,.4)' : 'rgba(255,226,120,.9)';
-    for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x + 12 + (i * 13.7 % 60), y + 20 + (i * 29.3 % (h - 40)), 1.8, 0, 7); ctx.fill(); }
-    if (S.eggs.sep) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '11px sans-serif'; ctx.fillText('卵は隔離ケースへ', x + 10, y + h - 20); }
-  }
-  // 底に溜まった餌の山
-  const ground = y + h - 10;
-  if (!(S.waste >= 0)) S.waste = 0;
-  const dens = S.waste / Math.max(1, S.cap / 40); // 40Lあたりの量。大きい水槽ほど同じ量でも薄く広がる
-  const pileH = Math.min(120, Math.max(0, Math.sqrt(dens) - 1.1) * 18); // 段階：①点々 → ②すみに吹き寄せ・まだら → ③一面の層 → ④綿カビ → ⑤ガスの泡
-  const pileTop = px => {
-    if (pileH < 0.5) return ground;
-    const edge = Math.min(1, (px - x) / 70, (x + w - px) / 70);
-    const bump = 0.72 + 0.16 * Math.sin(px * 0.045) + 0.12 * Math.sin(px * 0.13 + 1.7);
-    return ground - pileH * bump * Math.sqrt(Math.max(0, edge));
-  };
-  if (S.waste > 0.02) {
-    const pf0 = S.waste > 0 ? (S.wPoop || 0) / S.waste : 0;
-    // ② まだら：流れの弱いところに薄い茶色のしみ（砂利が透けて見える）。量とともに数と濃さが増える
-    if (dens > 0.35) { const m = Math.min(14, Math.floor((dens - 0.35) * 8) + 1), al = Math.min(0.55, 0.12 + (dens - 0.35) * 0.25);
-      for (let i = 0; i < m; i++) { const u = (i * 0.618 + 0.11) % 1, px = x + 14 + u * (w - 28), rw = 10 + (i % 4) * 6 + Math.min(30, dens * 6);
-        ctx.fillStyle = lerpC('#7a5226', '#38342c', pf0).replace('rgb', 'rgba').replace(')', `,${al})`); ctx.beginPath(); ctx.ellipse(px, ground - 1, rw, 2.2 + Math.min(3, dens), 0, 0, 7); ctx.fill(); } }
-    // ② すみの吹き寄せ：ポンプの流れで左右のすみに小山ができる
-    if (dens > 0.5) { const hh = Math.min(14, (dens - 0.5) * 9), ww = Math.min(w * 0.3, 26 + (dens - 0.5) * 40);
-      [[x + 2, 1], [x + w - 2, -1]].forEach(([cx0, dir], k) => { const hk = hh * (k ? 0.7 : 1), wk = ww * (k ? 0.75 : 1);
-        const g2 = ctx.createLinearGradient(0, ground - hk, 0, ground); g2.addColorStop(0, lerpC('#8a5a2b', '#3d3a33', pf0)); g2.addColorStop(1, lerpC('#3a2814', '#24221e', pf0));
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx0, ground); ctx.lineTo(cx0, ground - hk); ctx.quadraticCurveTo(cx0 + dir * wk * 0.45, ground - hk * 0.9, cx0 + dir * wk, ground); ctx.closePath(); ctx.fill(); }); }
-    // ① 点々：砂利のすき間に粒。量に比例して増え、すみほど多い
-    const n = nq(Math.min(160, Math.ceil(dens * 70)));
-    for (let i = 0; i < n; i++) { const u = (i * 0.754877) % 1, b = u < 0.5 ? Math.pow(u * 2, 1.6) / 2 : 1 - Math.pow((1 - u) * 2, 1.6) / 2, px = x + 6 + b * (w - 12);
-      ctx.fillStyle = i % 3 ? 'rgba(40,36,30,.75)' : '#9c6a33'; ctx.fillRect(px, ground - 1 - (i % 3), i % 3 ? 1.6 : 2.6, 1.6); }
-  }
-  if (pileH >= 0.5) { ctx.save(); ctx.globalAlpha = Math.min(1, pileH / 6); // ③ 一面の層は薄く現れて、だんだん濃く
-    // 層：下はフンの暗い沈殿（細かい泥）、上に食べ残しの橙の粒が乗る。割合で色と粒の数が変わる
-    const pf = S.waste > 0 ? (S.wPoop || 0) / S.waste : 0;
-    const gr = ctx.createLinearGradient(0, ground - pileH, 0, ground);
-    gr.addColorStop(0, lerpC(S.waste > 3 ? '#6e5a2c' : '#8a5a2b', '#3d3a33', pf)); gr.addColorStop(1, lerpC('#3a2814', '#24221e', pf));
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, ground);
-    for (let px = x; px <= x + w; px += 6) ctx.lineTo(px, pileTop(px));
-    ctx.lineTo(x + w, ground); ctx.closePath(); ctx.fill();
-    // フンの沈殿：細かい黒っぽい粒と、ちぎれた糸くず
-    const np = nq(Math.min(220, Math.ceil((S.wPoop || 0) * 60)));
-    for (let i = 0; i < np; i++) { const px = x + 6 + ((i * 29.3) % (w - 12)), py = pileTop(px) + 1 + ((i * 7) % Math.max(2, pileH * 0.9)); ctx.fillStyle = i % 4 ? 'rgba(40,36,30,.8)' : 'rgba(70,60,45,.8)'; ctx.fillRect(px, py, i % 5 ? 1.5 : 3, 1.2); }
-    // 食べ残し：橙の粒（表面寄り）
-    const n = nq(Math.min(260, Math.ceil((S.wFood || 0) * 30)));
-    for (let i = 0; i < n; i++) {
-      const px = x + 6 + ((i * 37.7) % (w - 12)), py = pileTop(px) + ((i * 13) % Math.max(2, pileH * 0.5));
-      ctx.fillStyle = i % 3 ? '#9c6a33' : '#b77d3d'; ctx.fillRect(px, py, 3, 2.2);
-    }
-    // カビ（白い綿）
-    if (dens > 2.5) {
-      ctx.strokeStyle = 'rgba(240,240,232,.75)'; ctx.lineWidth = 1;
-      const m = Math.min(90, Math.floor((dens - 2.5) * 8));
-      for (let i = 0; i < m; i++) {
-        const px = x + 10 + ((i * 61.3) % (w - 20)), py = pileTop(px), len = 4 + (i % 5) * 2 + Math.min(14, S.waste);
-        ctx.beginPath(); ctx.moveTo(px, py);
-        ctx.quadraticCurveTo(px + Math.sin(time * 1.3 + i) * 4, py - len / 2, px + Math.sin(time + i) * 3, py - len); ctx.stroke();
-      }
-    }
-    // 腐敗ガスの泡
-    if (dens > 5) {
-      ctx.fillStyle = 'rgba(70,60,30,.55)';
-      const m = Math.min(30, Math.floor(dens));
-      for (let i = 0; i < m; i++) {
-        const px = x + 20 + ((i * 89.1) % (w - 40)), py0 = pileTop(px);
-        const span = Math.max(10, py0 - wy), yy = py0 - ((time * (14 + i % 7) + i * 31) % span);
-        ctx.beginPath(); ctx.arc(px + Math.sin(time * 2 + i) * 3, yy, 1.5 + (i % 3), 0, 7); ctx.fill();
-      }
-    }
-  ctx.restore(); }
-  // 魚
-  const alive = S.fish.slice().sort((p, q) => ((fishAnim[p.id] || {}).z || 1) - ((fishAnim[q.id] || {}).z || 1)); // 奥の魚から描く
-  const top = wy + 10, bot = y + h - 16;
-  // 酸欠の度合い（DO 4.5で兆し → 2で全員が鼻上げ）
-  const gaspLv = S.outage || S.DO < 4.5 ? Math.max(0, Math.min(1, (4.5 - S.DO) / 2.5)) : 0;
-  const ripples = [];
-  const chasers = [];
-  for (const f of S.fish) { const a = fishAnim[f.id]; if (a && a.chasing) chasers.push(a); }
-  for (const f of alive) {
-    let a = fishAnim[f.id];
-    if (!a) a = fishAnim[f.id] = { x: x + 40 + Math.random() * (w - 80), y: top + Math.random() * (bot - top), vx: (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 14), ph: Math.random() * 6, z: 0.72 + Math.random() * 0.28 };
-    const len = Math.max(7, fishLen(f) * (w / tankWidthCm(S)) / (isFood(f) ? 1.15 : 1.35)); // 水槽の幅(px)÷水槽の長さ(cm)＝1cmあたりの画素。体長(cm)をそのまま縮尺
-    if (fishAnim[f.id]) fishAnim[f.id].len = len;
-    if (!isFinite(a.y) || !isFinite(a.x)) { a.x = x + w / 2; a.y = top + 30; }
-    { // 動きの記録：前のフレームからの移動量で泳ぐ速さを出し、尾の振り・向きの切り替え・エラ・背びれをなめらかに
-      const fdt = Math.min(0.05, Math.max(0.001, time - (a.lt ?? time))); a.lt = time;
-      const dyv = (a.y - (a.py ?? a.y)) / fdt;
-      const mv = Math.hypot(a.x - (a.px ?? a.x), a.y - (a.py ?? a.y)) / fdt; a.px = a.x; a.py = a.y;
-      a.pitch = (a.pitch || 0) + (Math.max(-0.35, Math.min(0.35, dyv / (len * 1.2))) - (a.pitch || 0)) * 0.1;
-      a.sp01 = (a.sp01 ?? 0.3) + (Math.min(1, mv / (len * 0.9)) - (a.sp01 ?? 0.3)) * 0.12;
-      a.wagPhase = (a.wagPhase || 0) + fdt * (f.dead ? 0 : (3 + 11 * a.sp01) * (a.mode === 'glide' ? 0.25 : 1));
-      const dirNow = a.vx < 0 ? -1 : 1;
-      if (dirNow !== (a.lastDir ?? dirNow)) { // 向きが変わった瞬間に「どう翻るか」を決める：驚き・突進・追いかけはヒラッと、のんびりの時はゆっくり体をひねる
-        const quick = a.mode === 'dart' || a.mode === 'startle' || a.chasing || (a.dartBoost || 1) > 1.5 || a.mode === 'come';
-        const r = Math.random();
-        a.turnRate = quick ? 16 + r * 12 : r < 0.3 ? 9 + r * 10 : r < 0.75 ? 3.5 + r * 2 : 1.6 + r;
-        a.turnKick = quick ? 0.5 + Math.random() * 0.35 : 0;   // 急旋回は体を大きく倒し、尾を一打ちする
-        if (quick) a.wagPhase = (a.wagPhase || 0) + 1.2;
-      }
-      a.lastDir = dirNow;
-      a.face = (a.face ?? dirNow) + (dirNow - (a.face ?? dirNow)) * Math.min(1, fdt * (a.turnRate || 7));
-      a.turnKick = (a.turnKick || 0) * Math.max(0, 1 - fdt * 5);
-      a.bank = Math.max(-0.75, Math.min(0.75, (a.pitch || 0) * 0.6 + (1 - Math.abs(a.face)) * (0.45 + (a.turnKick || 0) * 0.6)));
-      a.gill = (a.gill || 0) + fdt * (1.6 + 3.5 * (1 - Math.min(1, S.DO / 6)) + 2 * a.sp01);
-      const dTarget = (a.chasing || a.mode === 'dart' || a.mode === 'display' ? 1 : a.mode === 'hover' ? 0.7 : 0.35) * (1 - 0.5 * sleepLv(S));
-      a.dorsal = (a.dorsal ?? 0.4) + (dTarget - (a.dorsal ?? 0.4)) * Math.min(1, fdt * 4);
-    }
-    if (f.dead) { a.y += (top - a.y) * 0.02; a.mode = null; badge(a.x, a.y - len * 0.5 - 12, 'bad', time, '!', { title: `${fishSp(f).name}：死んでいる`, why: `${f.deathWhy || '死んでしまいました'}。死骸はすぐ腐ってアンモニアが急増し、他の魚も危なくなります。`, items: [{ a: 'corpse', label: '死骸を回収する', cls: 'primary' }, { a: 'tip', id: 'corpse', label: '死骸の害について' }] }); }
-    else {
-      const act = Math.max(0.15, fishAppetite(S.T, f.sp)) * (f.hp > 40 ? 1 : 0.4) * animRate();
-      const tough = ((f.id.charCodeAt(2) * 7 + f.id.charCodeAt(3)) % 100) / 100; // 魚ごとの我慢強さ
-      const gasping = gaspLv > 0 && tough < gaspLv * 1.4;
-      const hungry = fishAppetite(S.T, f.sp) > 0.2 && f.sat < 1.2 && f.hp > 30;
-      // 底の食べ残しをつつく（浮いた餌が無いとき、魚ごとに時間をずらして）
-      const forage = !gasping && hungry && !pellets.length && S.waste > 0.04 && sleepLv(S) < 0.5 && ((time * 0.09 + tough * 5) % 1) < 0.6;
-      a.tilt = (a.tilt || 0) + ((gasping ? -(0.5 + 0.35 * gaspLv) : forage ? 0.75 : 0) - (a.tilt || 0)) * (forage ? 0.06 : 0.04);
-      if (forage) {
-        if (a.fx == null || Math.random() < 0.002) a.fx = x + 50 + ((tough * 977 + time * 3) % (w - 100));
-        const dx = a.fx - a.x;
-        if (Math.abs(dx) > 4) { a.vx = Math.sign(dx) * Math.abs(a.vx); a.x += a.vx * act / 60 * 1.2; }
-        else a.x += Math.sin(time * 0.8 + a.ph) * 0.15;
-        const dir = a.vx < 0 ? -1 : 1;
-        const st = Math.sin(Math.max(0, a.tilt));
-        const mx = a.x + dir * Math.cos(a.tilt) * len * 0.5;
-        const peck = Math.max(0, Math.sin(time * 6 + a.ph * 3));
-        const ty = pileTop(mx) - st * len * 0.5 - 1 - 6 * (1 - peck);
-        a.y += (ty - a.y) * (Math.abs(a.y - ty) > 20 ? 0.03 : 0.2);
-        if (peck > 0.97 && Math.abs(a.y - ty) < 3) SFX.peck();
-        if (peck > 0.97 && Math.abs(a.y - ty) < 3 && puffs.length < 120) for (let k = 0; k < 3; k++) puffs.push({ x: mx + (Math.random() - 0.5) * 6, y: pileTop(mx) - 1, vx: (Math.random() - 0.5) * 10, vy: -8 - Math.random() * 10, life: 1 });
-        drawFish(a.x, a.y, len, dir, f, time + a.ph, a.tilt, peck > 0.8 ? 0.8 : 0.2);
-        continue;
-      }
-      if (gasping) {
-        a.x += a.vx * act / 60 * 0.18 + Math.sin(time * 1.7 + a.ph) * 0.15;
-        if (a.x < x + 30 + len) { a.x = x + 30 + len; a.vx = Math.abs(a.vx); }
-        if (a.x > x + w - 30 - len) { a.x = x + w - 30 - len; a.vx = -Math.abs(a.vx); }
-        const ty = wy + Math.sin(-a.tilt) * len * 0.5 + 1 + Math.max(0, Math.sin(time * 2.3 + a.ph)) * 3;
-        a.y += (ty - a.y) * 0.06;
-        const dir = a.vx < 0 ? -1 : 1;
-        const mx = a.x + dir * Math.cos(a.tilt) * len * 0.5;
-        if (a.y - wy < len * 0.6) ripples.push({ x: mx, ph: a.ph, k: gaspLv });
-        drawFish(a.x, a.y, len, dir, f, time + a.ph, a.tilt, 0.35 + 0.65 * Math.abs(Math.sin((time + a.ph) * 7)));
-        continue;
-      }
-      // ティラピアのオスが金魚を追い回す／金魚は逃げる
-      a.chasing = false;
-      let chaseY = null, boost = 1;
-      if (f.sp === 'tilapia' && f.sex === 'm' && f.w >= 100 && sleepLv(S) < 0.5 && ((time * 0.15 + tough * 3) % 1) < 0.3) {
-        const gs = S.fish.filter(g => !isFood(g) && !g.dead && fishAnim[g.id]);
-        if (gs.length) { const ga = fishAnim[gs[Math.floor(tough * 97) % gs.length].id]; a.vx = Math.sign(ga.x - a.x || 1) * Math.abs(a.vx); chaseY = ga.y; boost = 3.2; a.chasing = true; }
-      }
-      if (!isFood(f)) for (const c of chasers) if (Math.abs(c.x - a.x) < 60 && Math.abs(c.y - a.y) < 40) { a.vx = Math.sign(a.x - c.x || 1) * Math.abs(a.vx); boost = 3.5; chaseY = a.y + (a.y > c.y ? 25 : -25); }
-      // 泳ぎ方のパターン：流す／その場でとどまる／ダッシュ／惰性で滑る。夜はゆっくり低いところで休む
-      const sleep = sleepLv(S), night = sleep > 0.3;
-      const yLo = top + len * (isFood(f) ? 0.58 : 0.45), yHi = bot - len * (isFood(f) ? 0.42 : 0.3);
-      if (!a.mode || time > (a.modeUntil || 0)) {
-        const r = Math.random();
-        a.mode = night ? (r < 0.9 ? 'hover' : 'glide') : r < 0.5 ? 'cruise' : r < 0.74 ? 'hover' : r < 0.9 ? 'dart' : 'glide';
-        a.modeUntil = time + (a.mode === 'dart' ? 0.5 + Math.random() * 0.5 : a.mode === 'glide' ? 1.2 + Math.random() * 1.5 : night ? 8 + Math.random() * 12 : 3 + Math.random() * 6);
-        if (a.mode === 'dart') { a.dartBoost = 3.5; if (Math.random() < 0.4) a.vx = -a.vx; }
-        if (a.mode === 'hover') a.hy = night ? yHi - Math.random() * (yHi - yLo) * (isFood(f) ? 0.08 : 0.35) : yLo + Math.random() * (yHi - yLo); // 夜：ティラピアは底で、金魚は低いところで休む
-        // ティラピアは泡で遊ぶ：昼間、エアが出ていれば泡の柱へ行き、泡に乗って浮き上がってはくるっと落ちる
-        if (f.sp === 'tilapia' && !night && airRunning(S) && f.hp > 50 && Math.random() < 0.22) {
-          const xs = airStoneXs(x, w, airStones(S)); let bx = xs[0]; for (const q of xs) if (Math.abs(q - a.x) < Math.abs(bx - a.x)) bx = q;
-          a.mode = 'bubble'; a.bx = bx + (Math.random() - 0.5) * 10; a.modeUntil = time + 4 + Math.random() * 5; a.bph = Math.random() * 6; a.rideY = bot - len * 0.6;
-        }
-      }
-      // 白点病：体をこすりつけるように、ときどき横倒しで底へ突っ込む（フラッシング）
-      if (S.ich && S.ich.on && a.mode !== 'flash' && Math.random() < 0.0015) { a.mode = 'flash'; a.modeUntil = time + 0.7; }
-      // 大人のティラピアのオス同士：近づくと向き合ってヒレを広げる（にらみ合い）
-      if (f.sp === 'tilapia' && f.sex === 'm' && f.w >= 100 && a.mode !== 'display' && sleep < 0.5 && Math.random() < 0.02) {
-        const rival = S.fish.find(g => g !== f && !g.dead && g.sp === 'tilapia' && g.sex === 'm' && g.w >= 100 && fishAnim[g.id] && Math.abs(fishAnim[g.id].x - a.x) < 90 && Math.abs(fishAnim[g.id].y - a.y) < 50);
-        if (rival) { a.mode = 'display'; a.modeUntil = time + 1.5 + Math.random(); a.rival = rival.id; const ra = fishAnim[rival.id]; ra.mode = 'display'; ra.modeUntil = a.modeUntil; ra.rival = f.id; }
-      }
-      let mult = a.mode === 'cruise' ? 1 : a.mode === 'hover' ? 0.1 : a.mode === 'bubble' ? (Math.abs(a.x - a.bx) > len * 0.3 ? 1.4 : 0.02) : a.mode === 'dart' || a.mode === 'startle' ? a.dartBoost : a.mode === 'glide' ? 0.35 : a.mode === 'display' ? 0.04 : a.mode === 'come' ? (Math.abs(a.x - a.tx) < len * 0.7 ? 0.03 : 3.2) : 2;
-      a.mouth = a.mode === 'come' && Math.abs(a.x - a.tx) < len * 0.7 ? 0.5 + 0.5 * Math.sin(time * 9) : 0; // ガラスに口をつけて「餌ちょうだい」
-      if (a.mode === 'dart' || a.mode === 'startle') a.dartBoost = Math.max(1, a.dartBoost - 0.07);
-      if (a.mode !== 'come' && a.mode !== 'startle') mult *= 1 - 0.85 * sleep;
-      if (a.mode === 'display') { const ra = fishAnim[a.rival]; if (ra) { a.vx = Math.sign(ra.x - a.x || 1) * Math.abs(a.vx); chaseY = ra.y + Math.sin(time * 3 + a.ph) * 3; } }
-      // 金魚は群れたがる：近くの金魚と向きをそろえて少し寄る
-      if (!isFood(f) && a.mode === 'cruise' && boost === 1 && sleep < 0.5) {
-        let near = null, nd = 160;
-        for (const g of S.fish) { if (g === f || g.dead || isFood(g)) continue; const ga = fishAnim[g.id]; if (!ga) continue; const d = Math.hypot(ga.x - a.x, ga.y - a.y); if (d < nd) { nd = d; near = ga; } }
-        if (near && nd > 30 && Math.random() < 0.03) { a.vx = Math.sign(near.vx || 1) * Math.abs(a.vx); a.schoolY = near.y + (Math.random() - 0.5) * 30; }
-      }
-      if ((a.turnRate || 7) < 9) mult *= 0.3 + 0.7 * Math.abs(a.face ?? 1); // ゆっくり翻っている間は前に進まない
-      a.x += a.vx * act / 60 * boost * mult;
-      if (a.x < x + 30 + len) { a.x = x + 30 + len; a.vx = Math.abs(a.vx); }
-      if (a.x > x + w - 30 - len) { a.x = x + w - 30 - len; a.vx = -Math.abs(a.vx); }
-      if (a.mode === 'flash') { a.tilt = Math.sin(time * 26) * 0.9; chaseY = pileTop(a.x) - len * 0.4; boost = 2; }
-      if (a.mode === 'bubble') { // 泡の柱に入ると泡に押されて浮き上がり、水面近くで体をひねって滑り落ち、また乗る
-        if (Math.abs(a.x - a.bx) > len * 0.3) { a.vx = Math.sign(a.bx - a.x) * Math.abs(a.vx); a.tilt = 0; }
-        else {
-          const cyc = ((time * 0.55 + a.bph) % 1);                                   // 1周期 ≈ 1.8秒
-          const up = cyc < 0.65 ? cyc / 0.65 : 1 - (cyc - 0.65) / 0.35;               // ゆっくり上がって、すっと落ちる
-          a.rideY = Math.max(top + len * 0.6, bot - len * 0.6 - up * (bot - top - len * 1.2) * 0.8);
-          a.tilt = (cyc < 0.65 ? -0.35 * up : 0.5 * (1 - up)) + Math.sin(time * 7 + a.bph) * 0.08; // 上がるときは頭を上げ、落ちるときは頭を下げる
-          if (cyc > 0.62 && cyc < 0.7 && Math.random() < 0.25) a.vx = -a.vx;          // てっぺんでくるっと向きを変える
-          a.mouth = cyc < 0.5 && Math.sin(time * 11) > 0.6 ? 0.6 : 0;                 // 泡をつつく
-          chaseY = a.rideY + Math.sin(time * 9 + a.bph) * 2;
-        }
-      }
-      if (chaseY != null) { a.y += (Math.max(top + len * (isFood(f) ? 0.58 : 0.45), Math.min(bot - len * (isFood(f) ? 0.42 : 0.3), chaseY)) - a.y) * 0.06; drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time * (boost > 1 ? 2 : 1) + a.ph, a.tilt || 0, 0); continue; }
-      let ty = (a.mode === 'hover' || a.mode === 'come' || a.mode === 'startle') && a.hy != null ? a.hy : a.schoolY != null && a.mode === 'cruise' ? a.schoolY : top + 20 + ((Math.sin(time * 0.3 + a.ph) + 1) / 2) * (bot - top - 30);
-      if (a.mode !== 'cruise') a.schoolY = null;
-      const pel = hungry && pellets.length ? pickPellet(a, alive.indexOf(f), alive.length, x, w) : null;
-      if (pel) { a.vx = Math.sign(pel.x - a.x || 1) * Math.abs(a.vx); ty = pel.y; a.x += a.vx * act / 30; }
-      ty = Math.max(top + len * (isFood(f) ? 0.58 : 0.45), Math.min(ty, pileTop(a.x) - 4 - len * (isFood(f) ? 0.42 : 0.3))); // 大きい魚が底や水面からはみ出さない
-      a.y += (ty - a.y) * (pel ? 0.05 : a.mode === 'hover' ? 0.02 : a.mode === 'come' || a.mode === 'startle' ? 0.06 : 0.01) + (a.mode === 'hover' ? Math.sin(time * 1.3 + a.ph) * 0.12 : 0);
-      if (pel && Math.abs(pel.x - a.x) < len * 0.6 && Math.abs(pel.y - a.y) < 8) pel.eaten = true;
-    }
-    if (!f.dead) for (const g of alive) { if (g === f || g.dead) continue; const b = fishAnim[g.id]; if (!b || !b.len) continue; // 重なりすぎない：近い魚とは少し押し合う
-      const dx = a.x - b.x, dy = a.y - b.y, rx = (len + b.len) * 0.32, ry = (len + b.len) * 0.16;
-      if (Math.abs(dx) < rx && Math.abs(dy) < ry) { a.x += (dx >= 0 ? 1 : -1) * 0.5 * animRate(); a.y += (dy >= 0 ? 1 : -1) * 0.35 * animRate(); } }
-    drawFish(a.x, a.y, len, a.vx < 0 ? -1 : 1, f, time + a.ph, a.tilt || 0, a.mouth || 0);
-    // フン：よく食べている魚ほど出す。尻びれの後ろから細い糸が出て、しばらくぶら下がってから切れて沈む
-    if (!f.dead && poops.length < 60 && Math.random() < 0.0006 * animRate() * (f.sat > 0.2 ? 1 : 0.15) * Math.min(1, len / 18 + 0.4)) {
-      const dir = a.vx < 0 ? -1 : 1;
-      poops.push({ fid: f.id, dx: -dir * len * 0.38, dy: len * 0.18, x: a.x - dir * len * 0.38, y: a.y + len * 0.18, L: 2 + len * 0.18, hang: 0.5 + Math.random() * 0.7, ph: Math.random() * 6, col: f.sp === 'tilapia' ? '#3b3a2e' : '#5a3f22' });
-    }
-  }
-  // つついて舞い上がった食べ残し
-  for (let i = puffs.length - 1; i >= 0; i--) {
-    const p = puffs[i]; p.life -= 1 / 50; p.x += p.vx / 60; p.y += p.vy / 60; p.vy *= 0.96; p.vx *= 0.96;
-    if (p.life <= 0) { puffs.splice(i, 1); continue; }
-    ctx.fillStyle = `rgba(120,85,40,${p.life * 0.8})`; ctx.fillRect(p.x, p.y, 2.2, 2.2);
-  }
-  // 鼻上げの波紋と、口から出る泡
-  for (const r of ripples) {
-    for (let j = 0; j < 2; j++) {
-      const ph = ((time * 1.4 + r.ph + j * 0.5) % 1);
-      ctx.strokeStyle = `rgba(235,250,255,${(1 - ph) * 0.8})`; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(r.x, wy, 3 + ph * 16, 1 + ph * 3, 0, 0, 7); ctx.stroke();
-    }
-    const bp = (time * 2 + r.ph) % 1;
-    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(r.x + Math.sin(r.ph) * 4, wy - 2 - bp * 6, 1.6 * (1 - bp) + 0.5, 0, 7); ctx.fill();
-  }
-  for (const id in fishAnim) if (!alive.some(f => f.id === id)) delete fishAnim[id];
-  // 落ちていく餌
-  const spawnAir = (n, sx, sy, spreadV, upV, sink) => { // 空中から落ちる餌：sx,sy から放射状に飛び出す。sink=沈む餌（浮かない・濃い色・底で待つ）
-    for (let i = 0; i < n && pellets.length < 400; i++) pellets.push({ x: sx + (Math.random() - 0.5) * 6, y: sy, air: true, sink: !!sink, vx: (Math.random() - 0.5) * spreadV, vy: -upV * Math.random(), float: sink ? 0 : 0.3 + Math.random() * 1.2, sw: Math.random() * 6, spin: Math.random() * 6 });
-  };
-  if (lastFeedInv != null && S.refillG) lastFeedInv -= S.refillG; S.refillG = 0; // 給餌器への補充は水に落ちない
-  if (lastFeedInv != null && S.inv.feed < lastFeedInv - 1e-6) {
-    const g = lastFeedInv - S.inv.feed, n = Math.min(nq(400) - pellets.length, Math.ceil(g * 45 * Math.max(0.5, PERF.q)));
-    const hx = pelletDropX != null ? Math.max(x + 30, Math.min(x + w - 30, pelletDropX)) : x + w * 0.5;
-    scatterFx = { x: hx, y: wy - 30, t0: time };
-    spawnAir(n, hx, wy - 24, 90 + Math.min(120, g * 20), 26);          // 手から「ぱらっ」と撒く
-    pelletDropX = null;
-  }
-  lastFeedInv = S.inv.feed;
-  if ((S.sinkDrop || 0) > 0) { // 沈む餌：浮かずにそのまま底へ
-    const g = S.sinkDrop; S.sinkDrop = 0; const n = Math.min(nq(400) - pellets.length, Math.ceil(g * 45 * Math.max(0.5, PERF.q)));
-    const hx = pelletDropX != null ? Math.max(x + 30, Math.min(x + w - 30, pelletDropX)) : x + w * 0.5;
-    scatterFx = { x: hx, y: wy - 30, t0: time }; spawnAir(n, hx, wy - 24, 90 + Math.min(120, g * 20), 26, true); pelletDropX = null;
-  }
-  if ((S.feederDrop || 0) > 0) { // 自動給餌器：ドラムが回って口からこぼれ落ちる
-    const R = FEEDER_RECT, g = S.feederDrop; S.feederDrop = 0;
-    feederFx.t0 = time; feederFx.n = Math.ceil(g * 45); feederFx.left = feederFx.n;
-    SFX.plop(2);
-  }
-  if (feederFx.left > 0 && time - feederFx.t0 < 1.6) { // 1.6秒かけてぱらぱらと
-    const R = FEEDER_RECT, k = Math.min(feederFx.left, Math.ceil(feederFx.n / 40) + 1); feederFx.left -= k;
-    spawnAir(k, R.x + R.w / 2, R.y + R.h + 4, 70, 6); // 水面に少し広がって落ちる
-  }
-  const AR = animRate();
-  ctx.fillStyle = '#a8702f';
-  for (let i = pellets.length - 1; i >= 0; i--) {
-    const p = pellets[i];
-    if (p.air) { // 空中：放物線で落ち、水面に当たると小さな輪
-      p.vy += 420 * AR / 60; p.x += p.vx * AR / 60; p.y += p.vy * AR / 60; p.vx *= 0.985;
-      if (p.y >= wy) { p.air = false; p.y = wy + 1; p.vy = 0; p.dx = (Math.random() - 0.5) * 1.4 + p.vx / 160; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x)); splashes.push({ x: p.x, t0: time }); }
-      continue; // 描くのは drawAirFx（ベッドより手前）
-    }
-    if (p.float > 0) { p.float -= 1 * AR / 60; p.x = Math.max(x + 6, Math.min(x + w - 6, p.x + (p.dx || 0) * AR)); p.dx = (p.dx || 0) * 0.995; } else { p.vy = Math.min(40, p.vy + 1.2 * AR); p.y += p.vy * AR / 60; p.x += Math.sin(time * 2 + p.sw) * 0.3; }
-    if (p.eaten) { SFX.gulp(); pellets.splice(i, 1); continue; }
-    if (p.y >= pileTop(p.x)) { if (!p.sink) { pellets.splice(i, 1); continue; } p.y = pileTop(p.x) - 0.5; p.rest = (p.rest || 0) + AR / 60; if (p.rest > 45) { pellets.splice(i, 1); continue; } } // 沈む餌は底でしばらく待つ（魚が降りて食べる）
-    ctx.fillStyle = p.sink ? '#5b3b1c' : '#a8702f'; ctx.fillRect(p.x, p.y, 3, 2.4);
-  }
-  for (let i = poops.length - 1; i >= 0; i--) { // フンの動き：魚にぶら下がる → 切れて沈む → 底に着いたら消える（量は S.waste として別に計算済み）
-    const q = poops[i];
-    if (q.hang > 0) { q.hang -= 1 * AR / 60; const a2 = fishAnim[q.fid]; if (a2) { const dir = a2.vx < 0 ? -1 : 1; q.x = a2.x - dir * Math.abs(q.dx); q.y = a2.y + q.dy; } }
-    else { q.y += 14 * AR / 60; q.x += Math.sin(time * 1.5 + q.ph) * 0.15; q.age = (q.age || 0) + 1 * AR / 60; }
-    if (q.y >= pileTop(q.x) - 1 || (q.age || 0) > 6) { poops.splice(i, 1); continue; }
-    ctx.strokeStyle = q.col; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath();
-    for (let k = 0; k <= 4; k++) { const t = k / 4; ctx.lineTo(q.x + Math.sin(time * 3 + q.ph + t * 4) * 0.8 * (q.hang > 0 ? t : 1), q.y + t * q.L); }
-    ctx.stroke(); ctx.lineCap = 'butt';
-  }
-  for (let i = splashes.length - 1; i >= 0; i--) { const s = splashes[i], a = (time - s.t0) / 0.5; if (a >= 1) { splashes.splice(i, 1); continue; } ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - a)})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(s.x, wy, 1 + a * 7, 0.5 + a * 2, 0, 0, 7); ctx.stroke(); }
-  // 白濁とアオコ
-  const top3 = Math.min(y + h - 4, wy);
-  if ((S.cloud || 0) > 0.03) { ctx.fillStyle = `rgba(236,238,230,${Math.min(0.75, S.cloud * 0.9)})`; ctx.fillRect(x, top3, w, y + h - top3); }
-  if ((S.green || 0) > 0.03) { ctx.fillStyle = `rgba(70,140,60,${Math.min(0.7, S.green * 0.8)})`; ctx.fillRect(x, top3, w, y + h - top3); }
-  // 濁り
-  const murk = Math.min(0.85, S.waste / 14);
-  if (murk > 0.03) {
-    const top2 = Math.min(y + h - 4, wy);
-    ctx.fillStyle = `rgba(104,88,44,${murk})`; ctx.fillRect(x, top2, w, y + h - top2);
-    ctx.fillStyle = `rgba(170,140,80,${Math.min(0.9, murk + 0.2)})`;
-    const n = nq(Math.min(160, Math.floor(S.waste * 8)));
-    for (let i = 0; i < n; i++) {
-      const px = x + ((i * 47.3 + time * (3 + i % 4)) % w), py = top2 + ((i * 29.7 + Math.sin(time * 0.5 + i) * 6) % (y + h - top2));
-      ctx.fillRect(px, py, 1.6, 1.6);
-    }
-    if (S.waste > 6) { ctx.fillStyle = `rgba(120,110,60,${Math.min(0.8, S.waste / 30)})`; ctx.fillRect(x, top2, w, 4); }
-  }
-  // UV殺菌灯（ポンプのそば）
-  if (S.eq.uv) {
-    const ux = x + w - 110, uy = y + h - 40;
-    ctx.fillStyle = '#d9dee0'; ctx.fillRect(ux, uy, 40, 12); ctx.fillStyle = S.outage ? '#555' : '#b98cff'; ctx.fillRect(ux + 5, uy + 3, 30, 6);
-    if (!S.outage) { const ug = ctx.createRadialGradient(ux + 20, uy + 6, 2, ux + 20, uy + 6, 30); ug.addColorStop(0, 'rgba(170,120,255,.35)'); ug.addColorStop(1, 'rgba(170,120,255,0)'); ctx.fillStyle = ug; ctx.fillRect(ux - 12, uy - 24, 64, 60); }
-  }
-  // pHコントローラーのセンサー
-  if (S.eq.phctl) { ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 64, y - 30); ctx.lineTo(x + 64, y + 60); ctx.stroke(); ctx.fillStyle = '#2f3a40'; ctx.fillRect(x + 50, y - 44, 30, 16); ctx.fillStyle = '#bfe6c8'; ctx.font = '600 9px ui-monospace,monospace'; ctx.fillText(pH(S).toFixed(1), x + 55, y - 32); }
-  // 遮光シート（窓側の側面と背面の黒いシート）
-  if (S.eq.shade) { ctx.fillStyle = 'rgba(20,24,26,.88)'; ctx.fillRect(x - 6, y, 8, h); ctx.fillStyle = 'rgba(20,24,26,.35)'; ctx.fillRect(x, y, w, 6); }
-  // 自動給水（蛇口からのホースと浮き球）
-  if (S.eq.ato) {
-    const fx = x + w - 150;
-    ctx.strokeStyle = '#4c6b8a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W, y - 70); ctx.quadraticCurveTo(fx + 40, y - 80, fx, y - 8); ctx.lineTo(fx, y + 6); ctx.stroke();
-    ctx.fillStyle = '#9aa7b0'; ctx.fillRect(fx - 5, y + 2, 10, 8);
-    ctx.strokeStyle = '#9aa7b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, y + 8); ctx.lineTo(fx + 22, wy - 2); ctx.stroke();
-    ctx.fillStyle = '#f2f2ee'; ctx.beginPath(); ctx.arc(fx + 24, wy, 6, 0, 7); ctx.fill();
-    if (S.atoFlow || (S.vol < S.cap * 0.985 && speed > 0)) { ctx.strokeStyle = 'rgba(190,230,245,.85)'; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const yy = y + 10 + ((time * 60 + i * 9) % Math.max(10, wy - y - 10)); ctx.beginPath(); ctx.moveTo(fx - 1, yy); ctx.lineTo(fx - 1, yy + 5); ctx.stroke(); } }
-  }
-  tankSurface(x, w, wy, time);
-  if (ledActive(S)) { ctx.fillStyle = 'rgba(230,120,255,.16)'; ctx.fillRect(x, wy - 1, w, 7); } // LEDの水面への映り込み
-  tankGlass(x, y, w, h);
-  if (S.eq.thermo) drawTankThermometer(x + 26, wy + 6, Math.min(110, h * 0.5));
-  if (S.eq.thermod) drawDigitalThermo(x, y, w, wy);
-}
 // 水槽の中の棒状水温計：吸盤でガラスに付ける。赤い液柱の高さで読む（目盛りは10〜40℃、5℃ごとに数字）
-function drawTankThermometer(tx, ty, len) {
-  const T = Math.max(8, Math.min(42, S.T)), lo = 10, hi = 40, bulbR = 4.5, colTop = ty + 8, colBot = ty + len - bulbR * 2 - 2;
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(tx + 1, colBot + bulbR + 2, 3, 2, 0, 0, 7); ctx.fill();
-  // 吸盤
-  ctx.fillStyle = 'rgba(220,230,235,.55)'; ctx.beginPath(); ctx.ellipse(tx, ty + 14, 6, 4, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(200,210,215,.7)'; ctx.fillRect(tx - 1.5, ty + 10, 3, 6);
-  // ガラス管（白い背板付き）
-  ctx.fillStyle = 'rgba(250,250,247,.92)'; ctx.beginPath(); ctx.roundRect(tx - 5, ty, 10, len, 4); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.roundRect(tx - 5, ty, 10, len, 4); ctx.stroke();
-  // 目盛り
-  ctx.strokeStyle = '#333'; ctx.fillStyle = '#333'; ctx.font = '500 5.5px ui-monospace,monospace'; ctx.textAlign = 'left';
-  for (let d = lo; d <= hi; d += 1) { const yy = colBot - (d - lo) / (hi - lo) * (colBot - colTop), big = d % 10 === 0, mid = d % 5 === 0; ctx.lineWidth = big ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(tx + 0.5, yy); ctx.lineTo(tx + (big ? 4 : mid ? 3 : 1.8), yy); ctx.stroke(); if (big) ctx.fillText(String(d), tx - 4.8, yy + 2); }
-  // 液柱（赤）と球
-  const yT = colBot - (T - lo) / (hi - lo) * (colBot - colTop);
-  ctx.strokeStyle = '#d8342a'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx - 1.5, colBot + 2); ctx.lineTo(tx - 1.5, yT); ctx.stroke();
-  ctx.fillStyle = '#d8342a'; ctx.beginPath(); ctx.arc(tx - 1.5, colBot + bulbR + 1, bulbR, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(tx - 3, colBot + bulbR - 0.5, 1.4, 0, 7); ctx.fill();
-  // 緑の「適温」帯（22〜28℃）
-  ctx.fillStyle = 'rgba(80,170,90,.35)'; ctx.fillRect(tx + 2.5, colBot - (28 - lo) / (hi - lo) * (colBot - colTop), 2, (28 - 22) / (hi - lo) * (colBot - colTop));
-  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx - 3.5, ty + 6); ctx.lineTo(tx - 3.5, ty + len - 8); ctx.stroke(); // ガラスの照り
-  ctx.restore();
-}
 // デジタル水温計：水槽のふちに表示器、センサーのコードが水の中へ。数字で0.1℃まで読める
-function drawDigitalThermo(x, y, w, wy) {
-  const bx = x + w - 92, by = y - 22, bw = 46, bh = 20;
-  ctx.save();
-  ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx + bw - 6, by + bh); ctx.quadraticCurveTo(bx + bw + 6, wy + 10, bx + bw - 2, wy + 42); ctx.stroke();
-  ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.roundRect(bx + bw - 5, wy + 40, 6, 12, 2); ctx.fill(); // センサー
-  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.roundRect(bx + 1.5, by + 1.5, bw, bh, 3); ctx.fill();
-  ctx.fillStyle = '#e9ebe6'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 3); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 0.8; ctx.stroke();
-  ctx.fillStyle = '#c9d6c4'; ctx.fillRect(bx + 4, by + 4, bw - 8, bh - 8); // 液晶
-  ctx.fillStyle = '#1d2a22'; ctx.font = '600 10px ui-monospace,monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.fillText(S.T.toFixed(1), bx + bw - 10, by + bh / 2 + 0.5); ctx.font = '500 6px ui-monospace,monospace'; ctx.fillText('℃', bx + bw - 4, by + bh / 2);
-  ctx.restore();
-}
 // 壁の温湿度計：丸い2連（上が温度、下が湿度）。針で読む
 function roomRH(S) { const base = { sunny: 45, cloudy: 60, rain: 80, typhoon: 90 }[S.weather] || 55, seas = 10 * Math.sin(2 * Math.PI * (dayOfYear(S) - 110) / 365), ac = acOn(S) ? -8 : 0; return Math.max(20, Math.min(95, base + seas + ac + Math.min(10, S.cap / 40 * 2))); }
-function drawWallThermo(cx, cy) {
-  const dial = (y, r, lo, hi, v, label, unit, col, goodLo, goodHi) => {
-    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.arc(cx + 1.5, y + 1.5, r + 2, 0, 7); ctx.fill();
-    ctx.fillStyle = '#3a3532'; ctx.beginPath(); ctx.arc(cx, y, r + 2, 0, 7); ctx.fill(); ctx.fillStyle = '#f7f3ea'; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.fill();
-    const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, ang = x => a0 + (x - lo) / (hi - lo) * (a1 - a0);
-    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, y, r - 4, ang(goodLo), ang(goodHi)); ctx.stroke(); // 快適帯
-    ctx.strokeStyle = '#333'; ctx.fillStyle = '#333'; ctx.font = '500 4.5px system-ui,sans-serif'; ctx.textAlign = 'center';
-    const n = (hi - lo) / 10;
-    for (let k = 0; k <= n * 2; k++) { const val = lo + k * 5, a = ang(val), big = k % 2 === 0, lab = (val - lo) % ((hi - lo) / 2.5) === 0 || val === hi; ctx.lineWidth = big ? 0.9 : 0.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 2), y + Math.sin(a) * (r - 2)); ctx.lineTo(cx + Math.cos(a) * (r - (big ? 6 : 4)), y + Math.sin(a) * (r - (big ? 6 : 4))); ctx.stroke(); if (lab) ctx.fillText(String(val), cx + Math.cos(a) * (r - 10), y + Math.sin(a) * (r - 10) + 1.6); }
-    ctx.font = '500 4px system-ui,sans-serif'; ctx.fillStyle = '#777'; ctx.fillText(label, cx, y + r * 0.45);
-    const a = ang(Math.max(lo, Math.min(hi, v)));
-    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * 3, y - Math.sin(a) * 3); ctx.lineTo(cx + Math.cos(a) * (r - 6), y + Math.sin(a) * (r - 6)); ctx.stroke();
-    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(cx, y, 1.4, 0, 7); ctx.fill();
-  };
-  ctx.fillStyle = '#5a4a3c'; ctx.beginPath(); ctx.roundRect(cx - 21, cy - 23, 42, 88, 6); ctx.fill(); // 木の台座
-  dial(cy, 17, -10, 40, roomT(S), '℃', '', 'rgba(80,170,90,.6)', 18, 28);
-  dial(cy + 42, 17, 0, 100, roomRH(S), '%RH', '', 'rgba(80,140,200,.6)', 40, 70);
-}
 
 // ルーペ：ハイドロコーンの表面を拡大して、2種類の硝化菌が働く様子を見せる（実際には目に見えない）
 // 茶＝ニトロソモナス（アンモニア→亜硝酸）、紫＝ニトロスピラ（亜硝酸→硝酸）
-const LENS = { a: [], b: [], nh: [], no2: [], no3: [], spark: [], last: 0 };
-function lensRand(r) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * (r - 6); return { x: Math.cos(a) * d, y: Math.sin(a) * d }; }
 // ルーペの位置：画面の右上に必ず全部見えるように（シーンの見えている範囲から決める）。ベッドの右寄りの粒をのぞく
 function lensPos() {
   const rc = cv.getBoundingClientRect(), TW = W + (VIEW.mx || 0) * 2, k = rc.width / TW; // 画面px / シーン単位
@@ -1933,250 +1257,6 @@ function lensPos() {
   const fx = B.x + 30 + u * (B.w - 60); // のぞいている粒（置いた場所）
   const x = Math.max(r + 6, Math.min(Math.min(right - r - 4, W - r - 6), fx + 30)), y = Math.max(r + 6, top + r);
   return { x, y: Math.min(y, B.y - r - 26), r, fx };
-}
-function lensBg(r) {
-  return layer('lensbg' + r) || null;
-}
-function drawLens(time) {
-  const P = lensPos(), cx = P.x, cy = P.y, r = P.r, capA = bioCap(S);
-  // のぞいている場所（ベッドの粒の表面）に小さな丸と、そこからの点線
-  const B = BEDS[0], fx = P.fx, fy = B.y + 2;
-  ctx.save(); ctx.strokeStyle = 'rgba(40,48,52,.55)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
-  const a0 = Math.atan2(fy - cy, fx - cx); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * (r + 3), cy + Math.sin(a0) * (r + 3)); ctx.lineTo(fx, fy - 7); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(fx, fy, 8, 4, 0, 0, 7); ctx.stroke(); ctx.restore();
-  const dt = Math.min(0.05, Math.max(0.001, time - (LENS.last || time))); LENS.last = time;
-  // 菌の数：住みかいっぱいで約110匹、立ち上げ直後はほぼゼロ。差がひと目で分かるように線形で大きく振る
-  const nA = Math.round(Math.min(1, S.aob / capA) * 110), nB = Math.round(Math.min(1, S.nob / (capA * 1.2)) * 110);
-  while (LENS.a.length < nA) LENS.a.push(Object.assign(lensRand(r), { ph: Math.random() * 6, ang: Math.random() * 6, flash: 0 }));
-  while (LENS.a.length > nA) LENS.a.pop();
-  while (LENS.b.length < nB) LENS.b.push(Object.assign(lensRand(r), { ph: Math.random() * 6, ang: Math.random() * 6, flash: 0 }));
-  while (LENS.b.length > nB) LENS.b.pop();
-  // 水中の濃さに合わせて粒を出す
-  // 粒の数は濃さに比例：アンモニア 1mg/L≒40粒（3で満杯）、亜硝酸 1mg/L≒30粒、硝酸 1mg/L≒1粒（100で満杯）
-  const wantNH = Math.min(140, Math.round(C.tan(S) * N_TO_NH4 * 40)), wantNO2 = Math.min(140, Math.round(C.no2(S) * N_TO_NO2 * 30)), wantNO3 = Math.min(120, Math.round(C.no3(S) * N_TO_NO3));
-  if (LENS.nh.length < wantNH && Math.random() < 0.5) LENS.nh.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
-  while (LENS.nh.length > wantNH + 4) LENS.nh.shift();
-  if (LENS.no2.length < wantNO2 && Math.random() < 0.3) LENS.no2.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
-  while (LENS.no2.length > wantNO2 + 6) LENS.no2.shift();
-  if (LENS.no3.length < wantNO3 && Math.random() < 0.5) LENS.no3.push(Object.assign(lensRand(r), { vx: 0, vy: 0 }));
-  while (LENS.no3.length > wantNO3 + 4) LENS.no3.shift();
-  const actA = S.actA || 0, actB = S.actB || 0;
-  const step = (list, foods, act, onEat) => {
-    for (const b of list) {
-      b.ph += dt * (2 + act * 6); b.flash = Math.max(0, b.flash - dt * 2.5);
-      let tx = null, best = 26 * 26;
-      for (const m of foods) { const d = (m.x - b.x) ** 2 + (m.y - b.y) ** 2; if (d < best) { best = d; tx = m; } }
-      if (tx && act > 0.05) {
-        const a = Math.atan2(tx.y - b.y, tx.x - b.x); b.ang += (a - b.ang) * 0.1;
-        b.x += Math.cos(a) * dt * (6 + act * 22); b.y += Math.sin(a) * dt * (6 + act * 22);
-        if (best < 16 && Math.random() < act * 0.6) { foods.splice(foods.indexOf(tx), 1); b.flash = 1; onEat(b); }
-      } else { b.ang += Math.sin(b.ph * 0.7) * dt; b.x += Math.cos(b.ang) * dt * 4; b.y += Math.sin(b.ang) * dt * 4; }
-      const d = Math.hypot(b.x, b.y); if (d > r - 7) { b.x *= (r - 7) / d; b.y *= (r - 7) / d; b.ang += 2; }
-    }
-  };
-  step(LENS.a, LENS.nh, actA, b => LENS.no2.push({ x: b.x + 3, y: b.y + 2, vx: Math.random() * 6 - 3, vy: Math.random() * 6 - 3 }));
-  step(LENS.b, LENS.no2, actB, b => LENS.spark.push({ x: b.x, y: b.y, life: 1 }));
-  for (const m of LENS.nh.concat(LENS.no2, LENS.no3)) { m.vx += (Math.random() - 0.5) * 12 * dt; m.vy += (Math.random() - 0.5) * 12 * dt; m.vx *= 0.97; m.vy *= 0.97; m.x += m.vx * dt * 4; m.y += m.vy * dt * 4; const d = Math.hypot(m.x, m.y); if (d > r - 5) { m.x *= (r - 5) / d; m.y *= (r - 5) / d; m.vx *= -1; m.vy *= -1; } }
-  // ---- 描く ----
-  ctx.save(); ctx.translate(cx, cy);
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.save(); ctx.clip();
-  ctx.drawImage(lensBg(r), -r, -r, 2 * r, 2 * r); // 焼いた粘土の表面（穴だらけ）＋ぬめり。形は1回だけ描く
-  const sw = Math.sin(time * 0.6) * 3; ctx.fillStyle = 'rgba(150,215,205,.10)'; ctx.beginPath(); ctx.ellipse(sw, -r * 0.2, r * 0.9, r * 0.35, 0.3, 0, 7); ctx.fill(); // ゆっくり流れる水
-  // バイオフィルム：菌が多いほど表面がぬめりで厚く覆われる（少ないと素焼きの地肌が見える）
-  { const cov = Math.min(1, (S.aob + S.nob) / (capA * 2.2)); if (cov > 0.02) { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(120,80,60,${0.42 * cov})`); g.addColorStop(1, `rgba(90,60,70,${0.28 * cov})`); ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r);
-      ctx.fillStyle = `rgba(150,110,90,${0.25 * cov})`; for (let k = 0; k < 9; k++) { const a = k * 0.7 + 1, d = r * (0.25 + 0.5 * ((k * 37) % 10) / 10); ctx.beginPath(); ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d, 10 + 8 * cov, 6 + 5 * cov, a, 0, 7); ctx.fill(); } } }
-  // 硝酸（緑の小さな粒・たまっていくもの）
-  for (const m of LENS.no3) { ctx.fillStyle = 'rgba(70,190,90,.75)'; ctx.beginPath(); ctx.arc(m.x, m.y, 1.4, 0, 7); ctx.fill(); }
-  // アンモニア（青）と亜硝酸（ピンク）の粒
-  for (const m of LENS.nh) { ctx.fillStyle = '#3f8fe0'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(m.x - 0.8, m.y - 1.4, 1, 1); }
-  for (const m of LENS.no2) { ctx.fillStyle = '#e0559a'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.1, 0, 7); ctx.fill(); }
-  // 菌：体をくねらせ、しっぽ（べん毛）を振る。食べた瞬間に光る
-  const bug = (b, col, curly) => {
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
-    if (b.flash > 0) { ctx.fillStyle = `rgba(255,255,200,${b.flash * 0.6})`; ctx.beginPath(); ctx.arc(0, 0, 7 + b.flash * 3, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineWidth = curly ? 2.6 : 3.4;
-    ctx.beginPath();
-    if (curly) { for (let k = 0; k <= 8; k++) { const xx = -5 + k * 1.3, yy = Math.sin(k * 1.2 + b.ph * 2) * 1.8; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } }
-    else { const bend = Math.sin(b.ph * 2) * 1.2; ctx.moveTo(-4, bend); ctx.quadraticCurveTo(0, -bend, 4, bend); }
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(60,40,30,.5)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-5, 0);
-    for (let k = 1; k <= 5; k++) ctx.lineTo(-5 - k * 1.6, Math.sin(k + b.ph * 4) * 1.5); ctx.stroke();
-    ctx.restore();
-  };
-  { const sc = nA + nB > 90 ? 0.7 : nA + nB > 40 ? 0.85 : 1; // 多いときは少し小さく描いて密度で見せる
-    for (const b of LENS.a) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sc, sc); ctx.translate(-b.x, -b.y); bug(b, '#7a4a1c', false); ctx.restore(); }
-    for (const b of LENS.b) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(sc, sc); ctx.translate(-b.x, -b.y); bug(b, '#6a3fa8', true); ctx.restore(); } }
-  // 硝酸（緑のきらめき）
-  for (let i = LENS.spark.length - 1; i >= 0; i--) { const s = LENS.spark[i]; s.life -= dt * 1.4; s.y -= dt * 8; if (s.life <= 0) { LENS.spark.splice(i, 1); continue; } ctx.strokeStyle = `rgba(80,200,90,${s.life})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(s.x - 3, s.y); ctx.lineTo(s.x + 3, s.y); ctx.moveTo(s.x, s.y - 3); ctx.lineTo(s.x, s.y + 3); ctx.stroke(); }
-  const vg = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,5,.45)'); ctx.fillStyle = vg; ctx.fillRect(-r, -r, 2 * r, 2 * r); // ふちが暗い（レンズの周辺減光）
-  ctx.restore(); ctx.restore();
-  // 柄（金属の首＋木の握り）。左下へ
-  const hx = Math.cos(2.36), hy = Math.sin(2.36);
-  ctx.lineCap = 'round'; ctx.strokeStyle = '#59636a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx + hx * r, cy + hy * r); ctx.lineTo(cx + hx * (r + 12), cy + hy * (r + 12)); ctx.stroke();
-  ctx.strokeStyle = '#5a3b22'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(cx + hx * (r + 12), cy + hy * (r + 12)); ctx.lineTo(cx + hx * (r + 42), cy + hy * (r + 42)); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,220,180,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + hx * (r + 14) - 2, cy + hy * (r + 14) - 2); ctx.lineTo(cx + hx * (r + 40) - 2, cy + hy * (r + 40) - 2); ctx.stroke(); ctx.lineCap = 'butt';
-  // 枠：太い金属リング＋内側の細い影
-  const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r); rg.addColorStop(0, '#8a959b'); rg.addColorStop(0.5, '#3a4246'); rg.addColorStop(1, '#22282b');
-  ctx.strokeStyle = rg; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, 7); ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, 7); ctx.stroke();
-  // ガラスの照り返し
-  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r - 8, 3.7, 4.5); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.35, cy - r * 0.42, r * 0.38, r * 0.16, -0.6, 0, 7); ctx.fill();
-  // 凡例（小さく）
-  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'left'; let lx = cx - r + 2; const ly = cy + r + 15;
-  [['#3f8fe0', 'アンモニア'], ['#e0559a', '亜硝酸'], ['#50c85a', '硝酸']].forEach(([c, t]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 3, ly - 3, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(30,36,40,.8)'; ctx.fillText(t, lx + 9, ly); lx += 12 + ctx.measureText(t).width + 6; });
-}
-function drawRobot(time) { // 人型ロボット：身長約1.7m。明るい外装パネル＋黒い関節と首・骨盤、のっぺりした黒い顔面。実機の人型ロボットの体つきに寄せる
-  const on = S.robotOn !== false && !S.outage, busy = on && S.robotBusy;
-  const x = 300, base = 440, Hm = 182; // px（身長）
-  const sway = on ? Math.sin(time * 1.1) * 1.2 : 0, breathe = on ? Math.sin(time * 1.6) * 0.6 : 0;
-  const panel = ctx.createLinearGradient(-30, 0, 30, 0); panel.addColorStop(0, '#cfd3d6'); panel.addColorStop(0.45, '#f1f3f4'); panel.addColorStop(1, '#b9bfc3');
-  const dark = '#1b1f22', dark2 = '#30363a', glossy = '#0c0f12';
-  const seg = (x0, y0, x1, y1, w0, w1, col) => { // 先細りの部位（丸い端）
-    const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a);
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0 + nx * w0, y0 + ny * w0); ctx.lineTo(x1 + nx * w1, y1 + ny * w1); ctx.arc(x1, y1, w1, a + Math.PI / 2, a - Math.PI / 2, true); ctx.lineTo(x0 - nx * w0, y0 - ny * w0); ctx.arc(x0, y0, w0, a - Math.PI / 2, a + Math.PI / 2, true); ctx.closePath(); ctx.fill(); };
-  const joint = (jx, jy, r) => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(jx, jy, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(jx - r * 0.3, jy - r * 0.3, r * 0.4, 0, 7); ctx.fill(); };
-  ctx.save(); ctx.translate(x, base);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 1, 26, 5, 0, 0, 7); ctx.fill(); // 足元の影
-  // ---- 脚（骨盤→ひざ→足首）。少し開いて立つ
-  const hipY = -Hm * 0.50, kneeY = -Hm * 0.27, ankY = -Hm * 0.04;
-  [[-1, 0], [1, 1]].forEach(([sd, k]) => {
-    const hx = sd * 9, kx = sd * 10 + sway * 0.3, ax = sd * 11;
-    seg(hx, hipY, kx, kneeY, 9, 7, dark2);                 // 太ももの内側（黒の下地）
-    seg(hx + sd * 1, hipY + 4, kx + sd * 0.5, kneeY - 6, 7.5, 5.5, panel); // 太もものパネル
-    joint(kx, kneeY, 6.5);
-    seg(kx, kneeY, ax, ankY, 6, 4.5, dark2);
-    seg(kx - sd * 0.5, kneeY + 6, ax - sd * 0.5, ankY - 4, 5, 3.5, panel);  // すねのパネル
-    joint(ax, ankY, 4);
-    ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(ax - 7 + sd * 3, ankY + 1, 15, 6, [3, 3, 2, 2]); ctx.fill(); // 足
-    ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(ax - 5 + sd * 3, ankY - 1, 11, 4, 2); ctx.fill();
-  });
-  // ---- 骨盤（黒）と腰のくびれ
-  ctx.translate(sway, breathe);
-  ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(-13, hipY - 10, 26, 16, 6); ctx.fill();
-  seg(0, hipY - 8, 0, hipY - 24, 8, 7, dark2);          // 腰（黒いしなる部分）
-  // ---- 胴体（胸は広く、腰は細い）
-  const chestTop = -Hm * 0.82, chestBot = hipY - 22;
-  ctx.fillStyle = panel; ctx.beginPath(); ctx.moveTo(-24, chestTop + 6); ctx.quadraticCurveTo(-27, chestTop + 30, -13, chestBot); ctx.lineTo(13, chestBot); ctx.quadraticCurveTo(27, chestTop + 30, 24, chestTop + 6); ctx.quadraticCurveTo(0, chestTop - 2, -24, chestTop + 6); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = dark2; ctx.beginPath(); ctx.moveTo(-9, chestTop + 34); ctx.lineTo(9, chestTop + 34); ctx.lineTo(8, chestBot - 1); ctx.lineTo(-8, chestBot - 1); ctx.closePath(); ctx.fill(); // 腹（黒いしなる部分）
-  ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(-5, chestTop + 36, 10, 10, 2); ctx.fill(); // 腹のパネル
-  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-18, chestTop + 20); ctx.quadraticCurveTo(0, chestTop + 26, 18, chestTop + 20); ctx.stroke(); // 胸板の分割線
-  ctx.fillStyle = on ? (busy ? '#5fd0ff' : '#7fe0b0') : '#3a444a'; ctx.beginPath(); ctx.arc(0, chestTop + 16, 2, 0, 7); ctx.fill(); // 状態ランプ（小さく）
-  // ---- 首と頭（黒い首、頭は白い殻に黒い顔面）
-  const neckY = chestTop - 2, headCy = chestTop - 22, turn = on ? Math.sin(time * 0.5) * 2.5 : 0;
-  seg(0, neckY + 2, 0, headCy + 8, 5, 4.5, dark);
-  ctx.save(); ctx.translate(turn, 0);
-  ctx.fillStyle = panel; ctx.beginPath(); ctx.ellipse(0, headCy, 13, 15, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.beginPath(); ctx.ellipse(0, headCy, 13, 15, 0, 0, 7); ctx.clip(); ctx.fillStyle = glossy; ctx.beginPath(); ctx.roundRect(-4, headCy - 13, 18, 27, [9, 12, 12, 9]); ctx.fill(); ctx.restore(); // 顔面：前半分がつるんとした黒
-  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(5, headCy - 5, 3, 5, 0.3, 0, 7); ctx.fill(); // 顔面の照り
-  ctx.restore();
-  // ---- 腕：肩（黒い球）→上腕（パネル）→ひじ（黒）→前腕→手（黒・指5本）
-  const shY = chestTop + 10;
-  const arm = (sd, upA, loA, fingers) => {
-    ctx.save(); ctx.translate(sd * 24, shY); joint(0, 0, 7.5); ctx.rotate(upA);
-    seg(0, 0, 0, 34, 6, 5, dark2); seg(0, 4, 0, 30, 5, 4, panel);
-    ctx.translate(0, 34); joint(0, 0, 5); ctx.rotate(loA);
-    seg(0, 0, 0, 30, 4.5, 3.5, dark2); seg(0, 3, 0, 27, 3.6, 2.8, panel);
-    ctx.translate(0, 30); ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(-4.5, -1, 9, 10, 2); ctx.fill(); // 手のひら
-    for (let f = 0; f < 4; f++) { const fx = -4 + f * 2.6, cur = fingers; ctx.strokeStyle = dark; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(fx, 8); ctx.lineTo(fx + cur * 1.5, 13); ctx.lineTo(fx + cur * 3, 15.5); ctx.stroke(); }
-    ctx.strokeStyle = dark; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(-sd * 4.5, 2); ctx.lineTo(-sd * 7, 6 + fingers * 2); ctx.stroke(); // 親指
-    ctx.restore();
-  };
-  // 作業中は右腕（画面では右側）をベッドや水槽へ伸ばす
-  const reachU = busy === 3 ? -1.9 + Math.sin(time * 4) * 0.25 : busy === 1 ? -1.4 + Math.sin(time * 6) * 0.15 : busy === 2 ? -1.1 + Math.sin(time * 3) * 0.3 : 0.08 + Math.sin(time * 1.3) * 0.03;
-  const reachL = busy ? -0.6 + Math.sin(time * 5) * 0.2 : 0.18;
-  arm(-1, -0.1 - sway * 0.02, 0.22, busy ? 0.3 : 0.6);
-  arm(1, reachU, reachL, busy ? 1 : 0.6);
-  ctx.restore();
-}
-function drawNet(B) {
-  const nb = Math.min(BEDS.length, Math.ceil(S.slots / 4)), aboveB = B.above != null && B.above < nb ? BEDS[B.above] : null;
-  if (aboveB) { // 上に棚がある段：棚と棚の間に張った平らな網
-    const shelfBottom = aboveB.y + 52, yTop = shelfBottom + 2, yBot = B.y + 6;
-    ctx.save(); ctx.beginPath(); ctx.rect(B.x - 2, yTop, B.w + 4, yBot - yTop); ctx.clip();
-    ctx.fillStyle = 'rgba(240,245,240,.16)'; ctx.fillRect(B.x - 2, yTop, B.w + 4, yBot - yTop);
-    ctx.strokeStyle = 'rgba(250,252,250,.4)'; ctx.lineWidth = 0.6;
-    for (let gx = B.x - 60; gx < B.x + B.w + 60; gx += 7) { ctx.beginPath(); ctx.moveTo(gx, yTop); ctx.lineTo(gx + 40, yBot); ctx.moveTo(gx + 40, yTop); ctx.lineTo(gx, yBot); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(250,252,250,.8)'; ctx.lineWidth = 1.4; ctx.strokeRect(B.x - 2, yTop, B.w + 4, yBot - yTop);
-    return;
-  }
-  const top = B.y - (S.plants.slice(0, 4).some(p => p && PLANT[p.sp].type === 'fruit') && B === BEDS[0] ? 200 : 95);
-  ctx.save();
-  ctx.beginPath(); ctx.moveTo(B.x - 4, B.y + 8);
-  ctx.bezierCurveTo(B.x - 4, top, B.x + B.w + 4, top, B.x + B.w + 4, B.y + 8); ctx.closePath();
-  ctx.fillStyle = 'rgba(240,245,240,.18)'; ctx.fill();
-  ctx.clip();
-  ctx.strokeStyle = 'rgba(250,252,250,.45)'; ctx.lineWidth = 0.7;
-  for (let gx = B.x - 200; gx < B.x + B.w + 200; gx += 7) { ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx + 120, B.y + 10); ctx.moveTo(gx + 120, top); ctx.lineTo(gx, B.y + 10); ctx.stroke(); }
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(250,252,250,.8)'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(B.x - 4, B.y + 8); ctx.bezierCurveTo(B.x - 4, top, B.x + B.w + 4, top, B.x + B.w + 4, B.y + 8); ctx.stroke();
-  for (const fx of [0.25, 0.5, 0.75]) { // 支柱
-    const px = B.x + B.w * fx; ctx.strokeStyle = 'rgba(220,225,220,.6)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(px, B.y + 8); ctx.lineTo(px, top + (B.y - top) * 0.25 * Math.abs(fx - 0.5) * 4 + 2); ctx.stroke();
-  }
-}
-function pestsDots(cx, cy, p, rx, ry) {
-  if (p.pest <= 0.03) return;
-  const t = performance.now() / 1000, pest = p.pest;
-  // ベタベタの甘露とすす病（ひどいとき）
-  if (pest > 0.45) {
-    ctx.fillStyle = `rgba(40,40,30,${Math.min(0.35, (pest - 0.45) * 0.7)})`;
-    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(cx + Math.sin(i * 4.1) * rx * 0.8, cy + Math.cos(i * 2.7) * ry * 0.8, 6, 3, i, 0, 7); ctx.fill(); }
-    ctx.fillStyle = 'rgba(255,255,255,.7)';
-    for (let i = 0; i < 8; i++) { const gl = (Math.sin(t * 2 + i * 3) + 1) / 2; if (gl > 0.7) ctx.fillRect(cx + Math.sin(i * 5.3) * rx, cy + Math.cos(i * 3.1) * ry, 1.6, 1.6); }
-  }
-  // 群れ：茎や葉の付け根に固まって、少しずつ動く
-  const n = Math.ceil(pest * 110);
-  const cols = ['#e3ee6a', '#f0e35a', '#cfe85a', '#b9d64a', '#2f3a22'];
-  if (pest > 0.25) { ctx.fillStyle = `rgba(220,210,90,${Math.min(0.4, pest * 0.45)})`; for (let c = 0; c < 5; c++) { const ang = c * 1.26 + 0.4; ctx.beginPath(); ctx.ellipse(cx + Math.cos(ang) * rx * 0.7, cy + Math.sin(ang) * ry * 0.75, 10, 7, ang, 0, 7); ctx.fill(); } } // 吸われて黄ばむ
-  for (let i = 0; i < n; i++) {
-    const cl = i % 5, ang = cl * 1.26 + 0.4, crx = Math.cos(ang) * rx * 0.7, cry = Math.sin(ang) * ry * 0.75;
-    const r = Math.sqrt((i / 5 % 22) / 22) * 9, a2 = i * 2.39996;
-    const x = cx + crx + Math.cos(a2) * r + Math.sin(t * 0.6 + i) * 0.6, y = cy + cry + Math.sin(a2) * r * 0.8;
-    const big = i % 7 === 0 ? 1.4 : 1, mummy = S.predator > 0 && i % 5 === 0;
-    const bc = mummy ? '#c9a46a' : cols[i % 9 === 0 ? 4 : i % 4];
-    const rg = ctx.createRadialGradient(x - 0.8 * big, y - 0.6 * big, 0.3, x, y, 2.6 * big); rg.addColorStop(0, lerpC(bc, '#ffffff', 0.45)); rg.addColorStop(1, bc);
-    ctx.fillStyle = rg; ctx.strokeStyle = mummy ? 'rgba(90,60,20,.8)' : 'rgba(40,50,20,.75)'; ctx.lineWidth = 0.6;
-    ctx.beginPath(); ctx.ellipse(x, y, 2.6 * big, (mummy ? 2.2 : 1.8) * big, a2, 0, 7); ctx.fill(); ctx.stroke();
-    if (mummy && i % 10 === 0) { ctx.fillStyle = '#3a2a10'; ctx.beginPath(); ctx.arc(x - Math.cos(a2) * 1.6, y - Math.sin(a2) * 1.2, 0.9, 0, 7); ctx.fill(); } // ハチが出た穴
-    if (big > 1 && !mummy) { // 脚と触角
-      ctx.strokeStyle = 'rgba(30,40,15,.7)'; ctx.lineWidth = 0.45;
-      for (let l = -1; l <= 1; l++) { ctx.beginPath(); ctx.moveTo(x + Math.cos(a2 + 1.57) * 2 + Math.cos(a2) * l * 1.6, y + Math.sin(a2 + 1.57) * 1.6 + Math.sin(a2) * l * 1.2); ctx.lineTo(x + Math.cos(a2 + 1.57) * 4.2 + Math.cos(a2) * l * 2.4, y + Math.sin(a2 + 1.57) * 3.4 + Math.sin(a2) * l * 1.8); ctx.stroke(); }
-      ctx.beginPath(); ctx.moveTo(x + Math.cos(a2) * 3.4, y + Math.sin(a2) * 2.4); ctx.lineTo(x + Math.cos(a2 + 0.5) * 6.5, y + Math.sin(a2 + 0.5) * 5); ctx.moveTo(x + Math.cos(a2) * 3.4, y + Math.sin(a2) * 2.4); ctx.lineTo(x + Math.cos(a2 - 0.5) * 6.5, y + Math.sin(a2 - 0.5) * 5); ctx.stroke();
-    }
-    if (i % 3 === 0) { ctx.fillStyle = 'rgba(20,30,10,.6)'; ctx.fillRect(x + Math.cos(a2) * 1.6, y + Math.sin(a2) * 1.1, 0.9, 0.9); }
-  }
-  // 羽のあるアブラムシ（有翅虫）：緑の洋ナシ形の体に、黒い頭と胸、体より長い透明な羽
-  if (pest > 0.35) {
-    const m = Math.ceil((pest - 0.35) * 12);
-    for (let i = 0; i < m; i++) {
-      const fx = cx + Math.sin(t * (0.35 + i * 0.07) + i * 2) * (rx + 12), fy = cy - ry - 4 + Math.cos(t * (0.5 + i * 0.06) + i) * (ry * 0.5 + 5);
-      const dir = Math.cos(t * (0.35 + i * 0.07) + i * 2) >= 0 ? 1 : -1, flap = Math.sin(t * 18 + i) * 0.18;
-      ctx.save(); ctx.translate(fx, fy); ctx.scale(dir * 1.25, 1.25);
-      // 羽（左右2枚ずつ、斜め後ろに長く）
-      ctx.fillStyle = 'rgba(235,245,245,.55)'; ctx.strokeStyle = 'rgba(80,90,90,.6)'; ctx.lineWidth = 0.35;
-      for (const s of [-1, 1]) { ctx.save(); ctx.rotate(-0.35 + s * 0.12 + flap * s); ctx.beginPath(); ctx.ellipse(-4.2, -2.2, 4.6, 1.5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-0.5, -1.5); ctx.lineTo(-7.5, -2.6); ctx.stroke(); ctx.restore(); }
-      // 体（洋ナシ形の腹は緑、頭と胸は黒っぽい）
-      ctx.fillStyle = '#9cc63a'; ctx.beginPath(); ctx.ellipse(-1.6, 0.4, 2.4, 1.7, 0.1, 0, 7); ctx.fill();
-      ctx.fillStyle = '#2e3a1e'; ctx.beginPath(); ctx.ellipse(1.1, -0.2, 1.4, 1.1, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(2.6, -0.4, 0.8, 0, 7); ctx.fill();
-      // 角状管（おしりの2本の突起）と触角
-      ctx.strokeStyle = '#2e3a1e'; ctx.lineWidth = 0.45;
-      ctx.beginPath(); ctx.moveTo(-3.2, 0.2); ctx.lineTo(-4.4, -0.8); ctx.moveTo(-3.1, 0.8); ctx.lineTo(-4.3, 0.4);
-      ctx.moveTo(3, -0.8); ctx.quadraticCurveTo(5, -3.5, 6.5, -3); ctx.moveTo(3, -0.6); ctx.quadraticCurveTo(5.2, -2, 6.8, -1.2); ctx.stroke();
-      ctx.restore();
-    }
-  }
-  // 天敵のアブラバチ：株のまわりを小さく飛び回る
-  if (S.predator > 0 && pest > 0.05) {
-    for (let i = 0; i < 2; i++) {
-      const wx = cx + Math.sin(t * (1.3 + i * 0.4) + i * 2.1) * (rx + 10), wy2 = cy - ry * 0.3 + Math.cos(t * (1.7 + i * 0.3) + i) * (ry * 0.7 + 6);
-      ctx.fillStyle = `rgba(230,240,245,${0.5 + 0.4 * Math.sin(t * 50 + i)})`; ctx.beginPath(); ctx.ellipse(wx - 1.5, wy2 - 1.5, 2.6, 1, -0.5, 0, 7); ctx.ellipse(wx + 1.5, wy2 - 1.5, 2.6, 1, 0.5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#2a2420'; ctx.beginPath(); ctx.ellipse(wx, wy2, 2.2, 0.9, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(wx + 2.2, wy2 - 0.3, 0.8, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#2a2420'; ctx.lineWidth = 0.4; ctx.beginPath(); ctx.moveTo(wx + 2.6, wy2 - 0.6); ctx.lineTo(wx + 5.5, wy2 - 2.6); ctx.moveTo(wx + 2.6, wy2 - 0.6); ctx.lineTo(wx + 5.8, wy2 - 1.2); ctx.stroke();
-    }
-  }
 }
 
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

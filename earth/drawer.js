@@ -53,38 +53,6 @@ function drawerTiles(k) {
 // 虫眼鏡：魚や株を2.6倍に拡大して追いかける。背景はいまの絵をそのまま拡大し、魚は線画を描き直してくっきりさせる
 const MAG = { on: false, kind: null, id: null, x: 0, y: 0, r: 64, z: 2.6 };
 function magOff() { MAG.on = false; }
-function magTarget() {
-  if (MAG.kind === 'fish') { const f = S.fish.find(f => f.id === MAG.id), L = FISH_LAST[MAG.id]; if (!f || !L) return null; return { x: L.x, y: L.y, f, L }; }
-  if (MAG.kind === 'plant') { const i = MAG.id, p = S.plants[i]; if (!p) return null; const B = BEDS[Math.floor(i / 4)]; if (!B) return null; const P = PLANT[p.sp], cx = B.x + B.w * ((i % 4) + 0.5) / 4, hgt = P.type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g); return { x: cx, y: B.y + 2 - Math.min(hgt, 60) * 0.5, p }; }
-  return null;
-}
-function drawMag(time) {
-  if (!MAG.on) return; const T = magTarget(); if (!T) { MAG.on = false; return; }
-  const r = MAG.r, z = MAG.z;
-  // 置き場所：対象の右上。はみ出すなら左上
-  let mx = T.x + r + 36, my = T.y - r - 24; if (mx + r > W - 6) mx = T.x - r - 36; mx = Math.max(r + 6, Math.min(W - r - 6, mx)); my = Math.max(r + 6, my);
-  MAG.x += (mx - MAG.x) * 0.2 || 0; MAG.y += (my - MAG.y) * 0.2 || 0; if (!isFinite(MAG.x)) { MAG.x = mx; MAG.y = my; }
-  const cx = MAG.x, cy = MAG.y, m = ctx.getTransform();
-  ctx.save();
-  // 柄（対象の方へ）
-  const a0 = Math.atan2(T.y - cy, T.x - cx); ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * (r + 2), cy + Math.sin(a0) * (r + 2)); ctx.lineTo(cx + Math.cos(a0) * (r + 34), cy + Math.sin(a0) * (r + 34)); ctx.stroke();
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(cx + 3, cy + 4, r + 5, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.save(); ctx.clip();
-  // 背景：いまの絵の対象まわりを拡大（キャンバスのピクセルから）
-  const sw = (2 * r) / z, sx = T.x - sw / 2, sy = T.y - sw / 2;
-  try { ctx.drawImage(cv, m.a * sx + m.e, m.d * sy + m.f, m.a * sw, m.d * sw, cx - r, cy - r, 2 * r, 2 * r); } catch (e) {}
-  if (MAG.kind === 'fish') { const L = T.L; ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-L.x, -L.y); FV.mag = true; try { drawFish(L.x, L.y, L.len, L.dir, T.f, L.t, L.tilt, L.mouth); } finally { FV.mag = false; } }
-  ctx.restore();
-  // レンズの照りと枠
-  const gl = ctx.createLinearGradient(cx - r, cy - r, cx + r * 0.4, cy + r * 0.4); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#2d2622'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r + 1, 0, 7); ctx.stroke(); ctx.strokeStyle = '#8a7462'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r + 3.5, 0, 7); ctx.stroke();
-  // ひとこと（魚なら満腹度・元気、株なら生育）
-  let cap = '';
-  if (MAG.kind === 'fish') { const f = T.f; cap = f.dead ? '死んでいる' : `${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${f.sat >= 1 ? 'おなかいっぱい' : f.sat > 0.4 ? 'ふつう' : f.sat > 0.1 ? '少しすいている' : 'ぺこぺこ'}・元気${Math.round(f.hp)}`; }
-  else { const p = T.p; cap = `${PLANT[p.sp].name}・生育${Math.min(100, Math.floor(p.g * 100))}%` + (p.pest > 0.01 ? `・アブラムシ${Math.round(p.pest * 100)}%` : ''); }
-  ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const w = ctx.measureText(cap).width + 10; ctx.fillStyle = 'rgba(20,24,26,.72)'; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy + r + 8, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, cx, cy + r + 10.5);
-  ctx.restore();
-}
 function drawerHtml() {
   const tabs = drawerTabs(), open = DRAWER.open;
   const tabHtml = tabs.map(t => `<button class="dtab${open === t.k ? ' on' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
@@ -146,18 +114,7 @@ addEventListener('load', drawerBind);
 
 // 株：マウスを乗せると光る枠、上に引っぱると収穫（小さいうちは抜く）。黒メニューは出さない
 const PHOV = { i: null, drag: null, eat: 0 };
-function plantBox(i) { const p = S.plants[i]; if (!p) return null; const B = BEDS[Math.floor(i / 4)]; if (!B) return null; const P = PLANT[p.sp], cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2; const hgt = P.type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g); return { x: cx - 34, y: base - hgt - 14, w: 68, h: hgt + 18, cx, base }; }
 // 光の強さ（0〜1）：乗せているとき、引っぱると強く。収穫できる株だけ
-function plantGlow(i) { const h = PHOV.drag ? PHOV.drag.i : PHOV.i; if (h !== i || !S.plants[i]) return 0; const pull = PHOV.drag ? Math.min(1, Math.max(0, -PHOV.drag.dy) / 60) : 0; return plantCanH(i) ? 0.75 + 0.25 * pull : 0.25 + 0.2 * pull; }
-function drawPlantHover(time) {
-  const i = PHOV.drag ? PHOV.drag.i : PHOV.i; if (i == null) return; const b = plantBox(i); if (!b) return;
-  const can = plantCanH(i), pull = PHOV.drag ? Math.min(1, Math.max(0, -PHOV.drag.dy) / 60) : 0;
-  // ひとこと（上へ引っぱる）。枠は描かず、株そのものが光る
-  const p = S.plants[i], P = PLANT[p.sp], cap = PHOV.drag ? (pull >= 1 ? (can ? '放すと収穫' : '放すと抜く') : '↑ 上へ') : (can ? `↑ 引っぱって収穫 約¥${salePrice(S, p)}` : `${P.short} 生育${Math.min(100, Math.floor(p.g * 100))}%`);
-  ctx.save(); ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const w = ctx.measureText(cap).width + 10;
-  ctx.fillStyle = 'rgba(20,24,26,.72)'; ctx.beginPath(); ctx.roundRect(b.cx - w / 2, b.y - pull * 10 - 16, w, 14, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, b.cx, b.y - pull * 10 - 4);
-  ctx.restore();
-}
 function plantHoverBind() {
   cv.addEventListener('mousemove', e => { if (PHOV.drag || (typeof DRAG === 'object' && DRAG.on)) return; const q = sceneFromEvent(e); const i = plantAt(q.x, q.y); PHOV.i = i; if (i != null) cv.style.cursor = 'grab'; });
   cv.addEventListener('mouseleave', () => { PHOV.i = null; });
@@ -211,15 +168,6 @@ function eqAt(q) { return eqItems().find(it => inRect(q, ...it.r)) || null; }
 function equipTap(q) {
   const it = eqAt(q); if (!it) return false;
   it.tap(); EQL.last = it.k; EQL.t = performance.now(); renderAll(true); save(); return true;
-}
-function drawEqLabel(time) {
-  const k = EQL.hover || (performance.now() - EQL.t < 2500 ? EQL.last : null); if (!k) return;
-  const it = eqItems().find(x => x.k === k); if (!it) return;
-  const [x, y, w] = it.r, cap = it.label(); const cx = x + w / 2;
-  ctx.save(); ctx.font = '600 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  const tw = ctx.measureText(cap).width + 12, bx = Math.max(-VIEW.mx + 4, Math.min(W + VIEW.mx - tw - 4, cx - tw / 2)), by = Math.max(14, y - 6);
-  ctx.fillStyle = 'rgba(20,24,26,.78)'; ctx.beginPath(); ctx.roundRect(bx, by - 15, tw, 15, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(cap, bx + tw / 2, by - 3);
-  ctx.restore();
 }
 cv.addEventListener('mousemove', e => { if (DRAWER.drag || PHOV.drag) return; const it = eqAt(sceneFromEvent(e)); EQL.hover = it ? it.k : null; if (it) cv.style.cursor = 'pointer'; });
 cv.addEventListener('mouseleave', () => { EQL.hover = null; });
