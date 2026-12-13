@@ -85,9 +85,6 @@ function cardsBuild() {
 <div class="c-hold" id="cd-hold" hidden></div>
 <section class="card c-vis" id="cd-vis"><div class="osd"><span class="nm"></span><span class="dots"></span></div><button class="nav l" aria-label="前">‹</button><button class="nav r" aria-label="次">›</button><div class="empty" id="cd-visempty" hidden></div></section>
 <section class="card"><div class="c-bars" id="cd-graph"></div></section>
-<section class="card"><div class="acts" id="cd-tools"></div></section>
-<section class="card"><h3>栽培槽</h3><div id="cd-plots"></div></section>
-<section class="card"><h3>設備</h3><div class="eq" id="cd-eq"></div></section>
 <section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉（練習を飛ばすのもここ）</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
@@ -99,29 +96,10 @@ function cardsBuild() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sp) { if (S.hold) holdOff(); if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(spOf(b)); cardsRender(true); return; }
     if (b.dataset.hold) { holdOff(); return; }
-    if (b.dataset.step) { if (e.detail === 0) cardsStep(b.dataset.k, +b.dataset.step); return; } // 指・マウスは押した瞬間（pointerdown）で動かす。キーボードだけここ
-    if (b.dataset.hv) { let n = 0; for (let i = 0; i < S.slots; i++) if (S.plants[i] && plantCanH(i)) { act(() => harvest(S, i)); n++; } toast(n ? `${n}株を収穫した` : '収穫どきの株はない'); cardsRender(true); return; }
-    if (b.dataset.cd === 'shop') { shopTab = '消耗品'; return curSheet === 'shop' ? closeSheets() : openSheet('shop'); }
     if (b.dataset.cd === 'rec') { recView = ''; return curSheet === 'rec' ? closeSheets() : openSheet('rec'); }
-    if (b.dataset.tile) { const t = cardsTile(b.dataset.tile); if (!t) return; if (!t.ok) { if (t.shop) { shopTab = '消耗品'; openSheet('shop'); toast(`${t.label}がありません。お店で買えます。`); } return; } act(() => t.run({ x: TANK_RECT.x + TANK_RECT.w / 2, y: TANK_RECT.y + 20 })); cardsRender(true); return; }
-    if (b.dataset.eq) { const it = eqItems().find(x => x.k === b.dataset.eq); if (it) { it.tap(); renderAll(true); save(); cardsRender(true); } return; }
-    if (b.dataset.plot != null) { const i = +b.dataset.plot; if (!S.plants[i]) return openPicker(i); if (plantCanH(i)) { const sp = S.plants[i].sp; act(() => harvest(S, i)); showTip(PLANT[sp] ? sp : 'channel'); } else pullPlant(i); cardsRender(true); return; }
-    if (b.dataset.scope === 'on') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } save(); cardsCamTo('scope'); return; }
-    if (b.dataset.scope === 'off') { S.scopeAt = null; save(); cardsRender(true); return; }
     // やることの「go」ボタンは従来の data-a 経由（ui.js の委譲が拾う）
   });
 }
-// −／＋：押しっぱなしで繰り返し、だんだん速く（0.4秒後から、1秒に8回→最大40回）。保存は離したとき
-function cardsStep(k, d) { const it = eqItems().find(x => x.k === k); if (!it || !it.step) return false; it.step(d); renderAll(true); cardsRender(true); return true; }
-{ let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; save(); };
-  addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#cards button[data-step]'); if (!b) return; e.preventDefault(); stop();
-    const k = b.dataset.k, d = +b.dataset.step; if (!cardsStep(k, d)) return; rep = { t0: performance.now() };
-    const go = () => { if (!rep) return; cardsStep(k, d); const el = (performance.now() - rep.t0) / 1000; rep.t = setTimeout(go, Math.max(25, 125 - el * 40)); };
-    rep.t = setTimeout(go, 400); });
-  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, stop);
-  addEventListener('contextmenu', e => { if (rep) e.preventDefault(); }); }
-// 付箋の道具をタップ用に（ドラッグなし。水槽の真ん中に落としたことにする）
-function cardsTile(id) { for (const k of ['feed', 'test', 'add', 'scope']) { const t = drawerTiles(k).find(t => t.id === id); if (t) return t; } return null; }
 function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} closeMenu(); fit(); }
 function cardsCamTo(id) { const i = CARD_CAMS.findIndex(c => c.id === id); if (i >= 0) { CARDS.cam = i; fit(); } }
 function cardsEnable(on) {
@@ -207,22 +185,7 @@ function cardsRender(force) {
     ];
     cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
       return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
-  // 道具：餌（練習）→ 試験紙 → 足し水・水換え → 排泥 → 試薬・粉もの。品切れは後ろで薄く
-  { const ORD = ['feed1', 'feed3', 'strip', 'top', 'change', 'vac', 'drain', 'bsf', 'nh3', 'fetest', 'lime', 'potash', 'iron', 'starter'];
-    const all = [...drawerTiles('feed'), ...drawerTiles('test'), ...drawerTiles('add')].sort((a, b) => (!a.ok - !b.ok) || (ORD.indexOf(a.id) - ORD.indexOf(b.id)));
-    let h = all.map(t => `<button data-tile="${t.id}" class="${t.ok ? '' : 'no'}">${t.label}<small>${t.n}${!t.ok && t.shop ? '・お店へ' : ''}</small></button>`).join('');
-    if (S.eq.scope) h += S.scopeAt != null ? `<button data-scope="off">顕微鏡をしまう<small>培地の粒をのぞいている</small></button>` : `<button data-scope="on">顕微鏡を置く<small>培地の粒の表面をのぞく</small></button>`;
-    cardsPut('cd-tools', h); }
-  // 栽培槽：ひと枠のマス目。収穫どきは緑。空きは＋。本編は「収穫どきを全部採る」
-  { let h = '', ready = 0; for (let i = 0; i < S.slots; i++) { const p = S.plants[i]; if (!p) { h += `<button class="empty" data-plot="${i}">＋</button>`; continue; } const P = PLANT[p.sp], can = plantCanH(i), pct = Math.min(100, Math.floor(p.g * 100)); if (can) ready++;
-      h += `<button class="${can ? 'ready' : ''}" data-plot="${i}">${P.short}${p.n > 1 ? '×' + p.n : ''}<small>${p.bolted ? 'とう立ち・' : ''}${can ? (P.type === 'fruit' ? `実${p.ripe}` : `¥${salePrice(S, p)}`) : `${pct}%`}</small><div class="bar"><i style="width:${P.type === 'fruit' && p.g >= 1 ? 100 : pct}%"></i></div></button>`; }
-    cardsPut('cd-plots', `<div class="plots${isMain(S) ? ' beds' : S.slots > 12 ? ' p6' : ''}">${h}</div>` + (isMain(S) ? `<button class="hvall" data-hv="1" ${ready ? '' : 'disabled'}>収穫どきを全部採る${ready ? `（${ready}株）` : ''}</button>` : '')); }
-  cardsPut('cd-eq', eqItems().filter(it => !['bag', 'worm', 'robot'].includes(it.k)).map(it => { const s = it.label(); const i = s.indexOf(' '), nm = i > 0 ? s.slice(0, i) : s, v = i > 0 ? s.slice(i + 1) : '';
-    if (it.step) return `<div class="row"><b>${nm}</b><button data-k="${it.k}" data-step="-1">−</button><span>${v}</span><button data-k="${it.k}" data-step="1">＋</button></div>`;
-    return `<button data-eq="${it.k}"><b>${nm}</b><span>${v}</span></button>`; }).join(''));
 }
-// エアコンは eqItems に無い（deco.js の本体クリック）ので、設備カードから同じ順送りで
-{ const _eq = eqItems; eqItems = function () { const L = _eq(); if (!isMain(S)) L.push({ k: 'ac', r: [-9999, -9999, 0, 0], label: () => `エアコン ${S.ac && S.ac.on ? S.ac.set + '℃' : '切'}`, step: d => { const a = acOf(S); if (!a.on) { if (d > 0) { a.on = true; a.set = 18; } return; } if (d < 0 && a.set <= 18) { a.on = false; return; } a.set = Math.max(18, Math.min(30, a.set + d)); }, tap: () => { const a = acOf(S); if (!a.on) { a.on = true; a.set = 18; } else if (a.set >= 30) a.on = false; else a.set = Math.max(18, a.set) + 1; } }); return L; }; }
 setInterval(() => { if (CARDS.on && S) cardsRender(); }, 500);
 addEventListener('resize', () => { const w = cardsWanted(); if (w !== CARDS.on) cardsEnable(w); else if (CARDS.on) fit(); });
 addEventListener('load', () => { if (cardsWanted()) setTimeout(() => cardsEnable(true), 0); });

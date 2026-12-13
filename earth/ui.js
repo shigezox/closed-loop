@@ -701,26 +701,6 @@ function fishCard(sp) {
   const I = FISH_INFO[sp]; if (!I) return '';
   return `<dl class="feat"><dt>水温</dt><dd>${I.temp}</dd><dt>pH</dt><dd>${I.ph[1]}〜${I.ph[2]}（${I.ph[0]}〜${I.ph[3]}）${phMini(I.ph)}</dd><dt>育ち</dt><dd>${I.growth}</dd><dt>売れる</dt><dd>${I.sell}</dd><dt>繁殖</dt><dd>${I.breed}</dd></dl><div class="w">${I.note}</div>`;
 }
-function openPicker(i) {
-  const known = hasPhMeter(S) || S.test;
-  const ph = hasPhMeter(S) ? pH(S) : S.test ? S.test.ph : null;
-  const typeL = { head: '一株丸ごと収穫', cut: '摘んでもまた伸びる', fruit: '実を何度も収穫' };
-  const cards = Object.entries(PLANT).map(([k, P]) => {
-    const tf = plantTempF(P, S.T), pf = ph != null ? plantPhF(P, ph) : null;
-    const fit = v => v >= 0.85 ? '<span class="ok">◎</span>' : v >= 0.6 ? '<span class="mid">○</span>' : v > 0.2 ? '<span class="ng">△</span>' : '<span class="ng">×</span>';
-    const sell = P.type === 'fruit' ? `1個 約¥${P.price}（ご近所）` : `1回 約¥${P.price}（ご近所）`;
-    return `<div class="pcard"><div class="ph"><b>${P.name}</b><span>${typeL[P.type]}</span></div>
-      <dl class="feat"><dt>収穫まで</dt><dd>約${P.days}日〜（LEDあり・適温のとき）</dd><dt>売値</dt><dd>${sell}</dd>
-      <dt>好きな水温</dt><dd>${P.tOpt[0]}〜${P.tOpt[1]}℃（${P.tMin}〜${P.tMax}℃）　今の水温 ${fit(tf)}</dd>
-      <dt>好きなpH</dt><dd>${P.ph[1]}〜${P.ph[2]}（${P.ph[0]}〜${P.ph[3]}）${phMini(P.ph)}${pf != null ? ' 今のpH ' + fit(pf) : ''}</dd>
-      <dt>光</dt><dd>1日 ${P.dli} mol ほど${P.dli >= 18 ? '（たくさん要る）' : P.dli <= 11 ? '（少なくてよい）' : ''}</dd></dl>
-      <div class="w">${P.note}</div>
-      <button class="btn primary" data-a="plantSp" data-id="${k}" data-i="${i}" ${S.money < seedCost(S, k) ? 'disabled' : ''}>${plantNOf(S, k) > 1 ? `ベッドに${plantNOf(S, k)}株植える` : '苗を植える'} ¥${seedCost(S, k).toLocaleString()}</button></div>`;
-  }).join('');
-  const c = $('picker');
-  c.innerHTML = `<div class="pk-head"><b>何を植えますか？</b><span>今の水温 ${tempRead(S) == null ? '？（水温計なし）' : tempRead(S).toFixed(1) + '℃'}・pH ${ph != null ? ph.toFixed(1) : '？（測ると相性が出ます）'}</span><button class="btn" data-a="pickclose">閉じる</button></div><div class="pk-list">${cards}</div>`;
-  c.hidden = false;
-}
 function shopItemHtml(it) {
     let right;
     if (it.eq && S.eq[it.eq]) right = `<span class="owned">設置済み</span>`;
@@ -907,7 +887,6 @@ const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウ�
 const DRAG = { on: false, x: 0, y: 0, over: false };
 const TANK_RECT = { x: 330, y: 250, w: 440, h: 190 };
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
-function inWater(p) { return p.x >= TANK_RECT.x && p.x <= TANK_RECT.x + TANK_RECT.w && p.y >= TANK_RECT.y - 10 && p.y <= TANK_RECT.y + TANK_RECT.h; }
 function placeHandle() {
   const hd = $('feedhandle'); if (!hd) return;
   const extra = sceneExtra();
@@ -936,31 +915,13 @@ function fishAt(sx, sy) {
   for (const f of S.fish) { const a = fishAnim[f.id]; if (!a || !a.len) continue; const d = Math.hypot((sx - a.x) / (a.len * 0.6), (sy - a.y) / (a.len * 0.35)); if (d < 1 && d < bd) { bd = d; best = f; } }
   return best;
 }
-const inRect = (q, x, y, w, h) => q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h;
 // 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
-function plantCanH(i) { const p = S.plants[i]; if (!p) return false; const P = PLANT[p.sp]; return P.type === 'fruit' ? p.ripe > 0 : p.g >= (P.type === 'cut' ? 0.9 : 0.6); }
 // 小さい株を引き抜く：1回目は確認、4秒以内にもう一度で抜く（収穫と同じ動作。売り物にはならない）
-function pullPlant(i) {
-  const p = S.plants[i]; if (!p) return;
-  if (confirmKey === 'u' + i && performance.now() - (pullPlant.t || 0) < 4000) { confirmKey = null; act(() => uproot(S, i), `${PLANT[p.sp].short}を抜きました（売り物にはなりません）`); return; }
-  confirmKey = 'u' + i; pullPlant.t = performance.now(); toast(PLANT[p.sp].type === 'fruit' ? '熟した実がまだ無い。もう一度引っぱると株ごと抜きます' : 'まだ小さい。もう一度引っぱると抜きます（売り物にはなりません）'); renderAll(true);
-}
-function drawerShown() { const d = document.getElementById('drawer'); return !!d && getComputedStyle(d).display !== 'none'; }
-const FEEDER_RECT = { x: 560, y: 226, w: 36, h: 24 }; // 位置は applyTankGeom() で水槽に合わせる
-const WORM_RECT = { x: 36, y: 392, w: 58, h: 48 }; // ミミズコンポスト（台の上の左端）
+ // 位置は applyTankGeom() で水槽に合わせる
+ // ミミズコンポスト（台の上の左端）
 // 画面上の点 → 絵の中の座標
 function sceneFromEvent(e) { const r = cv.getBoundingClientRect(), TW = W + (VIEW.mx || 0) * 2, TH = H + (VIEW.my || 0) + (VIEW.myB || 0); return { x: (e.clientX - r.left) / r.width * TW - (VIEW.mx || 0), y: (e.clientY - r.top) / r.height * TH - (VIEW.my || 0) - sceneExtra() }; }
 // その場所にある株（なければ null）
-function plantAt(sx, sy) {
-  let best = null, bd = 1e9;
-  for (let i = 0; i < S.plants.length; i++) {
-    const p = S.plants[i]; if (!p) continue;
-    const B = BEDS[Math.floor(i / 4)]; if (!B) continue; const cx = B.x + B.w * ((i % 4) + 0.5) / 4, base = B.y + 2;
-    const hgt = PLANT[p.sp].type === 'fruit' ? 20 + 175 * Math.min(1, p.g) : 20 + 85 * Math.min(1.4, p.g);
-    if (Math.abs(sx - cx) <= 32 && sy <= base + 8 && sy >= base - hgt - 20) { const d = Math.abs(sx - cx); if (d < bd) { bd = d; best = i; } }
-  }
-  return best;
-}
 const flicks = [], bugFall = [], knocks = [];
 // 水槽のガラスをトントン：お腹の空いた魚は「餌かな」と寄ってきて、満腹の魚はおどろいて逃げる
 const W = 800; let H = 480, sceneTopY = 214;

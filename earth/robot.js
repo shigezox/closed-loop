@@ -852,23 +852,13 @@ document.addEventListener('click', e => {
 });
 
 // ---- 本編はロボットが作業するので、画面からタップの作業を順に外す（2026-12-09） ----
-const RB_GONE_TILES = new Set(['strip', 'change', 'drain', 'top', 'lime', 'potash', 'iron', 'bsf', 'nh3', 'fetest', 'starter', 'feed1', 'feed3', 'vac']); // ロボットがやる作業
-{ const _dt = drawerTiles; drawerTiles = function (k) { const T = _dt(k); return S && rbOn(S) ? T.filter(t => !RB_GONE_TILES.has(t.id)) : T; }; }
-{ const _eq = eqItems; eqItems = function () { const L = _eq(); return S && rbOn(S) ? L.filter(it => !['heater', 'feeder', 'air', 'pump', 'fan', 'led', 'ledfrom', 'ledto', 'circ', 'uv', 'wellcool'].includes(it.k)) : L; }; } // 温度と餌はロボットに頼む
 const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'siphon' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
 { const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
 { const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
-  const pl = document.getElementById('cd-plots'); if (pl) pl.closest('section').style.display = m ? 'none' : ''; // 栽培槽：植える・採るはロボット
   const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
-  const eqc = document.getElementById('cd-eq'); if (eqc) eqc.closest('section').style.display = m && !eqc.innerHTML.trim() ? 'none' : '';
   const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
-  if (m) { const sb2 = document.querySelector('#cd-tools button[data-scope]'); if (sb2) sb2.innerHTML = ROBOT.peek === 'scope' ? '顕微鏡をしまう<small>全景へ戻る</small>' : '顕微鏡でのぞく<small>ベッドの粒を取ってくる（全景のベッドをタップしても）</small>'; }
-  const tl = document.getElementById('cd-tools'); if (tl) tl.closest('section').style.display = m ? 'none' : ''; // 道具の枠：本編は無し（顕微鏡は全景のベッドをタップ） // 道具が空なら枠ごと隠す
 } catch (e) { console.warn(e); } return r; }; }
 
-// 道具の「顕微鏡」ボタン：本編ではロボットが最初のベッドへ行って粒を取り、のぞかせる
-document.addEventListener('click', e => { const b = e.target.closest('#cd-tools button[data-scope]'); if (!b || !S || !rbOn(S)) return; e.stopPropagation(); e.preventDefault();
-  if (ROBOT.peek) { rbPeekEnd(); return; } const L = ZEN.L || zenLayout(); if (L.beds[0]) rbPeekAt(L.beds[0].x + 1.2, 100); }, true);
 // ---- 困ったこと（実時間に落ちる出来事）はロボが口で言う：見たことだけ。直し方の助言や原因の見立ては言わない（記録には残る） ----
 function rbSayText(msg) {
   let t = String(msg).replace(/^⚠\s*/, '');

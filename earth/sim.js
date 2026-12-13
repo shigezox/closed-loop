@@ -62,7 +62,6 @@ const PLANT = {
 // 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
 const BED_N = { lettuce: 40, cress: 70, basil: 60, chard: 20, tomato: 8, kangkong: 50 };
 function plantNOf(S, sp) { return isMain(S) ? (BED_N[sp] || 1) : 1; }
-function seedCost(S, sp) { return PLANT[sp].seed * plantNOf(S, sp); }
 function plantPhF(P, ph) { // 好みの外ほど育ちが鈍る
   const [lo, a, b, hi] = P.ph;
   if (ph >= a && ph <= b) return 1;
@@ -1097,17 +1096,6 @@ function topOff(S) {
   const L = S.cap - S.vol;
   if (L < 0.3) return '水位は十分です。';
   return tapWater(S, L) || null;
-}
-function vacuumGravel(S) { // 掃除ホースで底のフンを吸い出す：フンの7割と、水の1割が一緒に出る。出た分は水道水で足す
-  if (!S.eq.siphon) return '掃除ホース（底床掃除ホース）がありません。ショップで買えます。';
-  if ((S.waste || 0) < 0.05) return '底はきれいです。';
-  const L = S.vol * 0.1;
-  S.wFood = (S.wFood || 0) * 0.3; S.wPoop = (S.wPoop || 0) * 0.3; S.waste *= 0.3; S.food *= 0.7; S.cloud = (S.cloud || 0) * 0.85;
-  for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= 0.9;
-  S.vol -= L;
-  S.stats.vacs = (S.stats.vacs || 0) + 1;
-  if (S.test) S.test.wc = S.t; if (S.nh3Test) S.nh3Test.wc = S.t;
-  return tapWater(S, S.cap - S.vol) || null;
 }
 function waterChange(S) {
   const L = S.vol * 0.25;
