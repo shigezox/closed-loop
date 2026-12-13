@@ -137,12 +137,12 @@ function rbWc(S, R, h) {
   if (R.t0 == null) R.t0 = S.t;
   // 酸欠の非常時：エアもポンプも止まって酸素が尽きかけたら、予定を待たずに換える（水換えを「しない」にしていたらしない）
   if (R.wcD !== 0 && rbAlive(S) > 0 && !airRunning(S) && !pumpRunning(S) && S.DO < 1.5 && S.t - (R.wcEmT ?? -99) >= 3) {
-    if (S.inv.dechlor > 0) { const d0 = S.DO, L = Math.round(S.vol * 0.25); waterChange(S); R.wcEmT = S.t; R.wcT = S.t; addLog(S, `ロボ：酸素が足りないので、予定を待たずに水を約${L}L換えました（酸素 ${d0.toFixed(1)}→${S.DO.toFixed(1)}mg/L）。`, 'warn'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); return; }
+    if (S.inv.dechlor > 0) { const d0 = S.DO, L = Math.round(S.vol * 0.25); waterChange(S); R.wcEmT = S.t; R.wcT = S.t; addLog(S, `ロボ：酸素が足りないので、予定を待たずに水を約${L}L換えました（酸素 ${d0.toFixed(1)}→${S.DO.toFixed(1)}mg/L）。`, 'warn'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); return; }
     else if (S.t - (R.wcEmNoT ?? -99) >= 24) { R.wcEmNoT = S.t; addLog(S, 'ロボ：酸素が足りません。カルキ抜きが無いので水を換えられません。', 'bad'); }
   }
   if (R.wcD == null) { if (S.t - R.t0 >= 72) rbAsk(S, 'wc'); return; }
   if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1 && !rbHave(S, R, 'dechlor', 1)) { if (S.t - (R.wcNoT ?? -99) >= 24 * 3) { R.wcNoT = S.t; addLog(S, 'ロボ：カルキ抜きが無いので、水換えを見送りました。', 'warn'); } }
-  else if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); }
+  else if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); }
 }
 // 買い物：足りなければ買うか聞く（「次回から足りなくなったら買って」で聞かない）。買ったものはすぐ届く
 const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
@@ -156,9 +156,9 @@ function rbPowder(S, R, h) {
   if (R.t0 == null) R.t0 = S.t;
   if (R.pw == null) { if (S.t - R.t0 >= 96) rbAsk(S, 'powder'); } else if (R.pw.kind && h === 12 && S.t - (R.pwT == null ? R.t0 : R.pwT) >= R.pw.d * 24 - 1) {
     const kind = R.pw.kind === 'alt' ? ((R.pwN = (R.pwN || 0) + 1) % 2 ? 'lime' : 'k2co3') : R.pw.kind, inv = kind, amt = (kind === 'lime' ? limeG(S) : potashG(S)) * (R.pw.m || 1);
-    if (rbHave(S, R, inv, amt)) { let er = null; for (let i = 0; i < (R.pw.m || 1) && !er; i++) er = kind === 'lime' ? doseLime(S) : dosePotash(S); if (!er) { R.pwT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } } }
+    if (rbHave(S, R, inv, amt)) { let er = null; for (let i = 0; i < (R.pw.m || 1) && !er; i++) er = kind === 'lime' ? doseLime(S) : dosePotash(S); if (!er) { R.pwT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); } } }
   if (R.feD == null) { if (S.t - R.t0 >= 120) rbAsk(S, 'iron'); } else if (R.feD > 0 && h === 12 && S.t - (R.feT == null ? R.t0 : R.feT) >= R.feD * 24 - 1) {
-    if (rbHave(S, R, 'fe', ironG(S)) && !doseIron(S)) { R.feT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); } }
+    if (rbHave(S, R, 'fe', ironG(S)) && !doseIron(S)) { R.feT = S.t; rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); } }
 }
 // ミズアブ：幼虫が30gたまったら集めて魚の餌に回すか聞く。糞砂が厚くなったら、ふるって取り出す（肥料として売る）か聞く
 function rbBsf(S, R, h) {
@@ -249,11 +249,13 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
       if (u < 0.35) { const e = sm(u / 0.35); ua = 1.75 - 0.4 * e; fa = 2.3 - 1.4 * e; } else if (u < 0.6) { const e = sm((u - 0.35) / 0.25); ua = 1.35 + 0.4 * e; fa = 0.9 + 1.4 * e; } else { ua = 1.75 + Math.sin(jw * 32) * 0.07; fa = 2.3 + Math.sin(jw * 32 + 1) * 0.08; } }
     if (!far && job === 'fillet') { ua = 1.0; fa = 1.15 + 0.55 * Math.abs(Math.sin(jw * 8)); } // さばく：包丁をトントン
     if (!far && job === 'fry') { ua = 1.1; fa = 1.45 + 0.22 * Math.sin(jw * 6); } // 揚げる：フライヤーのかごをゆする
+    if (!far && job === 'dose') { ua = 1.35; fa = 1.55 + Math.max(0, Math.sin(jw * 7)) * 0.35; } // 粉まき：すくいを水面の上に出して、手首を返してパラパラ
+    if (!far && job === 'wc') { ua = 1.3 + Math.sin(jw * 1.3) * 0.06; fa = 1.15; } // 水換え：ホースの先を水面へ向けて持つ
     if (!far && job === 'strip') { if (jw < 1.6) { ua = 0.35; fa = 0.15 + Math.sin(jw * 6) * 0.08; } else { ua = 1.45; fa = 2.55; } } // 浸す：手を水へ下ろす／読む：紙を目の前に立てて持つ
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
     dot(ex - 1, ey - 1, 2, 2, far ? '#202326' : RBP.j); dot(hx - 1, hy - 1, 3, 4, far ? '#202326' : RBP.j2); return [hx, hy]; };
-  leg(ph + Math.PI, true); arm(ph, true);
+  leg(ph + Math.PI, true); const [hxF, hyF] = arm(ph, true);
   // 胴：平らな胸板、細い腰の関節、骨盤の箱
   RB_TORSO.forEach(([bk, fr], r) => { const [ox, y] = T(r), w = fr - bk + 1, waist = r >= 12 && r <= 15;
     if (waist) { dot(ox + bk, y, w, 1, RBP.j); dot(ox + bk + 1, y, 1, 1, RBP.j2); return; }
@@ -283,6 +285,13 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (u > 0.6) for (let i = 0; i < 4; i++) { const a = ((jw * 2.2 + i * 0.27) % 1); Rc(hx + (i % 3) - 1, hy + 3 + Math.round(a * 14), 1, 1, a < 0.5 ? '#bfe3ee' : '#86b8c8'); } } // 水のしずく
   if (job === 'fillet') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx + (d > 0 ? 1 : -1), hy - 2, 1, 4, '#e8eef0'); Rc(hx + (d > 0 ? 1 : -1), hy + 2, 1, 1, '#3b3f42'); } // 包丁
   if (job === 'fry') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx - 1, hy + 1, 4, 3, '#c9d0d2'); Rc(hx, hy + 2, 2, 1, '#d9a441'); } // フライヤーのかご（中に揚げ物）
+  if (job === 'dose') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx - 1, hy, 3, 2, '#c9cfd2'); // 手のすくい
+    { const bx = Math.round(sx(hxF)), by = Math.round(hyF); Rc(bx - 2, by - 2, 4, 5, '#e9e4d6'); Rc(bx - 2, by, 4, 1, '#7a9a6a'); } // もう片方の手に粉の袋
+    for (let i = 0; i < 7; i++) { const a = ((t * 1.6 + i / 7) % 1), py = hy + 2 + Math.round(a * 16); if (py < F - 44) { Rc(hx + (i % 3) - 1, py, 1, 2, a < 0.5 ? '#ffffff' : '#e4e6e2'); Rc(hx + (i % 3), py + 1, 1, 1, '#9aa3a6'); } } } // 粉が落ちる（明るい粒に影を付けて見えるように）
+  if (job === 'wc') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2); Rc(hx - 1, hy - 1, 3, 3, '#3d6b4a'); // ホースの口
+    for (let k = 1; k <= 6; k++) Rc(Math.round(sx(hx2 - 1.5 * k)), Math.min(F - 2, hy + 2 + k * k), 2, 2, '#4a7a58'); // 背中側へ垂れるホース
+    for (let i = 0; i < 8; i++) { const a = ((t * 2.4 + i / 8) % 1), py = hy + 2 + Math.round(a * 18); if (py < F - 43) Rc(hx + d, py, 1, 2, a < 0.5 ? '#cfe9ef' : '#9fd0dd'); } // 水の筋
+    if ((t * 3) % 1 < 0.5) Rc(hx + d - 1, F - 44, 3, 1, '#e6f4f7'); } // 水面のしぶき
   if (job === 'strip') { if (jw < 1.6) dot(hx2, hy2, 1, 4, '#f4f2ea'); else { dot(hx2, hy2 - 7, 1, 7, '#f4f2ea'); dot(hx2, hy2 - 6, 1, 1, '#e3c94a'); dot(hx2, hy2 - 4, 1, 1, '#d77aa5'); dot(hx2, hy2 - 2, 1, 1, '#8a6fb8'); } } // 試験紙（読むときは色の付いたマス）
   // 全景はロボットを追って横に送る（指で動かしたら5秒は追わない）
   if (ZEN.wrap && Date.now() > ROBOT.follow && c0) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x0 * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }
