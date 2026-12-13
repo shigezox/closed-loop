@@ -46,6 +46,7 @@ const RR_HELP = {
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
   '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
+  '培地の洗浄': 'メディアの粒のすき間に汚泥や根がたまると、水の引きが悪くなり（20%から育ちが遅く、50%を超えると根が傷む）。株を抜いたときに粒を洗えば0%に戻る。粒の菌も少し流れる。ミミズを入れると、たまるのが半分になる。',
   '仕込み場': '出荷サイズの魚を、ロボがさばいて切り身にして冷凍しておく。お客さんにフライやフライのせボウルを出すのに使う。',
   'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
@@ -53,10 +54,11 @@ const RR_HELP = {
   '増設': 'タンクやベッドを増やす。土地の残りの幅まで。',
 };
 // その場で切り替わる行（ロボに聞き直さない）。押したら何が起きるかを言葉で出す
-const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell', 'kitFish'];
+const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoStrip', 'autoCorpse', 'autoSell', 'fishTarget', 'autoBsf', 'autoFrass', 'autoBolt', 'autoBuy', 'autoTour', 'autoShell', 'kitFish', 'washP'];
 function rr2BtnLabel(k, t) {
   if (k === 'never' || k === 'autoTour') return 'また聞くようにする';
   if (k === 'bsfKeep') return '残す量を変える（押すたびに次の量）';
+  if (k === 'washP') return '洗う目安を変える（押すたびに 30%→50%→20%→洗わない）';
   if (t === '聞いて') return '自分で決めるのをやめて、毎回聞くようにする';
   if (t === '今聞いて') return '今すぐ相談する';
   return t;
