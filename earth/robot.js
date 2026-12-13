@@ -219,7 +219,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
   const gS = ease('gS', gk === 'stretch' ? 1 : 0, 3), gY = ease('gY', gk === 'sky' ? 1 : 0, 3), gW = ease('gW', gk === 'wipe' ? 1 : 0, 4), gR = ease('gR', gk === 'rest' ? 1 : 0, 1.5);
   const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : gk === 'look' ? 0.32 : gk === 'rest' ? 0.1 : gk === 'stretch' ? -0.12 : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3); /* 夜の休みは膝を曲げず、少しうつむいてゆっくり舟をこぐ */
-  const d = ROBOT.dir || -1, P = RBP.b, x0 = Math.round(m(ROBOT.x)), RB_DC = 0.9, /* 体の位置は整数にそろえる（部位ごとに丸めがずれてガタついていた） */ ph = (ROBOT.dist || 0) / RB_DC * Math.PI * 2; // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
+  const d = ROBOT.dir || -1, P = RBP.b, x0 = Math.round(m(ROBOT.x)), RB_DC = 0.9, /* 体の位置は整数にそろえる（部位ごとに丸めがずれてガタついていた） */ ph = rbWalkPh((ROBOT.dist || 0) / RB_DC * Math.PI * 2); // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
   const idle = !c0 && wa < 0.05 && rc < 0.05;
   // 仕草を選ぶ（2026-12-13 見直し：人間くさい伸び・汗ぬぐい・うたた寝はやめ、淡々と）：タンクをのぞく。雨の日は空を見上げて手をかざす、夜は頭を下げて待機。仕草のあとは数秒〜十数秒なにもしない
@@ -246,7 +246,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
       [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = F - 2; }
     else { // 歩く：足先の位置を先に決め、膝はそれに合わせて曲げる。踏んでいる間は足が床に止まったまま、体だけが前へ進む
       const u = ((p / (Math.PI * 2)) % 1 + 1) % 1, R6 = 0.6, half = R6 * 0.5 * 40 * RB_DC; let fxw, lf = 0; // 踏んでいる間に足が後ろへ動く量＝その間に体が進む量（ぴったり同じなので滑らない）
-      if (u < R6) fxw = half - (u / R6) * half * 2; else { const s2 = (u - R6) / (1 - R6), e = s2 * s2 * (3 - 2 * s2); fxw = -half + half * 2 * e; lf = Math.sin(Math.PI * s2) * 1.4; } /* 足を上げる高さを控えめに（2026-12-13 2.2→1.4：膝が上がりすぎて行進に見えた） */
+      if (u < R6) fxw = half - (u / R6) * half * 2; else { const s2 = (u - R6) / (1 - R6), e = s2 * s2 * (3 - 2 * s2); fxw = -half + half * 2 * e; lf = Math.sin(Math.PI * s2) * (ROBOT.walkStyle === 'robo' ? 0.7 : 1.4); } /* 足を上げる高さを控えめに（2026-12-13 2.2→1.4：膝が上がりすぎて行進に見えた） */
       const fx = (far ? -1 : 1.5) * (1 - wa) + fxw * wa, fy = F - 2 - lf * wa, dx = fx - hb, dy = fy - hipY, D = Math.min(30.8, Math.hypot(dx, dy)), base = Math.atan2(dx, dy), al = Math.acos(Math.max(-1, Math.min(1, (256 + D * D - 225) / (32 * D))));
       [kx, ky] = limb(hb, hipY, base + al, 16); ax = fx; ay = fy; }
     const lift = Math.max(0, ay - F + 2), pa = far ? P[1] : P[3], pb = far ? P[0] : P[2], jc = far ? '#202326' : RBP.j;
@@ -337,6 +337,8 @@ function rbHeadFront(Rc, x, hy, t, look) {
 }
 // 背中向きで前かがみ（ベッドに手を入れる）。胴は奥へ倒れて短く見え、頭は肩の向こうに少しだけ。肘が左右に張り、交互に動く
 // 品出し（2026-12-13）：棚に向かって奥を向き、腰を少し落とす。左右の手で交互に、かごから取って上の段・下の段へ置く
+// 歩き方の見比べ（2026-12-13）：''＝計算でなめらか／'step6'＝6つの形を順に（ドット絵の定番）／'robo'＝4つの形・足を低く（機械らしく）
+function rbWalkPh(ph) { const W = ROBOT.walkStyle; if (W === 'step6') return Math.floor(ph / (Math.PI / 3)) * (Math.PI / 3) + Math.PI / 6; if (W === 'robo') return Math.floor(ph / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4; return ph; }
 function rbBackShelf(Rc, x0, F, t, jw) {
   const P = RBP.b, x = Math.round(x0), hipY = Math.round(F - 26), R = (dx, dy, w, h, c) => Rc(x + dx, hipY + dy, w, h, c), shY = -21;
   for (const [lx, sd, c1, c2] of [[-4, -1, P[2], P[1]], [1, 1, P[3], P[2]]]) { R(lx, 0, 3, 4, c1); R(lx + sd, 4, 3, 3, c1); R(lx + sd * 2, 7, 3, 3, c1); R(lx + sd * 2, 9, 3, 2, RBP.j); // 腿：膝を外へ開いて中腰

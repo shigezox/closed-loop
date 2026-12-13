@@ -505,7 +505,8 @@ function lbDraw(time) {
   // ---- 槽の水 ----
   if (type === 'media') {
     // ベルサイフォン：ポンプが動くと水が満ちては一気に引く。止まると引いたまま。目詰まりすると引ききらない
-    const lvl = run ? Math.max(0.5 + 0.5 * Math.sin(t * 0.35), sol * 0.7) : 0, wy = 91 - lvl * 22;
+    // 18秒で1回：8割の時間でゆっくり満ちる（サイフォンは流れない）→ 縁まで来たら2割の時間で一気に引く（中を水がどっと落ちる）
+    const ph = (t / 18) % 1, raw = ph < 0.82 ? ph / 0.82 : Math.pow(1 - (ph - 0.82) / 0.18, 1.6), lvl = run ? Math.max(raw, sol * 0.7) : 0, wy = 91 - lvl * 22, gush = run && ph >= 0.82 && raw > sol * 0.7;
     if (wy < 91.5) {
       G.save(); G.beginPath(); G.rect(9, wy, 174, 93 - wy); G.clip(); G.fillStyle = sol > 0.05 ? `rgba(70,50,22,${(0.18 + sol * 0.3).toFixed(2)})` : 'rgba(40,90,100,.16)'; G.fillRect(9, wy, 174, 93 - wy);
       G.setTransform(1, 0, 0, 1, 0, 0); G.drawImage(lbLayer(String(c.width), 'wet', sc, b => lbBallsDraw(b, '#8cc4cc', 0.34)), 0, 0); G.restore();
@@ -513,7 +514,11 @@ function lbDraw(time) {
     }
     if (sol > 0.05) { G.fillStyle = 'rgba(30,20,10,.95)'; G.beginPath(); for (let k = 0, nm = Math.round(sol * 120); k < nm; k++) lbDot(G, 10.5 + l2H(k * 5 + 3 + bi * 77) * 171, 65 + Math.pow(l2H(k * 7 + 1 + bi * 77), 0.6) * 26, 0.45 + (k % 3) * 0.12); G.fill(); // 粒のすき間の泥（明るい縁取りで見せる）
       G.strokeStyle = 'rgba(150,110,60,.55)'; G.lineWidth = 0.22; G.stroke(); }
-    if (run && lvl > 0.92) { G.strokeStyle = 'rgba(170,225,232,.7)'; G.lineWidth = 0.4; G.beginPath(); for (let k = 0; k < 2; k++) { const y = 92 + ((t * 9 + k * 4) % 8); G.moveTo(170.5, y); G.lineTo(170.5, y + 1.5); } G.stroke(); } // 一気に吸い出す
+    if (gush) { // 引くあいだだけ、サイフォンの中から下の管へ水がどっと落ちる
+      G.fillStyle = 'rgba(150,215,225,.28)'; G.fillRect(168.6, 66.5, 3.8, 25.5); // 筒の中が水で満ちる
+      G.strokeStyle = 'rgba(190,238,244,.85)'; G.lineWidth = 0.9; G.beginPath(); for (let k = 0; k < 7; k++) { const y = 67 + ((t * 40 + k * 4.8) % 33); G.moveTo(170.5, y); G.lineTo(170.5, Math.min(100, y + 2.6)); } G.stroke();
+      G.lineWidth = 0.35; G.beginPath(); for (let k = 0; k < 4; k++) { const x = 168.6 + l2H(k + Math.floor(t * 6)) * 3.8, y = 92 + ((t * 30 + k * 2) % 8); G.moveTo(x, y); G.lineTo(x, y + 1); } G.stroke();
+    }
     if (run) { G.strokeStyle = 'rgba(170,225,232,.75)'; G.lineWidth = 0.4; G.setLineDash([1, 1.2]); G.lineDashOffset = -t * 8; lbLine(G, [[15.5, 55.5], [15.5, 62]]); G.setLineDash([]); } // 注ぎ口から落ちる水
     else { G.fillStyle = 'rgba(130,150,155,.7)'; G.beginPath(); lbDot(G, 15.5, 56.3, 0.35); G.fill(); }
   } else if (type === 'nft') {
