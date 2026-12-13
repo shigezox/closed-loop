@@ -53,3 +53,15 @@ if (typeof holdShow === 'function') { const _h = holdShow; holdShow = function (
 setInterval(() => { document.body.classList.toggle('omakase', !!AUTO.on); }, 300);
 { const _sp = speedPace; speedPace = function (v) { const t = _sp(v); return AUTO.on ? 'おまかせ中' + (t ? '・' + t : '') : t; }; }
 { const css = document.createElement('style'); css.textContent = `body.cards .c-date .sp5 { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }`; document.head.appendChild(css); }
+// ---- 最初のあいさつで「おまかせで眺める」を選べる（2026-12-13）：据え付けもロボが決め（ハウス・タンク2台・ベッド6台・ティラピア80匹・メディア・ミズアブ・カキ殻）、終わったらおまかせのまま始まる ----
+{ const _h = suHtml; suHtml = function () { const h = _h(); const su = S && S.setup; if (!su || su.q !== 'hello' || !h) return h;
+  return h.replace('<button class="go" data-su="hello">はじめましょう</button>', '<button class="go" data-su="hello">はじめましょう</button><button data-suauto="1">おまかせで眺める</button>'); }; }
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-suauto]'); if (!b || !S || !S.setup || S.setup.done) return; e.stopImmediatePropagation(); e.stopPropagation();
+  const su = S.setup; su.auto = true; Object.assign(su.opts, { tanks: 2, beds: 6, n: 80, bed: 'media', fish: 'tilapia', bsf: true, scope: false, eq: [] });
+  addLog(S, 'ロボ：わかりました。据え付けも、こちらで決めて進めます。', 'info'); try { setSpeed(FFX3); } catch (er) { } ROBOT.uiKey = null; rbRender();
+  setTimeout(() => { const h = document.querySelector('#cd-ask button[data-su="hello"]'); if (h) h.click(); }, 50); }, true);
+setInterval(() => { try {
+  const su = S && S.setup; if (!su || !su.auto) return; document.body.classList.add('omakase');
+  if (!su.done) { const box = document.getElementById('cd-ask'); if (!box) return; const b = su.q === 'shell' ? box.querySelector('button[data-su="shellauto"]') : box.querySelector('button.go:not([disabled])'); if (b && su.q !== 'hello') b.click(); return; }
+  if (!su.autoOn) { su.autoOn = true; AUTO.on = true; AUTO.n = 0; AUTO.paused = false; if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(FF); AUTO.spd = FF; addLog(S, 'おまかせで始めました。ロボが自分の標準で決めて回します。おまかせのあいだ、評判は80に届きません。', 'info'); if (typeof cardsRender === 'function') cardsRender(true); }
+} catch (e) { console.warn(e); } }, 400);
