@@ -1399,7 +1399,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
   return null;
 }
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
-const MAIN_KIT = { tank: 60000, sep: 30000, sump: 45000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 150000, chips: 40000 }; // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
+const MAIN_KIT = { tank: 60000, sep: 30000, sump: 45000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 500000, chips: 40000 }; // house：ベッド6台が入る10坪ハウス（2026-12-13 door.js から移す） // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
 const MAIN_FUND = 3000000; // ポケットマネー300万円（2026-12-10 ステージ制）。借り入れなし
  // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
@@ -1419,6 +1419,7 @@ function mainKitCost(S, o) {
   if (S.airModel !== 'lp40') c += MAIN_KIT.blower;
   if (o.house) c += MAIN_KIT.house;
   const F = MAIN_FISH[o.fish] || MAIN_FISH.tilapia; c += (o.n || F.n) * F.price + 6000;
+  c += 9800; // 顕微鏡（初めの設備に入れる）
   return c;
 }
 // 菌の住める数（1日に片づけられるアンモニアのmg。1Lの培地≒10）。本編はベッド＋バイオチップ槽（青いドラム缶）
@@ -2364,20 +2365,6 @@ function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').fo
 function toast(msg) { // 文の長さに合わせて表示時間を延ばす。タップで消える
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.max(4000, Math.min(20000, 2000 + msg.length * 110)));
-}
-let tipShown = null;
-function showTip(id) { // 自動の解説カードは出さない（説明なしで分かる見た目を目指す）。見た印だけ残す
-  if (!S.seenTips) S.seenTips = {};
-  if (id) S.seenTips[id] = 1;
-  return;
-  if (!id || S.seenTips[id]) return;
-  const t = TIPS.find(x => x.id === id); if (!t) return;
-  if (tipShown && !$('tipcard').hidden) return; // 表示中は次の機会に
-  S.seenTips[id] = 1; tipShown = id;
-  const short = t.b.split('。').filter(Boolean).slice(0, 2).join('。') + '。';
-  const c = $('tipcard');
-  c.innerHTML = `<div class="lb">豆知識</div><div class="tt">${t.t}</div><p>${short}</p><div class="row"><button class="btn" data-a="tip" data-id="${t.id}">詳しく</button><button class="btn" data-a="tipclose">閉じる</button></div>`;
-  c.hidden = false;
 }
 function act(fn, okMsg) {
   const r = fn();
@@ -3557,7 +3544,7 @@ function cardsBuild() {
 <div class="c-hold" id="cd-hold" hidden></div>
 <section class="card c-vis" id="cd-vis"><div class="osd"><span class="nm"></span><span class="dots"></span></div><button class="nav l" aria-label="前">‹</button><button class="nav r" aria-label="次">›</button><div class="empty" id="cd-visempty" hidden></div></section>
 <section class="card"><div class="c-bars" id="cd-graph"></div></section>
-<section class="card two" id="cd-more"><button data-cd="shop">お店</button><button data-cd="rec">記録・設定</button><button data-cd="result" style="grid-column:1/-1">まとめ（リザルト）</button><button data-cd="door" style="grid-column:1/-1" id="cd-door">本編への扉（練習を飛ばすのもここ）</button></section>`;
+<section class="card two" id="cd-more"><button data-cd="rec">記録</button><button data-cd="set">設定</button></section>`;
   document.body.appendChild(root);
   const vis = root.querySelector('#cd-vis');
   vis.querySelector('.nav.l').onclick = e => { e.stopPropagation(); cardsCam(-1); }; vis.querySelector('.nav.r').onclick = e => { e.stopPropagation(); cardsCam(1); };
@@ -3805,103 +3792,6 @@ if (typeof EXTRA_A !== 'object') var EXTRA_A = {};
 EXTRA_A.result = () => resultOpen(!!S.goalDone);
 document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="result"]'); if (b) resultOpen(!!S.goalDone); });
 setInterval(() => { if (typeof S === 'object' && S && S.resultShow && !RESULT.open) { S.resultShow = false; save(); resultOpen(true); } }, 800);
-
-// ---- 序章 → 本編の扉：3つの条件がそろったら開く。栽培方式・魚・置き場所を選んで、屋外1トンへ ----
-const DOOR = { open: false, el: null, sel: { bed: 'media', fish: 'tilapia', house: true, keepFish: true, climate: 'temperate' }, skip: false };
-function doorCss() {
-  if (document.getElementById('door-css')) return;
-  const st = document.createElement('style'); st.id = 'door-css'; st.textContent = `
-#door{position:fixed;inset:0;z-index:40;overflow:auto;background:#0f1517;color:#e6e9ea;font-family:system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#door .in{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-#door h1{margin:0;font-weight:700;font-size:22px;letter-spacing:.06em;font-family:inherit}
-#door .lead{color:#b7c0c4;font-size:14px;line-height:1.7;margin:0}
-#door h2{margin:6px 0 0;font-size:12.5px;letter-spacing:.14em;color:#8a969c;font-weight:600;font-family:inherit}
-#door .box{background:#161e21;border:1px solid #243035;border-radius:12px;padding:10px 12px}
-#door .cond{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #1d272b}
-#door .cond:last-child{border-bottom:0}
-#door .cond i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid #2c363b;display:grid;place-items:center;font-style:normal;font-size:13px;color:#8a969c}
-#door .cond.ok i{background:#9fd8c6;color:#0f1517;border-color:#9fd8c6}
-#door .cond b{display:block;font-size:14px}
-#door .cond small{color:#8a969c;font-size:12px}
-#door .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#door .opts.two{grid-template-columns:1fr 1fr}
-#door .opts button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:12px;padding:10px 10px;text-align:left;font-family:inherit;cursor:pointer;min-height:76px;display:flex;flex-direction:column;gap:3px}
-#door .opts button b{font-size:14px}
-#door .opts button small{font-size:11.5px;color:#8a969c;line-height:1.4}
-#door .opts button[aria-pressed="true"]{background:#e6e9ea;color:#0f1517;border-color:#e6e9ea}
-#door .opts button[aria-pressed="true"] small{color:#3a4a50}
-#door .sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
-#door .sum .k{color:#8a969c}#door .sum .v{text-align:right}
-#door .sum .tot{border-top:1px solid #243035;padding-top:6px;font-weight:700}
-#door .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-#door .btns button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:12px;padding:14px 12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
-#door .btns button.pri{background:#9fd8c6;color:#0f1517;border-color:#9fd8c6}
-#door .btns button:disabled{opacity:.4;cursor:default}
-#door .fine{font-size:12px;color:#8a969c;line-height:1.6}
-#door .fine button{background:none;border:0;color:#9fd8c6;text-decoration:underline;font:inherit;cursor:pointer;padding:0}`;
-  document.head.appendChild(st);
-}
-const DY = n => '¥' + Math.round(n).toLocaleString();
-function doorHtml() {
-  const ready = true, sel = Object.assign({}, DOOR.sel, DOOR_BIG), cost = mainKitCost(S, sel), left = MAIN_FUND - cost;
-  const opt = (k, v, b, s) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(sel[k]) === String(v)}"><b>${b}</b><small>${s}</small></button>`;
-  const alive = S.fish.filter(f => !f.dead && isFood(f)).length; // 金魚は本編に連れて行かない
-  return `<div class="in">
-    <div><h1>設備を選ぶ</h1><p class="lead">${stageName()}。1トンタンク2台で魚を飼い、その水で栽培ベッド6台の野菜を育てる。分離層とサンプ付き。作業はロボットがして、決めることだけ聞いてくる。評判${CLEAR_REP}超えと黒字を${CLEAR_DAYS}日続けて保てばクリア。お金が尽きたら終わり。</p></div>
-    <h2>栽培の方式</h2>
-    <div class="opts">
-      ${opt('bed', 'media', 'メディアベッド', 'ハイドロトン。頑丈で菌の住みかにもなる。' + DY(MAIN_KIT.bed.media))}
-      ${opt('bed', 'nft', 'NFT', '塩ビ管に薄く流す。安くて軽い。停電で根がすぐ乾く。' + DY(MAIN_KIT.bed.nft))}
-      ${opt('bed', 'dwc', 'DWC', '発泡板に浮かべる。葉物が速い。エアが止まると根腐れ。' + DY(MAIN_KIT.bed.dwc))}
-    </div>
-    <h2>魚</h2>
-    <div class="opts two">
-      ${opt('fish', 'tilapia', 'ティラピア 80匹', '暖かい水が好き。冬は加温。1匹¥300')}
-      ${opt('fish', 'trout', 'ニジマス 80匹', '冷たい水が好き。夏は井戸水で冷やさないと死ぬ。約30gの稚魚・1匹¥250')}
-      ${opt('fish', 'catfish', 'ナマズ 80匹', '丈夫で酸欠に強い。1匹¥200')}
-    </div>
-    <h2>置き場所</h2>
-    <div class="opts two">
-      ${opt('house', 'false', '軒下（露地）', '安い。冬は外気そのまま。ティラピアは冬を越せない')}
-      ${opt('house', 'true', 'パイプハウス 10坪', '＋' + DY(MAIN_KIT.house) + '。昼は日差しで暖まる。冬の加温がずっと楽')}
-    </div>
-    ${alive ? `<h2>いまの食用魚 ${alive}匹</h2><div class="opts two">${opt('keepFish', 'true', '連れて行く', '1トンに一緒に入れる')}${opt('keepFish', 'false', 'ご近所に譲る', '手ぶらで始める')}</div>` : ''}
-    <h2>お金</h2>
-    <div class="box"><div class="sum">
-            <span class="k">手持ち（ポケットマネー）</span><span class="v">+${DY(MAIN_FUND)}</span>
-      <span class="k">設備一式（顕微鏡も）・魚・餌10kg</span><span class="v">−${DY(cost)}</span>
-      <span class="k tot">始めたときの手元</span><span class="v tot">${DY(left)}</span>
-    </div><div class="fine" style="margin-top:6px">借り入れはなし。お金がマイナスになったらおしまい。</div></div>
-    <div class="btns"><button data-d="go" class="pri">この設備で始める</button></div>
-  </div>`;
-}
-function doorOpen() {
-  doorCss(); if (typeof closeMenu === 'function') closeMenu(); if (typeof closeSheets === 'function') closeSheets();
-  let el = DOOR.el; if (!el) { el = document.createElement('div'); el.id = 'door'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '本編への扉'); document.body.appendChild(el); DOOR.el = el;
-    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; DOOR.sel[k] = v === 'true' ? true : v === 'false' ? false : v; el.innerHTML = doorHtml(); return; }
-      if (b.dataset.d === 'skip') { DOOR.skip = true; el.innerHTML = doorHtml(); return; }
-      if (b.dataset.d === 'close') return doorClose();
-      if (b.dataset.d === 'go') { const r = startMain(S, Object.assign({}, DOOR.sel, DOOR_BIG)); /* 増設はしない。はじめから IBC2台・ベッド6台・80匹（10坪ハウス一杯の形） */ if (r) { toast(r); return; } S.doorSeen = true; save(); doorClose(); if (typeof setSpeed === 'function') setSpeed(RT); if (typeof cardsCamTo === 'function' && CARDS.on) cardsCamTo('zen'); renderAll(true); toast('本編が始まった。'); if (typeof showTip === 'function') showTip('bigtank'); }
-    }); }
-  el.innerHTML = doorHtml(); el.hidden = false; el.scrollTop = 0; DOOR.open = true;
-}
-function doorClose() { if (DOOR.el) DOOR.el.hidden = true; DOOR.open = false; }
-if (typeof EXTRA_A !== 'object') var EXTRA_A = {};
-EXTRA_A.door = () => doorOpen();
-document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="door"]'); if (b) doorOpen(); });
-setInterval(() => {
-  if (typeof S !== 'object' || !S) return;
-  const cd = document.getElementById('cd-door'); if (cd) cd.hidden = isMain(S);
-  if (cd) cd.hidden = true; // 練習は無くした：本編でなければ、すぐ設備選びを出す
-  if (!DOOR.open && !isMain(S) && !(typeof RESULT === 'object' && RESULT.open)) { if (typeof setSpeed === 'function') setSpeed(0); doorOpen(); }
-}, 800);
-
-// 顕微鏡は初めの設備に入れる（お店には出さない）
-MAIN_KIT.house = 500000; // ベッド6台が入る10坪ハウス
-const DOOR_BIG = { tanks: 2, beds: 6, n: 80 };
-{ const _mk = mainKitCost; mainKitCost = function (S, o) { return _mk(S, o) + 9800; }; }
-{ const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
 
 // ===== 人（自分）— 場面の中で作業する姿のドット絵（2026-12-09） =====
 // 顔は見せない（横顔の輪郭だけ）。作業着・ゴム長・黄色い手袋。pose: walk / crouch / reach / carry / stand
@@ -6630,8 +6520,6 @@ document.addEventListener('click', e => {
 const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'siphon' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
 { const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
 { const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
-  const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
-  const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
 } catch (e) { console.warn(e); } return r; }; }
 
 // ---- 困ったこと（実時間に落ちる出来事）はロボが口で言う：見たことだけ。直し方の助言や原因の見立ては言わない（記録には残る） ----
@@ -6783,7 +6671,7 @@ function titleOpen() {
 document.addEventListener('click', e => {
   const b = e.target.closest('#title button'); if (!b) return;
   if (b.dataset.st) { TITLE.pick = +b.dataset.st; titleOpen(); return; }
-  if (b.dataset.t === 'go') { const g = stageGet(); g.cur = TITLE.pick; stageSet(g); TITLE.done = true; document.getElementById('title').hidden = true; if (typeof DOOR === 'object' && DOOR.open) doorOpen(); }
+  if (b.dataset.t === 'go') { const g = stageGet(); g.cur = TITLE.pick; stageSet(g); TITLE.done = true; document.getElementById('title').hidden = true; }
 });
 
 // ---- 見張り：タイトルを出す・クリア・ゲームオーバー ----
@@ -6873,6 +6761,8 @@ document.addEventListener('click', e => { const b = e.target.closest('button[dat
 // ===== 始まり方（2026-12-10）：がらんどうの土地にロボが1体。挨拶して、何をいくつ置くか聞き、注文→箱が届く→据え付け =====
 // 答えるたびに、本編の状態を答えどおりに組み立て直す（S を作り直す。日時は引き継ぐ）。時計は最初から実時間で動いている。据えていない物は全景に描かない（zen.js の zb）
 // 質問は据え付けを待たずに先へ進む。全部据え終わったら「世話を始めて」でロボの毎日の仕事が始まる
+// 顕微鏡は初めの設備に入れる（お店には出さない）。昔は door.js にあった
+{ const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
 const LAND_M = 35;            // 土地の横幅（m）。今の最大形（IBC2台・ベッド6台）＋売り場＋ベッド4台ぶん
 const LAND_FIXED = 3.85 + 3.1; // 通路・機械・顕微鏡の机・売り場のぶん
 const SU_PER_TANK = 60;       // 1トンタンク1台に入れられる魚の数の上限
@@ -7017,7 +6907,7 @@ setInterval(() => {
 // タイトルの「はじめる」→ 設備選びの画面ではなく、がらんどうの土地へ
 function suBegin() {
   S = newGame(); S.money = 0; S.setup = { q: 'hello', opts: { house: true, bed: 'media', fish: 'tilapia', bsf: false, scope: false }, set: {}, box: {}, orders: [], done: false };
-  S.stageN = stageGet().cur; if (typeof doorClose === 'function') doorClose(); suApply(); ROBOT.x = 2; ROBOT.q = []; ROBOT.cur = null;
+  S.stageN = stageGet().cur; suApply(); ROBOT.x = 2; ROBOT.q = []; ROBOT.cur = null;
   if (typeof cardsWanted === 'function' && cardsWanted() && !CARDS.on) cardsEnable(true); if (typeof cardsCamTo === 'function') cardsCamTo('zen');
   setSpeed(RT); renderAll(true); ROBOT.uiKey = null; rbRender();
 }
@@ -10481,9 +10371,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
   return _rp();
 }; }
 { const _ra = renderAll; renderAll = function (f) { const r = _ra.apply(this, arguments); try { if (curSheet === 'rec') { if (recView === 'set') { $('recTitle').textContent = '設定'; $('recSub').textContent = ''; } else if (!recView) { REC_DIRECT = false; $('recSub').textContent = ''; } $('recBack').hidden = !recView || (recView === 'set' && REC_DIRECT); } } catch (e) {} return r; }; }
-// 下の枠のボタン
-setInterval(() => { const m = document.getElementById('cd-more'); if (!m || m.dataset.v2) return; m.dataset.v2 = 1;
-  m.innerHTML = '<button data-cd="rec">記録</button><button data-cd="set">設定</button>'; }, 300);
+// 下の枠の「設定」ボタン（ボタン自体は cards.js の cd-more）
 document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="set"]'); if (!b) return; e.stopPropagation(); recView = 'set'; REC_DIRECT = true; confirmKey = null; if (curSheet === 'rec') closeSheets(); else { openSheet('rec'); renderAll(true); } }, true);
 // まとめ：左上の ‹ で戻る（記録から開いたら記録へ）
 document.addEventListener('click', e => { const b = e.target.closest('button[data-a="result"][data-from="rec"]'); if (b) RESULT.fromRec = true; }, true);

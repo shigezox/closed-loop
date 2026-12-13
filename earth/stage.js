@@ -64,7 +64,7 @@ function titleOpen() {
 document.addEventListener('click', e => {
   const b = e.target.closest('#title button'); if (!b) return;
   if (b.dataset.st) { TITLE.pick = +b.dataset.st; titleOpen(); return; }
-  if (b.dataset.t === 'go') { const g = stageGet(); g.cur = TITLE.pick; stageSet(g); TITLE.done = true; document.getElementById('title').hidden = true; if (typeof DOOR === 'object' && DOOR.open) doorOpen(); }
+  if (b.dataset.t === 'go') { const g = stageGet(); g.cur = TITLE.pick; stageSet(g); TITLE.done = true; document.getElementById('title').hidden = true; }
 });
 
 // ---- 見張り：タイトルを出す・クリア・ゲームオーバー ----

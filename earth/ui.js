@@ -97,20 +97,6 @@ function toast(msg) { // 文の長さに合わせて表示時間を延ばす。�
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.max(4000, Math.min(20000, 2000 + msg.length * 110)));
 }
-let tipShown = null;
-function showTip(id) { // 自動の解説カードは出さない（説明なしで分かる見た目を目指す）。見た印だけ残す
-  if (!S.seenTips) S.seenTips = {};
-  if (id) S.seenTips[id] = 1;
-  return;
-  if (!id || S.seenTips[id]) return;
-  const t = TIPS.find(x => x.id === id); if (!t) return;
-  if (tipShown && !$('tipcard').hidden) return; // 表示中は次の機会に
-  S.seenTips[id] = 1; tipShown = id;
-  const short = t.b.split('。').filter(Boolean).slice(0, 2).join('。') + '。';
-  const c = $('tipcard');
-  c.innerHTML = `<div class="lb">豆知識</div><div class="tt">${t.t}</div><p>${short}</p><div class="row"><button class="btn" data-a="tip" data-id="${t.id}">詳しく</button><button class="btn" data-a="tipclose">閉じる</button></div>`;
-  c.hidden = false;
-}
 function act(fn, okMsg) {
   const r = fn();
   if (r) toast(r); else if (okMsg) toast(okMsg); else if (S.log[0]) toast(S.log[0].msg);

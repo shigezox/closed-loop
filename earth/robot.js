@@ -855,8 +855,6 @@ document.addEventListener('click', e => {
 const RB_GONE_SHOP = it => it.id === 'strip' || it.id === 'siphon' || it.id === 'dechlor' || it.id === 'nh3' || it.id === 'scope' || it.id === 'pump' || it.cat === '生き物' || (it.inv && ['lime', 'k2co3', 'fe', 'feed'].includes(it.inv[0])); // ロボットが買うもの
 { const _sa = shopAvail; shopAvail = function (it) { if (S && rbOn(S) && RB_GONE_SHOP(it)) return false; return _sa(it); }; }
 { const _cr = cardsRender; cardsRender = function (force) { const r = _cr.apply(this, arguments); try { const m = S && rbOn(S);
-  const dr = document.getElementById('cd-door'); if (dr) dr.style.display = m ? 'none' : '';
-  const sb = document.querySelector('#cd-more button[data-cd="shop"]'); if (sb) sb.style.display = m ? 'none' : '';
 } catch (e) { console.warn(e); } return r; }; }
 
 // ---- 困ったこと（実時間に落ちる出来事）はロボが口で言う：見たことだけ。直し方の助言や原因の見立ては言わない（記録には残る） ----

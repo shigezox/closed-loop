@@ -33,9 +33,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
   return _rp();
 }; }
 { const _ra = renderAll; renderAll = function (f) { const r = _ra.apply(this, arguments); try { if (curSheet === 'rec') { if (recView === 'set') { $('recTitle').textContent = '設定'; $('recSub').textContent = ''; } else if (!recView) { REC_DIRECT = false; $('recSub').textContent = ''; } $('recBack').hidden = !recView || (recView === 'set' && REC_DIRECT); } } catch (e) {} return r; }; }
-// 下の枠のボタン
-setInterval(() => { const m = document.getElementById('cd-more'); if (!m || m.dataset.v2) return; m.dataset.v2 = 1;
-  m.innerHTML = '<button data-cd="rec">記録</button><button data-cd="set">設定</button>'; }, 300);
+// 下の枠の「設定」ボタン（ボタン自体は cards.js の cd-more）
 document.addEventListener('click', e => { const b = e.target.closest('button[data-cd="set"]'); if (!b) return; e.stopPropagation(); recView = 'set'; REC_DIRECT = true; confirmKey = null; if (curSheet === 'rec') closeSheets(); else { openSheet('rec'); renderAll(true); } }, true);
 // まとめ：左上の ‹ で戻る（記録から開いたら記録へ）
 document.addEventListener('click', e => { const b = e.target.closest('button[data-a="result"][data-from="rec"]'); if (b) RESULT.fromRec = true; }, true);

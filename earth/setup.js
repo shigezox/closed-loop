@@ -1,6 +1,8 @@
 // ===== 始まり方（2026-12-10）：がらんどうの土地にロボが1体。挨拶して、何をいくつ置くか聞き、注文→箱が届く→据え付け =====
 // 答えるたびに、本編の状態を答えどおりに組み立て直す（S を作り直す。日時は引き継ぐ）。時計は最初から実時間で動いている。据えていない物は全景に描かない（zen.js の zb）
 // 質問は据え付けを待たずに先へ進む。全部据え終わったら「世話を始めて」でロボの毎日の仕事が始まる
+// 顕微鏡は初めの設備に入れる（お店には出さない）。昔は door.js にあった
+{ const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
 const LAND_M = 35;            // 土地の横幅（m）。今の最大形（IBC2台・ベッド6台）＋売り場＋ベッド4台ぶん
 const LAND_FIXED = 3.85 + 3.1; // 通路・機械・顕微鏡の机・売り場のぶん
 const SU_PER_TANK = 60;       // 1トンタンク1台に入れられる魚の数の上限
@@ -145,7 +147,7 @@ setInterval(() => {
 // タイトルの「はじめる」→ 設備選びの画面ではなく、がらんどうの土地へ
 function suBegin() {
   S = newGame(); S.money = 0; S.setup = { q: 'hello', opts: { house: true, bed: 'media', fish: 'tilapia', bsf: false, scope: false }, set: {}, box: {}, orders: [], done: false };
-  S.stageN = stageGet().cur; if (typeof doorClose === 'function') doorClose(); suApply(); ROBOT.x = 2; ROBOT.q = []; ROBOT.cur = null;
+  S.stageN = stageGet().cur; suApply(); ROBOT.x = 2; ROBOT.q = []; ROBOT.cur = null;
   if (typeof cardsWanted === 'function' && cardsWanted() && !CARDS.on) cardsEnable(true); if (typeof cardsCamTo === 'function') cardsCamTo('zen');
   setSpeed(RT); renderAll(true); ROBOT.uiKey = null; rbRender();
 }
