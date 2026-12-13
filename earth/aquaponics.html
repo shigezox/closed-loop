@@ -3561,6 +3561,10 @@ function zenDraw(time) {
       lights.push([lx, ly + 2, lw, 1, '#ff4fd8', 4]); washes.push([lx + lw / 2, ly + 30]);
       for (let q = 0; q < lw - 2; q += 2) diodes.push([lx + 1 + q, ly + 2, (q >> 1) % 3 === 2 ? '#6f7dff' : '#ff3a5c']); }
     box(lx, ly, lw, 3, ZR.steel, { grad: false }); }
+  // 8.5) ロボの充電台（2026-12-13）：待ち場所の床の板と、奥の柱。充電中は柱の灯が緑にまたたく（停電で充電できないときは黄）
+  if (typeof rbOn === 'function' && rbOn(S) && typeof rbHome === 'function') { const dx = Math.round(m(rbHome(L)));
+    box(dx - 9, F - 2, 18, 2, ZR.steel, { grad: false }); box(dx + 7, F - 16, 3, 14, ZR.steel, { grad: false }); R(dx + 6, F - 17, 5, 1, '#2a3034');
+    const on = S.rbDock, lit = on && (S.rbChg ? (Math.floor(t * 2) % 2 === 0) : true); R(dx + 8, F - 13, 1, 2, on ? (S.rbChg ? (lit ? '#8ff0a0' : '#3f8a50') : '#f0c060') : '#34413a'); }
   // 9) ロボット（robot.js）。歩いて作業しに行く
   if (typeof zenRobot === 'function') zenRobot(Rc, box, shadow, lights, m, F, t);
   // ヒートポンプの室外機：分離層とベッドの間の床。運転中はファンが回り、緑の灯
@@ -4052,12 +4056,13 @@ function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' |
 function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
+  if (typeof S === 'object' && S && rbOn(S)) { if (S.rbDock) { if (!ROBOT.cur) { ROBOT.q = []; ROBOT.cur = { kind: 'dock', tx: home, dir: 1, ph: 'go', w: 0, dur: 1e9 }; } } else if (ROBOT.cur && ROBOT.cur.kind === 'dock') ROBOT.cur.ph = 'back'; } // 充電台へ行く・離れる（rbpow.js が S.rbDock を決める）
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? ROBOT.x : c.tx != null ? c.tx : rbTargetX(c.kind)) : ROBOT.x, /* 終わったらその場にとどまる（持ち場へは戻らない） */ d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
   if (Math.abs(d) > 0.02) { const mv = Math.min(Math.abs(d), v); ROBOT.x += Math.sign(d) * mv; ROBOT.dist = (ROBOT.dist || 0) + mv; ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && RB_CUTS.includes(c.kind)) { const nw = performance.now() / 1000, L0 = ROBOT.cutLast || (ROBOT.cutLast = {}); if (c.kind === 'feed' || !L0[c.kind] || nw - L0[c.kind] > 40) { L0[c.kind] = nw; ROBOT.cut = { kind: c.kind, t0: nw, sp: c.sp }; } } } // 作業のアップ（同じ作業が続くときは40秒に1回）
   else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'bedpx' && typeof BEDV === 'object') BEDV.bi = c.bi || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
-  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
+  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = c.kind === 'dock' ? 'dock' : 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
   else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
@@ -4072,7 +4077,8 @@ const RB_TORSO = [ // 肩(0)から腰(21)まで、各段の [後ろ, 前]（前�
 function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!rbOn(S)) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - (ROBOT.lt || now)); ROBOT.lt = now; rbStep(dt);
   const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
-  const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
+  const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'dock') c0.pose = c0.w < 0.6 ? 'crouch' : null; // 充電台に着いたら、ガチャっと一度沈んで差し込む
+  if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
   const peek = !!(c0 && c0.ph === 'work' && c0.pose), job = c0 && c0.ph === 'work' ? c0.kind : null, jw = c0 ? c0.w || 0 : 0, carry = !!(c0 && c0.kind === 'shelve' && c0.ph === 'go');
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, speed === RT ? 6 : 16) /* 早送りは短い歩きでもすぐ脚が動くように（2026-12-13 滑って見えた） */, rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
@@ -4456,7 +4462,7 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 1 }; /* いまの設定から始める（勧めた数字に引っぱられないように） */
-    return head + `<div class="q">${a.no3 ? `試験紙の硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
+    return head + `<div class="q">${a.no3 ? `硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button><button data-rb="wcquiet">もう聞かない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.min(24, Math.round(S.heaterSet)) }; /* ヒーターも例外：はじめは24℃（26℃のままだと温帯は電気代で破産した） */
@@ -4480,7 +4486,7 @@ function rbHtml(S) {
   if (a.id === 'bsf') { const ok = bsfReady(S), k = bsfKeep(S); if (!ok && !(ROBOT.de && ROBOT.de.bk)) { R.asks.shift(); return ''; }
     return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${ok ? `${k}gは種として残す／集めるのは${Math.round(S.bsf.larvae - k)}g（乾かすと餌 約${Math.round((S.bsf.larvae - k) * 0.35)}g）` : `${k}g残すなら、あと${Math.ceil(k + 30 - S.bsf.larvae)}g育ってから集める`}／多く残すほど食べる口が多く、餌がたまりにくい</div></div>
       ${rbKeepRow(S)}
-      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${k + 30}gたまったら集めて</label>
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から、${k}gを残して、それより30g増えたら集めて</label>
       <div class="opts"><button class="go" data-rb="bsfok">${ok ? '集めて' : 'これで頼む'}</button><button data-rb="later">今はそのまま</button></div>`; }
   if (a.id === 'frass') { if (!S.bsf || S.bsf.frass <= BSF_FRASS_BED + 50) { R.asks.shift(); return ''; } const kg = (S.bsf.frass - BSF_FRASS_BED) / 1000;
     return head + `<div class="q">ミズアブの箱の底に糞砂（フンと食べかす）が${(S.bsf.frass / 1000).toFixed(1)}kgたまりました。ふるって取り出しますか？${more}<div class="fact">取り出すのは${kg.toFixed(1)}kg（敷き床に${BSF_FRASS_BED}gは残す）／肥料として ¥${Math.round(kg * BSF_FRASS_YEN).toLocaleString()} で売れる／ためたままだと箱が浅くなって、あふれやすい</div></div>
@@ -4710,7 +4716,7 @@ function rbRulesHtml(S) {
   row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき${(R.pw.m || 1) > 1 ? ` ${R.pw.m}すくい` : ''} 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   row('bolt', 'とう立ち', R.autoBolt ? 'すぐ抜く' : '聞く', R.autoBolt ? '聞いて' : '', 'autoBolt');
-  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k + 30}gで集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
+  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k}g残して、30g増えたら集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
     row('frass', 'ミズアブの糞砂', R.autoFrass ? `${(BSF_FRASS_SIFT / 1000).toFixed(0)}kgたまったら取り出して売る` : '聞く', R.autoFrass ? '聞いて' : '', 'autoFrass'); }
   row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
@@ -4844,61 +4850,6 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // 収穫したら、かごを持って売り場へ行き、棚に並べる（2026-12-13）。続けて収穫したときは1回にまとめる
 { const _t = rbTask; rbTask = function (kind, o) { const r = _t.apply(this, arguments);
   try { if (kind === 'harvest' && typeof uriOn === 'function' && S && uriOn(S) && !ROBOT.q.some(q => q.kind === 'shelve')) { const L = ZEN.L || zenLayout(); _t('shelve', { sp: o && o.sp, tx: L.shop + 1.1, dir: -1, pose: 'shelf', dur: 3.9 }); /* 棚の前まで来て奥を向いて並べる（2026-12-13 前はレジ台から腕を伸ばしていた） */ } } catch (e) { } return r; }; }
-
-// ===== 水の困りごと（2026-12-13）=====
-// 試験紙で困りごとを見つけたら、ロボは打つ手を並べて聞く。答え（どれが正解か）は言わない。それぞれの効き方と代償だけ。
-// 選んだ手は、いままでの質問（水換え・植える野菜・餌・粉・鉄・エア）を開くか、決まりごとを切り替える。
-// 「このまま」は1週間たったらまた聞く。「もう聞かない」は決まりごとの「しないこと」から戻せる。
-const TROUBLE = {
-  no3hi: { name: '硝酸が高いとき', q: a => `試験紙の硝酸が${a.v}mg/Lです。`,
-    fact: '硝酸は魚にはあまり害がない。多すぎると葉物が伸びすぎて味が落ちる。野菜が吸う量より、餌から出る量が多いとたまっていく。',
-    acts: [['wc', '水換えの間隔を決める', 'すぐ減る。水道代とカルキ抜きを使い、カリ・鉄も一緒に減る'],
-      ['plan', '植える野菜を見直す', '窒素をよく吸う野菜（トマトなど）は硝酸を減らす。植え替えのあいだベッドが空く'],
-      ['feed', '餌の表を見直す', '出る窒素が減る。魚の育ちは遅くなる']] },
-  no2hi: { name: '亜硝酸が高いとき', q: a => `試験紙の亜硝酸が${a.v}mg/Lです。`,
-    fact: '亜硝酸は魚のえらに悪い。亜硝酸を食べる菌が足りないと残る。餌が多いほど増え、水が冷たいと菌は鈍る。',
-    acts: [['feed', '餌の表を見直す', '亜硝酸のもとが減る。魚の育ちは遅くなる'],
-      ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
-      ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える']] },
-  nh3hi: { name: 'アンモニアが高いとき', q: a => `アンモニアが${a.v}mg/Lです。`,
-    fact: 'アンモニアは魚にいちばん害がある。アンモニアを食べる菌が足りないか、餌や死んだ魚が多いと増える。pHと水温が高いほど毒が強い。',
-    acts: [['feed', '餌の表を見直す', 'アンモニアのもとが減る。魚の育ちは遅くなる'],
-      ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
-      ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える']] },
-  phlo: { name: 'KHが下がったとき', q: a => `試験紙のKHが${a.v}、pHが${a.ph}です。`,
-    fact: 'KHは酸を受け止める力。菌が働くと水は酸っぱくなる。KHを使い切ると、pHが急に下がって菌も魚も弱る。',
-    acts: [['powder', 'KHの粉を決める', '消石灰はカルシウム、炭酸カリウムはカリも足す。入れすぎるとpHが上がる'],
-      ['shell', 'カキ殻を減ったら足す', 'pHが下がるほどよく溶ける。効きはゆっくり'],
-      ['wc', '水換えの間隔を決める', '水道水のKHで少し戻る。水道代とカルキ抜きを使う']] },
-  phhi: { name: 'pHが高いとき', q: a => `試験紙のpHが${a.v}です。`,
-    fact: 'pHが7.5を超えると、野菜が鉄を吸いにくくなり、新しい葉が黄色くなりやすい。アンモニアの毒も強くなる。',
-    acts: [['powder', 'KHの粉を見直す', '粉を減らす・止めると、pHはゆっくり下がっていく'],
-      ['iron', '鉄キレートを決める', '吸いにくくなった鉄を、吸いやすい形で足す']] },
-};
-for (const id in TROUBLE) { RB_NO_NAME[id] = TROUBLE[id].name + 'に聞くこと'; RB_LATER_H[id] = 24 * 7; }
-// 困りごとを聞く（同じ困りごとは7日に1回まで）
-function rbTrouble(S2, id, data) { const R = rbOf(S2), T = (R.trT = R.trT || {}); if (S2.t - (T[id] ?? -1e9) < 24 * 7) return; T[id] = S2.t; rbAsk(S2, id, data); }
-// 試験紙を測ったあとに見る（rbStrip から呼ぶ）。KHと硝酸は rbStrip の中で前から見ている
-function rbTroubleCheck(S2) { const T = S2.test; if (!T) return;
-  if (T.no2 >= 1) rbTrouble(S2, 'no2hi', { v: T.no2 });
-  if (T.ph >= 7.8) rbTrouble(S2, 'phhi', { v: T.ph });
-  const N = S2.nh3Test; if (N && N.t === S2.t && N.v >= 1) rbTrouble(S2, 'nh3hi', { v: N.v }); }
-rbAskHtml(Object.keys(TROUBLE), S2 => { const R = rbOf(S2), a = R.asks[0], X = TROUBLE[a.id];
-  const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${X.q(a)}どうしますか？${more}<div class="fact">${X.fact}<br>「このまま」なら1週間後にまた聞きます。</div></div>
-    <div class="trb">${X.acts.map(([k, t, w], i) => `<button data-rbx="${i}"><b>${t}</b><small>${w}</small></button>`).join('')}</div>
-    <div class="opts"><button data-rbx="keep">このまま</button><button data-rbx="quiet">もう聞かない</button></div>`; });
-document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-rbx]'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || !TROUBLE[a.id]) return;
-  e.stopImmediatePropagation(); const X = TROUBLE[a.id], v = b.dataset.rbx; R.asks.shift();
-  if (v === 'keep') { (R.later = R.later || {})[a.id] = S.t; addLog(S, 'ロボ：わかりました。このままにします。', 'info'); }
-  else if (v === 'quiet') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${X.name}は、もう聞きません（決まりごとから戻せます）。`, 'info'); }
-  else { const k = X.acts[+v][0];
-    if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
-    else { if (R.later) delete R.later[k]; if (R.never) delete R.never[k]; R.asks = R.asks.filter(q => q.id !== k); ROBOT.de = null; ROBOT.pe = null; if (k === 'feed') rbEditInit(S);
-      rbAsk(S, k, k === 'wc' && a.id === 'no3hi' ? { no3: a.v } : null); const q = R.asks.pop(); if (q) R.asks.unshift(q); } }
-  save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
-// 見た目：打つ手は1行ずつ、名前と代償
-{ const st = document.createElement('style'); st.textContent = `#cd-ask .trb{display:grid;gap:6px;margin:8px 0}#cd-ask .trb button{display:block;text-align:left;padding:9px 12px;line-height:1.45}#cd-ask .trb button b{display:block;font-size:14px}#cd-ask .trb button small{display:block;font-size:12px;opacity:.75;font-weight:400}`; document.head.appendChild(st); }
 
 const TITLE_IMG = 'title.png'; // タイトルの絵（別ファイル。公開時に title.png を一緒に出す。夜明け前の全景ドット絵）
 // ===== ステージ制（2026-12-10）：熱帯→温暖→寒冷…と評判が80を超えたら次へ。手持ち300万円、マイナスでおしまい =====
@@ -5255,7 +5206,7 @@ TICK_AFTER.push(S2 => { if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
   S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
     if (q >= 70) { p.qWarn = 0; return; }
     const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
-    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); });
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); if (typeof rbTrouble === 'function' && typeof rbOn === 'function' && rbOn(S2)) rbTrouble(S2, 'qlow', { b: i + 1, nm, q, why }); }); }); // 2026-12-13 打つ手を選ぶ質問も
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
@@ -5803,12 +5754,14 @@ function goWhy() {
 stageWhy = goWhy;
 
 // ===== ロボットの電池（2026-12-11）=====
-// ロボは充電式。作業のたびに電池を使い、待っているあいだも少しずつ減る。充電は1時間に少しだけ。
+// ロボは充電式。作業のたびに電池を使い、待っているあいだも少しずつ減る。
+// 2026-12-13：充電は充電台（レジの右・ロボの待ち場所）に立っているときだけ。充電中は作業も質問もしない（餌は自動給餌器）。
+// 充電のしかたはプレイヤーが決める：夜にまとめて（20時〜6時）／何%を切ったら何%まで。切れたら、2時間後に予備の電池で充電台へ戻る。
 // 頼みごとを増やしすぎると、電池が切れてその時刻の作業（餌・収穫など）は飛ぶ。
 // 充電の電気は電気代に乗る。停電中はポータブル電源から充電する（魚のポンプ・エアと電気を取り合う）。
 const RBE_CAP = 1;          // 満充電のときの電気（kWh）＝100%
 const RBE_IDLE = 0.4;       // 待っているあいだに減る（%/時）
-const RBE_CHG = 1.5;        // 1時間に充電できる（%/時）
+const RBE_DOCK = 8;         // 充電台で1時間に充電できる（%/時）
 const RBE_WAKE = 15;        // 切れたあと、ここまで充電できたら動き出す（%）
 const RBE_COST = { feed: 2, weigh: 3, harvest: 4, plant: 4, sow: 3, drain: 6, wc: 12, strip: 1, dose: 2, corpse: 3, bsf: 3, sell: 3, stock: 3, equip: 3, pump: 4 }; // 作業1回で使う（%）
 function rbE(S2) { if (S2.rbE == null) S2.rbE = 100; return S2.rbE; }
@@ -5818,22 +5771,30 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 // 作業の見た目を出すところで電池を引く（早送りで見た目を省くときも引く）
 { const _t = rbTask; rbTask = function (kind, o) { if (typeof S !== 'undefined' && S && rbOn(S)) rbUse(S, RBE_COST[kind] || 2); return _t(kind, o); }; }
 // 電池が切れているあいだは、決まりごとの作業も質問もしない
-{ const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; }
+{ const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && (rbDead(S2) || S2.rbDock)) return; rbChgAsk(S2); return _r(S2); }; } // 充電台にいるあいだも
 // 餌は自動給餌器が出すので、ロボの電池が切れていても止めない（2026-12-11：電池切れで餌が飛び、魚が飢えていた）
 // 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
-TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return;
-  rbE(S2); S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
-  let add = Math.min(RBE_CHG, 100 - S2.rbE); S2.rbChg = false;
+function rbChgOf(R) { return R.chg || { m: 'low', lo: 30, hi: 90 }; }
+function rbChgTxt(C) { return C.m === 'night' ? '夜にまとめて（20時〜6時）' : `${C.lo}%を切ったら${C.hi}%まで`; }
+function rbChgAsk(S2) { const R = rbOf(S2); if (R.chg == null && R.t0 != null && S2.t - R.t0 >= 48) rbAsk(S2, 'charge'); }
+TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return; const R = rbOf(S2), C = rbChgOf(R), h = hourOf(S2);
+  rbE(S2); if (!S2.rbDock) S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
+  // 充電台へ行く：切れたら2時間後に予備の電池で。決まりどおり（夜の20時／何%を切ったら）。ほかに、10%を切ったら必ず
+  if (!S2.rbDock) { if (S2.rbDown) { S2.rbDownH = (S2.rbDownH || 0) + 1; if (S2.rbDownH >= 2) { S2.rbDock = true; S2.rbDownH = 0; addLog(S2, 'ロボ：予備の電池で、充電台まで戻りました。', 'info'); } }
+    else if (C.m === 'night' ? h === 20 || S2.rbE < 10 : S2.rbE < Math.max(10, C.lo)) S2.rbDock = true; }
+  let add = S2.rbDock ? Math.min(RBE_DOCK, 100 - S2.rbE) : 0; S2.rbChg = false;
   if (add > 0) { const kwh = add / 100 * RBE_CAP;
     if (!S2.outage) { const yen = kwh * ELEC_YEN_PER_KWH; S2.money -= yen; S2.stats.elec += yen; S2.stats.elecMonth += yen; ledger(S2, 'elec', -yen); S2.rbChg = true; }
     else if ((S2.batE || 0) > 0) { const k = Math.min(kwh, S2.batE); S2.batE -= k; add = k / RBE_CAP * 100; S2.rbChg = add > 0; if (S2.batE <= 0) addLog(S2, 'ポータブル電源が空になった（ロボの充電にも使っていた）。', 'bad'); }
     else add = 0;
     S2.rbE = Math.min(100, S2.rbE + add); }
   if (S2.rbDown && S2.rbE >= RBE_WAKE) { S2.rbDown = false; addLog(S2, `ロボ：充電が${Math.round(S2.rbE)}%になりました。動けます。`, 'info'); }
+  // 充電台を離れる：夜まとめは6時（まだ20%なければ20%まで）。何%までは、そこまで
+  if (S2.rbDock && !S2.rbDown && (C.m === 'night' ? h >= 6 && h < 20 && (S2.rbE >= 20 || S2.rbE >= 99.5) : S2.rbE >= Math.min(100, C.hi) - 0.01)) S2.rbDock = false;
 });
 // ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
-  const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
+  const st = rbDead(S2) ? (S2.rbDock ? '切れて充電台で充電中' : '切れて止まっている') : S2.rbDock ? (S2.rbChg ? (S2.outage ? '充電台・予備電源から充電中' : '充電台で充電中') : S2.outage ? '充電台・停電で充電できない' : '充電台') : '作業中';
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
 // ポータブル電源：持っていれば、ロボ電池の下に残量と今の状態（待機・使用中・充電中・空）を出す（2026-12-11）
 function batBarHtml(S2) { const n = S2.batN || 0; if (!n || typeof batCap !== 'function') return ''; const cap = batCap(S2), e = Math.max(0, S2.batE || 0), pc = cap > 0 ? Math.min(100, e / cap * 100) : 0;
@@ -5849,10 +5810,10 @@ body.cards .c-date .rbe .v { min-width: 3.2em; text-align: right; font-size: 14p
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
-  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div>`); });
+  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌は自動給餌器）。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
-  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } });
+  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし' }); } }); // 2026-12-13 打つ手を選ぶ質問も
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
 // ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
@@ -5880,6 +5841,20 @@ setInterval(() => { try {
 RULE_ROWS.push(S2 => { const off = Object.keys(CUTOFF).filter(k => CUTOFF[k]); if (!off.length) return '';
   return (`<div class="fact" style="margin-top:6px">出さないアニメ：${off.map(k => CUT_NM[k] || k).join('・')} <button class="rbtip" data-cutback="1">また出す</button></div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-cutback]'); if (!b) return; for (const k in CUTOFF) delete CUTOFF[k]; cutOffSave(); if (typeof rbRulesRender === 'function') rbRulesRender(); }, true);
+
+// 充電のしかたを聞く（2026-12-13）
+rbAskHtml(['charge'], S2 => { const R = rbOf(S2), a = R.asks[0]; if (!ROBOT.de || ROBOT.de.chg == null) ROBOT.de = Object.assign({ chg: true }, rbChgOf(R)); const E = ROBOT.de;
+  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">電池の充電は、いつしますか？${more}<div class="fact">充電台に立っているあいだだけ充電できる（1時間に${RBE_DOCK}%）。充電中は作業も質問もしない（餌は自動給餌器が出す）。いまの電池 ${Math.round(rbE(S2))}%。作業1回で1〜12%使う</div></div>
+    <div class="row dd"><button data-rbcm="night" aria-pressed="${E.m === 'night'}">夜にまとめて</button><button data-rbcm="low" aria-pressed="${E.m === 'low'}">減ったら</button></div>
+    ${E.m === 'night' ? '<div class="row">20時に充電台へ行き、翌朝6時まで充電する。昼に10%を切ったときも戻る</div>' : rbStepper('rbclo', E.lo + '%を切ったら') + rbStepper('rbchi', E.hi + '%まで')}
+    <div class="opts"><button class="go" data-rb="chargeok">これで頼む</button></div>`; });
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'charge') return; const E = ROBOT.de; if (!E) return;
+  if (b.dataset.rbcm) E.m = b.dataset.rbcm; else if (b.dataset.rbclo) E.lo = Math.max(10, Math.min(E.hi - 10, E.lo + 10 * +b.dataset.rbclo)); else if (b.dataset.rbchi) E.hi = Math.max(E.lo + 10, Math.min(100, E.hi + 10 * +b.dataset.rbchi));
+  else if (b.dataset.rb === 'chargeok') { R.chg = { m: E.m, lo: E.lo, hi: E.hi }; R.asks.shift(); ROBOT.de = null; addLog(S, `ロボ：わかりました。充電は${rbChgTxt(R.chg)}にします。`, 'info'); save(); }
+  else return;
+  e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
+RULE_ROWS.push(S2 => rbOn(S2) ? `<div class="rr"><span class="k">充電</span><span class="v">${rbChgTxt(rbChgOf(rbOf(S2)))}</span><button data-rr="charge">変える</button></div>` : '');
 
 // ===== 一緒にデバッグ（2026-12-11）=====
 // 公開ページで開いたときだけ、いまの状態・出来事・エラーをページの保存場所（db）に書く。手元のファイルでは何もしない。
@@ -8683,6 +8658,76 @@ document.addEventListener('click', e => { const b = e.target.closest('button[dat
 document.addEventListener('click', e => { const b = e.target.closest('#result button[data-r="back"]'); if (!b) return; e.stopPropagation(); resultClose(); if (RESULT.fromRec) { RESULT.fromRec = false; recView = ''; openSheet('rec'); renderAll(true); } }, true);
 { const st = document.createElement('style'); st.textContent = '#result .rback{position:sticky;top:8px;align-self:flex-start;margin:0 0 -6px;width:32px;height:32px;border:1px solid var(--gl-line,#333);border-radius:8px;background:rgba(20,24,28,.9);color:inherit;font-size:20px;line-height:1;cursor:pointer;z-index:2}'; document.head.appendChild(st); }
 
+// ===== 困りごと → 打つ手を選ぶ（2026-12-13）：水の困りごと・魚がやせる・野菜の品質 =====
+// 試験紙で困りごとを見つけたら、ロボは打つ手を並べて聞く。答え（どれが正解か）は言わない。それぞれの効き方と代償だけ。
+// 選んだ手は、いままでの質問（水換え・植える野菜・餌・粉・鉄・エア）を開くか、決まりごとを切り替える。
+// 「このまま」は1週間たったらまた聞く。「もう聞かない」は決まりごとの「しないこと」から戻せる。
+const TROUBLE = {
+  no3hi: { name: '硝酸が高いとき', q: a => `硝酸が${a.v}mg/Lです。`,
+    fact: '硝酸は魚にはあまり害がない。多すぎると葉物が伸びすぎて味が落ちる。野菜が吸う量より、餌から出る量が多いとたまっていく。',
+    acts: [['wc', '水換えの間隔を決める', 'すぐ減る。水道代とカルキ抜きを使い、カリ・鉄も一緒に減る'],
+      ['plan', '植える野菜を見直す', '窒素をよく吸う野菜（トマトなど）は硝酸を減らす。植え替えのあいだベッドが空く'],
+      ['feed', '餌の表を見直す', '出る窒素が減る。魚の育ちは遅くなる'],
+      ['crowd', '魚の数を見直す', '魚が少ないほど、出る窒素が減る。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2]] },
+  no2hi: { name: '亜硝酸が高いとき', q: a => `亜硝酸が${a.v}mg/Lです。`,
+    fact: '亜硝酸は魚のえらに悪い。亜硝酸を食べる菌が足りないと残る。餌が多いほど増え、水が冷たいと菌は鈍る。',
+    acts: [['feed', '餌の表を見直す', '亜硝酸のもとが減る。魚の育ちは遅くなる'],
+      ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
+      ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える'],
+      ['crowd', '魚の数を見直す', '魚が少ないほど、亜硝酸のもとが減る。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2]] },
+  nh3hi: { name: 'アンモニアが高いとき', q: a => `アンモニアが${a.v}mg/Lです。`,
+    fact: 'アンモニアは魚にいちばん害がある。アンモニアを食べる菌が足りないか、餌や死んだ魚が多いと増える。pHと水温が高いほど毒が強い。',
+    acts: [['feed', '餌の表を見直す', 'アンモニアのもとが減る。魚の育ちは遅くなる'],
+      ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
+      ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える'],
+      ['crowd', '魚の数を見直す', '魚が少ないほど、アンモニアのもとが減る。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2]] },
+  phlo: { name: 'KHが下がったとき', q: a => `KHが${a.v}、pHが${a.ph}です。`,
+    fact: 'KHは酸を受け止める力。菌が働くと水は酸っぱくなる。KHを使い切ると、pHが急に下がって菌も魚も弱る。',
+    acts: [['powder', 'KHの粉を決める', '消石灰はカルシウム、炭酸カリウムはカリも足す。入れすぎるとpHが上がる'],
+      ['shell', 'カキ殻を減ったら足す', 'pHが下がるほどよく溶ける。効きはゆっくり'],
+      ['wc', '水換えの間隔を決める', '水道水のKHで少し戻る。水道代とカルキ抜きを使う']] },
+  phhi: { name: 'pHが高いとき', q: a => `pHが${a.v}です。`,
+    fact: 'pHが7.5を超えると、野菜が鉄を吸いにくくなり、新しい葉が黄色くなりやすい。アンモニアの毒も強くなる。',
+    acts: [['powder', 'KHの粉を見直す', '粉を減らす・止めると、pHはゆっくり下がっていく'],
+      ['iron', '鉄キレートを決める', '吸いにくくなった鉄を、吸いやすい形で足す']] },
+  // 水のほかの困りごと（2026-12-13）
+  thin: { name: '魚がやせてきたとき', q: a => `魚がやせてきています（1日の餌 ${a.day}）。`,
+    fact: '魚は餌が足りないか、狭くて弱い魚が食べられないとやせる。水が冷たいと食べる量が減る。',
+    acts: [['feed', '餌の表を見直す', '食べる量が増える。食べ残しは水を汚す'],
+      ['crowd', '魚の数を見直す', '1匹あたりの餌と場所が増える。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2],
+      ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
+  qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.why ? `（${a.why}）` : ''}。`,
+    fact: `品質が${URI_QOK}を切ると棚に出せず、${URI_QTOSS}を切ると廃棄。暑さ・寒さ・光・肥料（窒素・カリ・鉄）・pHで品質は下がる。`,
+    acts: [['plan', '植える野菜を見直す', '季節や水温に合う野菜に替える。植え替えのあいだベッドが空く'],
+      ['led', 'ベッドのLEDを見直す', '光が足りないと育ちと品質が落ちる。電気代が増える', S2 => !!S2.eq.led],
+      ['iron', '鉄キレートを決める', '新しい葉が黄色いときは鉄が足りないことが多い'],
+      ['powder', 'KHの粉を決める', '炭酸カリウムはカリも足す。葉のふちが焼けるときはカリ不足が多い']] },
+};
+for (const id in TROUBLE) { RB_NO_NAME[id] = TROUBLE[id].name + 'に聞くこと'; RB_LATER_H[id] = 24 * 7; }
+// 困りごとを聞く（同じ困りごとは7日に1回まで）
+function rbTrouble(S2, id, data) { const R = rbOf(S2), T = (R.trT = R.trT || {}); if (S2.t - (T[id] ?? -1e9) < 24 * 7) return; T[id] = S2.t; rbAsk(S2, id, data); }
+// 試験紙を測ったあとに見る（rbStrip から呼ぶ）。KHと硝酸は rbStrip の中で前から見ている
+function rbTroubleCheck(S2) { const T = S2.test; if (!T) return;
+  if (T.no2 >= 1) rbTrouble(S2, 'no2hi', { v: T.no2 });
+  if (T.ph >= 7.8) rbTrouble(S2, 'phhi', { v: T.ph });
+  const N = S2.nh3Test; if (N && N.t === S2.t && N.v >= 1) rbTrouble(S2, 'nh3hi', { v: N.v }); }
+rbAskHtml(Object.keys(TROUBLE), S2 => { const R = rbOf(S2), a = R.asks[0], X = TROUBLE[a.id];
+  const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${X.q(a)}どうしますか？${more}<div class="fact">${X.fact}<br>「このまま」なら1週間後にまた聞きます。</div></div>
+    <div class="trb">${X.acts.map(([k, t, w, ok], i) => ok && !ok(S2) ? '' : `<button data-rbx="${i}"><b>${t}</b><small>${w}</small></button>`).join('')}</div>
+    <div class="opts"><button data-rbx="keep">このまま</button><button data-rbx="quiet">もう聞かない</button></div>`; });
+document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-rbx]'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || !TROUBLE[a.id]) return;
+  e.stopImmediatePropagation(); const X = TROUBLE[a.id], v = b.dataset.rbx; R.asks.shift();
+  if (v === 'keep') { (R.later = R.later || {})[a.id] = S.t; addLog(S, 'ロボ：わかりました。このままにします。', 'info'); }
+  else if (v === 'quiet') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${X.name}は、もう聞きません（決まりごとから戻せます）。`, 'info'); }
+  else { const k = X.acts[+v][0];
+    if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
+    else { if (R.later) delete R.later[k]; if (R.never) delete R.never[k]; R.asks = R.asks.filter(q => q.id !== k); ROBOT.de = null; ROBOT.pe = null; if (k === 'feed') rbEditInit(S);
+      rbAsk(S, k, k === 'wc' && a.id === 'no3hi' ? { no3: a.v } : null); const q = R.asks.pop(); if (q) R.asks.unshift(q); } }
+  save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
+// 見た目：打つ手は1行ずつ、名前と代償
+{ const st = document.createElement('style'); st.textContent = `#cd-ask .trb{display:grid;gap:6px;margin:8px 0}#cd-ask .trb button{display:block;text-align:left;padding:9px 12px;line-height:1.45}#cd-ask .trb button b{display:block;font-size:14px}#cd-ask .trb button small{display:block;font-size:12px;opacity:.75;font-weight:400}`; document.head.appendChild(st); }
+
 // ===== 決まりごと 作り直し（2026-12-12）=====
 // 見づらい・やりづらい・わかりづらい、を直す。今までの層が作った行はそのまま使い、見せ方だけ変える。
 // ・分類はタブ（魚／水／野菜／機械／買い物・ほか）。1度に見るのは1分類だけ
@@ -8695,7 +8740,7 @@ const RR_GROUPS = [
   ['魚', ['餌', '死んだ魚', '大きくなった魚', '魚を減らす', '親として残す', '魚が減ったら', 'ミズアブ', 'ミズアブの種', 'ミズアブの糞砂', '大きさで分ける', '重さの上限', '稚魚の売り場', '魚の売り場', '仕込み場']],
   ['水', ['排泥', '試験紙', 'アンモニア試薬', '鉄の試薬', '試験紙切れ', 'KHの粉', '鉄キレート', '足し水', '水換え', 'カキ殻']],
   ['野菜', ['植える野菜', '空いたベッド', '苗床', 'とう立ち', 'ベッドのLED', '培地の洗浄']],
-  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯']],
+  ['機械', ['ヒーター', 'エアポンプ', '水中ポンプ', '井戸水クーラー', '冷却ファン', 'サーキュレーター', '太陽光発電', 'パネル掃除', 'UV殺菌灯', '充電']],
   ['買い物・ほか', ['足りない物', '設備・消耗品', '増設', '見学・研修', 'しないこと']],
 ];
 const RULES2 = { tab: null, sheet: null };

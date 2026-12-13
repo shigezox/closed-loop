@@ -297,6 +297,10 @@ function zenDraw(time) {
       lights.push([lx, ly + 2, lw, 1, '#ff4fd8', 4]); washes.push([lx + lw / 2, ly + 30]);
       for (let q = 0; q < lw - 2; q += 2) diodes.push([lx + 1 + q, ly + 2, (q >> 1) % 3 === 2 ? '#6f7dff' : '#ff3a5c']); }
     box(lx, ly, lw, 3, ZR.steel, { grad: false }); }
+  // 8.5) ロボの充電台（2026-12-13）：待ち場所の床の板と、奥の柱。充電中は柱の灯が緑にまたたく（停電で充電できないときは黄）
+  if (typeof rbOn === 'function' && rbOn(S) && typeof rbHome === 'function') { const dx = Math.round(m(rbHome(L)));
+    box(dx - 9, F - 2, 18, 2, ZR.steel, { grad: false }); box(dx + 7, F - 16, 3, 14, ZR.steel, { grad: false }); R(dx + 6, F - 17, 5, 1, '#2a3034');
+    const on = S.rbDock, lit = on && (S.rbChg ? (Math.floor(t * 2) % 2 === 0) : true); R(dx + 8, F - 13, 1, 2, on ? (S.rbChg ? (lit ? '#8ff0a0' : '#3f8a50') : '#f0c060') : '#34413a'); }
   // 9) ロボット（robot.js）。歩いて作業しに行く
   if (typeof zenRobot === 'function') zenRobot(Rc, box, shadow, lights, m, F, t);
   // ヒートポンプの室外機：分離層とベッドの間の床。運転中はファンが回り、緑の灯

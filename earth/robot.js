@@ -190,12 +190,13 @@ function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' |
 function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
+  if (typeof S === 'object' && S && rbOn(S)) { if (S.rbDock) { if (!ROBOT.cur) { ROBOT.q = []; ROBOT.cur = { kind: 'dock', tx: home, dir: 1, ph: 'go', w: 0, dur: 1e9 }; } } else if (ROBOT.cur && ROBOT.cur.kind === 'dock') ROBOT.cur.ph = 'back'; } // 充電台へ行く・離れる（rbpow.js が S.rbDock を決める）
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? ROBOT.x : c.tx != null ? c.tx : rbTargetX(c.kind)) : ROBOT.x, /* 終わったらその場にとどまる（持ち場へは戻らない） */ d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
   if (Math.abs(d) > 0.02) { const mv = Math.min(Math.abs(d), v); ROBOT.x += Math.sign(d) * mv; ROBOT.dist = (ROBOT.dist || 0) + mv; ROBOT.dir = Math.sign(d); ROBOT.walkT += dt * fast; ROBOT.pose = 'walk'; }
   else if (c && c.ph === 'go') { c.ph = 'work'; c.w = 0; ROBOT.dir = c.dir || -1; if (speed <= FF + 1e-6 && RB_CUTS.includes(c.kind)) { const nw = performance.now() / 1000, L0 = ROBOT.cutLast || (ROBOT.cutLast = {}); if (c.kind === 'feed' || !L0[c.kind] || nw - L0[c.kind] > 40) { L0[c.kind] = nw; ROBOT.cut = { kind: c.kind, t0: nw, sp: c.sp }; } } } // 作業のアップ（同じ作業が続くときは40秒に1回）
   else if (c && c.ph === 'work' && c.kind === 'peek') { c.w += dt; ROBOT.pose = 'work'; if (c.w > 0.9 && !c.shown) { c.shown = true; ROBOT.peek = c.cam; if (c.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = c.ti || 0; if (c.cam === 'bedpx' && typeof BEDV === 'object') BEDV.bi = c.bi || 0; if (c.cam === 'scope') { S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } } if (typeof cardsCamTo === 'function') cardsCamTo(c.cam); } }
-  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
+  else if (c && c.ph === 'work') { c.w += dt * fast; ROBOT.pose = c.kind === 'dock' ? 'dock' : 'work'; if (c.w > (c.dur || (c.kind === 'feed' ? 4.2 : 2.5))) { c.ph = ROBOT.q.length ? 'done' : 'back'; } }
   else if (c && c.ph === 'done') { ROBOT.cur = null; } // 次の仕事があれば持ち場へ戻らずそのまま向かう
   else if (c && c.ph === 'back') { ROBOT.cur = null; ROBOT.pose = 'idle'; ROBOT.dir = -1; }
   else ROBOT.pose = 'idle';
@@ -210,7 +211,8 @@ const RB_TORSO = [ // 肩(0)から腰(21)まで、各段の [後ろ, 前]（前�
 function zenRobot(Rc, box, shadow, lights, m, F, t) {
   if (!rbOn(S)) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - (ROBOT.lt || now)); ROBOT.lt = now; rbStep(dt);
   const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
-  const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
+  const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'dock') c0.pose = c0.w < 0.6 ? 'crouch' : null; // 充電台に着いたら、ガチャっと一度沈んで差し込む
+  if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
   const peek = !!(c0 && c0.ph === 'work' && c0.pose), job = c0 && c0.ph === 'work' ? c0.kind : null, jw = c0 ? c0.w || 0 : 0, carry = !!(c0 && c0.kind === 'shelve' && c0.ph === 'go');
   const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, speed === RT ? 6 : 16) /* 早送りは短い歩きでもすぐ脚が動くように（2026-12-13 滑って見えた） */, rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
@@ -594,7 +596,7 @@ function rbHtml(S) {
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
   if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 1 }; /* いまの設定から始める（勧めた数字に引っぱられないように） */
-    return head + `<div class="q">${a.no3 ? `試験紙の硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
+    return head + `<div class="q">${a.no3 ? `硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button><button data-rb="wcquiet">もう聞かない</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) ROBOT.de = { d: R.heat != null ? R.heat : Math.min(24, Math.round(S.heaterSet)) }; /* ヒーターも例外：はじめは24℃（26℃のままだと温帯は電気代で破産した） */
@@ -618,7 +620,7 @@ function rbHtml(S) {
   if (a.id === 'bsf') { const ok = bsfReady(S), k = bsfKeep(S); if (!ok && !(ROBOT.de && ROBOT.de.bk)) { R.asks.shift(); return ''; }
     return head + `<div class="q">ミズアブの幼虫が${Math.round(S.bsf.larvae)}gたまりました。集めて魚の餌にしますか？${more}<div class="fact">${ok ? `${k}gは種として残す／集めるのは${Math.round(S.bsf.larvae - k)}g（乾かすと餌 約${Math.round((S.bsf.larvae - k) * 0.35)}g）` : `${k}g残すなら、あと${Math.ceil(k + 30 - S.bsf.larvae)}g育ってから集める`}／多く残すほど食べる口が多く、餌がたまりにくい</div></div>
       ${rbKeepRow(S)}
-      <label class="q2"><input type="checkbox" id="rbsame"> 次回から${k + 30}gたまったら集めて</label>
+      <label class="q2"><input type="checkbox" id="rbsame"> 次回から、${k}gを残して、それより30g増えたら集めて</label>
       <div class="opts"><button class="go" data-rb="bsfok">${ok ? '集めて' : 'これで頼む'}</button><button data-rb="later">今はそのまま</button></div>`; }
   if (a.id === 'frass') { if (!S.bsf || S.bsf.frass <= BSF_FRASS_BED + 50) { R.asks.shift(); return ''; } const kg = (S.bsf.frass - BSF_FRASS_BED) / 1000;
     return head + `<div class="q">ミズアブの箱の底に糞砂（フンと食べかす）が${(S.bsf.frass / 1000).toFixed(1)}kgたまりました。ふるって取り出しますか？${more}<div class="fact">取り出すのは${kg.toFixed(1)}kg（敷き床に${BSF_FRASS_BED}gは残す）／肥料として ¥${Math.round(kg * BSF_FRASS_YEN).toLocaleString()} で売れる／ためたままだと箱が浅くなって、あふれやすい</div></div>
@@ -848,7 +850,7 @@ function rbRulesHtml(S) {
   row('powder', 'KHの粉', R.pw == null ? 'まだ' : R.pw.kind ? `${{ lime: '消石灰', k2co3: '炭酸カリウム', alt: '消石灰と炭酸カリウムを交互' }[R.pw.kind]} ${R.pw.d}日おき${(R.pw.m || 1) > 1 ? ` ${R.pw.m}すくい` : ''} 12時` : '入れない', R.pw != null ? '変える' : '', 'powder');
   row('iron', '鉄キレート', R.feD == null ? 'まだ' : R.feD ? `${R.feD}日おき 12時` : '入れない', R.feD != null ? '変える' : '', 'iron');
   row('bolt', 'とう立ち', R.autoBolt ? 'すぐ抜く' : '聞く', R.autoBolt ? '聞いて' : '', 'autoBolt');
-  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k + 30}gで集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
+  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'ミズアブ', R.autoBsf ? `${k}g残して、30g増えたら集める` : '聞く', R.autoBsf ? '聞いて' : '', 'autoBsf'); row('bsfkeep', 'ミズアブの種', `${k}g残す`, '変える', 'bsfKeep');
     row('frass', 'ミズアブの糞砂', R.autoFrass ? `${(BSF_FRASS_SIFT / 1000).toFixed(0)}kgたまったら取り出して売る` : '聞く', R.autoFrass ? '聞いて' : '', 'autoFrass'); }
   row('buy', '足りない物', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: '消石灰', k2co3: '炭酸カリウム', fe: '鉄', feed: '餌', nh3test: 'アンモニア試薬', dechlor: 'カルキ抜き' })[k]).join('・') + 'は買う' : '聞く', Object.keys(R.autoBuy || {}).length ? '聞いて' : '', 'autoBuy');
   if (S.eq.air) row('air', 'エアポンプ', Math.round((S.airPower || 1) * 100) + '%', '変える', 'air');
