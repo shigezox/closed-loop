@@ -2365,6 +2365,9 @@ function bind() {
   });
 }
 
+// 野菜の豆知識に、好みの水温・pH・肥料・光・日数を、ゲームの数字（PLANT）から出す（2026-12-13）
+function tipPlantPref(id) { const P = PLANT[id]; if (!P) return ''; const lv = (v, a, b) => v <= a ? '少なめ' : v <= b ? 'ふつう' : '多め';
+  return `<p class="gm"><b>好み</b>　水温 ${P.tOpt[0]}〜${P.tOpt[1]}℃（${P.tMin}℃以下・${P.tMax}℃以上で傷む）・pH ${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)}・窒素 ${lv(P.nNeed, 400, 650)}・カリ ${lv(P.kNeed, 220, 350)}・光 ${P.dli <= 12 ? '弱くてよい' : P.dli <= 16 ? 'ふつう' : '強く'}・${P.type === 'fruit' ? '実がなるまで' : '収穫まで'}約${P.days}日</p>`; }
 // ---- 表示 ----
 const cache = {};
 // シートの中身の描き直しは、スクロール中は止める（描き直すたびに慣性スクロールが切れてカクつく・位置が勝手にずれる）
@@ -2430,7 +2433,7 @@ try { diagOpen = localStorage.getItem('aqp-diag') !== '0'; } catch (e) {}
 // pHのストライクゾーン：魚・硝化菌・作物の好みと、今のpH
 function tipsPane() {
   return `<p class="fine">計器の名前や「詳しく」を押しても、ここに飛べます。</p>` + TIP_CATS.map(c => `<div class="tipcat">${c}</div>` + TIPS.filter(t => t.cat === c).map(t =>
-    `<details class="tip" id="tip-${t.id}"${tipOpen === t.id ? ' open' : ''}><summary>${t.t}</summary><p>${t.b}</p>${t.game ? `<p class="gm"><b>ゲームでは</b>　${t.game}</p>` : ''}</details>`).join('')).join('');
+    `<details class="tip" id="tip-${t.id}"${tipOpen === t.id ? ' open' : ''}><summary>${t.t}</summary><p>${t.b}</p>${tipPlantPref(t.id)}${t.game ? `<p class="gm"><b>ゲームでは</b>　${t.game}</p>` : ''}</details>`).join('')).join('');
 }
 
 
@@ -2918,6 +2921,7 @@ body.cards.land #cards > * { display: none !important; } body.cards.land #cards 
 body.cards.land #cards > #cd-ask:not([hidden]) { display: grid !important; position: fixed; z-index: 60; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(560px, 94vw); max-height: 70vh; overflow: auto; box-shadow: 0 6px 24px #000a; }
 body.cards .c-vis { padding: 0; overflow: hidden; position: relative; background: #000; touch-action: pan-y; }
 body.cards .c-vis #stage { position: relative !important; left: auto !important; top: auto !important; margin: 0 auto; }
+body.cards .c-vis .osd .nm { white-space: pre-line; } /* 2行目にベッドの症状（2026-12-13） */
 body.cards .c-vis .osd { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font: 700 11px var(--f-num, ui-monospace, monospace); color: #d8dde0; text-shadow: 0 1px 2px #000; pointer-events: none; }
 body.cards .c-vis .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #5f656a; margin-left: 5px; } body.cards .c-vis .dots span.on { background: #9fd3c7; }
 body.cards .c-vis .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 56px; border: 0; background: rgba(0,0,0,.35); color: #e6e8ea; font-size: 22px; border-radius: 8px; } body.cards .c-vis .nav.l { left: 4px; } body.cards .c-vis .nav.r { right: 4px; }
@@ -5208,7 +5212,7 @@ TICK_AFTER.push(S2 => { if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
   S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
     if (q >= 70) { p.qWarn = 0; return; }
     const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
-    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); if (typeof rbTrouble === 'function' && typeof rbOn === 'function' && rbOn(S2)) rbTrouble(S2, 'qlow', { b: i + 1, nm, q, why }); }); }); // 2026-12-13 打つ手を選ぶ質問も
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); if (typeof rbTrouble === 'function' && typeof rbOn === 'function' && rbOn(S2)) rbTrouble(S2, 'qlow', { b: i + 1, nm, q, sy: typeof bedSymptoms === 'function' ? bedSymptoms(p).join('・') : '' }); }); }); // 2026-12-13 打つ手を選ぶ質問も
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
@@ -7240,6 +7244,15 @@ function bedpxState(p) {
     root: Math.max(dryH > 6 ? bedpxC01((dryH - 6) / 30) : 0, sv('dry') * 0.6) // 根の傷み（乾き）
   };
 }
+// 見た目の症状を、原因は言わずにそのまま言葉にする（2026-12-13）。ベッドのアップの名札と、品質が下がったときの質問に使う
+function bedSymptoms(p) { if (!p || !PLANT[p.sp]) return []; const st = bedpxState(p), P = PLANT[p.sp], o = [], on = v => v >= 0.25;
+  if (on(st.dead)) o.push('葉が茶色く枯れてきた'); if (on(st.wilt) || on(st.dry)) o.push('葉がしおれて垂れている');
+  if (on(st.nY)) o.push('下の古い葉が黄色い'); if (on(st.feY)) o.push('新しい葉が、葉脈を残して黄色い');
+  if (on(st.k)) o.push('古い葉のふちが茶色く傷んでいる'); if (on(st.tip)) o.push('葉先が焼けたように茶色い'); if (on(st.ph)) o.push('葉にまだらな斑がある');
+  if (on(st.ber)) o.push('実のお尻が黒い'); if (on(st.cold)) o.push('葉が紫がかっている'); if (on(st.hot)) o.push('葉の色が褪せている');
+  if (st.pest > 0.05) o.push(st.mummy ? '葉の裏に虫と、金色にふくらんだ虫がいる' : '葉の裏に小さな虫がいる');
+  if (on(st.over)) o.push(P.type === 'head' ? '葉が伸びすぎて、ゆるんでいる' : '茎や葉が伸びすぎている'); if (on(st.old)) o.push('株が年をとって、下葉が枯れてきた'); if (on(st.root)) o.push('根が茶色い');
+  return o; }
 // 本編の栽培槽は線画だけ：ドット絵のベッドへ行くところを振り替える（どのベッドかは robot.js が BEDV.bi に入れる）
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'bedpx' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'lbed'; id = 'lbed'; } return _c(id); }; }
 
@@ -7701,7 +7714,7 @@ function lbDraw(time) {
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); } else if (lit) { G.fillStyle = 'rgba(255,150,236,.7)'; G.fillText('LED', 175, 100.5); }
   const age = (time - LB.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
   const nm = document.querySelector('#cd-vis .nm'); if (nm) { const P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < 65 ? (p.q < 10 ? '（廃棄）' : '（八百屋へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < 65 ? (p.q < 10 ? '（廃棄）' : '（八百屋へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
 }
 (function lbLoop(time) { requestAnimationFrame(lbLoop); if (!LB.cv || LB.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - LB.last < 50) return; LB.last = time; lbDraw(time); })(0);
 
@@ -8701,7 +8714,7 @@ const TROUBLE = {
     acts: [['feed', '餌の表を見直す', '食べる量が増える。食べ残しは水を汚す'],
       ['crowd', '魚の数を見直す', '1匹あたりの餌と場所が増える。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2],
       ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
-  qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.why ? `（${a.why}）` : ''}。`,
+  qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.sy ? `（${a.sy}）` : ''}。`, // 見た目の症状だけ。原因は言わない
     fact: `品質が${URI_QOK}を切ると棚に出せず、${URI_QTOSS}を切ると廃棄。暑さ・寒さ・光・肥料（窒素・カリ・鉄）・pHで品質は下がる。`,
     acts: [['plan', '植える野菜を見直す', '季節や水温に合う野菜に替える。植え替えのあいだベッドが空く'],
       ['led', 'ベッドのLEDを見直す', '光が足りないと育ちと品質が落ちる。電気代が増える', S2 => !!S2.eq.led],

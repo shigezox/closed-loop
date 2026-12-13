@@ -48,6 +48,7 @@ body.cards.land #cards > * { display: none !important; } body.cards.land #cards 
 body.cards.land #cards > #cd-ask:not([hidden]) { display: grid !important; position: fixed; z-index: 60; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(560px, 94vw); max-height: 70vh; overflow: auto; box-shadow: 0 6px 24px #000a; }
 body.cards .c-vis { padding: 0; overflow: hidden; position: relative; background: #000; touch-action: pan-y; }
 body.cards .c-vis #stage { position: relative !important; left: auto !important; top: auto !important; margin: 0 auto; }
+body.cards .c-vis .osd .nm { white-space: pre-line; } /* 2行目にベッドの症状（2026-12-13） */
 body.cards .c-vis .osd { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font: 700 11px var(--f-num, ui-monospace, monospace); color: #d8dde0; text-shadow: 0 1px 2px #000; pointer-events: none; }
 body.cards .c-vis .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #5f656a; margin-left: 5px; } body.cards .c-vis .dots span.on { background: #9fd3c7; }
 body.cards .c-vis .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 56px; border: 0; background: rgba(0,0,0,.35); color: #e6e8ea; font-size: 22px; border-radius: 8px; } body.cards .c-vis .nav.l { left: 4px; } body.cards .c-vis .nav.r { right: 4px; }

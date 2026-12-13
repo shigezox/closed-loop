@@ -85,6 +85,15 @@ function bedpxState(p) {
     root: Math.max(dryH > 6 ? bedpxC01((dryH - 6) / 30) : 0, sv('dry') * 0.6) // 根の傷み（乾き）
   };
 }
+// 見た目の症状を、原因は言わずにそのまま言葉にする（2026-12-13）。ベッドのアップの名札と、品質が下がったときの質問に使う
+function bedSymptoms(p) { if (!p || !PLANT[p.sp]) return []; const st = bedpxState(p), P = PLANT[p.sp], o = [], on = v => v >= 0.25;
+  if (on(st.dead)) o.push('葉が茶色く枯れてきた'); if (on(st.wilt) || on(st.dry)) o.push('葉がしおれて垂れている');
+  if (on(st.nY)) o.push('下の古い葉が黄色い'); if (on(st.feY)) o.push('新しい葉が、葉脈を残して黄色い');
+  if (on(st.k)) o.push('古い葉のふちが茶色く傷んでいる'); if (on(st.tip)) o.push('葉先が焼けたように茶色い'); if (on(st.ph)) o.push('葉にまだらな斑がある');
+  if (on(st.ber)) o.push('実のお尻が黒い'); if (on(st.cold)) o.push('葉が紫がかっている'); if (on(st.hot)) o.push('葉の色が褪せている');
+  if (st.pest > 0.05) o.push(st.mummy ? '葉の裏に虫と、金色にふくらんだ虫がいる' : '葉の裏に小さな虫がいる');
+  if (on(st.over)) o.push(P.type === 'head' ? '葉が伸びすぎて、ゆるんでいる' : '茎や葉が伸びすぎている'); if (on(st.old)) o.push('株が年をとって、下葉が枯れてきた'); if (on(st.root)) o.push('根が茶色い');
+  return o; }
 // 本編の栽培槽は線画だけ：ドット絵のベッドへ行くところを振り替える（どのベッドかは robot.js が BEDV.bi に入れる）
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'bedpx' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'lbed'; id = 'lbed'; } return _c(id); }; }
 
@@ -546,6 +555,6 @@ function lbDraw(time) {
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); } else if (lit) { G.fillStyle = 'rgba(255,150,236,.7)'; G.fillText('LED', 175, 100.5); }
   const age = (time - LB.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
   const nm = document.querySelector('#cd-vis .nm'); if (nm) { const P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < 65 ? (p.q < 10 ? '（廃棄）' : '（八百屋へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < 65 ? (p.q < 10 ? '（廃棄）' : '（八百屋へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
 }
 (function lbLoop(time) { requestAnimationFrame(lbLoop); if (!LB.cv || LB.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - LB.last < 50) return; LB.last = time; lbDraw(time); })(0);

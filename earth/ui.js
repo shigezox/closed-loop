@@ -155,6 +155,9 @@ function bind() {
   });
 }
 
+// 野菜の豆知識に、好みの水温・pH・肥料・光・日数を、ゲームの数字（PLANT）から出す（2026-12-13）
+function tipPlantPref(id) { const P = PLANT[id]; if (!P) return ''; const lv = (v, a, b) => v <= a ? '少なめ' : v <= b ? 'ふつう' : '多め';
+  return `<p class="gm"><b>好み</b>　水温 ${P.tOpt[0]}〜${P.tOpt[1]}℃（${P.tMin}℃以下・${P.tMax}℃以上で傷む）・pH ${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)}・窒素 ${lv(P.nNeed, 400, 650)}・カリ ${lv(P.kNeed, 220, 350)}・光 ${P.dli <= 12 ? '弱くてよい' : P.dli <= 16 ? 'ふつう' : '強く'}・${P.type === 'fruit' ? '実がなるまで' : '収穫まで'}約${P.days}日</p>`; }
 // ---- 表示 ----
 const cache = {};
 // シートの中身の描き直しは、スクロール中は止める（描き直すたびに慣性スクロールが切れてカクつく・位置が勝手にずれる）
@@ -220,7 +223,7 @@ try { diagOpen = localStorage.getItem('aqp-diag') !== '0'; } catch (e) {}
 // pHのストライクゾーン：魚・硝化菌・作物の好みと、今のpH
 function tipsPane() {
   return `<p class="fine">計器の名前や「詳しく」を押しても、ここに飛べます。</p>` + TIP_CATS.map(c => `<div class="tipcat">${c}</div>` + TIPS.filter(t => t.cat === c).map(t =>
-    `<details class="tip" id="tip-${t.id}"${tipOpen === t.id ? ' open' : ''}><summary>${t.t}</summary><p>${t.b}</p>${t.game ? `<p class="gm"><b>ゲームでは</b>　${t.game}</p>` : ''}</details>`).join('')).join('');
+    `<details class="tip" id="tip-${t.id}"${tipOpen === t.id ? ' open' : ''}><summary>${t.t}</summary><p>${t.b}</p>${tipPlantPref(t.id)}${t.game ? `<p class="gm"><b>ゲームでは</b>　${t.game}</p>` : ''}</details>`).join('')).join('');
 }
 
 
