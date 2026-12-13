@@ -9471,15 +9471,13 @@ function rbPeekAt(wx, wy) {
   for (const dx of L.drums || []) if (wx >= dx - 0.05 && wx <= dx + 0.63) p = { cam: 'chips', tx: dx + 0.75, dir: -1, pose: 'lean' }; // ドラム缶：フタを開けてのぞく
   if (S.bsf && wx >= L.mach && wx <= L.mach + 0.55 && wy > 112 - 30) p = { cam: 'bsf', tx: L.mach - 0.2, dir: 1, pose: 'crouch' };
   if (S.eq.scope && L.scope != null && wx >= L.scope - 0.1 && wx <= L.scope + 0.65) { // 顕微鏡：近いベッドで培地の粒を取ってから、机でのぞく
-    const B = L.beds[L.beds.length - 1]; if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null; ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek' && q.kind !== 'sample');
-    ROBOT.q.unshift({ kind: 'sample', tx: B.x + 2.0, dir: 1, pose: 'plant', dur: 1.6 }, { kind: 'peek', cam: 'scope', tx: L.scope - 0.25, dir: 1, pose: 'lean' });
-    if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(2, 0, ROBOT.cur); ROBOT.cur = null; } ROBOT.follow = 0; return true; }
+    S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); }
+    ROBOT.peek = 'scope'; if (typeof cardsCamTo === 'function') cardsCamTo('scope'); return true; } // 2026-12-13 ロボは動かず、すぐ中を見せる
   if (S.slots >= 1) for (const B of L.beds) if (wx >= B.x && wx <= B.x + 2.4) p = { cam: 'bedpx', bi: B.i, tx: Math.max(B.x + 0.3, Math.min(B.x + 2.1, wx)), dir: 1, pose: 'plant' }; // ベッド：まず株と根のアップ。培地をタップすると顕微鏡
   if (!p) return false;
-  if (ROBOT.cur && ROBOT.cur.kind === 'peek') ROBOT.cur = null;
-  ROBOT.q = ROBOT.q.filter(q => q.kind !== 'peek'); ROBOT.q.unshift(Object.assign({ kind: 'peek' }, p));
-  if (ROBOT.cur && ROBOT.cur.kind !== 'peek') { ROBOT.q.splice(1, 0, ROBOT.cur); ROBOT.cur = null; } // 給餌の途中なら後回し
-  ROBOT.follow = 0; return true;
+  // 2026-12-13 タップしたら、ロボは向かわずに（仕事を続けたまま）すぐ中を見せる
+  ROBOT.peek = p.cam; if (p.cam === 'ibc' && typeof IBCV === 'object') IBCV.ti = p.ti || 0; if (p.cam === 'bedpx' && typeof BEDV === 'object') BEDV.bi = p.bi || 0;
+  if (typeof cardsCamTo === 'function') cardsCamTo(p.cam); return true;
 }
 function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromBed = false; ROBOT.peek = null; const c = ROBOT.cur; if (c && c.kind === 'peek') c.ph = 'back'; if (typeof cardsCamTo === 'function') cardsCamTo('zen'); }
 { let down = null;
