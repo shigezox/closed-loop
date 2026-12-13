@@ -313,6 +313,9 @@ function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
 const PUMP_DRY = 0.15;
 function pumpRunning(S) { return S.eq.pump && S.pumpOk && !S.outage && !pumpDry(S); }
 // 本編（屋外タンク）ではポンプはサンプ（受け槽）に置く。魚タンクは常に満水で、蒸発ぶんはサンプの水位が下がる
+// 水槽の隠れ家（流木・水草）の効き。昔は deco.js にあった（2026-12-13 移す）
+function plantN(S) { if (!S.plantN) S.plantN = { vallis: 0, anubias: 0 }; return S.plantN; }
+function coverEff(S) { const p = plantN(S); return Math.min(3, coverN(S) + 0.25 * (p.vallis + p.anubias)); } // 隠れ家の効き（流木1本＝1、水草1つ＝0.25、上限3）
 function isMain(S) { return S.stage === 'main'; }
 function sumpLevel(S) { return isMain(S) && S.sump ? S.vol - S.tankL : null; } // サンプの水（L）
 function pumpDry(S) { const sl = sumpLevel(S); return sl != null ? sl < S.sump.cap * PUMP_DRY : S.vol < S.cap * PUMP_DRY; }

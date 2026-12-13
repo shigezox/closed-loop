@@ -117,6 +117,8 @@ function act(fn, okMsg) {
   renderAll(true); save();
 }
 
+// 後から読み込む層が data-a のボタンを足す箱（audio.js の音楽・result.js のまとめ など）
+var EXTRA_A = {};
 // ---- 操作の受け付け（委譲） ----
 function bind() {
   try { const v = localStorage.getItem('aqp-sound'); if (v === '0') SFX.on = false; } catch (e) {}
@@ -877,14 +879,12 @@ function goals() {
 
 // ---- 絵 ----
 const cv = $('cv'), ctx = cv.getContext('2d');
-const fishAnim = {};
 function helperNext(S) { const d = Math.floor(S.t / 24) % 7, n = helperDays(S); if (d < n) return S.t % 24 < 10 ? '今日10時に来る' : '今日は来た'; return `次は${7 - d}日後`; }
 function animRate() { return speed >= 6 ? 2.2 : speed > 1 ? 1.5 : 1; } // 早送りの速さに合わせて、魚・餌・フンの動きを速める（ゲームの時間ほどではない）
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 // 餌袋のドラッグ＆ドロップ
 const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウチ（台の上）
-const DRAG = { on: false, x: 0, y: 0, over: false };
 const TANK_RECT = { x: 330, y: 250, w: 440, h: 190 };
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
 function placeHandle() {
@@ -895,32 +895,12 @@ function placeHandle() {
 }
 // ===== 絵の中をタップ → その場に小さなメニュー（作業はボタン一覧ではなく、物をさわって行う） =====
 const MENU = { rebuild: null, sellId: null };
-function sceneToScreen(p) { const r = cv.getBoundingClientRect(), TW = W + 2 * (VIEW.mx || 0), TH = H + (VIEW.my || 0) + (VIEW.myB || 0); return { x: r.left + (p.x + (VIEW.mx || 0)) / TW * r.width, y: r.top + (p.y + (VIEW.my || 0) + sceneExtra()) / TH * r.height }; }
-function sceneMenu(title, items, q) {
-  const m = $('smenu'); items = items.filter(Boolean);
-  if (!items.length) { m.hidden = true; return; }
-  const html = `<div class="smh">${title}</div>` + items.map(it => `<button class="btn sm ${it.cls || ''}" data-a="${it.a}"${it.i != null ? ` data-i="${it.i}"` : ''}${it.id ? ` data-id="${it.id}"` : ''}${it.dis ? ' disabled' : ''}>${it.label}${it.sub ? `<small>${it.sub}</small>` : ''}</button>`).join('');
-  const wasOpen = !m.hidden;
-  if (wasOpen && m.dataset.html === html) return;          // 中身が同じなら作り直さない（押している最中にボタンが消えないように）
-  m.innerHTML = html; m.dataset.html = html;
-  m.hidden = false;
-  if (wasOpen) return;                                      // 開いたままの更新は位置を動かさない
-  const s = sceneToScreen(q), vw = innerWidth, vh = innerHeight;
-  m.style.left = Math.max(8, Math.min(vw - m.offsetWidth - 8, s.x - m.offsetWidth / 2)) + 'px';
-  m.style.top = Math.max(8, Math.min(vh - m.offsetHeight - 8, s.y - m.offsetHeight - 16)) + 'px';
-}
 function closeMenu() { const m = $('smenu'); if (m) m.hidden = true; MENU.rebuild = null; MENU.sellId = null; }
-function fishAt(sx, sy) {
-  let best = null, bd = 1e9;
-  for (const f of S.fish) { const a = fishAnim[f.id]; if (!a || !a.len) continue; const d = Math.hypot((sx - a.x) / (a.len * 0.6), (sy - a.y) / (a.len * 0.35)); if (d < 1 && d < bd) { bd = d; best = f; } }
-  return best;
-}
 // 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
 // 小さい株を引き抜く：1回目は確認、4秒以内にもう一度で抜く（収穫と同じ動作。売り物にはならない）
  // 位置は applyTankGeom() で水槽に合わせる
  // ミミズコンポスト（台の上の左端）
 // 画面上の点 → 絵の中の座標
-function sceneFromEvent(e) { const r = cv.getBoundingClientRect(), TW = W + (VIEW.mx || 0) * 2, TH = H + (VIEW.my || 0) + (VIEW.myB || 0); return { x: (e.clientX - r.left) / r.width * TW - (VIEW.mx || 0), y: (e.clientY - r.top) / r.height * TH - (VIEW.my || 0) - sceneExtra() }; }
 // その場所にある株（なければ null）
 const flicks = [], bugFall = [], knocks = [];
 // 水槽のガラスをトントン：お腹の空いた魚は「餌かな」と寄ってきて、満腹の魚はおどろいて逃げる
