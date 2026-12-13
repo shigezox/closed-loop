@@ -5,7 +5,7 @@ const RT = 1 / 3600; // 実時間: 1秒＝1秒（1時間=1tick が 3600秒）
 const FF = 2 / 15; // 早送り：1分で8時間（1日＝3分）。のぞく遊びの速さ
 const FF2 = 6 / 5; // 最速：1日＝20秒（1週間＝2分20秒）。本編の季節をまたぐ用
 // 本編の速さ（2026-12-13 整理：速さ1つに名前1つ）。[名前, 1秒あたりに進む時間, ボタン, 1日の長さ]
-const MAIN_SPEEDS = [['rt', RT, '❚❚ 停止', '止まっています'], ['x1', FF, '1×', '1日 ≈ 3分'], ['x9', FF * 9, '9×', '1日 ≈ 20秒'], ['x30', FF * 30, '30×', '1日 ≈ 6秒'], ['x180', FF * 180, '180×', '1日 ≈ 1秒'], ['x360', FF * 360, '360×', '1日 ≈ 0.5秒']];
+const MAIN_SPEEDS = [['rt', RT, '実時間', '時計どおりに進む'], ['x1', FF, '3分', '1日が3分'], ['x9', FF * 9, '20秒', '1日が20秒'], ['x30', FF * 30, '6秒', '1日が6秒'], ['x180', FF * 180, '1秒', '1日が1秒'], ['x360', FF * 360, '0.5秒', '1日が0.5秒']]; // ボタンの名前は「1日の長さ」（2026-12-13：「停止」はロボが動いているので変、「1×」は実時間に見えて変）
 const ANIM_MAX = FF * 30; // これより速いと、ロボの作業の動きは描かない
 function mainSpeed(k) { return MAIN_SPEEDS.find(x => x[0] === k); }
 const spOf = b => { const m = mainSpeed(b.dataset.sp); return m ? m[1] : b.dataset.sp === 'rt' ? RT : b.dataset.sp === 'ff2' ? FF2 : b.dataset.sp === 'ff' ? FF : +b.dataset.sp; };
@@ -42,7 +42,7 @@ function start(data) {
     if (document.hidden) { requestAnimationFrame(frame); return; }                 // 裏に回ったら描かない（時間も進めない＝実機の電池を使わない）
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     { const t0 = performance.now(); frame.t0 = t0; }
-    if (speed > 0 && !S.hold && !(speed === RT && isMain(S) && !(S.setup && !S.setup.done))) { // 本編では RT＝一時停止（進めない）
+    if (speed > 0 && !S.hold) { // 実時間（RT）は本編でも時計どおりに進む（2026-12-13 前は本編だけ一時停止だった）
       acc += dt * speed;
       let n = Math.floor(acc); acc -= n;
       const before = S.log.length ? S.log[0] : null;

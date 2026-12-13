@@ -1,4 +1,4 @@
-// 速さボタン（本編）。名前・ボタン・1日の長さは ui.js の MAIN_SPEEDS にまとめてある。一時停止は RT（本編では時間を進めない。聞かれたとき・困ったことが起きたときもここに落ちる）
+// 速さボタン（本編）。名前・ボタン・1日の長さは ui.js の MAIN_SPEEDS にまとめてある。実時間は RT（時計どおりに進む。聞かれたとき・困ったことが起きたときもここに落ちる）
 // どれだけ速いかは、日付の行に「1日 ≈ 3分」のように出す
 { const _l = speedLabel; speedLabel = function (v) { if (!(S && isMain(S))) return _l(v); if (v === RT && S.setup && !S.setup.done) return '▶ 実時間'; /* 据え付け中は時計が実時間で動く */ const m = MAIN_SPEEDS.find(x => x[1] === v); return m ? m[2] : _l(v); }; }
 function speedPace(v) { if (S && S.setup && !S.setup.done) return '据え付けのあいだ、時計は実時間。速さはロボの手の速さだけ'; const m = MAIN_SPEEDS.find(x => x[1] === v); return m ? m[3] : ''; }

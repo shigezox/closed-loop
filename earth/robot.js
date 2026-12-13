@@ -222,9 +222,8 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   // 仕草を選ぶ（2026-12-13 見直し：人間くさい伸び・汗ぬぐい・うたた寝はやめ、淡々と）：タンクをのぞく。雨の日は空を見上げて手をかざす、夜は頭を下げて待機。仕草のあとは数秒〜十数秒なにもしない
   if (!idle) ROBOT.gest = null;
   else if (!ROBOT.gest || now > ROBOT.gest.until) { if (ROBOT.gest && ROBOT.gest.k) ROBOT.gest = { k: null, until: now + 5 + Math.random() * 9 };
-    else { const h = hourOf(S), w = S.weather, hot = typeof outdoorT === 'function' && outdoorT(S) >= 30, o = ['look', 'look'];
-      if (w === 'rain' || w === 'typhoon') o.push('sky', 'sky', 'sky'); if (h >= 20 || h < 6) o.push('rest', 'rest', 'rest', 'rest');
-      const k = o[Math.floor(Math.random() * o.length)]; ROBOT.gest = { k, until: now + (k === 'rest' ? 9 : 2.5 + Math.random() * 1.5) }; } }
+    else { const w = S.weather; /* 2026-12-13：のぞき込み（前かがみ）と夜の頭下げは、かったるいバイトに見えるのでやめた。ふだんは立って、ときどき首をかしげるだけ */
+      if ((w === 'rain' || w === 'typhoon') && Math.random() < 0.5) ROBOT.gest = { k: 'sky', until: now + 2.5 + Math.random() * 1.5 }; else ROBOT.gest = { k: null, until: now + 6 + Math.random() * 8 }; } }
   if (!ROBOT.look || now > ROBOT.look.until || (!idle && ROBOT.look.mode === 'front')) { const r = Math.random();
     ROBOT.look = { mode: !idle ? 'side' : r < 0.45 ? 'side' : r < 0.75 ? 'head' : 'front', tilt: [-1, 0, 0, 1][Math.floor(Math.random() * 4)], until: now + 2 + Math.random() * 5 }; }
   const look = ROBOT.look; if (gk) look.mode = 'side'; // 仕草のあいだは横向き
