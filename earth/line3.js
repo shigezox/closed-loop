@@ -535,10 +535,11 @@ function lbDraw(time) {
       G.strokeStyle = 'rgba(150,110,60,.55)'; G.lineWidth = 0.22; G.stroke(); }
     if (gush) { // 引くあいだだけ、サイフォンの中から下の管へ水がどっと落ちる
       G.fillStyle = 'rgba(150,215,225,.28)'; G.fillRect(168.6, 66.5, 3.8, 25.5); // 筒の中が水で満ちる
-      G.strokeStyle = 'rgba(190,238,244,.85)'; G.lineWidth = 0.9; G.beginPath(); for (let k = 0; k < 7; k++) { const y = 67 + ((t * 40 + k * 4.8) % 33); G.moveTo(170.5, y); G.lineTo(170.5, Math.min(100, y + 2.6)); } G.stroke();
-      G.lineWidth = 0.35; G.beginPath(); for (let k = 0; k < 4; k++) { const x = 168.6 + l2H(k + Math.floor(t * 6)) * 3.8, y = 92 + ((t * 30 + k * 2) % 8); G.moveTo(x, y); G.lineTo(x, y + 1); } G.stroke();
+      G.strokeStyle = 'rgba(160,215,222,.8)'; G.lineWidth = 0.45; G.beginPath(); // 落ちる水：水面と同じ細い線で、ゆらぐ2本の筋
+      for (const o of [-0.7, 0.7]) for (let y = 67; y <= 100; y += 1) { const x = 170.5 + o * (y > 92 ? 0.7 : 1) + Math.sin(t * 9 + y * 0.8 + o * 3) * 0.18; y === 67 ? G.moveTo(x, y) : G.lineTo(x, y); }
+      G.stroke();
     }
-    if (run) { G.strokeStyle = 'rgba(170,225,232,.75)'; G.lineWidth = 0.4; G.setLineDash([1, 1.2]); G.lineDashOffset = -t * 8; lbLine(G, [[15.5, 55.5], [15.5, 62]]); G.setLineDash([]); } // 注ぎ口から落ちる水
+    if (run) { G.strokeStyle = 'rgba(170,225,232,.75)'; G.lineWidth = 0.45; G.beginPath(); for (let y = 55.5; y <= 62; y += 0.5) { const x = 15.5 + Math.sin(t * 9 + y * 0.8) * 0.15; y === 55.5 ? G.moveTo(x, y) : G.lineTo(x, y); } G.stroke(); } // 注ぎ口から落ちる水
     else { G.fillStyle = 'rgba(130,150,155,.7)'; G.beginPath(); lbDot(G, 15.5, 56.3, 0.35); G.fill(); }
   } else if (type === 'nft') {
     // 管の底を薄く水が流れる。止まると底が乾いて白い跡
