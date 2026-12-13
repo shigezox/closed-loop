@@ -110,13 +110,13 @@ function rbStrip(S, R, h) {
   { const L = S.testLog || [], k = S.test.kh, k0 = L.length > 1 ? L[L.length - 2].kh : null; // KHの知らせ（2026-12-11）：4以下で、前回より下がったら事実だけ伝える。2以下なら粉を聞き直す
     if (k <= 4 && (k0 == null || k < k0 || k <= 1)) { const pw = R.pw && R.pw.kind ? `いまの粉は${{ lime: `消石灰${limeG(S) * (R.pw.m || 1)}g`, k2co3: `炭酸カリウム${potashG(S) * (R.pw.m || 1)}g`, alt: '消石灰と炭酸カリウムを交互に' }[R.pw.kind]}、${R.pw.d}日おき` : 'KHの粉はまだ決めていません';
       if (S.t - (R.khSaidT ?? -1e9) >= 24 * 3 || k <= 1) { R.khSaidT = S.t; addLog(S, `ロボ：試験紙のKHが${k}です${k0 != null ? `（前回${k0}）` : ''}。pH ${S.test.ph}。${pw}。`, k <= 2 ? 'bad' : 'warn'); }
-      if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7 && S.t - (R.pwAnsT ?? -1e9) >= 24 * Math.max(14, 2 * ((R.pw && R.pw.d) || 0))) { R.khAskT = S.t; rbAsk(S, 'powder'); } } } /* 答えてから、粉の効き目が出るまで（14日か、間隔の2倍の長いほう）は聞き直さない（2026-12-12 毎週出てうるさかった） */
+      if (k <= 2 && S.t - (R.khAskT ?? -1e9) >= 24 * 7 && S.t - (R.pwAnsT ?? -1e9) >= 24 * Math.max(14, 2 * ((R.pw && R.pw.d) || 0))) { R.khAskT = S.t; rbTrouble(S, 'phlo', { v: k, ph: S.test.ph }); } } } /* 2026-12-13 粉の質問ではなく、打つ手を選ぶ質問に */ /* 答えてから、粉の効き目が出るまで（14日か、間隔の2倍の長いほう）は聞き直さない（2026-12-12 毎週出てうるさかった） */
   { const L = S.testLog || [], n = S.test.no3, n0 = L.length > 1 ? L[L.length - 2].no3 : null, top = STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1], tx = v => v >= top ? `${top}mg/L以上` : v + 'mg/L'; // 硝酸の知らせ（2026-12-12）：高いときは事実だけ。目盛りの上限なら「実際はもっと高いかもしれない」
     if (n >= 100 && (S.t - (R.no3SaidT ?? -1e9) >= 24 * 3 || n >= top)) { R.no3SaidT = S.t;
       addLog(S, `ロボ：試験紙の硝酸が${tx(n)}です${n0 != null ? `（前回${tx(n0)}）` : ''}。${n >= top ? `${top}は試験紙の目盛りのいちばん上なので、実際はもっと高いかもしれません。` : ''}水換えは${R.wcD ? `${R.wcD}日おき` : 'していません'}。`, n >= top ? 'bad' : 'warn'); }
-    if (n >= 100 && (!R.wcD || R.wcD > 3) && S.t - (R.no3AskT ?? -1e9) >= 24 * 7) { R.no3AskT = S.t; if (R.later) delete R.later.wc;
-      R.asks = R.asks.filter(a => a.id !== 'wc'); rbAsk(S, 'wc', { no3: n, sug: !R.wcD || R.wcD > 14 ? 7 : Math.max(3, Math.floor(R.wcD / 2)) }); } }
+    if (n >= 100 && (!R.wcD || R.wcD > 3)) rbTrouble(S, 'no3hi', { v: n }); } // 2026-12-13 水換えを決め打ちで聞かず、打つ手を選ぶ質問に（trouble.js）
   if (R.nh3 && rbHave(S, R, 'nh3test', 1)) testNH3(S); // アンモニアも（決めていれば）
+  rbTroubleCheck(S); // 亜硝酸・アンモニア・pHが高いときは、打つ手を選ぶ質問（trouble.js）
   if (R.feTest && (S.inv.fetest || 0) <= 0 && S.money >= 1800 && !buy(S, 'fetest')) addLog(S, 'ロボ：鉄の試薬を買いました（約20回分 ¥1,800）。', 'info'); // 決まり「鉄も測る」：切れたら買う
   if ((S.inv.fetest || 0) > 0 && R.feTest !== false) testFe(S); // 鉄の試薬は買ってあれば一緒に（「測らない」にしたら使わない）
   rbTask('strip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 4.5 });
