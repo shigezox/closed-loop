@@ -536,12 +536,13 @@ function tick(S) {
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
       thin: (f.satAvg != null && f.satAvg < FISH_MAINT && appetiteNow(S, f) > 0.2 && f.wRef && f.w < f.wRef * 0.85) ? 0.05 * (FISH_MAINT - f.satAvg) / FISH_MAINT * Math.min(1, (1 - f.w / f.wRef - 0.15) * 5) : 0, // 維持量に届かない日が続き、1割5分より痩せると弱る
-      dirty: Math.min(0.4, Math.max(0, (S.wFood || 0) / vol - 0.002) * 40), // 底で腐る食べ残し：エラ・鰭が傷む（尾ぐされ）
+      dirty: Math.min(0.4, Math.max(0, (S.wFood || 0) / vol - 0.02) * 10), // 底で腐る食べ残し：エラ・鰭が傷む（尾ぐされ）。うんとたまったときだけ（2026-12-13 前は1000Lに2gで傷み始め、気づかないまま一斉に死んだ。少しの食べ残しの害はアンモニアと酸欠で出る）
       bully: f.sp === 'goldfish' && bullies > 0 ? 0.1 * bullies * crowd * (1 - 0.4 * coverEff(S) / 3) : 0,
     };
     let dmg = 0;
     f.cause = f.cause || {};
     for (const k in d) { dmg += d[k]; f.cause[k] = (f.cause[k] || 0) * 0.97 + d[k]; }
+    if (f.tg == null) f.tg = 0.75 + rnd(S) * 0.5; dmg /= f.tg; // 体の強さは1匹ずつ違う（2026-12-13）。弱い魚から先に弱るので、全部が同じ時刻に死なない
     if (f.sp === 'goldfish' && bullies > 0) {
       f.fin = Math.min(1, (f.fin || 0) + 0.004 * bullies * (1 - 0.4 * coverEff(S) / 3));
     } else if (f.fin) f.fin = Math.max(0, f.fin - 0.002);
