@@ -1,5 +1,5 @@
 // 地球版の確かめ（2026-12-13）。使い方：cd earth && python3 build_earth.py && node tests/check.js
-// 気候・ベッド・魚・ハウスの組み合わせを4通り、それぞれ：
+// 気候・ベッド・魚の組み合わせを4通り、それぞれ：
 // ・ステージを新しく始め、据え付けの質問を進めて本編に入れるか
 // ・1年進めて、エラーが出ないか／お金・評判・水が変な値になっていないか
 // ・セーブして開き直し、続きから動くか
@@ -10,7 +10,7 @@ const CASES = [
   { st: 0, bed: 'media', fish: 'tilapia', house: true },
   { st: 1, bed: 'nft', fish: 'catfish', house: true },
   { st: 2, bed: 'dwc', fish: 'trout', house: true },
-  { st: 1, bed: 'media', fish: 'tilapia', house: false },
+  { st: 0, bed: 'nft', fish: 'trout', house: true }, // 露地（ハウスなし）は今は選べない（挨拶のあと自動でハウスを建てる）
 ];
 const fails = [];
 const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) fails.push(what); };
@@ -18,7 +18,7 @@ const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if 
 async function play(b, c, extra) {
   const p = await b.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  const name = `[${['熱帯', '温暖', '寒冷'][c.st]}・${c.bed}・${c.fish}${c.house ? '' : '・露地'}]`;
+  const name = `[${['熱帯', '温暖', '寒冷'][c.st]}・${c.bed}・${c.fish}]`;
   await p.goto('file://' + path.resolve(__dirname, '../aquaponics.html')); await p.waitForTimeout(800);
   await p.evaluate(st => { localStorage.clear(); stageSet({ cur: st, best: st }); stageNew(st); }, c.st); await p.waitForTimeout(300);
   await p.click('#title button[data-t="go"]'); await p.waitForTimeout(400);
