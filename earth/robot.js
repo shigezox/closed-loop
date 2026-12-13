@@ -190,6 +190,7 @@ function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' |
 function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
+  if (speed > ANIM_MAX + 0.01) { ROBOT.q = []; if (ROBOT.cur) { ROBOT.cur = null; ROBOT.pose = 'idle'; } if (typeof S === 'object' && S && S.rbDock) ROBOT.x = home; return; } // とても速いときは動きを省いて立っているだけ（2026-12-13 ずっと屈伸しているように見えた）。充電中は充電台に立つ
   if (typeof S === 'object' && S && rbOn(S)) { if (S.rbDock) { if (!ROBOT.cur) { ROBOT.q = []; ROBOT.cur = { kind: 'dock', tx: home, dir: 1, ph: 'go', w: 0, dur: 1e9 }; } } else if (ROBOT.cur && ROBOT.cur.kind === 'dock') ROBOT.cur.ph = 'back'; } // 充電台へ行く・離れる（rbpow.js が S.rbDock を決める）
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? ROBOT.x : c.tx != null ? c.tx : rbTargetX(c.kind)) : ROBOT.x, /* 終わったらその場にとどまる（持ち場へは戻らない） */ d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
@@ -953,7 +954,7 @@ function rbPlantTable(S2, pick) {
     return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}〜${P.tOpt[1]}℃ ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? '弱' : P.dli <= 16 ? '中' : '強'}</td></tr>`; }).join('');
   return `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap" class="rbpt">
     <caption style="text-align:left;font-size:12px;opacity:.8;padding-bottom:2px">いまの水：まわり ${wt.toFixed(0)}℃・pH ${ph != null ? ph : '未測定'}${T && T.no3 != null ? `・硝酸 ${T.no3}mg/L` : ''}</caption>
-    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table></div>`;
+    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table><div style="font-size:11.5px;opacity:.75;margin-top:4px;white-space:normal">トマトは暗い時間がいる（日の光とLEDで1日20時間以上明るいと、葉が黄ばんで実りが落ちる）。レタス・バジルは明るい時間が長いと、とう立ちしやすい。</div></div>`;
 }
 rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;

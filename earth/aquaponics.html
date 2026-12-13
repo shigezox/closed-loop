@@ -4056,6 +4056,7 @@ function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' |
 function rbStep(dt) {
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
+  if (speed > ANIM_MAX + 0.01) { ROBOT.q = []; if (ROBOT.cur) { ROBOT.cur = null; ROBOT.pose = 'idle'; } if (typeof S === 'object' && S && S.rbDock) ROBOT.x = home; return; } // とても速いときは動きを省いて立っているだけ（2026-12-13 ずっと屈伸しているように見えた）。充電中は充電台に立つ
   if (typeof S === 'object' && S && rbOn(S)) { if (S.rbDock) { if (!ROBOT.cur) { ROBOT.q = []; ROBOT.cur = { kind: 'dock', tx: home, dir: 1, ph: 'go', w: 0, dur: 1e9 }; } } else if (ROBOT.cur && ROBOT.cur.kind === 'dock') ROBOT.cur.ph = 'back'; } // 充電台へ行く・離れる（rbpow.js が S.rbDock を決める）
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? ROBOT.x : c.tx != null ? c.tx : rbTargetX(c.kind)) : ROBOT.x, /* 終わったらその場にとどまる（持ち場へは戻らない） */ d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
@@ -4819,7 +4820,7 @@ function rbPlantTable(S2, pick) {
     return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}〜${P.tOpt[1]}℃ ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}〜${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? '弱' : P.dli <= 16 ? '中' : '強'}</td></tr>`; }).join('');
   return `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap" class="rbpt">
     <caption style="text-align:left;font-size:12px;opacity:.8;padding-bottom:2px">いまの水：まわり ${wt.toFixed(0)}℃・pH ${ph != null ? ph : '未測定'}${T && T.no3 != null ? `・硝酸 ${T.no3}mg/L` : ''}</caption>
-    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table></div>`;
+    <tr style="opacity:.7"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>${rows}</table><div style="font-size:11.5px;opacity:.75;margin-top:4px;white-space:normal">トマトは暗い時間がいる（日の光とLEDで1日20時間以上明るいと、葉が黄ばんで実りが落ちる）。レタス・バジルは明るい時間が長いと、とう立ちしやすい。</div></div>`;
 }
 rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
@@ -6609,7 +6610,7 @@ function l2Draw(time) {
   G.fillStyle = L2.vig[0]; G.fillRect(0, 0, 192, 9); G.fillStyle = L2.vig[1]; G.fillRect(0, 99, 192, 9); G.fillStyle = L2.vig[2]; G.fillRect(0, 0, 12, 108); G.fillStyle = L2.vig[3]; G.fillRect(180, 0, 12, 108);
   const h = hourOf(S), hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
   G.font = '500 3.4px ui-monospace,Menlo,monospace'; G.textBaseline = 'top'; G.fillStyle = 'rgba(205,220,224,.6)';
-  G.fillText(`${L2_NAME[id]}  ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, 6, 100.5);
+  G.fillText(`${L2_NAME[id]}  ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}${id === 'lbsf' && L2.bst ? '  ' + L2.bst : ''}`, 6, 100.5);
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); }
   // 出てきたとき：暗いところからふっと明るくなる
   const age = (time - L2.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
@@ -7147,7 +7148,7 @@ function l2Bsf(g, t, dt, sc) {
       g.fillStyle = '#6a5636'; g.beginPath(); for (let k = 0; k < 14; k++) { const a = H(k + 700) * Math.PI, r = ((t * 6 + H(k + 710)) % 1) * 12, x = sx + Math.cos(a) * r * (k % 2 ? 1 : -1), y = sy - Math.sin(a) * r * 0.8; g.moveTo(x + 0.5, y); g.arc(x, y, 0.5, 0, 7); } g.fill(); }
   }
   if (!S.bsf) { g.fillStyle = 'rgba(15,21,23,.72)'; g.fillRect(0, 0, 192, 108); }
-  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : over > 0 ? '餌が多すぎてあふれた' : !hasFood ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている';
+  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : over > 0 ? '餌が多すぎてあふれた' : !hasFood ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている'; L2.bst = S.bsf ? st : ''; // 下の隅にも出す（2026-12-13：寒くて止まっているのが、動かなくなったように見えた）
   const fs = frass > (typeof BSF_FRASS_SIFT === 'number' ? BSF_FRASS_SIFT : 2000) * 0.8 ? '・糞砂がたまってきた' : '';
   return S.bsf ? `ミズアブ　${Math.round(lv)}g・約${(Math.round(lv * 6 / 10) * 10).toLocaleString()}匹・${st}${justCol > 0 ? '・集めたばかり' : ready ? '・集め時' : ''}${fs}` : 'ミズアブ（本編）';
 }

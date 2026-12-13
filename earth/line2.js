@@ -72,7 +72,7 @@ function l2Draw(time) {
   G.fillStyle = L2.vig[0]; G.fillRect(0, 0, 192, 9); G.fillStyle = L2.vig[1]; G.fillRect(0, 99, 192, 9); G.fillStyle = L2.vig[2]; G.fillRect(0, 0, 12, 108); G.fillStyle = L2.vig[3]; G.fillRect(180, 0, 12, 108);
   const h = hourOf(S), hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
   G.font = '500 3.4px ui-monospace,Menlo,monospace'; G.textBaseline = 'top'; G.fillStyle = 'rgba(205,220,224,.6)';
-  G.fillText(`${L2_NAME[id]}  ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, 6, 100.5);
+  G.fillText(`${L2_NAME[id]}  ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}${id === 'lbsf' && L2.bst ? '  ' + L2.bst : ''}`, 6, 100.5);
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); }
   // 出てきたとき：暗いところからふっと明るくなる
   const age = (time - L2.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
@@ -610,7 +610,7 @@ function l2Bsf(g, t, dt, sc) {
       g.fillStyle = '#6a5636'; g.beginPath(); for (let k = 0; k < 14; k++) { const a = H(k + 700) * Math.PI, r = ((t * 6 + H(k + 710)) % 1) * 12, x = sx + Math.cos(a) * r * (k % 2 ? 1 : -1), y = sy - Math.sin(a) * r * 0.8; g.moveTo(x + 0.5, y); g.arc(x, y, 0.5, 0, 7); } g.fill(); }
   }
   if (!S.bsf) { g.fillStyle = 'rgba(15,21,23,.72)'; g.fillRect(0, 0, 192, 108); }
-  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : over > 0 ? '餌が多すぎてあふれた' : !hasFood ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている';
+  const st = cold ? '寒くて止まっている' : hot > 0.2 ? '暑くて這い出している' : over > 0 ? '餌が多すぎてあふれた' : !hasFood ? '餌が無い' : sour > 0.4 ? '食べきれず臭う' : '食べている'; L2.bst = S.bsf ? st : ''; // 下の隅にも出す（2026-12-13：寒くて止まっているのが、動かなくなったように見えた）
   const fs = frass > (typeof BSF_FRASS_SIFT === 'number' ? BSF_FRASS_SIFT : 2000) * 0.8 ? '・糞砂がたまってきた' : '';
   return S.bsf ? `ミズアブ　${Math.round(lv)}g・約${(Math.round(lv * 6 / 10) * 10).toLocaleString()}匹・${st}${justCol > 0 ? '・集めたばかり' : ready ? '・集め時' : ''}${fs}` : 'ミズアブ（本編）';
 }
