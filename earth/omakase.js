@@ -1,0 +1,55 @@
+// ---- 完全おまかせ（2026-12-13）：ロボの動きと音楽を眺めるためのモード。右端の「おまかせ」で入れる・切る ----
+// ・ロボの質問はロボの標準で黙って答える（お金のかかる設備は断る）。質問の札・普及員さん・困ったときの止まりと知らせは出さない（記録には残る）
+// ・速さは 停止／1×／9× だけ（30×以上は押せない）
+// ・ロボの標準：試験紙7日おき・水換え14日（硝酸が高い知らせのときはその数字）・排泥ヘドロ20%・pHの粉は交互に10日おき・鉄14日おき・LED6〜18時
+// ・おまかせのあいだ、評判は79で頭打ち（クリアの80には届かない）
+const AUTO = { on: false, last: null, n: 0, spd: null, paused: false, said: false };
+const AUTO_PRESET = { strip: () => ({ d: 7 }), iron: () => ({ d: 14 }), drain: () => ({ d: 20, dd: 0 }), led: () => ({ d: 6, d2: 18, on: true }) };
+const AUTO_NO = ['equip', 'solar', 'solarup', 'expand', 'xp'];
+function autoPrep(a) {
+  if (a.id === 'wc') ROBOT.de = { d: a.sug || 14 };
+  else if (a.id === 'powder') ROBOT.pe = { kind: 'alt', d: 10, m: 1 };
+  else if (AUTO_PRESET[a.id]) ROBOT.de = AUTO_PRESET[a.id]();
+}
+{ const _p = cardsPut; cardsPut = function (id, html) {
+  if (id === 'cd-date' && S && isMain(S) && !(S.setup && !S.setup.done) && !S.hold) {
+    const i = html.indexOf('<div class="sp sp5">'), j = i < 0 ? -1 : html.indexOf('</div>', i);
+    if (j > 0) html = html.slice(0, j) + `<button data-auto="1" aria-pressed="${AUTO.on}">おまかせ</button>` + html.slice(j);
+  }
+  return _p(id, html); }; }
+function autoOff(why) { if (!AUTO.on) return; AUTO.on = false; AUTO.last = null; if (why && S) addLog(S, why, 'info'); if (typeof cardsRender === 'function') cardsRender(true); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('#cd-date button[data-auto]');
+  if (a) { if (AUTO.on) autoOff(); else { AUTO.on = true; AUTO.n = 0; AUTO.paused = false; if (typeof ROBOT === 'object') ROBOT.resume = null; if (speed === RT) setSpeed(FF); AUTO.spd = speed; if (S) addLog(S, 'おまかせにしました。ロボが自分の標準で決めて回します。おまかせのあいだ、評判は80に届きません。', 'info'); }
+    if (typeof cardsRender === 'function') cardsRender(true); return; }
+  const b = e.target.closest('#cd-date button[data-sp]');
+  if (b && AUTO.on) { const v = spOf(b); AUTO.paused = v === RT; if (v !== RT) AUTO.spd = v; }
+}, true);
+setInterval(() => { try {
+  if (!AUTO.on || !S || !isMain(S) || S.over || (S.setup && !S.setup.done)) return;
+  const R = S.rb, a = R && R.asks && R.asks[0];
+  if (a) {
+    const box = document.getElementById('cd-ask'); if (!box || box.hidden) return;
+    if (AUTO.last === a) { if (++AUTO.n > 6) { autoOff('おまかせを止めました（ロボが答えを選べない質問が来たため）。'); return; } } else { AUTO.last = a; AUTO.n = 0; autoPrep(a); ROBOT.uiKey = null; rbRender(); return; }
+    const no = AUTO_NO.includes(a.id) && (box.querySelector('button[data-rb="later"]') || box.querySelector('button[data-rb$="no"]'));
+    const b = no || box.querySelector('button.go:not([disabled])') || box.querySelector('button[data-rb="later"]');
+    if (!b) { autoOff('おまかせを止めました（ロボが答えを選べない質問が来たため）。'); return; }
+    b.click(); return;
+  }
+  if (speed === RT && !AUTO.paused) { if (typeof ROBOT === 'object') ROBOT.resume = null; setSpeed(AUTO.spd || FF); }
+} catch (e) { console.warn(e); } }, 250);
+// おまかせのあいだは評判79で頭打ち
+{ const _t = tick; tick = function (S2) { const r = _t.apply(this, arguments); if (AUTO.on && S2 === S && S2.rep > 79) { S2.rep = 79; if (!AUTO.said) { AUTO.said = true; addLog(S2, '評判が79まで来ました。おまかせのあいだは、ここから上がりません（80でクリア）。自分でロボに指示を出すと上を目指せます。', 'info'); } } return r; }; }
+{ const _sp = speedPace; speedPace = function (v) { const t = _sp(v); return typeof AUTO === 'object' && AUTO.on ? 'おまかせ中' + (t ? '・' + t : '') : t; }; }
+// 完全おまかせ：速さを絞る・質問の札を隠す・普及員さんと「困ったとき」の止まりを出さない
+const AUTO_SPEEDS = () => [RT, FF, FFX3];
+{ const _p = cardsPut; cardsPut = function (id, html) {
+  if (id === 'cd-date' && AUTO.on) html = html.replace(/<button data-sp="(ffx4|ffx5|ffx6|ffx7|next|ff3|ffx)"[^>]*>[^<]*<\/button>/g, '');
+  return _p(id, html); }; }
+{ const _s = setSpeed; setSpeed = function (v) { if (AUTO.on && v > FFX3) v = FFX3; return _s(v); }; }
+{ const _a = rbAsk; rbAsk = function (S2, id, data) { if (AUTO.on && id === 'advisor') return; return _a.apply(this, arguments); }; }
+if (typeof holdShow === 'function') { const _h = holdShow; holdShow = function (msg) { if (AUTO.on) return; return _h.apply(this, arguments); }; }
+{ const css = document.createElement('style'); css.textContent = `body.omakase #cd-ask { display: none !important; } body.cards #cd-date .sp5 button[data-auto] { letter-spacing: 0; } body.cards #cd-date .sp5 button[data-auto][aria-pressed="true"] { background: #2f4a3c; color: #dff3e6; border-color: #6aa58a; }`; document.head.appendChild(css); }
+setInterval(() => { document.body.classList.toggle('omakase', !!AUTO.on); }, 300);
+{ const _sp = speedPace; speedPace = function (v) { const t = _sp(v); return AUTO.on ? 'おまかせ中' + (t ? '・' + t : '') : t; }; }
+{ const css = document.createElement('style'); css.textContent = `body.cards .c-date .sp5 { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }`; document.head.appendChild(css); }
