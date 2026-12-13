@@ -210,11 +210,11 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const d = ROBOT.dir || -1, P = RBP.b, x0 = Math.round(m(ROBOT.x)), RB_DC = 0.9, /* 体の位置は整数にそろえる（部位ごとに丸めがずれてガタついていた） */ ph = (ROBOT.dist || 0) / RB_DC * Math.PI * 2; // 歩幅：1周（左右1歩ずつ）で1m。足の運びは進んだ距離だけで決まる（滑らない）
   // ぼんやり立っているときは、ときどき首をかしげたり、こちらを向いたりする
   const idle = !c0 && wa < 0.05 && rc < 0.05;
-  // 仕草を選ぶ：伸び・タンクをのぞく。雨の日は空を見上げて手をかざす、暑い日はバイザーをぬぐう、夜は少し腰を落として休む。仕草のあとは数秒〜十数秒なにもしない
+  // 仕草を選ぶ（2026-12-13 見直し：人間くさい伸び・汗ぬぐい・うたた寝はやめ、淡々と）：タンクをのぞく。雨の日は空を見上げて手をかざす、夜は頭を下げて待機。仕草のあとは数秒〜十数秒なにもしない
   if (!idle) ROBOT.gest = null;
   else if (!ROBOT.gest || now > ROBOT.gest.until) { if (ROBOT.gest && ROBOT.gest.k) ROBOT.gest = { k: null, until: now + 5 + Math.random() * 9 };
-    else { const h = hourOf(S), w = S.weather, hot = typeof outdoorT === 'function' && outdoorT(S) >= 30, o = ['stretch', 'look', 'look'];
-      if (w === 'rain' || w === 'typhoon') o.push('sky', 'sky', 'sky'); if (hot) o.push('wipe', 'wipe', 'wipe'); if (h >= 20 || h < 6) o.push('rest', 'rest', 'rest', 'rest');
+    else { const h = hourOf(S), w = S.weather, hot = typeof outdoorT === 'function' && outdoorT(S) >= 30, o = ['look', 'look'];
+      if (w === 'rain' || w === 'typhoon') o.push('sky', 'sky', 'sky'); if (h >= 20 || h < 6) o.push('rest', 'rest', 'rest', 'rest');
       const k = o[Math.floor(Math.random() * o.length)]; ROBOT.gest = { k, until: now + (k === 'rest' ? 9 : 2.5 + Math.random() * 1.5) }; } }
   if (!ROBOT.look || now > ROBOT.look.until || (!idle && ROBOT.look.mode === 'front')) { const r = Math.random();
     ROBOT.look = { mode: !idle ? 'side' : r < 0.45 ? 'side' : r < 0.75 ? 'head' : 'front', tilt: [-1, 0, 0, 1][Math.floor(Math.random() * 4)], until: now + 2 + Math.random() * 5 }; }
@@ -276,7 +276,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (r === 0) dot(ox - 4, y, 8, 1, P[4]); if (r === 11) dot(ox - 3, y, 7, 1, P[1]); if (r === 16) dot(ox - 3, y, 6, 1, P[2]);
     if (r >= 3 && r <= 8) dot(ox - 3, y, 1, 1, RBP.red); if (RB_V2) { if (r >= 2 && r <= 5) dot(ox + 1, y, 2, 1, RB_VIS); } else { if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); } });
   // 首と頭。歩くと少し頷き、かがむと下を覗き込む
-  const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.12 * wa + rc * 1.2 + ln * 3 + gR * (1.2 + Math.sin(t * 0.7) * 0.8), hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
+  const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.12 * wa + rc * 1.2 + ln * 3 + gR * 1.2, /* 夜は頭を少し下げて止まる（待機）。舟をこぐ動きはやめた：感情を見せず淡々と */ hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
   seg(sfx, sY, nx, nY + 1, 2, RBP.j);
   if (look.mode === 'head' && idle) rbHeadFront(Rc, Math.round(sx(hx)), hy, t, look);
   else { [[-3, 2], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-4, 3], [-3, 3], [-3, 2]].forEach(([bk, fr], r) => {
