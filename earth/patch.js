@@ -1,16 +1,4 @@
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
-// 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
-{ const _cm = closeMenu; closeMenu = function () { _cm(); try { clearTimeout(LP.timer); } catch (e) {} const m = $('smenu'); if (m) m.style.display = 'none'; }; }
-function hardCloseMenu() { closeMenu(); MENU.hard = performance.now(); }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.smx'))) MENU.hard = 0; }, { capture: true });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('smenu'); if (m && !m.hidden) hardCloseMenu(); } });
-function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.display === 'none') return; const vw = innerWidth, vh = innerHeight;
-  m.style.maxHeight = (vh - 16) + 'px'; m.style.overflowY = 'auto'; m.style.maxWidth = (vw - 16) + 'px';
-  const r = m.getBoundingClientRect(); let x = r.left, y = r.top;
-  if (r.right > vw - 8) x = vw - 8 - r.width; if (x < 8) x = 8; if (r.bottom > vh - 8) y = vh - 8 - r.height; if (y < 8) y = 8;
-  if (x !== r.left) m.style.left = x + 'px'; if (y !== r.top) m.style.top = y + 'px'; }
-addEventListener('resize', smenuClamp);
-setInterval(smenuClamp, 250);
 
 // ===== 記録と設定を分ける（2026-12-09）=====
 // 下の枠：「記録」（帳簿・出来事・豆知識・まとめ）と「設定」（効果音・別の端末へ・やり直す）の2つだけ。目標と「悪い出来事で時計を止める」は無くした（止まるのはロボが聞くとき）

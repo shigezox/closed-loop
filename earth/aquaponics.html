@@ -8,8 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: 1カラム。上=時計と所持金、中=水槽の窓、下=計器と操作、タブで設備/ショップ/記録/目標 */
-:root{
+/* Layout: 1カラム。上=時計と所持金、中=水槽の窓、下=計器と操作、タブで設備/ショップ/記録/目標 */:root{
   --bg:#eef3ef; --panel:#ffffff; --ink:#18302a; --mute:#5c736b; --line:#d3e0d8;
   --water:#2f7f86; --leaf:#3f8f3a; --clay:#c46a2d; --sun:#e0a526; --led:#c03fc9;
   --good:#2d8a4e; --warn:#b97a07; --bad:#c23b2b;
@@ -30,37 +29,37 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#2b3a35;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;padding:0}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 h1{font-family:var(--f-disp);font-weight:400;font-size:18px;margin:0;letter-spacing:.02em}
-.clock{font-family:var(--f-num);font-size:13px;color:var(--mute)}
+
 .moneybox{margin-left:auto;display:flex;align-items:baseline;gap:8px}
 .money{font-family:var(--f-num);font-weight:600;font-size:18px}
 .money.neg{color:var(--bad)}
 .speed{display:flex;gap:4px}
 .speed button{font-family:var(--f-num);font-size:12px;padding:5px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .speed button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.coach{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--water);border-radius:8px;padding:10px 12px;font-size:14px}
-.coach b{font-weight:700}
+
+
 .status{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px 8px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start}
 .status .sh{grid-column:1/-1;font-size:10.5px;color:var(--mute);letter-spacing:.08em;padding:7px 0 2px;border-bottom:1px solid var(--line);margin-bottom:2px}
 .status .sh:first-child{padding-top:2px}
 .sr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 0 3px 8px;min-width:0;position:relative;border-radius:4px}
 .sr::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--line)}
-.sr .sk{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .sr .sv{font-family:var(--f-num);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sr .sv small{font-size:10.5px;color:var(--mute);font-weight:400;margin-left:3px}
 .sr.good::before{background:var(--good)}
 .sr.warn::before{background:var(--warn)} .sr.warn .sv{color:var(--warn)}
 .sr.bad::before{background:var(--bad)} .sr.bad .sv{color:var(--bad)}
-.sr.stale .sv{opacity:.5}
+
 .sr[data-a]{cursor:pointer} .sr[data-a]:hover{background:color-mix(in srgb,var(--water) 10%,transparent)}
-.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+
 .btn{font-family:var(--f-body);font-size:14px;font-weight:500;padding:9px 10px;border-radius:8px;border:1px solid var(--line);
   background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;line-height:1.3}
 .btn small{display:block;font-size:11px;color:var(--mute);font-weight:400}
 .btn:hover{border-color:var(--water)}
 .btn:focus-visible,.speed button:focus-visible,.tab:focus-visible{outline:2px solid var(--water);outline-offset:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--water);color:#fff;border-color:var(--water)}
-.btn.primary small{color:#e6f4f3}
+
+
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .slot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .slot .nm{font-weight:700;font-size:14px}
@@ -72,15 +71,15 @@ h1{font-family:var(--f-disp);font-weight:400;font-size:18px;margin:0;letter-spac
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tab{font-family:var(--f-body);font-size:14px;padding:8px 12px;border:0;background:none;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
-.pane{display:flex;flex-direction:column;gap:8px}
-.shopcat{font-size:12px;color:var(--mute);letter-spacing:.08em;margin-top:6px}
+
+
 .item{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 .item .tx{flex:1;min-width:0}
 .item .tx b{font-size:14px}
 .item .tx .w{font-size:12px;color:var(--mute)}
 .item .pr{font-family:var(--f-num);font-weight:600;white-space:nowrap}
 .item .btn{padding:6px 10px;white-space:nowrap}
-.owned{font-size:12px;color:var(--good);white-space:nowrap}
+
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .log li{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
 .log li .at{font-family:var(--f-num);font-size:11px;color:var(--mute);margin-right:6px}
@@ -113,81 +112,78 @@ h2{font-family:var(--f-disp);font-weight:400;font-size:15px;margin:6px 0 0}
 .tip .gm b{color:var(--water)}
 .tipcard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(92vw,520px);z-index:15;
   background:var(--panel);border:1px solid var(--water);border-radius:10px;padding:11px 13px;box-shadow:0 6px 20px rgba(0,0,0,.22);animation:tipin .25s ease-out}
-.tipcard .lb{font-size:11px;letter-spacing:.1em;color:var(--water);font-weight:700}
+
 .tipcard .tt{font-weight:700;font-size:15px;margin:2px 0 4px}
 .tipcard p{margin:0;font-size:13.5px}
 .tipcard .row{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
 .tipcard .btn{padding:5px 12px}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.sndbtn{font-family:var(--f-body);font-size:12px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.sndbtn[aria-pressed="false"]{color:var(--mute)}
-.diagbtn{font:inherit;font-size:12px;color:var(--water);background:none;border:0;padding:6px 0 2px;cursor:pointer}
-.diag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin-top:4px;border-top:1px dashed var(--line);padding-top:6px}
+
+
+
+
 .dg{display:flex;align-items:baseline;gap:5px;font-size:12.5px;line-height:1.4;min-width:0;cursor:pointer}
 .dg b{font-weight:700;white-space:nowrap;flex:none}
 .dg span:last-child{color:var(--mute);min-width:0}
 .dg .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;align-self:center}
 .dg.good .dot{background:var(--good)} .dg.warn .dot{background:var(--warn)} .dg.bad .dot{background:var(--bad)}
 .dg.bad span:last-child{color:var(--bad)} .dg.warn span:last-child{color:var(--ink)}
-@media (max-width:560px){.diag{grid-template-columns:1fr}}
-.phz{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;max-width:520px;cursor:default}
-.phzh{font-size:12.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
-.phzh span{font-weight:400;font-size:11px;color:var(--mute)}
+
+
+
 .toast{cursor:pointer}
-.alertcard{border-color:var(--bad);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:18}
-.alertcard .lb{color:var(--bad)}
-.alertcard p{font-size:14px;margin:4px 0 0}
-.picker{position:fixed;inset:auto 0 0 0;max-height:min(80vh,640px);overflow:auto;z-index:22;background:var(--bg);border-top:2px solid var(--water);box-shadow:0 -8px 24px rgba(0,0,0,.25);
-  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.pk-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:-10px;background:var(--bg);padding:6px 0}
-.pk-head b{font-family:var(--f-disp);font-weight:400;font-size:15px}
-.pk-head span{font-size:12px;color:var(--mute);flex:1}
-.pk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-width:900px}
-.pcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.pcard .ph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.pcard .ph span{font-size:11px;color:var(--water);border:1px solid var(--water);border-radius:10px;padding:0 6px}
-.pcard .w{font-size:12.5px;color:var(--mute)}
-.pcard .btn{align-self:flex-start}
-.feat{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;font-size:12.5px}
-.feat dt{color:var(--mute);white-space:nowrap}
-.feat dd{margin:0;min-width:0}
-.phmini{vertical-align:middle;margin-left:4px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .ok{color:var(--good);font-weight:700}.mid{color:var(--warn);font-weight:700}.ng{color:var(--bad);font-weight:700}
-.item .feat{margin-top:4px}
+
 .ico{flex:none;background:#eef4f1;border-radius:8px;border:1px solid var(--line)}
-.btn.ib{display:flex;align-items:center;gap:8px}
-.btn.ib .ico{width:32px;height:32px}
-.btn.primary .ico{background:#f4faf8;border-color:transparent}
+
+
+
 .item .ico{width:40px;height:40px}
-.fzctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12.5px}
-.fzctl .fzl{flex:1 1 180px;min-width:0}
-.fzctl .btn{padding:4px 10px;font-size:13px}
-.fzctl .num{font-family:var(--f-num);font-weight:600;min-width:62px;text-align:center}
-.fzctl .sw{display:inline-block;width:10px;height:10px;background:var(--water);border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+
+
+
+
 @media (min-width:900px){
   body{font-size:15px}
   .slots{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-  .diag{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .phz{max-width:none}
-  .phz svg{max-width:560px;display:block}
-  .picker{left:50%;right:auto;transform:translateX(-50%);width:min(980px,96vw);border:1px solid var(--water);border-radius:12px 12px 0 0}
+  
+  
+  
+  
   .tipcard{left:auto;right:24px;transform:none;width:420px}
   @keyframes tipin{from{opacity:0;transform:translate(0,10px)}to{opacity:1;transform:translate(0,0)}}
   .toast{left:auto;right:24px;transform:none}
 }
-.actions{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px}
-.btn.ib{padding:5px 7px;gap:6px;font-size:12.5px;line-height:1.25;min-height:38px}
-.btn.ib .ico{width:24px;height:24px;border-radius:6px}
-.btn.ib>span{min-width:0;display:block}
-.btn.ib small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+
+
+
+
 .item{padding:6px 9px;gap:8px}
 .item .ico{width:30px;height:30px}
 .item .tx b{font-size:13.5px}
 .item .w{font-size:11.5px}
-@media (min-width:900px){ .actions{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))} }
-.mdelta{font-family:var(--f-num);font-size:11.5px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:10px;padding:1px 7px;cursor:pointer}
-.mdelta.up{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
-.mdelta.down{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+
+
+
 .fin{display:flex;flex-direction:column;gap:10px}
 .finsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .finsum>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
@@ -204,56 +200,50 @@ h2{font-family:var(--f-disp);font-weight:400;font-size:15px;margin:6px 0 0}
 .fintable td.n{text-align:right;font-family:var(--f-num);white-space:nowrap}
 .fintable .bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle}
 @media (max-width:560px){.finsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:900px) and (max-width:1300px){.diag{grid-template-columns:1fr}}
 .slot .meta.price{color:var(--ink);font-family:var(--f-num);font-size:12px}
-.zones{display:grid;grid-template-columns:1fr;gap:4px 14px;margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}
-.zones .zhint{grid-column:1/-1;font-size:10.5px;color:var(--mute)}
-.zones .phz{margin-top:0;border-top:0;padding-top:2px}
-.zones .phzh{font-size:11.5px}
-.zones .phz svg{max-width:440px}
-@media (min-width:1300px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.zones .fzctl{font-size:11.5px;gap:4px}
-.zones .fzctl .btn{padding:2px 8px;font-size:12px}
-.zones .fzctl .num{min-width:54px;font-size:12px}
-.flist{display:flex;flex-direction:column;gap:4px;max-width:720px}
-.frow{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
-.frow.ship{border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
-.frow.head{background:none;border:0;padding:4px 10px;max-width:720px}
-.frow small{display:block;font-size:11px;color:var(--mute)}
-.frow .fw{font-family:var(--f-num)}
-.frow .fp{font-family:var(--f-num);font-weight:600}
-.frow .btn{padding:4px 12px}
-@media (max-width:480px){.frow{grid-template-columns:1fr 1fr;row-gap:2px}.frow .btn{grid-column:2;justify-self:end}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .feedhandle{position:absolute;touch-action:none;cursor:grab;background:transparent;border-radius:6px}
 .feedhandle:active{cursor:grabbing}
 .feedhandle:focus-visible{outline:2px solid var(--water)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
 
-/* ===== 新UI：絵が主役。上に3つ、下にドック4つ、作業は絵の上で。クールで硬質なガラス面 ===== */
-:root{--glass:rgba(16,22,24,.93);--glass2:rgba(16,22,24,.8);--gl-line:rgba(255,255,255,.1);--gl-ink:#e8eeee;--gl-mute:#93a3a3;--r:6px}
+/* ===== 新UI：絵が主役。上に3つ、下にドック4つ、作業は絵の上で。クールで硬質なガラス面 ===== */:root{--glass:rgb(16,22,24);--glass2:rgba(16,22,24,.8);--gl-line:rgba(255,255,255,.1);--gl-ink:#e8eeee;--gl-mute:#93a3a3;--r:6px}
 .scene{position:fixed;inset:0;overflow:hidden;background:#2b3a35;z-index:0}
 .stage{position:absolute;left:0;top:0}
 canvas{display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 header.top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0));border:0}
-header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-space:nowrap;opacity:.95}
+
 .speed{display:flex;gap:0;background:rgba(10,14,16,.55);border:1px solid var(--gl-line);border-radius:var(--r);padding:2px;}
 .speed button{font-family:var(--f-num);font-size:12px;padding:5px 10px;border-radius:4px;border:0;background:transparent;color:#dfe8e8;cursor:pointer;white-space:nowrap;text-shadow:none}
 .speed button[aria-pressed="true"]{background:#e8eeee;color:#111}
 .moneybox{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .money{font-family:var(--f-num);font-weight:500;font-size:17px;color:#fff}
 .money.neg{color:#ff8b7a}
-.mdelta{font:inherit;font-family:var(--f-num);font-size:11px;border:0;background:transparent;color:#cfdada;cursor:pointer;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.mdelta.up{color:#9be0a8}.mdelta.down{color:#ff9f90}
-/* ドック */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--glass);border-top:1px solid var(--gl-line);color:var(--gl-ink)}
+
+
+/* ドック */.dock{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--glass);border-top:1px solid var(--gl-line);color:var(--gl-ink)}
 .dock button{border:0;background:transparent;border-radius:var(--r);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;color:var(--gl-mute);cursor:pointer;position:relative;min-height:52px;letter-spacing:.02em}
 .dock button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dock button[data-pane="todo"]{display:none}
 .dock button[aria-pressed="true"]{color:#fff;background:rgba(255,255,255,.08)}
 .dock .n{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;font-style:normal;display:grid;place-items:center;padding:0 5px;font-family:var(--f-num)}
-/* シート */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--glass);color:var(--gl-ink);border-top:1px solid var(--gl-line);border-radius:10px 10px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);max-height:min(64vh,620px);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));--panel:#1a2325;--bg:#0f1517;--ink:var(--gl-ink);--mute:var(--gl-mute);--line:rgba(255,255,255,.12);color-scheme:dark}
+/* シート */.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--glass);color:var(--gl-ink);border-top:1px solid var(--gl-line);border-radius:10px 10px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);max-height:min(64vh,620px);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));--panel:#1a2325;--bg:#0f1517;--ink:var(--gl-ink);--mute:var(--gl-mute);--line:rgba(255,255,255,.12);color-scheme:dark}
 .sheet.open{transform:none}
 .sheet .hd{display:flex;align-items:center;gap:10px;padding:10px 14px 8px;border-bottom:1px solid var(--gl-line);flex:none}
 .sheet .hd h2{margin:0;font-family:var(--f-disp);font-weight:400;font-size:15px;letter-spacing:.04em}
@@ -263,7 +253,7 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
 .sheet .bd{overflow:auto;padding:10px 14px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;min-height:0;overflow-anchor:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sheet .bd>*{flex:none}
 .sheet .btn{background:rgba(255,255,255,.06);border-color:var(--gl-line);color:var(--gl-ink);border-radius:var(--r)}
-.sheet .btn.primary{background:#e8eeee;color:#111;border-color:transparent}
+
 .sheet .fine{color:var(--gl-mute)}
 .sheet h2:not(.hd h2){font-size:12px;letter-spacing:.1em;color:var(--gl-mute);margin:8px 0 0;font-family:var(--f-body)}
 @media (max-height:500px) and (orientation:landscape){
@@ -273,7 +263,7 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
   .dock .n{left:auto;right:6px}
   .sheet{left:0;right:64px;max-height:calc(100vh - 44px);padding-bottom:0;border-radius:0 10px 0 0}
   header.top{right:64px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
-  header.top .clock{font-size:11px}
+  
   .speed button{padding:3px 8px;font-size:11px}
   .money{font-size:14px}
   .toast{top:calc(var(--hdr,40px) + 4px)}
@@ -286,66 +276,61 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
   .sheet{left:80px;right:auto;top:0;bottom:0;width:440px;max-height:none;border-radius:0;border-top:0;border-right:1px solid var(--gl-line);transform:translateX(-110%);padding-bottom:0;padding-top:calc(52px + env(safe-area-inset-top,0px))}
   header.top{left:80px;z-index:8}
 }
-/* やること */
-.task{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 10px 9px 12px;border-radius:var(--r);background:rgba(255,255,255,.05);border-left:3px solid transparent}
+/* やること */.task{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 10px 9px 12px;border-radius:var(--r);background:rgba(255,255,255,.05);border-left:3px solid transparent}
 .task b{font-weight:700;font-size:14px;grid-column:1;grid-row:1} .task .why{color:var(--gl-mute);font-size:12px;grid-column:1;grid-row:2;line-height:1.4}
 .task .go{grid-column:2;grid-row:1/span 2;border:0;background:#e8eeee;color:#111;padding:8px 13px;border-radius:var(--r);font:inherit;font-weight:700;font-size:13px;cursor:pointer;min-height:40px;white-space:nowrap}
-.task.urgent{border-left-color:var(--bad)} .task.warn{border-left-color:var(--warn)} .task.good{border-left-color:var(--good)}
+ .task.warn{border-left-color:var(--warn)} .task.good{border-left-color:var(--good)}
 .task.good .go{background:var(--good);color:#fff}
 .empty{color:var(--gl-mute);font-size:13px;padding:8px 2px}
-/* 水槽の様子の行 */
-.status{display:grid;grid-template-columns:1fr;gap:0;padding:0}
+/* 水槽の様子の行 */.status{display:grid;grid-template-columns:1fr;gap:0;padding:0}
 .status .sh{font-size:11px;letter-spacing:.1em;color:var(--gl-mute);padding:10px 0 4px;border-bottom:1px solid var(--gl-line);margin-bottom:2px}
 .sr{display:grid;grid-template-columns:74px 1fr auto;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07);position:relative;border-radius:0}
 .sr::before{display:none}
-.sr .sk{font-size:12.5px;color:var(--gl-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .sr .sv{font-family:var(--f-num);font-size:13.5px;font-weight:500;text-align:right;white-space:nowrap}
 .sr .sv small{display:block;font-family:var(--f-body);font-size:10.5px;color:var(--gl-mute);font-weight:400;margin:0}
 .sr .bar{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:visible}
-.sr .bar .gz{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(92,194,126,.35)}
-.sr .bar .wz{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(227,169,58,.18)}
+
+
 .sr .bar .mk{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .sr.good .bar .mk{background:var(--good)} .sr.warn .bar .mk{background:var(--warn)} .sr.bad .bar .mk{background:var(--bad)}
-.sr .bar.unk .mk{display:none}
-.sr.stale .sv{opacity:.55}
-.sr .vd{display:inline-block;font-family:var(--f-body);font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;color:#fff;background:var(--good);margin-left:4px;vertical-align:1px}
-.sr .vd.warn{background:var(--warn)} .sr .vd.bad{background:var(--bad)}
-.sr .meas{border:1px solid rgba(255,255,255,.3);color:var(--gl-ink);background:transparent;border-radius:var(--r);padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;justify-self:end}
-.sr .unkt{font-size:12px;color:var(--gl-mute)}
+
+
+
+ 
+
+
 .sr[data-a]{cursor:pointer}
 .sr .q{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.35);font-size:10px;margin-left:4px;color:var(--gl-ink);vertical-align:1px}
-/* お店 */
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border:0;padding-bottom:2px}
+/* お店 */.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border:0;padding-bottom:2px}
 .tab{flex:none;border:1px solid var(--gl-line);background:transparent;color:var(--gl-ink);border-radius:var(--r);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 .tab[aria-selected="true"]{background:#e8eeee;color:#111;border-color:transparent}
-.shopcat{display:none}
+
 .item{background:rgba(255,255,255,.05);border:0;border-radius:var(--r)}
 .item .tx b{color:var(--gl-ink)} .item .w{color:var(--gl-mute)}
 .item .pr{font-family:var(--f-num)}
-.owned{color:var(--gl-mute);font-size:12px}
-.reco{font-size:11px;letter-spacing:.1em;color:var(--gl-mute);padding:2px 0 0}
-/* 記録 */
-.rec{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+
+/* 記録 */.rec{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rec button{border:1px solid var(--gl-line);background:rgba(255,255,255,.04);color:var(--gl-ink);border-radius:var(--r);padding:12px 10px;text-align:left;cursor:pointer;min-height:62px;font:inherit}
 .rec button b{display:block;font-size:13.5px} .rec button span{font-size:11.5px;color:var(--gl-mute)}
 .set{background:rgba(255,255,255,.04);border-radius:var(--r)}
 .slot{background:rgba(255,255,255,.05);border:0;border-radius:var(--r)}
 .xfer textarea{background:rgba(0,0,0,.3);color:var(--gl-ink);border-color:var(--gl-line)}
-/* 絵の上 */
-.wchip{position:fixed;z-index:8;border:1px solid var(--gl-line);border-radius:var(--r);background:var(--glass);color:#fff;font:inherit;font-size:12.5px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-100%)}
+/* 絵の上 */.wchip{position:fixed;z-index:8;border:1px solid var(--gl-line);border-radius:var(--r);background:var(--glass);color:#fff;font:inherit;font-size:12.5px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-100%)}
 .smenu{position:fixed;z-index:14;min-width:200px;max-width:min(300px,calc(100vw - 16px));background:var(--glass);color:var(--gl-ink);border:1px solid var(--gl-line);border-radius:8px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;animation:tipin .15s ease-out}
-.smenu .smh{font-size:11.5px;color:var(--gl-mute);padding:2px 6px 5px;border-bottom:1px solid var(--gl-line);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--f-num)}
+
 .smenu .btn.sm{padding:8px 9px;font-size:13.5px;border-color:transparent;background:transparent;color:var(--gl-ink);border-radius:var(--r)}
 .smenu .btn.sm:hover{background:rgba(255,255,255,.08)}
 .smenu .btn.sm small{font-size:11px;color:var(--gl-mute)}
-.smenu .btn.sm.primary{background:#e8eeee;color:#111}
-.smenu .btn.sm.primary small{color:#555}
+
+
 .smenu .btn.sm:disabled{opacity:.4}
 .smenu .btn.sm.why{white-space:normal;font-size:12.5px;line-height:1.45;background:rgba(255,255,255,.06);cursor:default;max-width:280px}
 .toast{top:calc(var(--hdr,56px) + 8px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-width:min(80vw,460px);background:var(--glass);color:#fff;border:1px solid var(--gl-line);border-radius:var(--r);font-size:13px;padding:7px 12px}
 .tipcard{left:auto;right:12px;transform:none;width:min(92vw,400px);bottom:calc(74px + env(safe-area-inset-bottom,0px));background:var(--glass);color:var(--gl-ink);border-color:rgba(255,255,255,.25);border-radius:8px}
 .tipcard .btn{background:rgba(255,255,255,.08);color:var(--gl-ink);border-color:var(--gl-line)}
-.picker{background:var(--glass);color:var(--gl-ink);--panel:#1a2325;--ink:var(--gl-ink);--mute:var(--gl-mute);--line:rgba(255,255,255,.12);color-scheme:dark}
+
 @media (max-width:560px){.tipcard{right:8px;left:8px;width:auto}}
 .rotate[hidden]{display:none}
 .rotate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,14,16,.72);color:#fff;text-align:center;padding:24px}
@@ -356,62 +341,37 @@ header.top .clock{font-family:var(--f-num);font-size:12.5px;color:#fff;white-spa
 .rotate .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body{background:#e6e0d6}}
 .item .brand{opacity:.7;font-size:.92em}
-.trend{padding:6px 2px 2px}.trend svg{display:block;margin:2px 0}
 
-/* 右端の付箋（道具の引き出し）PCのみ */
-.drawer{display:none;position:fixed;right:0;bottom:16px;z-index:12;pointer-events:none}
+
+/* 右端の付箋（道具の引き出し）PCのみ */.drawer{display:none;position:fixed;right:0;bottom:16px;z-index:12;pointer-events:none}
 @media (min-width:900px){.drawer{display:flex;flex-direction:column;align-items:flex-end;gap:8px}}
-.drawer .dtabs{display:flex;flex-direction:column;gap:6px;pointer-events:auto;order:2}
-.drawer .dtab{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;padding:14px 6px 14px 7px;min-height:72px;border:0;border-radius:6px 0 0 6px;background:#f2e7a8;color:#3a3326;font:inherit;font-size:13px;font-weight:700;cursor:grab;box-shadow:-2px 2px 6px rgba(0,0,0,.25);transition:transform .15s;touch-action:none}
-.drawer .dtab:nth-child(2){background:#bfe3ef}.drawer .dtab:nth-child(3){background:#d8ecc0}.drawer .dtab:nth-child(4){background:#f0cfe0}
-.drawer .dtab:hover{transform:translateX(-4px)}.drawer .dtab.on{transform:translateX(-6px);box-shadow:-3px 3px 8px rgba(0,0,0,.3)}
-.drawer .dpanel{order:1;width:250px;max-height:60vh;border-right:0;border-radius:10px 0 0 10px;overflow:auto;pointer-events:auto;background:var(--glass);color:var(--gl-ink);border:1px solid var(--gl-line);border-right:0;border-radius:10px 0 0 10px;padding:8px;display:flex;flex-direction:column;gap:5px;box-shadow:-6px 0 20px rgba(0,0,0,.3);animation:din .15s ease-out}
+
+
+
+
+
 @keyframes din{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.drawer .dph{font-size:12px;color:var(--gl-mute);padding:2px 4px 6px;border-bottom:1px solid var(--gl-line);display:flex;justify-content:space-between}
-.drawer .dtile{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06);cursor:grab;user-select:none;touch-action:none}
-.drawer .dtile:hover{background:rgba(255,255,255,.12)}.drawer .dtile:active{cursor:grabbing}
-.drawer .dtile .ico{width:30px;height:30px;flex:none}
-.drawer .dtx{min-width:0;flex:1}.drawer .dtx b{display:block;font-size:13.5px}.drawer .dtx small{display:block;font-size:11px;color:var(--gl-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drawer .dtile.no{opacity:.45;cursor:pointer}.drawer .dbuy{font-size:11px;color:var(--gl-ink);border:1px solid var(--gl-line);border-radius:999px;padding:2px 8px}
+
+
+
+
+
+
 .dghost{position:fixed;z-index:30;transform:translate(-50%,-60%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px;background:rgba(20,28,30,.85);color:#eee;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .dghost .ico{width:40px;height:40px}.dghost.over{background:rgba(60,140,110,.9);transform:translate(-50%,-60%) scale(1.12)}
 .set .sub{font-size:12px;color:var(--gl-mute)}
 .dghost[hidden]{display:none}
-.speedtag{font-size:11px;color:var(--mute,#888);align-self:center;margin-left:4px}
+
 /* 押した手ごたえ（2026-12-13「ボタンを押すとググッと溜めてから動く」）：
    ・ダブルタップで拡大するかを待つ間（スマホ）をなくす
    ・押した瞬間に少し明るくする（画面が変わる前に「押せた」がわかる）
-   ・すりガラスのぼかしはやめた（スマホでは描くのが重く、開くときに引っかかる。色は少し濃くした） */
-html{touch-action:manipulation}
+   ・すりガラスのぼかしはやめた（スマホでは描くのが重く、開くときに引っかかる。色は少し濃くした） */html{touch-action:manipulation}
 button:active{filter:brightness(1.35)}
 </style>
-<div class="scene" id="scene"><div class="stage" id="stage"><canvas id="cv" width="800" height="480" aria-label="窓辺の水槽と栽培ベッド"></canvas><div class="feedhandle" id="feedhandle" role="button" tabindex="0" aria-label="餌の袋。水槽までドラッグして餌をやる"></div></div></div>
-<header class="top" id="top">
-  <span class="clock" id="clock">4/1 8時 晴れ</span>
-  <div class="speed" id="speed" role="group" aria-label="時間の進み方">
-    <button data-sp="rt" aria-pressed="true" title="現実と同じ速さ">実時間</button>
-    <button data-sp="ff" aria-pressed="false" title="1日＝3分">早送り</button>
-    <button data-sp="ff2" aria-pressed="false" title="1日＝20秒">最速</button>
-  </div>
-  <span class="moneybox"><span class="money" id="money">¥15,000</span><button class="mdelta" id="mdelta" data-a="gofin" title="帳簿を見る">今日 +¥0</button></span>
-</header>
-<nav class="dock" id="dock" aria-label="メニュー">
-  <button data-pane="todo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg><span>やること</span><em class="n" id="todoN" hidden>0</em></button>
-  <button data-pane="tank" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 11c3 2 5-2 8 0s5-2 8 0"/></svg><span>水槽の様子</span></button>
-  <button data-pane="shop" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h18l-1.5 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><span>お店</span></button>
-  <button data-pane="rec" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 12h8M8 16h6"/></svg><span>記録</span></button>
-</nav>
-<section class="sheet" id="sheet-todo" aria-label="やること"><div class="hd"><h2>やること</h2><span class="sub">いまの状態から</span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="todoList"></div></section>
-<section class="sheet" id="sheet-tank" aria-label="水槽の様子"><div class="hd"><h2>水槽の様子</h2><span class="sub" id="tankSub"></span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="tankBody"></div></section>
-<section class="sheet" id="sheet-shop" aria-label="お店"><div class="hd"><h2>お店</h2><span class="sub" id="shopSub"></span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="shopBody"></div></section>
+<div class="scene" id="scene"><div class="stage" id="stage"><canvas id="cv" width="800" height="480" aria-label="窓辺の水槽と栽培ベッド"></canvas></div></div>
 <section class="sheet" id="sheet-rec" aria-label="記録"><div class="hd"><button class="back" id="recBack" data-a="recview" data-id="" hidden aria-label="戻る">‹</button><h2 id="recTitle">記録</h2><span class="sub" id="recSub">たまに見るもの</span><button class="x" data-a="closesheet" aria-label="閉じる">×</button></div><div class="bd" id="recBody"></div></section>
-<button class="wchip" id="wchip" hidden data-a="watermenu">水槽の作業 …</button>
-<div class="rotate" id="rotate" hidden><div class="ph"><i></i></div><p>横向きにすると水槽が大きく見えます</p><button class="btn" data-a="rotateok">このままで</button></div>
-<div class="smenu" id="smenu" hidden role="menu"></div>
 <div class="toast" id="toast" hidden></div>
 <div class="tipcard" id="tipcard" hidden role="status" aria-live="polite"></div>
-<div class="tipcard alertcard" id="alertcard" hidden role="alert"></div>
-<div class="picker" id="picker" hidden role="dialog" aria-label="植える作物を選ぶ"></div>
 <script>
 // ===== アクアポニックス・シミュレーション本体（画面に依存しない） =====
 // 1tick = 1時間。物質は「量(mg)」で持ち、濃度は 量÷水量 で出す（蒸発で濃くなるのを自然に表すため）。
@@ -2340,8 +2300,8 @@ let toastT;
  try { hintOpen = localStorage.getItem('aqp-hint') === '1'; } catch (e) {}
 // ---- ドックとシート（下から出る4枚） ----
 let curSheet = null, recView = '', shopTab = 'all', tankTab = 'look';
-function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === name))); closeMenu(); renderAll(true); }
-function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); renderAll(true); }
+function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); }
 
 function toast(msg) { // 文の長さに合わせて表示時間を延ばす。タップで消える
   const t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -2355,13 +2315,9 @@ function bind() {
   try { const v = localStorage.getItem('aqp-sound'); if (v === '0') SFX.on = false; } catch (e) {}
   document.addEventListener('pointerdown', () => SFX.init(), { capture: true });
   $('toast').addEventListener('click', () => { $('toast').hidden = true; });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#smenu')) closeMenu(); }, { capture: true });
-  $('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(spOf(b)); });
-  $('dock').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.getAttribute('aria-pressed') === 'true' ? closeSheets() : openSheet(b.dataset.pane); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     const a = b.dataset.a, i = +b.dataset.i, id = b.dataset.id;
-    if (b.closest('#smenu') && !['sellask', 'uproot', 'tip'].includes(a)) setTimeout(closeMenu, 0);
     const A = {
       closesheet: () => closeSheets(),
       recview: () => { recView = id || ''; renderAll(true); },
@@ -2420,11 +2376,6 @@ function renderAll(force) {
   if (force) { for (const k in cache) delete cache[k]; SCROLLING.t = 0; }
   const d = dateOf(S);
   const wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather];
-  $('clock').textContent = `${d.y}年目 ${d.m}/${d.d} ${d.h}時 ${wx}`;
-  const m = $('money'); m.textContent = yen(S.money); m.classList.toggle('neg', S.money < 0);
-  { const led = S.led || {}; const inc = Object.keys(LEDGER.in).reduce((a, k) => a + (led[k] || 0), 0), out = Object.keys(LEDGER.out).reduce((a, k) => a + (led[k] || 0), 0), net = inc + out;
-    const dd = $('mdelta'); dd.textContent = `今日 ${net >= 0 ? '+' : '−'}¥${Math.abs(Math.round(net)).toLocaleString()}`; dd.className = 'mdelta ' + (net > 0.5 ? 'up' : net < -0.5 ? 'down' : ''); }
-  if (!$('smenu').hidden && MENU.rebuild) MENU.rebuild();
   if (curSheet === 'rec') { const T = { fin: ['帳簿', '売上・小遣い・出費'], log: ['出来事', '新しい順'], goal: ['目標とこの先', ''], tips: ['豆知識', '用語と仕組み'], xfer: ['別の端末へ', '引き継ぎコード'], set: ['設定', ''] }[recView]; $('recTitle').textContent = T ? T[0] : '記録'; $('recSub').textContent = T ? T[1] : 'たまに見るもの'; $('recBack').hidden = !recView; put('recBody', recPane()); }
 }
 // ---- やること：状態から機械的に作る（助言ではなく、事実と1タップの作業） ----
@@ -2628,17 +2579,9 @@ function animRate() { return speed >= 6 ? 2.2 : speed > 1 ? 1.5 : 1; } // 早送
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 // 餌袋のドラッグ＆ドロップ
-const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウチ（台の上）
+ // 立てて置いた餌のパウチ（台の上）
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
-function placeHandle() {
-  const hd = $('feedhandle'); if (!hd) return;
-  const extra = sceneExtra();
-  const TW = W + (VIEW.mx || 0) * 2, ox = VIEW.mx || 0, TH = H + (VIEW.my || 0) + (VIEW.myB || 0), oy = VIEW.my || 0;
-  hd.style.left = (BAG.x - 6 + ox) / TW * 100 + '%'; hd.style.top = (BAG.y - 8 + extra + oy) / TH * 100 + '%'; hd.style.width = (BAG.w + 12) / TW * 100 + '%'; hd.style.height = (BAG.h + 12) / TH * 100 + '%';
-}
 // ===== 絵の中をタップ → その場に小さなメニュー（作業はボタン一覧ではなく、物をさわって行う） =====
-const MENU = { rebuild: null, sellId: null };
-function closeMenu() { const m = $('smenu'); if (m) m.hidden = true; MENU.rebuild = null; MENU.sellId = null; }
 // 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
 // 小さい株を引き抜く：1回目は確認、4秒以内にもう一度で抜く（収穫と同じ動作。売り物にはならない）
  // 位置は applyTankGeom() で水槽に合わせる
@@ -2649,16 +2592,10 @@ const flicks = [], bugFall = [], knocks = [];
 // 水槽のガラスをトントン：お腹の空いた魚は「餌かな」と寄ってきて、満腹の魚はおどろいて逃げる
 const W = 800; let H = 480, sceneTopY = 214;
 // 棚の段が増えるぶん、絵を上に伸ばす
-function sceneExtra() { return 0; }
 // 魚の眠さ（0〜1）：20時から眠くなり、22〜4時はぐっすり、6時に目が覚める
 function sleepLv(S) { const h = hourOf(S) + (speed ? acc : 0); if (h >= 22 || h < 4) return 1; if (h >= 20) return (h - 20) / 2; if (h < 6) return (6 - h) / 2; return 0; }
 const VIEW = { scale: 1, left: 0, top: 0, userLeft: null, mx: 0, my: 0, myB: 0 };
-let rotateDismissed = false; try { rotateDismissed = sessionStorage.getItem('aqp-rot') === '1'; } catch (e) {}
-function checkOrientation() { // スマホの縦持ち：横向きをすすめる（一度「このままで」を押したらそのセッションでは出さない）
-  const el = $('rotate'); if (!el) return;
-  const portrait = innerHeight > innerWidth, phone = Math.min(innerWidth, innerHeight) < 600 && (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
-  el.hidden = !(portrait && phone) || rotateDismissed;
-}
+ try { rotateDismissed = sessionStorage.getItem('aqp-rot') === '1'; } catch (e) {}
 function fit() { // 絵を画面いっぱいに（短い辺に合わせて拡大し、はみ出す分は水槽が真ん中に来るように寄せる）
   const vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(vw * vh > 2.5e6 ? 1.5 : 2, window.devicePixelRatio || 1);
   // 横長（16:9 など 5:3 より横に広い）の画面では高さに合わせ、足りない横幅ぶんは部屋の壁と床を左右に描き足す（上下を切らない）
@@ -2677,10 +2614,8 @@ function fit() { // 絵を画面いっぱいに（短い辺に合わせて拡大
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px';
   ctx.setTransform(sc * dpr, 0, 0, sc * dpr, VIEW.mx * sc * dpr, VIEW.my * sc * dpr); // 原点は絵の左上（足し幅ぶんずらす）
   const hd = $('top'); if (hd) document.documentElement.style.setProperty('--hdr', hd.offsetHeight + 'px');
-  placeHandle(); checkOrientation();
 }
 // 縦持ちなどで絵が横にはみ出すとき、指やマウスで横に動かせる（餌袋のドラッグや株のタップとは別。動かしたらタップ扱いにしない）
-const LP = { timer: null, fired: false };
 window.addEventListener('resize', fit);
 
 function lerpC(a, b, t) { // '#rrggbb'
@@ -2949,7 +2884,6 @@ function cardsVis() { const land = cardsLand(); document.body.classList.toggle('
   if (land) return { vw: innerWidth, maxH: innerHeight }; const vw = Math.min(innerWidth - 20, 640); return { vw, maxH: Math.round(Math.min(innerHeight * 0.4, vw * 0.9)) }; }
 function cardsCss() {
   if (document.getElementById('cardscss')) return; const st = document.createElement('style'); st.id = 'cardscss'; st.textContent = `
-body.cards .dock, body.cards #rotate, body.cards #feedhandle, body.cards #wchip, body.cards header.top, body.cards .moneybox, body.cards #drawer, body.cards .dghost { display: none !important; }
 body.cards .scene { position: static; height: auto; background: none; }
 body.cards #cards { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #0f1416; color: #e6e9ea; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 body.cards .card { flex: none; background: #171d20; border: 1px solid #252d31; border-radius: 14px; padding: 12px 14px; }
@@ -3032,7 +2966,7 @@ function cardsBuild() {
     // やることの「go」ボタンは従来の data-a 経由（ui.js の委譲が拾う）
   });
 }
-function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} closeMenu(); fit(); }
+function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} fit(); }
 function cardsCamTo(id) { const i = CARD_CAMS.findIndex(c => c.id === id); if (i >= 0) { CARDS.cam = i; fit(); } }
 function cardsEnable(on) {
   CARDS.on = on; document.body.classList.toggle('cards', on);
@@ -3057,7 +2991,6 @@ function cardsEnable(on) {
   st.style.visibility = noScope ? 'hidden' : ''; emp.hidden = !noScope; if (noScope) emp.textContent = S.eq.scope ? '顕微鏡はしまってある。「測る」の「顕微鏡を置く」でのぞける' : '顕微鏡はまだ無い。お店で買うと培地の粒の表面がのぞける';
   vis.querySelector('.nm').textContent = cam.name; vis.querySelector('.dots').innerHTML = CARD_CAMS.map((c, i) => `<span class="${i === CARDS.cam ? 'on' : ''}"></span>`).join('');
 }; }
-{ const _co = checkOrientation; checkOrientation = function () { if (CARDS.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
 CARDS.tbWeek = false; // 1日（1本＝24時間）だけ。1週間の7本はやめた（2026-12-09）
@@ -3243,7 +3176,7 @@ function resultHtml(final) {
 }
 function resultOpen(final) {
   resultCss();
-  if (typeof closeMenu === 'function') closeMenu(); if (typeof closeSheets === 'function') closeSheets();
+  if (typeof closeSheets === 'function') closeSheets();
   let el = RESULT.el; if (!el) { el = document.createElement('div'); el.id = 'result'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'まとめ'); document.body.appendChild(el); RESULT.el = el;
     el.addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') resultClose();
@@ -8604,18 +8537,6 @@ EXTRA_A.mus = () => { SFX.init(); MUS.setOn(!MUS.on); };
 }
 
 // ===== 後付けの手直し（火星版で直したものの持ち込みなど） =====
-// 場面メニュー：右上の × と Esc で閉じる。閉じたら、次に自分で画面を押すまで開き直さない。画面からはみ出さない
-{ const _cm = closeMenu; closeMenu = function () { _cm(); try { clearTimeout(LP.timer); } catch (e) {} const m = $('smenu'); if (m) m.style.display = 'none'; }; }
-function hardCloseMenu() { closeMenu(); MENU.hard = performance.now(); }
-document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.smx'))) MENU.hard = 0; }, { capture: true });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $('smenu'); if (m && !m.hidden) hardCloseMenu(); } });
-function smenuClamp() { const m = $('smenu'); if (!m || m.hidden || m.style.display === 'none') return; const vw = innerWidth, vh = innerHeight;
-  m.style.maxHeight = (vh - 16) + 'px'; m.style.overflowY = 'auto'; m.style.maxWidth = (vw - 16) + 'px';
-  const r = m.getBoundingClientRect(); let x = r.left, y = r.top;
-  if (r.right > vw - 8) x = vw - 8 - r.width; if (x < 8) x = 8; if (r.bottom > vh - 8) y = vh - 8 - r.height; if (y < 8) y = 8;
-  if (x !== r.left) m.style.left = x + 'px'; if (y !== r.top) m.style.top = y + 'px'; }
-addEventListener('resize', smenuClamp);
-setInterval(smenuClamp, 250);
 
 // ===== 記録と設定を分ける（2026-12-09）=====
 // 下の枠：「記録」（帳簿・出来事・豆知識・まとめ）と「設定」（効果音・別の端末へ・やり直す）の2つだけ。目標と「悪い出来事で時計を止める」は無くした（止まるのはロボが聞くとき）

@@ -122,7 +122,7 @@ function resultHtml(final) {
 }
 function resultOpen(final) {
   resultCss();
-  if (typeof closeMenu === 'function') closeMenu(); if (typeof closeSheets === 'function') closeSheets();
+  if (typeof closeSheets === 'function') closeSheets();
   let el = RESULT.el; if (!el) { el = document.createElement('div'); el.id = 'result'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'まとめ'); document.body.appendChild(el); RESULT.el = el;
     el.addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') resultClose();

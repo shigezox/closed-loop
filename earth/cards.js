@@ -14,7 +14,6 @@ function cardsVis() { const land = cardsLand(); document.body.classList.toggle('
   if (land) return { vw: innerWidth, maxH: innerHeight }; const vw = Math.min(innerWidth - 20, 640); return { vw, maxH: Math.round(Math.min(innerHeight * 0.4, vw * 0.9)) }; }
 function cardsCss() {
   if (document.getElementById('cardscss')) return; const st = document.createElement('style'); st.id = 'cardscss'; st.textContent = `
-body.cards .dock, body.cards #rotate, body.cards #feedhandle, body.cards #wchip, body.cards header.top, body.cards .moneybox, body.cards #drawer, body.cards .dghost { display: none !important; }
 body.cards .scene { position: static; height: auto; background: none; }
 body.cards #cards { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #0f1416; color: #e6e9ea; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 body.cards .card { flex: none; background: #171d20; border: 1px solid #252d31; border-radius: 14px; padding: 12px 14px; }
@@ -97,7 +96,7 @@ function cardsBuild() {
     // やることの「go」ボタンは従来の data-a 経由（ui.js の委譲が拾う）
   });
 }
-function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} closeMenu(); fit(); }
+function cardsCam(d) { CARDS.cam = (CARDS.cam + d + CARD_CAMS.length) % CARD_CAMS.length; try { localStorage.setItem('aq-cam', CARDS.cam); } catch (e) {} fit(); }
 function cardsCamTo(id) { const i = CARD_CAMS.findIndex(c => c.id === id); if (i >= 0) { CARDS.cam = i; fit(); } }
 function cardsEnable(on) {
   CARDS.on = on; document.body.classList.toggle('cards', on);
@@ -122,7 +121,6 @@ function cardsEnable(on) {
   st.style.visibility = noScope ? 'hidden' : ''; emp.hidden = !noScope; if (noScope) emp.textContent = S.eq.scope ? '顕微鏡はしまってある。「測る」の「顕微鏡を置く」でのぞける' : '顕微鏡はまだ無い。お店で買うと培地の粒の表面がのぞける';
   vis.querySelector('.nm').textContent = cam.name; vis.querySelector('.dots').innerHTML = CARD_CAMS.map((c, i) => `<span class="${i === CARDS.cam ? 'on' : ''}"></span>`).join('');
 }; }
-{ const _co = checkOrientation; checkOrientation = function () { if (CARDS.on) { const el = $('rotate'); if (el) el.hidden = true; return; } return _co(); }; }
 // 顕微鏡は縦画面では常に画面の中央寄りに（ビジュアルの範囲はこの位置から決める）
 // 時間の流れの帯：速さボタンの下。1週間（7本、今日の分だけ時刻で伸びる）か1日（1本＝24時間）。タップで切り替え。毎フレーム伸ばす
 CARDS.tbWeek = false; // 1日（1本＝24時間）だけ。1週間の7本はやめた（2026-12-09）

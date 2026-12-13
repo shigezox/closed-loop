@@ -90,8 +90,8 @@ let toastT;
  try { hintOpen = localStorage.getItem('aqp-hint') === '1'; } catch (e) {}
 // ---- ドックとシート（下から出る4枚） ----
 let curSheet = null, recView = '', shopTab = 'all', tankTab = 'look';
-function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === name))); closeMenu(); renderAll(true); }
-function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); document.querySelectorAll('.dock button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+function openSheet(name) { curSheet = name; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('open', s.id === 'sheet-' + name)); renderAll(true); }
+function closeSheets() { curSheet = null; document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); }
 
 function toast(msg) { // 文の長さに合わせて表示時間を延ばす。タップで消える
   const t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -105,13 +105,9 @@ function bind() {
   try { const v = localStorage.getItem('aqp-sound'); if (v === '0') SFX.on = false; } catch (e) {}
   document.addEventListener('pointerdown', () => SFX.init(), { capture: true });
   $('toast').addEventListener('click', () => { $('toast').hidden = true; });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#smenu')) closeMenu(); }, { capture: true });
-  $('speed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(spOf(b)); });
-  $('dock').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.getAttribute('aria-pressed') === 'true' ? closeSheets() : openSheet(b.dataset.pane); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     const a = b.dataset.a, i = +b.dataset.i, id = b.dataset.id;
-    if (b.closest('#smenu') && !['sellask', 'uproot', 'tip'].includes(a)) setTimeout(closeMenu, 0);
     const A = {
       closesheet: () => closeSheets(),
       recview: () => { recView = id || ''; renderAll(true); },
@@ -170,11 +166,6 @@ function renderAll(force) {
   if (force) { for (const k in cache) delete cache[k]; SCROLLING.t = 0; }
   const d = dateOf(S);
   const wx = { sunny: '晴れ', cloudy: 'くもり', rain: '雨', typhoon: '台風' }[S.weather];
-  $('clock').textContent = `${d.y}年目 ${d.m}/${d.d} ${d.h}時 ${wx}`;
-  const m = $('money'); m.textContent = yen(S.money); m.classList.toggle('neg', S.money < 0);
-  { const led = S.led || {}; const inc = Object.keys(LEDGER.in).reduce((a, k) => a + (led[k] || 0), 0), out = Object.keys(LEDGER.out).reduce((a, k) => a + (led[k] || 0), 0), net = inc + out;
-    const dd = $('mdelta'); dd.textContent = `今日 ${net >= 0 ? '+' : '−'}¥${Math.abs(Math.round(net)).toLocaleString()}`; dd.className = 'mdelta ' + (net > 0.5 ? 'up' : net < -0.5 ? 'down' : ''); }
-  if (!$('smenu').hidden && MENU.rebuild) MENU.rebuild();
   if (curSheet === 'rec') { const T = { fin: ['帳簿', '売上・小遣い・出費'], log: ['出来事', '新しい順'], goal: ['目標とこの先', ''], tips: ['豆知識', '用語と仕組み'], xfer: ['別の端末へ', '引き継ぎコード'], set: ['設定', ''] }[recView]; $('recTitle').textContent = T ? T[0] : '記録'; $('recSub').textContent = T ? T[1] : 'たまに見るもの'; $('recBack').hidden = !recView; put('recBody', recPane()); }
 }
 // ---- やること：状態から機械的に作る（助言ではなく、事実と1タップの作業） ----
@@ -378,17 +369,9 @@ function animRate() { return speed >= 6 ? 2.2 : speed > 1 ? 1.5 : 1; } // 早送
 function gStr(g) { g = g || 0; return g > 0 && g < 10 ? g.toFixed(1) : g.toFixed(0); }
 let pellets = [], lastFeedInv = null, puffs = [], pelletDropX = null, scatterFx = null, splashes = [], poops = [];
 // 餌袋のドラッグ＆ドロップ
-const BAG = { x: 112, y: 416, w: 56, h: 62 }; // 立てて置いた餌のパウチ（台の上）
+ // 立てて置いた餌のパウチ（台の上）
 // 水槽の見た目の大きさ：120cm水槽を今までの大きさ（幅440）とし、45cmはその6割ほど。台の上・中央寄せで、ベッドは水槽の長さに合わせる
-function placeHandle() {
-  const hd = $('feedhandle'); if (!hd) return;
-  const extra = sceneExtra();
-  const TW = W + (VIEW.mx || 0) * 2, ox = VIEW.mx || 0, TH = H + (VIEW.my || 0) + (VIEW.myB || 0), oy = VIEW.my || 0;
-  hd.style.left = (BAG.x - 6 + ox) / TW * 100 + '%'; hd.style.top = (BAG.y - 8 + extra + oy) / TH * 100 + '%'; hd.style.width = (BAG.w + 12) / TW * 100 + '%'; hd.style.height = (BAG.h + 12) / TH * 100 + '%';
-}
 // ===== 絵の中をタップ → その場に小さなメニュー（作業はボタン一覧ではなく、物をさわって行う） =====
-const MENU = { rebuild: null, sellId: null };
-function closeMenu() { const m = $('smenu'); if (m) m.hidden = true; MENU.rebuild = null; MENU.sellId = null; }
 // 株が収穫できる状態か（葉物は生育60%以上、摘み菜は90%、実ものは熟した実がある）
 // 小さい株を引き抜く：1回目は確認、4秒以内にもう一度で抜く（収穫と同じ動作。売り物にはならない）
  // 位置は applyTankGeom() で水槽に合わせる
@@ -399,16 +382,10 @@ const flicks = [], bugFall = [], knocks = [];
 // 水槽のガラスをトントン：お腹の空いた魚は「餌かな」と寄ってきて、満腹の魚はおどろいて逃げる
 const W = 800; let H = 480, sceneTopY = 214;
 // 棚の段が増えるぶん、絵を上に伸ばす
-function sceneExtra() { return 0; }
 // 魚の眠さ（0〜1）：20時から眠くなり、22〜4時はぐっすり、6時に目が覚める
 function sleepLv(S) { const h = hourOf(S) + (speed ? acc : 0); if (h >= 22 || h < 4) return 1; if (h >= 20) return (h - 20) / 2; if (h < 6) return (6 - h) / 2; return 0; }
 const VIEW = { scale: 1, left: 0, top: 0, userLeft: null, mx: 0, my: 0, myB: 0 };
-let rotateDismissed = false; try { rotateDismissed = sessionStorage.getItem('aqp-rot') === '1'; } catch (e) {}
-function checkOrientation() { // スマホの縦持ち：横向きをすすめる（一度「このままで」を押したらそのセッションでは出さない）
-  const el = $('rotate'); if (!el) return;
-  const portrait = innerHeight > innerWidth, phone = Math.min(innerWidth, innerHeight) < 600 && (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
-  el.hidden = !(portrait && phone) || rotateDismissed;
-}
+ try { rotateDismissed = sessionStorage.getItem('aqp-rot') === '1'; } catch (e) {}
 function fit() { // 絵を画面いっぱいに（短い辺に合わせて拡大し、はみ出す分は水槽が真ん中に来るように寄せる）
   const vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(vw * vh > 2.5e6 ? 1.5 : 2, window.devicePixelRatio || 1);
   // 横長（16:9 など 5:3 より横に広い）の画面では高さに合わせ、足りない横幅ぶんは部屋の壁と床を左右に描き足す（上下を切らない）
@@ -427,10 +404,8 @@ function fit() { // 絵を画面いっぱいに（短い辺に合わせて拡大
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px';
   ctx.setTransform(sc * dpr, 0, 0, sc * dpr, VIEW.mx * sc * dpr, VIEW.my * sc * dpr); // 原点は絵の左上（足し幅ぶんずらす）
   const hd = $('top'); if (hd) document.documentElement.style.setProperty('--hdr', hd.offsetHeight + 'px');
-  placeHandle(); checkOrientation();
 }
 // 縦持ちなどで絵が横にはみ出すとき、指やマウスで横に動かせる（餌袋のドラッグや株のタップとは別。動かしたらタップ扱いにしない）
-const LP = { timer: null, fired: false };
 window.addEventListener('resize', fit);
 
 function lerpC(a, b, t) { // '#rrggbb'
