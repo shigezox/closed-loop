@@ -26,6 +26,7 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
   URI.cap = []; URI.why = why; let r; try { r = _h(S2, i); } finally { const got = URI.cap; URI.cap = null; URI.why = '';
     if (!r && got.length) { const U = uriOf(S2); for (const g of got) { if (units <= 0) continue; const q = qx(g.q);
       if (q >= URI_QOK) { U.stock.push({ sp, n: units, q, base: g.yen / mul / units, t: S2.t }); continue; }
+      U.badT = S2.t; // 出来の悪い野菜が出た：しばらく評判が上がりにくい（2026-12-13）
       const L = S2.log[0], tag = P.type === 'fruit' ? `（品質${q}${why ? '。' + why : ''}）` : ''; // 品質が低い物は棚に出さない（2026-12-12）：評判を落とさないよう八百屋さんへ、ひどい物は廃棄
       let tail; if (q < URI_QTOSS) { const gr = units * (P.type === 'head' ? 300 : P.type === 'fruit' ? 80 : 30), put = S2.bsf ? bsfAdd(S2, gr, true) : 0; if (!S2.bsf) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; // 廃棄はコンポストへ（ミズアブの箱。入りきらない分は外の堆肥）
         tail = `店頭にも八百屋さんにも出せないので、${put > 0 ? 'ミズアブの箱（コンポスト）に入れました' + (put < gr ? '。入りきらない分は外の堆肥へ' : '') : '外の堆肥に積みました'}。`; }
@@ -72,7 +73,7 @@ function uriCustomer(S2, U) {
     const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
     for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, k);
-      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + g * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
+      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 ? g * uriSlump(S2) : g) * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
   } else if (!fish) { U.day.miss++; if (U.mon) U.mon.miss = (U.mon.miss || 0) + 1; const dr = U.day.n > 0 ? 0 : Math.min(0.01, Math.max(0, 0.15 - (U.day.missRep || 0))); /* その日に1つでも売れていれば売り切れ＝評判は下げない。一日じゅう空なら1人−0.01・1日−0.15まで */ U.day.missRep = (U.day.missRep || 0) + dr; S2.rep = Math.max(0, S2.rep - dr); } // 棚が空っぽ：がっかりして帰る
   U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }
@@ -171,6 +172,8 @@ function uriStall(Rc, box, shadow, m, F, t) {
 
 // ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
 // 今月・先月の収支（2026-12-13）：毎日の帳簿（S.fin）から月ごとに足す。開業資金は入れない
+// 出来の悪い野菜（品質65未満）が採れたら、そこから7日は評判が上がりにくい（直後は0、7日でもとに戻る）。下げはしない（2026-12-13）
+function uriSlump(S2) { const U = uriOf(S2); return U.badT == null ? 1 : Math.max(0, Math.min(1, (S2.t - U.badT) / (24 * 7))); }
 function uriMonthBal(S2) {
   const key = t => { const D = dateOf(Object.assign({}, S2, { t })); return D.y * 12 + D.m; }, now = key(S2.t), B = { [now]: { inc: 0, out: 0 }, [now - 1]: { inc: 0, out: 0 } };
   const add = (k, o) => { const b = B[k]; if (!b) return; for (const c in o) { if (c === 'day' || c === 'money' || c === 'today' || c === 'fund') continue; const v = o[c]; if (typeof v !== 'number') continue; if (v > 0) b.inc += v; else b.out -= v; } };
@@ -200,7 +203,7 @@ function uriCard() {
   cardsPut('cd-uri', bal + `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
-    <div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
+    ${uriSlump(S) < 1 ? `<div class="sh" style="color:#f0c070">出来の悪い野菜が出たので、あと${Math.ceil((1 - uriSlump(S)) * 7)}日は評判が上がりにくい</div>` : ''}<div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
     ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
 }
 { const _cr = cardsRender; cardsRender = function (...a) { const r = _cr.apply(this, a); try { uriCard(); } catch (e) { console.warn(e); } return r; }; }

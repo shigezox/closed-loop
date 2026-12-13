@@ -51,7 +51,7 @@ function kitSell(S2, U) {
     if (typeof uriMonVeg === 'function') uriMonVeg(S2, kinds.length); }
   if (kind !== 'bowl') { kitTake(S2, KIT.PORTION); fy = Math.round(KIT.FRY_YEN * (kind === 'both' ? 0.85 : 1) * uriMul(S2)); g += 0.02 * (1 - S2.rep / 110); }
   yen = vy + fy; S2.money += yen; S2.stats.earned += yen; if (vy) ledger(S2, 'veg', vy); if (fy) ledger(S2, 'fish', fy);
-  S2.rep = Math.max(0, Math.min(100, S2.rep + g));
+  S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 && typeof uriSlump === 'function' ? g * uriSlump(S2) : g))); // 出来の悪い野菜のあとは上がりにくい
   const K = kitOf(S2); K[kind]++; K.made++; const M = U.mon; if (M) { M.kit = M.kit || { bowl: 0, fry: 0, both: 0 }; M.kit[kind]++; }
   U.n += 1; U.yen += yen; U.day.n += 1; U.day.yen += yen; if (U.mon) { U.mon.n += 1; U.mon.yen += yen; }
   if (typeof uriWalkIn === 'function') uriWalkIn(S2, true, kind !== 'bowl');
