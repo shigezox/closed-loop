@@ -188,7 +188,7 @@ function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > ANIM_MAX 
 function rbHome(L) { return L.reg != null ? L.reg + 0.72 : L.sep + 1.1; } // 待つ場所：レジの前（売り場の応対と同じ所。2026-12-11）。売り場が無ければ分離層とベッドの間
 function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' || kind === 'weigh') return L.tanks[0] + 1.25; return rbHome(L); }
 function rbStep(dt) {
-  const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 4;
+  const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
   if (!ROBOT.cur && ROBOT.q.length) ROBOT.cur = Object.assign(ROBOT.q.shift(), { ph: 'go', w: 0 });
   const c = ROBOT.cur, tx = c ? (c.ph === 'back' ? ROBOT.x : c.tx != null ? c.tx : rbTargetX(c.kind)) : ROBOT.x, /* 終わったらその場にとどまる（持ち場へは戻らない） */ d = tx - ROBOT.x, v = (c && c.kind === 'peek' && c.ph === 'go' ? 1.3 : 0.9) * fast * dt; // ふつうは急がず。タップで呼ばれたときは少しだけ早足
@@ -212,7 +212,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const ease = (k, to, sp) => { const v = ROBOT[k] == null ? to : ROBOT[k]; ROBOT[k] = v + (to - v) * Math.min(1, dt * sp); return ROBOT[k]; };
   const c0 = ROBOT.cur; if (c0 && c0.ph === 'work' && c0.kind === 'strip') c0.pose = c0.w < 1.6 ? 'crouch' : null; // 試験紙：しゃがんで浸す → 立って目の高さで読む（2026-12-13）
   const peek = !!(c0 && c0.ph === 'work' && c0.pose), job = c0 && c0.ph === 'work' ? c0.kind : null, jw = c0 ? c0.w || 0 : 0, carry = !!(c0 && c0.kind === 'shelve' && c0.ph === 'go');
-  const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, 6), rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
+  const walk = ROBOT.pose === 'walk', wa = ease('wa', walk ? 1 : 0, speed === RT ? 6 : 16) /* 早送りは短い歩きでもすぐ脚が動くように（2026-12-13 滑って見えた） */, rc = ease('rc', ROBOT.pose === 'work' && !peek ? 1 : 0, 4);
   const gk = !c0 && !walk && ROBOT.gest ? ROBOT.gest.k : null; // 待っているときの仕草（2026-12-13）
   const gS = ease('gS', gk === 'stretch' ? 1 : 0, 3), gY = ease('gY', gk === 'sky' ? 1 : 0, 3), gW = ease('gW', gk === 'wipe' ? 1 : 0, 4), gR = ease('gR', gk === 'rest' ? 1 : 0, 1.5);
   const pl = ease('pl', peek && c0.pose === 'plant' ? 1 : 0, 4), ln = ease('ln', peek ? (c0.pose === 'crouch' ? 0.35 : c0.pose === 'plant' ? 0.65 : 0.6) : gk === 'look' ? 0.32 : gk === 'rest' ? 0.1 : gk === 'stretch' ? -0.12 : 0, 3), cr = ease('cr', peek && c0.pose === 'crouch' ? 1 : 0, 3); /* 夜の休みは膝を曲げず、少しうつむいてゆっくり舟をこぐ */

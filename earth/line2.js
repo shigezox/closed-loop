@@ -587,9 +587,9 @@ function l2Bsf(g, t, dt, sc) {
   if (hot > 0) { g.fillStyle = lnRad(g, 82, Y0 - 3, 46, [[0, `rgba(255,160,90,${(0.16 * hot).toFixed(3)})`], [1, 'rgba(255,160,90,0)']]); g.fillRect(0, 0, 192, Y0 - 3);
     g.lineWidth = 0.3; for (let k = 0; k < 8; k++) { const x0 = X0 + 8 + k * 14 + Math.sin(t * 0.7 + k) * 2; g.strokeStyle = `rgba(255,200,150,${(0.15 * hot).toFixed(3)})`; g.beginPath();
       for (let j = 0; j <= 12; j++) { const y = Y0 - 5 - j * 2, x = x0 + Math.sin(j * 0.9 - t * 6 + k) * (0.4 + j * 0.06); j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } } // 陽炎
-  // 臭気：すっぱい腐敗臭の筋と、寄ってくる小バエ（ミズアブではない別のハエ）
+  // 臭気：寄ってくる小バエ（ミズアブではない別のハエ）
   if (sour > 0.15) {
-    g.lineWidth = 0.55; for (let k = 0; k < 3; k++) { const ph = (t * 0.25 + k / 3) % 1, x0 = pileX - 18 + k * 16; g.strokeStyle = `rgba(180,190,90,${(0.5 * Math.min(1, sour + 0.3) * (1 - ph)).toFixed(3)})`; g.beginPath(); for (let j = 0; j <= 10; j++) { const y = Math.min(Y0 - 4, top) - 2 - ph * 16 - j * 0.9, x = x0 + Math.sin(j * 0.9 + t * 2 + k) * 2; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    /* 臭いの筋（漫画の波線）は 2026-12-13 やめた：子どもの絵の匂いのようでダサい。臭うときは小バエと汁で見せる */
     if (!cold) for (let k = 0; k < Math.round(sour * 12); k++) { const a = t * (2 + H(k + 1800) * 3) + k, x = pileX + (H(k + 1810) - 0.5) * 56 + Math.cos(a) * 6, y = Math.min(Y0 - 4, top) - 3 - H(k + 1820) * 14 + Math.sin(a * 1.7) * 3, fl = Math.sin(a * 19) * 0.5;
       g.fillStyle = 'rgba(190,205,215,.6)'; g.beginPath(); g.ellipse(x - 0.4, y - 0.5, 0.6, 0.25 + fl * 0.2, -0.5, 0, 7); g.ellipse(x + 0.4, y - 0.5, 0.6, 0.25 - fl * 0.2, 0.5, 0, 7); g.fill(); g.fillStyle = '#060606'; g.beginPath(); g.ellipse(x, y, 0.55, 0.38, 0, 0, 7); g.fill(); }
   }
