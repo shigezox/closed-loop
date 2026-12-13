@@ -50,10 +50,10 @@ RB_NO_NAME.crowd = '魚の数を減らすこと';
 RB_TIP.crowd = 'stocking';
 function rbW(w) { return w >= 1000 ? (w / 1000).toFixed(1) + 'kg' : w >= 10 ? Math.round(w) + 'g' : w.toFixed(1) + 'g'; }
 function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.brood > 0)).sort((a, b) => how === 'big' ? b.w - a.w : a.w - b.w); return L.slice(0, k); }
-{ const _h = rbHtml; rbHtml = function (S2) {
+rbAskHtml(['crowd'], S2 => {
   const R = rbOf(S2), a = R.asks[0];
-  if (!a || a.id !== 'crowd') return _h(S2);
-  const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return _h(S2); }
+  
+  const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return rbHtml(S2); }
   if (!ROBOT.de || ROBOT.de.cw == null) { const cw = R.capCw || 'small', L = crowdPick(S2, 1e9, cw); let bio = fishBiomass(S2), d = 0; const tgt = 20 * S2.vol; for (const f of L) { if (bio <= tgt) break; bio -= f.w; d++; } ROBOT.de = { d: Math.max(1, d), cw }; } /* はじめから、水1Lあたり20gまで減らす数（前は1匹） */
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
@@ -63,7 +63,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
     ${pick.length ? `<div class="fact">出荷する魚：${pick.length > 1 ? `${rbW(Math.min(...pick.map(f => f.w)))}〜${rbW(Math.max(...pick.map(f => f.w)))}` : rbW(pick[0].w)}${Math.max(...pick.map(f => f.w)) < 2 ? `（稚魚として通販・1匹¥${fishSp(pick[0]).fryPrice}）` : Math.max(...pick.map(f => f.w)) < fishSp(pick[0]).sellMinW ? `（${fishSp(pick[0]).sellMinW}g未満なので安い）` : ''}${E.cw === 'big' && pick.every(f => f.w < fishSp(f).sellMinW) && bigFish(S2).length === 0 && alive.some(f => f.w >= fishSp(f).sellMinW) ? '。出荷できる大きさの魚は、みな親として残しています' : ''}</div>` : ''}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
-}; }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
   if (!a || a.id !== 'crowd') return; const E = ROBOT.de || (ROBOT.de = { d: 1, cw: 'small' });
@@ -105,8 +105,8 @@ function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ 
   return h.replace(/<div class="row"><button data-rbcw=/, line + '$&').replace('<div class="opts">', keepStep(S2) + '<div class="opts">'); }; }
 // 決まりごと：親として残す
 RB_NO_NAME.keep = '親として残す魚';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
+rbAskHtml(['keep'], S2 => { const R = S2.rb, a = R && R.asks[0];  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; });
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const n = (S2.rb && S2.rb.keepN) || 0;
   const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
   return row; });

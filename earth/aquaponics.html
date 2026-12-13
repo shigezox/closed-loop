@@ -4374,8 +4374,12 @@ body.cards .c-ask label.q2 { display: flex; gap: 5px; align-items: center; font-
 `; document.head.appendChild(st); }
 function rbGuidePct(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return RB_PCTS[0]; const r = al.reduce((t, f) => t + rationOf(f), 0) / al.reduce((t, f) => t + f.w, 0) * 100; return RB_PCTS.filter(p => p <= r).pop() || RB_PCTS[0]; }
 function rbEditInit(S) { const R = rbOf(S); ROBOT.edit = { times: (R.feedT || [8, 17]).slice(), g: R.feedT ? Math.max(1, Math.round(S.feederG || 1)) : 1, u: R.feedU || 'auto', p: R.feedPct || rbGuidePct(S) }; /* 餌は例外：はじめから目安の量（2026-12-11 作者OK。最小のままだと飢え死にした） */ }
+// 質問の枠：層ごとの質問は rbAskHtml(['id', …], S2 => html) で RB_ASK に入れる（2026-12-13 整理：前は各層が rbHtml を包んでいた）
+const RB_ASK = {};
+function rbAskHtml(ids, fn) { for (const id of ids) RB_ASK[id] = fn; }
 function rbHtml(S) {
   const R = rbOf(S), a = R.asks[0]; if (!a) return '';
+  if (RB_ASK[a.id]) return RB_ASK[a.id](S);
   const guide = () => { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const w = al.reduce((t, f) => t + f.w, 0), r = al.reduce((t, f) => t + rationOf(f), 0); return `<br>目安：いまの大きさなら、よく育つのは1日 体重の約${(r / w * 100).toFixed(1)}%（${rbKg(r)}）`; };
   const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="ロボ">`;
@@ -4590,7 +4594,7 @@ document.addEventListener('click', e => {
 const RB_NO_NAME = { feed: '餌やり', strip: '試験紙で測ること', corpse: '死んだ魚の回収', sell: '魚をまとめて卸すこと', heat: 'ヒーターを使うこと', powder: 'KHを上げる粉（消石灰・炭酸カリウム）を足すこと', iron: '鉄を足すこと', bsf: 'ミズアブの幼虫集め', frass: 'ミズアブの糞砂の取り出し', fan: '冷却ファンを使うこと', cool: '井戸水クーラーを使うこと', air: 'エアの調整', wpump: '水中ポンプの調整', pumpfix: 'ポンプの買い直し', equip: '設備の買い足し', starter: '硝化菌スターター', drain: '排泥', plant: '植え付け' };
 const RB_HAS_NO = ['wc', 'led', 'nh3', 'bolt', 'weigh'];
 function rbNoName(id) { return RB_NEVER(id) ? rbNeverName(id) : RB_NO_NAME[id] || id; }
-{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; if (!h || !a || RB_NEVER(a.id) || RB_HAS_NO.includes(a.id) || !(a.id in RB_NO_NAME) || h.includes('data-rb="no"')) return h;
+{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), a = S2.rb && S2.rb.asks[0]; if (!h || !a || RB_ASK[a.id] || RB_NEVER(a.id) || RB_HAS_NO.includes(a.id) || !(a.id in RB_NO_NAME) || h.includes('data-rb="no"')) return h; // 表（RB_ASK）の質問は自分で「しない」を持つ
   return h.replace(/(<div class="opts">[\s\S]*?)(<\/div>)/, '$1<button data-rb="no">しない・もう聞かない</button>$2'); }; }
 const RB_LATER_H = { sell: 24 * 7, restock: 72, buystrip: 72 }; /* 「今は〜しない」のあと、次に聞くまでの時間。毎朝聞く質問は12時間だと毎日聞くことになっていた（2026-12-11） */
 { const _ask = rbAsk; rbAsk = function (S2, id, data) { const R = rbOf(S2), lt = (R.later || {})[id]; if (lt != null && S2.t - lt < (RB_LATER_H[id] || (id.startsWith('buy_') ? 72 : 12))) return; return _ask(S2, id, data); }; }
@@ -4769,7 +4773,7 @@ function rbNowOf(S, i) { const p = S.plants[i], nu = rbNurs(S).find(x => x.bed =
 function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 0;
   for (let i = 1; i <= n; i++) { const sp = i < n ? rbPlanOf(S, R, i) : '#', sp0 = rbPlanOf(S, R, a); if (sp !== sp0) { if (sp0) L.push(`${a + 1}${i - 1 > a ? '〜' + i : ''} ${PLANT[sp0].short}`); a = i; } }
   return L.join('・'); }
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'plan') return _h(S2);
+rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
   const pe = ROBOT.pe, sps = Object.keys(PLANT), ch = [...Array(n).keys()].filter(i => pe.map[i] && pe.map[i] !== rbNowOf(S2, i)), tot = ch.reduce((t, i) => t + rbSowCost(S2, pe.map[i]), 0);
@@ -4777,7 +4781,7 @@ function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 
     <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}・${rbSowOf(sp)[1]}日</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">ベッド${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : '未定'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">全部${PLANT[pe.sp].short}に</button></div>` : ''}</div>
-    <div class="opts"><button class="go" data-rb="planok">空いたら替える</button><button data-rb="plannow"${ch.length && S2.money >= tot ? '' : ' disabled'}>いま植え替える${ch.length ? `（${ch.length}台・¥${tot.toLocaleString()}）` : ''}</button><button data-rb="plancancel">やめる</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="planok">空いたら替える</button><button data-rb="plannow"${ch.length && S2.money >= tot ? '' : ' disabled'}>いま植え替える${ch.length ? `（${ch.length}台・¥${tot.toLocaleString()}）` : ''}</button><button data-rb="plancancel">やめる</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'plan') return;
   const pe = ROBOT.pe, n = Math.max(1, S.slots || 1); if (!pe || !pe.plan) return;
   if (b.dataset.rbpsp) { pe.sp = b.dataset.rbpsp; }
@@ -5367,10 +5371,10 @@ RB_NO_NAME.crowd = '魚の数を減らすこと';
 RB_TIP.crowd = 'stocking';
 function rbW(w) { return w >= 1000 ? (w / 1000).toFixed(1) + 'kg' : w >= 10 ? Math.round(w) + 'g' : w.toFixed(1) + 'g'; }
 function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.brood > 0)).sort((a, b) => how === 'big' ? b.w - a.w : a.w - b.w); return L.slice(0, k); }
-{ const _h = rbHtml; rbHtml = function (S2) {
+rbAskHtml(['crowd'], S2 => {
   const R = rbOf(S2), a = R.asks[0];
-  if (!a || a.id !== 'crowd') return _h(S2);
-  const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return _h(S2); }
+  
+  const alive = S2.fish.filter(f => !f.dead), n = alive.length; if (n < 2) { R.asks.shift(); return rbHtml(S2); }
   if (!ROBOT.de || ROBOT.de.cw == null) { const cw = R.capCw || 'small', L = crowdPick(S2, 1e9, cw); let bio = fishBiomass(S2), d = 0; const tgt = 20 * S2.vol; for (const f of L) { if (bio <= tgt) break; bio -= f.w; d++; } ROBOT.de = { d: Math.max(1, d), cw }; } /* はじめから、水1Lあたり20gまで減らす数（前は1匹） */
   const E = ROBOT.de; E.d = Math.max(1, Math.min(n - 1, E.d));
   const fry = alive.filter(f => f.w < 2).length, big = bigFish(S2).length, pick = crowdPick(S2, E.d, E.cw), yen = pick.reduce((t, f) => t + fishPrice(f), 0);
@@ -5380,7 +5384,7 @@ function crowdPick(S2, k, how) { const L = S2.fish.filter(f => !f.dead && !(f.br
     ${rbStepper('rbcr', E.d + '匹減らす（残り' + (n - E.d) + '匹）')}
     ${pick.length ? `<div class="fact">出荷する魚：${pick.length > 1 ? `${rbW(Math.min(...pick.map(f => f.w)))}〜${rbW(Math.max(...pick.map(f => f.w)))}` : rbW(pick[0].w)}${Math.max(...pick.map(f => f.w)) < 2 ? `（稚魚として通販・1匹¥${fishSp(pick[0]).fryPrice}）` : Math.max(...pick.map(f => f.w)) < fishSp(pick[0]).sellMinW ? `（${fishSp(pick[0]).sellMinW}g未満なので安い）` : ''}${E.cw === 'big' && pick.every(f => f.w < fishSp(f).sellMinW) && bigFish(S2).length === 0 && alive.some(f => f.w >= fishSp(f).sellMinW) ? '。出荷できる大きさの魚は、みな親として残しています' : ''}</div>` : ''}
     <div class="opts"><button class="go" data-rb="crowdok">${E.d}匹 出荷する（¥${yen.toLocaleString()}）</button><button data-rb="crowdkeep">このままにする</button><button data-rb="later">今は決めない</button></div>`;
-}; }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
   if (!a || a.id !== 'crowd') return; const E = ROBOT.de || (ROBOT.de = { d: 1, cw: 'small' });
@@ -5422,8 +5426,8 @@ function sexCount(L) { let m = 0, f = 0; for (const x of L) x.sex === 'm' ? m++ 
   return h.replace(/<div class="row"><button data-rbcw=/, line + '$&').replace('<div class="opts">', keepStep(S2) + '<div class="opts">'); }; }
 // 決まりごと：親として残す
 RB_NO_NAME.keep = '親として残す魚';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'keep') return _h(S2); const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; }; }
+rbAskHtml(['keep'], S2 => { const R = S2.rb, a = R && R.asks[0];  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; });
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const n = (S2.rb && S2.rb.keepN) || 0;
   const row = `<div class="rr"><span class="k">親として残す</span><span class="v">${n ? n + '匹' : 'なし'}</span><button data-rr="keep">変える</button></div>`;
   return row; });
@@ -5494,15 +5498,15 @@ function tourGuide(S2) { const c = S2.tour.cur, K = TOUR_K[c.k], f = (S2.t - c.t
 
 // ---- 聞く ----
 RB_NO_NAME.kengaku = '社会科見学を受けること'; RB_NO_NAME.kenshu = '研修を受けること';
-{ const _h = rbHtml; rbHtml = function (S2) {
-  const R = rbOf(S2), a = R.asks[0]; if (!a || !TOUR_K[a.id]) return _h(S2); const K = TOUR_K[a.id];
-  if (tourOf(S2).next || tourOf(S2).cur) { R.asks.shift(); return _h(S2); }
+rbAskHtml(Object.keys(TOUR_K), S2 => {
+  const R = rbOf(S2), a = R.asks[0];  const K = TOUR_K[a.id];
+  if (tourOf(S2).next || tourOf(S2).cur) { R.asks.shift(); return rbHtml(S2); }
   const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const who = K.kid ? `近くの小学校から、社会科見学の申し込みがありました（児童${a.n}人・先生2人）。` : `就農を考えている人たち${a.n}人から、研修の申し込みがありました。`;
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${who}受けますか？${more}<div class="fact">あさって${K.h}時から${K.dur}時間／${K.kid ? '見学料' : '研修費'} 1人¥${K.fee.toLocaleString()}（計¥${(K.fee * a.n).toLocaleString()}）／今の評判 ${Math.round(S2.rep)}／ここまで ${tourOf(S2).n[a.id]}回</div></div>
     <label class="q2"><input type="checkbox" id="rbsame"> 次回から申し込みが来たら受けて</label>
     <div class="opts"><button class="go" data-rb="tourok">受ける</button><button data-rb="later">今回は断る</button><button data-rb="no">しない・もう聞かない</button></div>`;
-}; }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
   if (!a || !TOUR_K[a.id] || b.dataset.rb !== 'tourok') return; e.stopImmediatePropagation();
@@ -5601,8 +5605,8 @@ function xpApply(S2, A) {
   if (d > 0 && d % 90 === 0 && R.xpDay !== d && xpRoom(S2) && S2.money > Math.min(...XP_KINDS.map(K => K.price(S2)))) { R.xpDay = d; rbAsk(S2, 'expand'); }
 }; }
 RB_NO_NAME.expand = '増設の相談';
-{ const _h = rbHtml; rbHtml = function (S2) {
-  const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'expand') return _h(S2);
+rbAskHtml(['expand'], S2 => {
+  const R = rbOf(S2), a = R.asks[0]; 
   const A = ROBOT.xp || (ROBOT.xp = {}), o = xpWith(S2, A), yen = xpCost(S2, A), any = XP_KINDS.some(K => A[K.k]);
   const more = rbTipLink('expand') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const rows = XP_KINDS.map(K => { const n = A[K.k] || 0, can = xpCanAdd(S2, A, K), now = xpNow(S2)[K.key];
@@ -5610,7 +5614,7 @@ RB_NO_NAME.expand = '増設の相談';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${a.manual ? '何を増やしますか？' : '季節が変わりました。設備を何か増やしますか？'}${more}<div class="fact">土地の残り ${Math.max(0, suLandLeft(o)).toFixed(1)}m（横幅${LAND_M}m）／手持ち ¥${Math.round(S2.money).toLocaleString()}</div></div>
     ${rows}
     <div class="opts"><button class="go" data-rb="xpok"${any && S2.money >= yen ? '' : ' disabled'}>${any ? `これを頼む（¥${yen.toLocaleString()}）` : '増やす物を選んでください'}</button><button data-rb="later">今は増やさない</button><button data-rb="no">しない・もう聞かない</button></div>`;
-}; }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
   if (!a || a.id !== 'expand') return; const A = ROBOT.xp || (ROBOT.xp = {});
@@ -7642,12 +7646,12 @@ function gradeRun(S2, quiet, full) { /* full＝重さ順に全部並べ直す（
     if (al.some(f => f.w < 10 && tk.has(tankOf(S2, f)))) rbAsk(S2, 'grade'); } }; }
 RB_NO_NAME.grade = '魚を大きさで分けること';
 RB_TIP.grade = 'stocking';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'grade') return _h(S2);
-  if (tankN(S2) < 2) { R.asks.shift(); return _h(S2); }
+rbAskHtml(['grade'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
+  if (tankN(S2) < 2) { R.asks.shift(); return rbHtml(S2); }
   const n = tankN(S2), al = S2.fish.filter(f => !f.dead), small = al.filter(f => f.w < 10).length, more = rbTipLink('grade') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">タンクが${n}つあります。魚を大きさで分けますか？${more}<div class="fact">今は大きい魚と小さい魚が同じタンクにいます${small ? `（10g未満${small}匹）` : ''}。分けると、稚魚が食べられず、餌も横取りされません。水はつながったままです。</div>
     <div class="fact">分けるとこうなります<br>${gradeDesc(S2)}<br>毎朝9時に、大きくなった魚を次のタンクへ移します（電池を少し使う）。</div>
-    <div class="opts"><button class="go" data-rb="gradeok">大きさで分ける</button><button data-rb="gradeno">混ぜたまま</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="gradeok">大きさで分ける</button><button data-rb="gradeno">混ぜたまま</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'grade') return;
   const v = b.dataset.rb;
   if (v === 'gradeok') { R.grade = true; const mv = gradeRun(S, true, true); addLog(S, `ロボ：わかりました。魚を大きさで${tankN(S)}つのタンクに分けました（${mv}匹移した）。これから毎朝9時に見直します。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
@@ -7725,10 +7729,10 @@ function frySell(S2, k, yen) { S2.money += yen; S2.stats.earned += yen; ledger(S
   if (R.fryShop && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const n = fryMove(S2); if (n) addLog(S2, `ロボ：稚魚${n}匹を売り場の水槽に移しました（水槽に${fryN(S2)}匹）。`, 'info'); }
   if (R.fryShop == null && h === 10 && fryPick(S2).length >= 5) rbAsk(S2, 'fryshop'); }; }
 RB_NO_NAME.fryshop = '稚魚を売り場で売ること';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'fryshop') return _h(S2);
+rbAskHtml(['fryshop'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = fryPick(S2).length, more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">稚魚が${n}匹います。売り場の水槽に移して売りますか？${more}<div class="fact">売り場の棚の上に小さな水槽（${FRY_CAP}匹まで）を置きます。毎朝9時に、${FRY_W}gより小さい稚魚を移します。タンクの魚が少ないあいだは、次の世代として残して育てます（タンク1つに${FRY_RAISE}匹まで）。<br>お客さんが買っていきます（1匹¥${FRY_YEN}）。${FRY_LIFE / 24}日売れ残った分は、熱帯魚屋さんが1匹¥${FRY_WHOLE}で引き取ります。<br>タンクの魚が減るので、餌と酸素の取り合いも減ります。</div>
-    <div class="opts"><button class="go" data-rb="fryok">売り場で売る</button><button data-rb="fryno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="fryok">売り場で売る</button><button data-rb="fryno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'fryshop') return;
   const v = b.dataset.rb;
   if (v === 'fryok') { R.fryShop = true; const n = fryMove(S); addLog(S, `ロボ：わかりました。売り場に稚魚の水槽を置きました${n ? `（${n}匹移した）` : ''}。これから毎朝9時に移します。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
@@ -7802,12 +7806,12 @@ function bigSell(S2, l, yen) { S2.money += yen; S2.stats.earned += yen; ledger(S
   if (R.bigShop && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const n = bigMove(S2); if (n) addLog(S2, `ロボ：売れる大きさの魚${n}匹を売り場の水槽に並べました（水槽に${bigN(S2)}匹）。`, 'info'); }
   if (R.bigShop == null && h === 10 && bigPick(S2).length) rbAsk(S2, 'bigshop'); }; }
 RB_NO_NAME.bigshop = '魚を売り場の水槽に並べること';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'bigshop') return _h(S2);
+rbAskHtml(['bigshop'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const L = bigPick(S2), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  if (!L.length) { R.asks.shift(); return _h(S2); }
+  if (!L.length) { R.asks.shift(); return rbHtml(S2); }
   const sp = fishSp(L[0]);
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">売れる大きさ（${sp.sellMinW}g以上）の魚が${L.length}匹います。売り場の水槽に並べて売りますか？${more}<div class="fact">売り場の棚の上に90cmの水槽（${BIG_CAP}匹まで）を置きます。毎朝9時に、大きい魚から移します（親になる魚は残します）。<br>お客さんが選んで買います（評判が高いほど高く売れる）。${BIG_LIFE / 24}日売れ残った魚は、卸値で引き取ってもらいます。</div>
-    <div class="opts"><button class="go" data-rb="bigok">水槽に並べる</button><button data-rb="bigno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="bigok">水槽に並べる</button><button data-rb="bigno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'bigshop') return;
   const v = b.dataset.rb;
   if (v === 'bigok') { R.bigShop = true; const n = bigMove(S); addLog(S, `ロボ：わかりました。売り場に魚の水槽を置きました${n ? `（${n}匹並べた）` : ''}。これから毎朝9時に並べます。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
@@ -7929,19 +7933,19 @@ RB_NO_NAME.solar = '太陽光発電を付けること'; RB_NO_NAME.solarclean = 
   if (R.solarClean && h === 9 && P.dirt >= SOL_CLEAN && S2.weather !== 'rain' && S2.weather !== 'typhoon' && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) {
     const d = P.dirt; P.dirt = 0.01; P.cleanT = S2.t; P.cleans = (P.cleans || 0) + 1; if (typeof rbUse === 'function') rbUse(S2, Math.min(12, 2 + P.n * 0.3));
     addLog(S2, `ロボ：外の太陽光パネル${P.n}枚を拭きました（発電が${Math.round(d * 100)}%戻った）。`, 'info'); } }; }
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || (a.id !== 'solar' && a.id !== 'solarclean' && a.id !== 'solarup')) return _h(S2);
+rbAskHtml(['solar', 'solarclean', 'solarup'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
-  if (a.id === 'solarclean') { const P = S2.solar; if (!P) { R.asks.shift(); return _h(S2); }
+  if (a.id === 'solarclean') { const P = S2.solar; if (!P) { R.asks.shift(); return rbHtml(S2); }
     return face + `<div class="q">外の太陽光パネルが汚れて、発電が${Math.round(P.dirt * 100)}%落ちています。拭きますか？${more}<div class="fact">砂ぼこり・花粉・鳥のふんがたまります。雨で少しは流れますが、放っておくと2〜3割落ちます。<br>汚れが1割を超えたら、晴れた朝9時に拭きます（電池を使う）。</div>
       <div class="opts"><button class="go" data-rb="solcok">汚れたら拭く</button><button data-rb="solcno">しない</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'solarup') { const P = S2.solar, U = solUps(S2); if (!P || !U.length) { R.asks.shift(); return _h(S2); }
+  if (a.id === 'solarup') { const P = S2.solar, U = solUps(S2); if (!P || !U.length) { R.asks.shift(); return rbHtml(S2); }
     const b = u => `<button${u.k === U[0].k ? ' class="go"' : ''} data-rb="solu_${u.k}"${S2.money < u.yen ? ' disabled' : ''}>${u.t}　${solMan(u.yen)}</button>`;
     return face + `<div class="q">太陽光を増やしますか？いまは${P.kw}kW${P.bat ? `＋蓄電池${P.bat}kWh` : '（蓄電池なし）'}です。${more}<div class="fact">これまで${Math.round(P.kwh).toLocaleString()}kWh発電（浮いた電気代 ¥${Math.round(P.self).toLocaleString()}・売電 ¥${Math.round(P.sell).toLocaleString()}）。${P.prev ? `<br>先月は${Math.round(P.prev.kwh)}kWh（電気代 −¥${Math.round(P.prev.self).toLocaleString()}・売電 ¥${Math.round(P.prev.sell).toLocaleString()}）。` : ''}${P.kw < 10 ? `<br>パネルを足すと、発電は倍。昼に使いきれない分は1kWh ¥${SOL_SELL}で売ることになります（買う電気は¥${ELEC_YEN_PER_KWH}）。` : ''}${!P.bat ? `<br>蓄電池は、昼の余りをためて夜に使います（売れば1kWh ¥${SOL_SELL}、夜に使えば¥${ELEC_YEN_PER_KWH}ぶん浮く）。停電の夜もポンプとエアが動きます。` : ''}<br>置けるのは10kW＋蓄電池10kWhまでです。</div>
       <div class="opts">${U.map(b).join('')}<button data-rb="soluno">しない</button><button data-rb="later">今は決めない</button></div>`; }
-  if (S2.solar) { R.asks.shift(); return _h(S2); }
+  if (S2.solar) { R.asks.shift(); return rbHtml(S2); }
   const el = Math.round(S2.stats.elecMonth || 0), btn = p => `<button${p.k === 'a' ? ' class="go"' : ''} data-rb="sol_${p.k}"${S2.money < p.yen ? ' disabled' : ''}>${p.kw}kW${p.bat ? `＋蓄電池${p.bat}kWh` : ''}　${solMan(p.yen)}</button>`;
   return face + `<div class="q">お金に余裕ができました。ハウスの外に太陽光パネルを並べますか？${more}<div class="fact">昼に発電した電気をポンプ・エア・ヒーターに使い、そのぶん電気代が浮きます。余りは1kWh ¥${SOL_SELL}で売れます。<br>5kWで年におよそ${solYear(S2, 5).toLocaleString()}kWh（全部自分で使えば ¥${(solYear(S2, 5) * ELEC_YEN_PER_KWH).toLocaleString()} ぶん）。今月の電気代は今のところ ¥${el.toLocaleString()}。<br>停電の日も、昼に日が出ていればポンプとエアが動きます。蓄電池つきなら夜も。<br>パネルは汚れると発電が落ちるので、ときどき拭きます。</div>
-    <div class="opts">${SOL_PKG.map(btn).join('')}<button data-rb="solno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts">${SOL_PKG.map(btn).join('')}<button data-rb="solno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || (a.id !== 'solar' && a.id !== 'solarclean' && a.id !== 'solarup')) return;
   const v = b.dataset.rb || '';
   if (v.startsWith('solu_')) { const P = S.solar, u = solUps(S).find(x => 'solu_' + x.k === v); if (!P || !u || S.money < u.yen) return;
@@ -8173,10 +8177,10 @@ function advLines(S2) {
   if (D.d === 1 && hourOf(S2) === 10 && S2.t - (R.t0 || 0) > 24 * 25 && R.advKey !== D.y + '-' + D.m) { R.advKey = D.y + '-' + D.m; rbAsk(S2, 'advisor', { lines: advLines(S2), rep: S2.rep }); }
 } catch (e) { console.warn(e); } return r; }; }
 RB_NO_NAME.advisor = '普及員さんの月報';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'advisor') return _h(S2);
+rbAskHtml(['advisor'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   return `<div class="face" style="width:30px;height:30px;border-radius:50%;background:#34474d;color:#cfe3e6;display:grid;place-items:center;font-size:12px;font-weight:700">普</div><div class="q">普及員さんが来ました。${more}<div class="fact" style="line-height:1.7">${(a.lines || []).map((l, i) => i ? `「${esc(l)}」` : esc(l)).join('<br>')}</div></div>
-    <div class="opts"><button class="go" data-rb="advok">ありがとうございます</button><button data-rb="no">もう来なくていい</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="advok">ありがとうございます</button><button data-rb="no">もう来なくていい</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'advisor' || b.dataset.rb !== 'advok') return;
   e.stopImmediatePropagation(); R.advRep = a.rep; (a.lines || []).slice(1).forEach(l => addLog(S, `普及員さん「${l}」`, 'info')); R.asks.shift(); save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
 

@@ -55,19 +55,19 @@ RB_NO_NAME.solar = '太陽光発電を付けること'; RB_NO_NAME.solarclean = 
   if (R.solarClean && h === 9 && P.dirt >= SOL_CLEAN && S2.weather !== 'rain' && S2.weather !== 'typhoon' && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) {
     const d = P.dirt; P.dirt = 0.01; P.cleanT = S2.t; P.cleans = (P.cleans || 0) + 1; if (typeof rbUse === 'function') rbUse(S2, Math.min(12, 2 + P.n * 0.3));
     addLog(S2, `ロボ：外の太陽光パネル${P.n}枚を拭きました（発電が${Math.round(d * 100)}%戻った）。`, 'info'); } }; }
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || (a.id !== 'solar' && a.id !== 'solarclean' && a.id !== 'solarup')) return _h(S2);
+rbAskHtml(['solar', 'solarclean', 'solarup'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', face = `<img class="face" src="${rbFace()}" alt="ロボ">`;
-  if (a.id === 'solarclean') { const P = S2.solar; if (!P) { R.asks.shift(); return _h(S2); }
+  if (a.id === 'solarclean') { const P = S2.solar; if (!P) { R.asks.shift(); return rbHtml(S2); }
     return face + `<div class="q">外の太陽光パネルが汚れて、発電が${Math.round(P.dirt * 100)}%落ちています。拭きますか？${more}<div class="fact">砂ぼこり・花粉・鳥のふんがたまります。雨で少しは流れますが、放っておくと2〜3割落ちます。<br>汚れが1割を超えたら、晴れた朝9時に拭きます（電池を使う）。</div>
       <div class="opts"><button class="go" data-rb="solcok">汚れたら拭く</button><button data-rb="solcno">しない</button><button data-rb="later">今は決めない</button></div>`; }
-  if (a.id === 'solarup') { const P = S2.solar, U = solUps(S2); if (!P || !U.length) { R.asks.shift(); return _h(S2); }
+  if (a.id === 'solarup') { const P = S2.solar, U = solUps(S2); if (!P || !U.length) { R.asks.shift(); return rbHtml(S2); }
     const b = u => `<button${u.k === U[0].k ? ' class="go"' : ''} data-rb="solu_${u.k}"${S2.money < u.yen ? ' disabled' : ''}>${u.t}　${solMan(u.yen)}</button>`;
     return face + `<div class="q">太陽光を増やしますか？いまは${P.kw}kW${P.bat ? `＋蓄電池${P.bat}kWh` : '（蓄電池なし）'}です。${more}<div class="fact">これまで${Math.round(P.kwh).toLocaleString()}kWh発電（浮いた電気代 ¥${Math.round(P.self).toLocaleString()}・売電 ¥${Math.round(P.sell).toLocaleString()}）。${P.prev ? `<br>先月は${Math.round(P.prev.kwh)}kWh（電気代 −¥${Math.round(P.prev.self).toLocaleString()}・売電 ¥${Math.round(P.prev.sell).toLocaleString()}）。` : ''}${P.kw < 10 ? `<br>パネルを足すと、発電は倍。昼に使いきれない分は1kWh ¥${SOL_SELL}で売ることになります（買う電気は¥${ELEC_YEN_PER_KWH}）。` : ''}${!P.bat ? `<br>蓄電池は、昼の余りをためて夜に使います（売れば1kWh ¥${SOL_SELL}、夜に使えば¥${ELEC_YEN_PER_KWH}ぶん浮く）。停電の夜もポンプとエアが動きます。` : ''}<br>置けるのは10kW＋蓄電池10kWhまでです。</div>
       <div class="opts">${U.map(b).join('')}<button data-rb="soluno">しない</button><button data-rb="later">今は決めない</button></div>`; }
-  if (S2.solar) { R.asks.shift(); return _h(S2); }
+  if (S2.solar) { R.asks.shift(); return rbHtml(S2); }
   const el = Math.round(S2.stats.elecMonth || 0), btn = p => `<button${p.k === 'a' ? ' class="go"' : ''} data-rb="sol_${p.k}"${S2.money < p.yen ? ' disabled' : ''}>${p.kw}kW${p.bat ? `＋蓄電池${p.bat}kWh` : ''}　${solMan(p.yen)}</button>`;
   return face + `<div class="q">お金に余裕ができました。ハウスの外に太陽光パネルを並べますか？${more}<div class="fact">昼に発電した電気をポンプ・エア・ヒーターに使い、そのぶん電気代が浮きます。余りは1kWh ¥${SOL_SELL}で売れます。<br>5kWで年におよそ${solYear(S2, 5).toLocaleString()}kWh（全部自分で使えば ¥${(solYear(S2, 5) * ELEC_YEN_PER_KWH).toLocaleString()} ぶん）。今月の電気代は今のところ ¥${el.toLocaleString()}。<br>停電の日も、昼に日が出ていればポンプとエアが動きます。蓄電池つきなら夜も。<br>パネルは汚れると発電が落ちるので、ときどき拭きます。</div>
-    <div class="opts">${SOL_PKG.map(btn).join('')}<button data-rb="solno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts">${SOL_PKG.map(btn).join('')}<button data-rb="solno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || (a.id !== 'solar' && a.id !== 'solarclean' && a.id !== 'solarup')) return;
   const v = b.dataset.rb || '';
   if (v.startsWith('solu_')) { const P = S.solar, u = solUps(S).find(x => 'solu_' + x.k === v); if (!P || !u || S.money < u.yen) return;

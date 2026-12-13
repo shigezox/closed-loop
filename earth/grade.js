@@ -26,12 +26,12 @@ function gradeRun(S2, quiet, full) { /* full＝重さ順に全部並べ直す（
     if (al.some(f => f.w < 10 && tk.has(tankOf(S2, f)))) rbAsk(S2, 'grade'); } }; }
 RB_NO_NAME.grade = '魚を大きさで分けること';
 RB_TIP.grade = 'stocking';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'grade') return _h(S2);
-  if (tankN(S2) < 2) { R.asks.shift(); return _h(S2); }
+rbAskHtml(['grade'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
+  if (tankN(S2) < 2) { R.asks.shift(); return rbHtml(S2); }
   const n = tankN(S2), al = S2.fish.filter(f => !f.dead), small = al.filter(f => f.w < 10).length, more = rbTipLink('grade') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">タンクが${n}つあります。魚を大きさで分けますか？${more}<div class="fact">今は大きい魚と小さい魚が同じタンクにいます${small ? `（10g未満${small}匹）` : ''}。分けると、稚魚が食べられず、餌も横取りされません。水はつながったままです。</div>
     <div class="fact">分けるとこうなります<br>${gradeDesc(S2)}<br>毎朝9時に、大きくなった魚を次のタンクへ移します（電池を少し使う）。</div>
-    <div class="opts"><button class="go" data-rb="gradeok">大きさで分ける</button><button data-rb="gradeno">混ぜたまま</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="gradeok">大きさで分ける</button><button data-rb="gradeno">混ぜたまま</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'grade') return;
   const v = b.dataset.rb;
   if (v === 'gradeok') { R.grade = true; const mv = gradeRun(S, true, true); addLog(S, `ロボ：わかりました。魚を大きさで${tankN(S)}つのタンクに分けました（${mv}匹移した）。これから毎朝9時に見直します。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }

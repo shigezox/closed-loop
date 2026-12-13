@@ -30,8 +30,8 @@ function xpApply(S2, A) {
   if (d > 0 && d % 90 === 0 && R.xpDay !== d && xpRoom(S2) && S2.money > Math.min(...XP_KINDS.map(K => K.price(S2)))) { R.xpDay = d; rbAsk(S2, 'expand'); }
 }; }
 RB_NO_NAME.expand = '増設の相談';
-{ const _h = rbHtml; rbHtml = function (S2) {
-  const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'expand') return _h(S2);
+rbAskHtml(['expand'], S2 => {
+  const R = rbOf(S2), a = R.asks[0]; 
   const A = ROBOT.xp || (ROBOT.xp = {}), o = xpWith(S2, A), yen = xpCost(S2, A), any = XP_KINDS.some(K => A[K.k]);
   const more = rbTipLink('expand') + (R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '');
   const rows = XP_KINDS.map(K => { const n = A[K.k] || 0, can = xpCanAdd(S2, A, K), now = xpNow(S2)[K.key];
@@ -39,7 +39,7 @@ RB_NO_NAME.expand = '増設の相談';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">${a.manual ? '何を増やしますか？' : '季節が変わりました。設備を何か増やしますか？'}${more}<div class="fact">土地の残り ${Math.max(0, suLandLeft(o)).toFixed(1)}m（横幅${LAND_M}m）／手持ち ¥${Math.round(S2.money).toLocaleString()}</div></div>
     ${rows}
     <div class="opts"><button class="go" data-rb="xpok"${any && S2.money >= yen ? '' : ' disabled'}>${any ? `これを頼む（¥${yen.toLocaleString()}）` : '増やす物を選んでください'}</button><button data-rb="later">今は増やさない</button><button data-rb="no">しない・もう聞かない</button></div>`;
-}; }
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
   if (!a || a.id !== 'expand') return; const A = ROBOT.xp || (ROBOT.xp = {});

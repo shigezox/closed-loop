@@ -31,10 +31,10 @@ function frySell(S2, k, yen) { S2.money += yen; S2.stats.earned += yen; ledger(S
   if (R.fryShop && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const n = fryMove(S2); if (n) addLog(S2, `ロボ：稚魚${n}匹を売り場の水槽に移しました（水槽に${fryN(S2)}匹）。`, 'info'); }
   if (R.fryShop == null && h === 10 && fryPick(S2).length >= 5) rbAsk(S2, 'fryshop'); }; }
 RB_NO_NAME.fryshop = '稚魚を売り場で売ること';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'fryshop') return _h(S2);
+rbAskHtml(['fryshop'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const n = fryPick(S2).length, more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">稚魚が${n}匹います。売り場の水槽に移して売りますか？${more}<div class="fact">売り場の棚の上に小さな水槽（${FRY_CAP}匹まで）を置きます。毎朝9時に、${FRY_W}gより小さい稚魚を移します。タンクの魚が少ないあいだは、次の世代として残して育てます（タンク1つに${FRY_RAISE}匹まで）。<br>お客さんが買っていきます（1匹¥${FRY_YEN}）。${FRY_LIFE / 24}日売れ残った分は、熱帯魚屋さんが1匹¥${FRY_WHOLE}で引き取ります。<br>タンクの魚が減るので、餌と酸素の取り合いも減ります。</div>
-    <div class="opts"><button class="go" data-rb="fryok">売り場で売る</button><button data-rb="fryno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="fryok">売り場で売る</button><button data-rb="fryno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'fryshop') return;
   const v = b.dataset.rb;
   if (v === 'fryok') { R.fryShop = true; const n = fryMove(S); addLog(S, `ロボ：わかりました。売り場に稚魚の水槽を置きました${n ? `（${n}匹移した）` : ''}。これから毎朝9時に移します。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }
@@ -108,12 +108,12 @@ function bigSell(S2, l, yen) { S2.money += yen; S2.stats.earned += yen; ledger(S
   if (R.bigShop && h === 9 && rbAlive(S2) > 0 && (typeof rbE !== 'function' || rbE(S2) > 0)) { const n = bigMove(S2); if (n) addLog(S2, `ロボ：売れる大きさの魚${n}匹を売り場の水槽に並べました（水槽に${bigN(S2)}匹）。`, 'info'); }
   if (R.bigShop == null && h === 10 && bigPick(S2).length) rbAsk(S2, 'bigshop'); }; }
 RB_NO_NAME.bigshop = '魚を売り場の水槽に並べること';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'bigshop') return _h(S2);
+rbAskHtml(['bigshop'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const L = bigPick(S2), more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  if (!L.length) { R.asks.shift(); return _h(S2); }
+  if (!L.length) { R.asks.shift(); return rbHtml(S2); }
   const sp = fishSp(L[0]);
   return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">売れる大きさ（${sp.sellMinW}g以上）の魚が${L.length}匹います。売り場の水槽に並べて売りますか？${more}<div class="fact">売り場の棚の上に90cmの水槽（${BIG_CAP}匹まで）を置きます。毎朝9時に、大きい魚から移します（親になる魚は残します）。<br>お客さんが選んで買います（評判が高いほど高く売れる）。${BIG_LIFE / 24}日売れ残った魚は、卸値で引き取ってもらいます。</div>
-    <div class="opts"><button class="go" data-rb="bigok">水槽に並べる</button><button data-rb="bigno">しない</button><button data-rb="later">今は決めない</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="bigok">水槽に並べる</button><button data-rb="bigno">しない</button><button data-rb="later">今は決めない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'bigshop') return;
   const v = b.dataset.rb;
   if (v === 'bigok') { R.bigShop = true; const n = bigMove(S); addLog(S, `ロボ：わかりました。売り場に魚の水槽を置きました${n ? `（${n}匹並べた）` : ''}。これから毎朝9時に並べます。`, 'info'); rbTask('sell', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3 }); }

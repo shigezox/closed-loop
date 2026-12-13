@@ -33,9 +33,9 @@ function advLines(S2) {
   if (D.d === 1 && hourOf(S2) === 10 && S2.t - (R.t0 || 0) > 24 * 25 && R.advKey !== D.y + '-' + D.m) { R.advKey = D.y + '-' + D.m; rbAsk(S2, 'advisor', { lines: advLines(S2), rep: S2.rep }); }
 } catch (e) { console.warn(e); } return r; }; }
 RB_NO_NAME.advisor = '普及員さんの月報';
-{ const _h = rbHtml; rbHtml = function (S2) { const R = rbOf(S2), a = R.asks[0]; if (!a || a.id !== 'advisor') return _h(S2);
+rbAskHtml(['advisor'], S2 => { const R = rbOf(S2), a = R.asks[0]; 
   const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '', esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   return `<div class="face" style="width:30px;height:30px;border-radius:50%;background:#34474d;color:#cfe3e6;display:grid;place-items:center;font-size:12px;font-weight:700">普</div><div class="q">普及員さんが来ました。${more}<div class="fact" style="line-height:1.7">${(a.lines || []).map((l, i) => i ? `「${esc(l)}」` : esc(l)).join('<br>')}</div></div>
-    <div class="opts"><button class="go" data-rb="advok">ありがとうございます</button><button data-rb="no">もう来なくていい</button></div>`; }; }
+    <div class="opts"><button class="go" data-rb="advok">ありがとうございます</button><button data-rb="no">もう来なくていい</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0]; if (!a || a.id !== 'advisor' || b.dataset.rb !== 'advok') return;
   e.stopImmediatePropagation(); R.advRep = a.rep; (a.lines || []).slice(1).forEach(l => addLog(S, `普及員さん「${l}」`, 'info')); R.asks.shift(); save(); ROBOT.uiKey = null; rbRender(); if (typeof cardsRender === 'function') cardsRender(true); }, true);
