@@ -4027,7 +4027,10 @@ function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><s
 function rbFeedStock(S, R, h) { if (h !== 7 || !R.feedT) return; const day = S.feederG * R.feedT.length, st = (S.inv.feed || 0) + (S.feederStock || 0); if (day > 0 && st < day * 7) rbHave(S, R, 'feed', day * 7 - (S.feederStock || 0)); }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
 function rbFeedHour(S, h) { if (rbOn(S) && S.rb) return !!(S.rb.feedT && S.rb.feedT.includes(h)); return h === 8 || h === 17; }
-{ const _tick = tick; tick = function (S2) { _tick(S2); try { if (S2 === S && !S2.safe) rbTick(S2); else if (S2 === S) rbTickQuiet(S2); } catch (e) { console.warn(e); } }; }
+// 1時間ごとの計算のあとにすること（ロボ・売り場・見学・ロボの電池・目詰まり…）は TICK_AFTER に入れる。読み込んだ順に動く（2026-12-13 整理：前は各層が tick を包んでいた）
+const TICK_AFTER = [];
+{ const _tick = tick; tick = function (S2) { _tick(S2); for (const f of TICK_AFTER) { try { f(S2); } catch (e) { console.warn(e); } } }; }
+TICK_AFTER.push(S2 => { try { if (S2 === S && !S2.safe) rbTick(S2); else if (S2 === S) rbTickQuiet(S2); } catch (e) { console.warn(e); } });
 function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length = 0; rbTick(S); ROBOT.q.length = 0; if (R.asks.length > n0) S._askStop = true; } // 留守中の巻き戻し：動きは見せず、聞かれたらそこで止める
 
 // ---- 作業の動き（見た目だけ。効き目は時刻ちょうどに出ている） ----
@@ -5153,11 +5156,11 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
   return r; }; }
 const URI_QOK = 65, URI_QTOSS = 10; // 65を切ったら棚に出さない（評判が下がるから）、10を切ったら廃棄
 // 品質が落ちてきたら、収穫の前にロボが一言（気づきにくいので）。65を切ったとき・10を切ったときに1回ずつ。70に戻ったら忘れる
-{ const _t = tick; tick = function (S2) { _t(S2); if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
+TICK_AFTER.push(S2 => { if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
   S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
     if (q >= 70) { p.qWarn = 0; return; }
     const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
-    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); }; }
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); });
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
@@ -5205,7 +5208,7 @@ function uriClose(S2, U) {
   if (wn) parts.push(`。売れ残りの${Object.entries(tossed).map(([k, v]) => PLANT[k].short + v).join('・')}を八百屋さんに引き取ってもらった（¥${ws.toLocaleString()}）`);
   if (d.c || wn) addLog(S2, '売り場：' + parts.join('') + '。', 'info');
 }
-{ const _t = tick; tick = function (S2) { _t(S2); try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } }; }
+TICK_AFTER.push(S2 => { try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } });
 
 // ---- 全景：お客さんが歩いてきて、ロボが応対する ----
 function uriWalkIn(S2, bought, fish) {
@@ -5483,13 +5486,13 @@ function tourEnd(S2) {
   const saw = L.good.concat(L.bad).join('。');
   addLog(S2, `${K.name}が終わった。${saw ? saw + '。' : ''}${K.kid ? '見学料' : '研修費'} ¥${yen.toLocaleString()}。評判${dr >= 0 ? '+' : ''}${dr}。`, dr >= 0 ? 'good' : 'warn');
 }
-{ const _t = tick; tick = function (S2) { _t(S2);
+TICK_AFTER.push(S2 => {
   try { if (!isMain(S2) || (S2.setup && !S2.setup.done)) return; const T = tourOf(S2), h = hourOf(S2);
     if (h === 9 && typeof rbOn === 'function' && rbOn(S2)) tourAsk(S2);
     if (T.next && S2.t >= T.next.t) tourStart(S2);
     if (T.cur && S2.t >= T.cur.t0 + TOUR_K[T.cur.k].dur) tourEnd(S2);
     if (T.cur && S2 === S) tourGuide(S2);
-  } catch (e) { console.warn(e); } }; }
+  } catch (e) { console.warn(e); } });
 // ロボの案内：1時間ごとに、見ている場所へ移って説明する
 function tourGuide(S2) { const c = S2.tour.cur, K = TOUR_K[c.k], f = (S2.t - c.t0) / K.dur, L = ZEN.L || zenLayout();
   const x = K.kid ? (f < 0.5 ? rbTankX() : rbBedX(0)) : (f < 0.3 ? rbTankX() : f < 0.6 ? rbBedX(0) : TOUR_CH.x0 + 2.35);
@@ -5714,7 +5717,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 { const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; }
 // 餌は自動給餌器が出すので、ロボの電池が切れていても止めない（2026-12-11：電池切れで餌が飛び、魚が飢えていた）
 // 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
-{ const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over) return;
+TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return;
   rbE(S2); S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
   let add = Math.min(RBE_CHG, 100 - S2.rbE); S2.rbChg = false;
   if (add > 0) { const kwh = add / 100 * RBE_CAP;
@@ -5723,7 +5726,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
     else add = 0;
     S2.rbE = Math.min(100, S2.rbE + add); }
   if (S2.rbDown && S2.rbE >= RBE_WAKE) { S2.rbDown = false; addLog(S2, `ロボ：充電が${Math.round(S2.rbE)}%になりました。動けます。`, 'info'); }
-}; }
+});
 // ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
   const st = rbDead(S2) ? '切れて止まっている' : S2.rbE >= 99.5 && !S2.outage ? '満充電' : S2.rbChg ? (S2.outage ? '充電中（予備電源から）' : '充電中') : S2.outage ? '停電・充電できない' : '満充電';
@@ -5744,8 +5747,8 @@ body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
   return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は1時間に${RBE_CHG}%まで（電気代）。切れるとその間の作業は飛ぶ。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
-{ const _t = tick; tick = function (S2) { _t(S2); if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
-  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } }; }
+TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
+  if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); } });
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
 // ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
@@ -8195,13 +8198,13 @@ function clogOn(S2) { return isMain(S2) && (S2.bedType || 'media') === 'media'; 
 function clogOf(S2) { const n = Math.max(1, S2.slots || 1); if (!S2.clog) S2.clog = []; while (S2.clog.length < n) S2.clog.push(0); return S2.clog; }
 function clogMax(S2) { const C = clogOf(S2); let m = 0, i = 0; C.forEach((v, k) => { if (v > m) { m = v; i = k; } }); return { m, i }; }
 // 毎日0時：たまる
-{ const _t = tick; tick = function (S2) { const r = _t.apply(this, arguments); try {
-  if (!clogOn(S2) || hourOf(S2) !== 0) return r; const C = clogOf(S2), n = C.length, w = S2.eq && S2.eq.worms ? 0.5 : 1;
+TICK_AFTER.push(S2 => {
+  if (!clogOn(S2) || hourOf(S2) !== 0) return; const C = clogOf(S2), n = C.length, w = S2.eq && S2.eq.worms ? 0.5 : 1;
   const feed = (typeof fishBiomass === 'function' ? fishBiomass(S2) : 0) * 0.03 / n, sol = (S2.bedSolids || 0) / n;
   for (let i = 0; i < n; i++) { const before = C[i]; C[i] = Math.min(100, C[i] + (feed * CLOG.FEED + sol * CLOG.SOLID) * w * (0.85 + 0.3 * ((i * 37) % 10) / 10));
     if (before < 20 && C[i] >= 20) addLog(S2, `ロボ：ベッド${i + 1}の水の引きが遅くなっています（目詰まり${Math.round(C[i])}%）。粒のすき間に汚れがたまっています。`, 'warn');
     if (before < 50 && C[i] >= 50) addLog(S2, `ロボ：ベッド${i + 1}の目詰まりが${Math.round(C[i])}%です。根のまわりの水が入れ替わらず、根が傷み始めています。`, 'bad'); }
-} catch (e) { console.warn(e); } return r; }; }
+});
 // 育ちと品質への影響（1時間ごと）
 { const _t = tick; tick = function (S2) { let g0 = null; if (clogOn(S2)) g0 = S2.plants.map(p => p ? p.g : null);
   const r = _t.apply(this, arguments); try { if (!g0) return r; const C = clogOf(S2);

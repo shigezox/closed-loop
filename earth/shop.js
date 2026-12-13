@@ -35,11 +35,11 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
   return r; }; }
 const URI_QOK = 65, URI_QTOSS = 10; // 65を切ったら棚に出さない（評判が下がるから）、10を切ったら廃棄
 // 品質が落ちてきたら、収穫の前にロボが一言（気づきにくいので）。65を切ったとき・10を切ったときに1回ずつ。70に戻ったら忘れる
-{ const _t = tick; tick = function (S2) { _t(S2); if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
+TICK_AFTER.push(S2 => { if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
   S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
     if (q >= 70) { p.qWarn = 0; return; }
     const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
-    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); }; }
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); }); });
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
@@ -87,7 +87,7 @@ function uriClose(S2, U) {
   if (wn) parts.push(`。売れ残りの${Object.entries(tossed).map(([k, v]) => PLANT[k].short + v).join('・')}を八百屋さんに引き取ってもらった（¥${ws.toLocaleString()}）`);
   if (d.c || wn) addLog(S2, '売り場：' + parts.join('') + '。', 'info');
 }
-{ const _t = tick; tick = function (S2) { _t(S2); try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } }; }
+TICK_AFTER.push(S2 => { try { if (S2 === S && uriOn(S2)) uriHour(S2); } catch (e) { console.warn(e); } });
 
 // ---- 全景：お客さんが歩いてきて、ロボが応対する ----
 function uriWalkIn(S2, bought, fish) {

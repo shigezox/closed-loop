@@ -171,7 +171,10 @@ function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><s
 function rbFeedStock(S, R, h) { if (h !== 7 || !R.feedT) return; const day = S.feederG * R.feedT.length, st = (S.inv.feed || 0) + (S.feederStock || 0); if (day > 0 && st < day * 7) rbHave(S, R, 'feed', day * 7 - (S.feederStock || 0)); }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
 function rbFeedHour(S, h) { if (rbOn(S) && S.rb) return !!(S.rb.feedT && S.rb.feedT.includes(h)); return h === 8 || h === 17; }
-{ const _tick = tick; tick = function (S2) { _tick(S2); try { if (S2 === S && !S2.safe) rbTick(S2); else if (S2 === S) rbTickQuiet(S2); } catch (e) { console.warn(e); } }; }
+// 1時間ごとの計算のあとにすること（ロボ・売り場・見学・ロボの電池・目詰まり…）は TICK_AFTER に入れる。読み込んだ順に動く（2026-12-13 整理：前は各層が tick を包んでいた）
+const TICK_AFTER = [];
+{ const _tick = tick; tick = function (S2) { _tick(S2); for (const f of TICK_AFTER) { try { f(S2); } catch (e) { console.warn(e); } } }; }
+TICK_AFTER.push(S2 => { try { if (S2 === S && !S2.safe) rbTick(S2); else if (S2 === S) rbTickQuiet(S2); } catch (e) { console.warn(e); } });
 function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length = 0; rbTick(S); ROBOT.q.length = 0; if (R.asks.length > n0) S._askStop = true; } // 留守中の巻き戻し：動きは見せず、聞かれたらそこで止める
 
 // ---- 作業の動き（見た目だけ。効き目は時刻ちょうどに出ている） ----

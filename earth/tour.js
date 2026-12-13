@@ -45,13 +45,13 @@ function tourEnd(S2) {
   const saw = L.good.concat(L.bad).join('。');
   addLog(S2, `${K.name}が終わった。${saw ? saw + '。' : ''}${K.kid ? '見学料' : '研修費'} ¥${yen.toLocaleString()}。評判${dr >= 0 ? '+' : ''}${dr}。`, dr >= 0 ? 'good' : 'warn');
 }
-{ const _t = tick; tick = function (S2) { _t(S2);
+TICK_AFTER.push(S2 => {
   try { if (!isMain(S2) || (S2.setup && !S2.setup.done)) return; const T = tourOf(S2), h = hourOf(S2);
     if (h === 9 && typeof rbOn === 'function' && rbOn(S2)) tourAsk(S2);
     if (T.next && S2.t >= T.next.t) tourStart(S2);
     if (T.cur && S2.t >= T.cur.t0 + TOUR_K[T.cur.k].dur) tourEnd(S2);
     if (T.cur && S2 === S) tourGuide(S2);
-  } catch (e) { console.warn(e); } }; }
+  } catch (e) { console.warn(e); } });
 // ロボの案内：1時間ごとに、見ている場所へ移って説明する
 function tourGuide(S2) { const c = S2.tour.cur, K = TOUR_K[c.k], f = (S2.t - c.t0) / K.dur, L = ZEN.L || zenLayout();
   const x = K.kid ? (f < 0.5 ? rbTankX() : rbBedX(0)) : (f < 0.3 ? rbTankX() : f < 0.6 ? rbBedX(0) : TOUR_CH.x0 + 2.35);

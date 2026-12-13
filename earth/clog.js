@@ -9,13 +9,13 @@ function clogOn(S2) { return isMain(S2) && (S2.bedType || 'media') === 'media'; 
 function clogOf(S2) { const n = Math.max(1, S2.slots || 1); if (!S2.clog) S2.clog = []; while (S2.clog.length < n) S2.clog.push(0); return S2.clog; }
 function clogMax(S2) { const C = clogOf(S2); let m = 0, i = 0; C.forEach((v, k) => { if (v > m) { m = v; i = k; } }); return { m, i }; }
 // 毎日0時：たまる
-{ const _t = tick; tick = function (S2) { const r = _t.apply(this, arguments); try {
-  if (!clogOn(S2) || hourOf(S2) !== 0) return r; const C = clogOf(S2), n = C.length, w = S2.eq && S2.eq.worms ? 0.5 : 1;
+TICK_AFTER.push(S2 => {
+  if (!clogOn(S2) || hourOf(S2) !== 0) return; const C = clogOf(S2), n = C.length, w = S2.eq && S2.eq.worms ? 0.5 : 1;
   const feed = (typeof fishBiomass === 'function' ? fishBiomass(S2) : 0) * 0.03 / n, sol = (S2.bedSolids || 0) / n;
   for (let i = 0; i < n; i++) { const before = C[i]; C[i] = Math.min(100, C[i] + (feed * CLOG.FEED + sol * CLOG.SOLID) * w * (0.85 + 0.3 * ((i * 37) % 10) / 10));
     if (before < 20 && C[i] >= 20) addLog(S2, `ロボ：ベッド${i + 1}の水の引きが遅くなっています（目詰まり${Math.round(C[i])}%）。粒のすき間に汚れがたまっています。`, 'warn');
     if (before < 50 && C[i] >= 50) addLog(S2, `ロボ：ベッド${i + 1}の目詰まりが${Math.round(C[i])}%です。根のまわりの水が入れ替わらず、根が傷み始めています。`, 'bad'); }
-} catch (e) { console.warn(e); } return r; }; }
+});
 // 育ちと品質への影響（1時間ごと）
 { const _t = tick; tick = function (S2) { let g0 = null; if (clogOn(S2)) g0 = S2.plants.map(p => p ? p.g : null);
   const r = _t.apply(this, arguments); try { if (!g0) return r; const C = clogOf(S2);
