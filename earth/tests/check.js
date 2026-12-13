@@ -65,6 +65,11 @@ async function play(b, c, extra) {
     ok(await p.evaluate(() => new Set(MAIN_SPEEDS.map(x => x[0])).size === MAIN_SPEEDS.length && new Set(MAIN_SPEEDS.map(x => x[1])).size === MAIN_SPEEDS.length), '速さの名前と速さがかぶっていない');
     const h = await p.evaluate(() => { const a = rbHtml(S); ROBOT.uiKey = null; rbRender(); return typeof a === 'string' && a.length > 50; });
     ok(h, 'ロボの画面が描ける');
+    // 全景の各場所をタップしたら、その場所の線画（顕微鏡はドット絵）が開く
+    const peek = await p.evaluate(() => { const L = ZEN.L || zenLayout(), out = {};
+      for (const [k, x] of [['tank', L.tanks[0] + .5], ['sep', L.sep + .3], ['drum', (L.drums || [])[0] + .3], ['bed', L.beds[0] && L.beds[0].x + 1]]) { if (x == null || isNaN(x)) continue; ROBOT.peek = null; cardsCamTo('zen'); rbPeekAt(x, 100); out[k] = CARD_CAMS[CARDS.cam].id; }
+      ROBOT.peek = null; cardsCamTo('zen'); return out; });
+    ok(peek.tank === 'ucam' && peek.sep === 'lsep' && peek.drum === 'lchips' && peek.bed === 'lbed', `タップした場所の画面が開く（${JSON.stringify(peek)}）`);
     // 記録・設定の画面のボタンを一通り押す（押してもエラーが出ないか）
     for (const sel of ['[data-cd="rec"]', '[data-a="recview"]', '[data-a="finrange"]', '[data-a="snd"]', '[data-a="snd"]', '[data-cd="set"]', '[data-a="reset"]', '[data-a="cancel"]']) {
       for (const el of (await p.$$(sel + ':visible')).slice(0, 8)) { await el.click({ timeout: 1000 }).catch(() => {}); await p.waitForTimeout(150); } }

@@ -97,11 +97,6 @@ function toast(msg) { // 文の長さに合わせて表示時間を延ばす。�
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.max(4000, Math.min(20000, 2000 + msg.length * 110)));
 }
-function act(fn, okMsg) {
-  const r = fn();
-  if (r) toast(r); else if (okMsg) toast(okMsg); else if (S.log[0]) toast(S.log[0].msg);
-  renderAll(true); save();
-}
 
 // 後から読み込む層が data-a のボタンを足す箱（audio.js の音楽・result.js のまとめ など）
 var EXTRA_A = {};
