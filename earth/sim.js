@@ -581,6 +581,7 @@ function tick(S) {
     const p = S.plants[i]; if (!p) continue;
     const P = PLANT[p.sp];
     p.age += 1 / 24;
+    const qSum = () => { let a = 0; for (const k in p.qc || {}) a += p.qc[k]; return a; }, q0 = p.q, qs0 = qSum();
     const Tc = cropT(S), tf = plantTempF(P, Tc);
     const molI = isMain(S) ? bedPPFD(S, i) * 3600 / 1e6 : mol;
     const effMol = Math.min(molI, P.dli / 10 * 1.4);
@@ -642,6 +643,8 @@ function tick(S) {
     if (p.pest > 0.3) { qHit(p, 'pest', 0.05); p.hp -= p.pest * 0.06; p.cause.pest = (p.cause.pest || 0) + p.pest * 0.06; }
     if (P.type === 'fruit') tomatoFruit(S, p, tf, fK, molI);
     if (P.life && p.age > P.life) { p.hp -= 0.08; p.cause.age = (p.cause.age || 0) + 0.08; }
+    // 何も傷まなかった1時間：傷んだ葉は新しい葉に入れ替わって、見た目の症状が2週間ほどで半分に。長く採るトマトは、後から付く実の品質も少しずつ戻る（2026-12-13 前は戻らず、一度傷むと半年ずっと黄色かった）
+    if (p.q >= q0 && qSum() <= qs0 + 1e-9) { for (const k in p.qc || {}) p.qc[k] *= 0.998; if (P.type === 'fruit' && p.g >= 0.5) p.q += 0.03; }
     p.q = Math.max(0, Math.min(100, p.q)); p.hp = Math.min(100, p.hp + (p.hp < 100 && rate > 0 ? 0.02 : 0));
     // 害虫（アブラムシ）
     pests(S, p, i);

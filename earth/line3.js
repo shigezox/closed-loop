@@ -60,6 +60,25 @@ function lbBtnSync() { const vis = document.getElementById('cd-vis'); if (!vis) 
 window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-mode'); if (!b) return; e.stopPropagation(); e.preventDefault();
   LB.green = !LB.green; try { localStorage.setItem('lbGreen', LB.green ? '1' : '0'); } catch (e2) { } LB.plk = ''; lbBtnSync(); }, true);
 setInterval(() => { try { lbBtnSync(); } catch (e) { } }, 300);
+// 栽培槽のアップを左右に送って隣の槽へ（2026-12-13）。指で引くあいだは絵をずらすだけで描き直さない（軽く）。端の ‹ › でも
+function lbGo(d) { const NB = Math.max(1, S.slots || 1), nb = Math.max(0, Math.min(NB - 1, lbBi() + d)); if (nb === lbBi()) return false; BEDV.bi = nb; LB.plk = ''; return true; }
+function lbSlide(d, from) { const c = LB.cv, w = c.clientWidth || 300; c.style.transition = 'none'; c.style.transform = `translateX(${d * w * 0.35}px)`; c.style.opacity = '0.3'; void c.offsetWidth;
+  c.style.transition = 'transform .22s ease-out, opacity .22s'; c.style.transform = ''; c.style.opacity = ''; }
+function lbArrSync() { const vis = document.getElementById('cd-vis'); if (!vis) return; const on = !!(LB.cv && !LB.cv.hidden), NB = Math.max(1, (typeof S === 'object' && S && S.slots) || 1), bi = on ? lbBi() : 0;
+  for (const [id, d, side] of [['lb-prev', -1, 'left'], ['lb-next', 1, 'right']]) { let b = document.getElementById(id);
+    if (!b) { b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = d < 0 ? '‹' : '›'; b.style.cssText = `position:absolute;top:50%;${side}:6px;transform:translateY(-50%);z-index:5;font:400 26px/1 system-ui,sans-serif;width:34px;height:52px;border-radius:10px;border:1px solid rgba(200,215,220,.22);background:rgba(10,16,18,.5);color:#dfe7e9;padding:0`; vis.appendChild(b); }
+    b.hidden = !on || NB < 2 || bi + d < 0 || bi + d > NB - 1; } }
+setInterval(() => { try { lbArrSync(); } catch (e) { } }, 300);
+{ let dr = null, ate = 0;
+  window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-prev,#lb-next'); if (b) { e.stopPropagation(); e.preventDefault(); const d = b.id === 'lb-next' ? 1 : -1; if (lbGo(d)) lbSlide(d); lbArrSync(); return; }
+    if (Date.now() - ate < 400 && LB.cv && (e.target === LB.cv || (e.target.closest && e.target.closest('#cd-vis')))) { e.stopPropagation(); e.preventDefault(); } }, true); // 引いて送った後のタップは全景へ戻らない
+  document.addEventListener('pointerdown', e => { if (!LB.cv || LB.cv.hidden || e.target !== LB.cv) return; dr = { x: e.clientX, id: e.pointerId, dx: 0 }; LB.cv.style.transition = 'none'; }, true);
+  document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; dr.dx = e.clientX - dr.x; if (Math.abs(dr.dx) > 6) { const NB = Math.max(1, S.slots || 1), bi = lbBi(), end = (dr.dx > 0 && bi === 0) || (dr.dx < 0 && bi === NB - 1);
+    LB.cv.style.transform = `translateX(${end ? dr.dx * 0.25 : dr.dx}px)`; } }); // 端では少しだけ動いて戻る
+  const up = e => { if (!dr || e.pointerId !== dr.id) return; const dx = dr.dx, c = LB.cv; dr = null; if (Math.abs(dx) > 8) ate = Date.now();
+    const d = dx < 0 ? 1 : -1; if (Math.abs(dx) > (c.clientWidth || 300) * 0.15 && lbGo(d)) { lbSlide(d); lbArrSync(); return; }
+    c.style.transition = 'transform .18s ease-out'; c.style.transform = ''; };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
 // どのベッドを見ているか（robot.js が入れる）と、ベッドの状態のまとめ。昔はドット絵の bedpx.js にあった（2026-12-13 移す）
 const BEDV = { bi: 0 };
 const bedpxC01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -560,6 +579,6 @@ function lbDraw(time) {
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); } else if (lit) { G.fillStyle = 'rgba(255,150,236,.7)'; G.fillText('LED', 175, 100.5); }
   const age = (time - LB.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
   const nm = document.querySelector('#cd-vis .nm'); if (nm) { const P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < URI_QOK ? (p.q < URI_QTOSS ? '（コンポストへ）' : '（加工用へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < URI_QOK ? (p.q < URI_QTOSS ? '（コンポストへ）' : '（加工用へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? (NB > 1 ? '　（左右で隣の槽・タップで全景へ）' : '　（タップで全景へ）') : ''}`; }
 }
 (function lbLoop(time) { requestAnimationFrame(lbLoop); if (!LB.cv || LB.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - LB.last < 50) return; LB.last = time; lbDraw(time); })(0);

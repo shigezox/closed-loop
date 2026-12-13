@@ -338,7 +338,7 @@ function rbHeadFront(Rc, x, hy, t, look) {
 // 背中向きで前かがみ（ベッドに手を入れる）。胴は奥へ倒れて短く見え、頭は肩の向こうに少しだけ。肘が左右に張り、交互に動く
 // 品出し（2026-12-13）：棚に向かって奥を向き、腰を少し落とす。左右の手で交互に、かごから取って上の段・下の段へ置く
 // 歩き方の見比べ（2026-12-13）：''＝計算でなめらか／'step6'＝6つの形を順に（ドット絵の定番）／'robo'＝4つの形・足を低く（機械らしく）
-function rbWalkPh(ph) { const W = ROBOT.walkStyle; if (W === 'step6') return Math.floor(ph / (Math.PI / 3)) * (Math.PI / 3) + Math.PI / 6; if (W === 'robo') return Math.floor(ph / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4; return ph; }
+function rbWalkPh(ph) { const W = ROBOT.walkStyle == null ? 'step6' : ROBOT.walkStyle; /* 既定は6コマ（2026-12-13 作者が見比べてB） */ if (W === 'step6') return Math.floor(ph / (Math.PI / 3)) * (Math.PI / 3) + Math.PI / 6; if (W === 'robo') return Math.floor(ph / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4; return ph; }
 function rbBackShelf(Rc, x0, F, t, jw) {
   const P = RBP.b, x = Math.round(x0), hipY = Math.round(F - 26), R = (dx, dy, w, h, c) => Rc(x + dx, hipY + dy, w, h, c), shY = -21;
   for (const [lx, sd, c1, c2] of [[-4, -1, P[2], P[1]], [1, 1, P[3], P[2]]]) { R(lx, 0, 3, 4, c1); R(lx + sd, 4, 3, 3, c1); R(lx + sd * 2, 7, 3, 3, c1); R(lx + sd * 2, 9, 3, 2, RBP.j); // 腿：膝を外へ開いて中腰
