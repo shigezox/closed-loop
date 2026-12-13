@@ -9,7 +9,7 @@
 - 共通の土台（`ui.js` `sim.js` `gfx.js` など）は地球版由来。火星の変更は原則 `mars*.js` の層か `build_mars.py` の差し替えで行い、土台を直接書き換えない
 - 文言はソースに日本語で書く。手書きの火星層は `L('日本語', 'English')`。土台の文言はビルド時に `TXT()` へ置換される（`i18n/`）。ビルド最後の `miss` が増えたら訳を足す
 - 変更したら `mars/tests/` の `m2shot.js`・`gotest.js`・`earthscan.js`・`earthscan_en.js` を通す。バランスを触ったら `fullrun.js`（780ソル通し）で結末を比べる
-- 地球版 `earth/` も手直し中。`cd earth && python3 build_earth.py` → `earth/aquaponics.html`（生成物だがコミットする）。後付けの層は `deco.js`（飾り・エアコン）・`drawer.js`（右端の付箋＝道具のドラッグ・虫眼鏡・顕微鏡）・`patch.js`（メニュー）・`zen.js`（本編の全景ドット絵。1m＝40ドット・素材ごとの5段の色＋網点、夜は色を置き換え。動かない部分は絵として取っておく。カードの最初の場面）。地球版を変えたら `node earth/tests/check.js`（据え付け→1年通し・エラー・お金/評判/水・決まりごとの分類・速さ）を通す
+- 地球版 `earth/` も手直し中。`cd earth && python3 build_earth.py` → `earth/aquaponics.html`（生成物だがコミットする）。後付けの層は `deco.js`（飾り・エアコン）・`patch.js`（メニュー）・`zen.js`（本編の全景ドット絵。1m＝40ドット・素材ごとの5段の色＋網点、夜は色を置き換え。動かない部分は絵として取っておく。カードの最初の場面）。地球版を変えたら `node earth/tests/check.js`（据え付け→1年通し・エラー・お金/評判/水・決まりごとの分類・速さ）を通す
 - 作業が一区切りしたら commit & push
 - 作業が一区切りしたら、note 用の開発日記の下書き（非公開の Artifact・スクショ入り。進捗・つまづき・作者の言葉）を書き足す。下書きと作者の言葉はこのリポジトリに入れない
 
