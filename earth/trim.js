@@ -23,14 +23,6 @@ const SHOP_OFF = new Set(['tank120', 'feedsink', 'phctl', 'helper', 'robot', 'ma
 const SHOP_MAIN_OFF = new Set(['lime', 'shell', 'k2co3', 'thermo', 'thermod', 'cover', 'vallis', 'anubias', 'heater', 'air', 'air7', 'airstone', 'tank120', 'bed', 'goldfish', 'goldfish5', 'tilapia5', 'tilapiaM', 'shade', 'feed', 'fan', 'led', 'timer']); // 本編のタイマーは育成LEDとセット
 const SHOP_PRO_OFF = new Set(['limebig', 'shellbig', 'k2co3big', 'feed10k', 'tilapia10', 'trout10', 'catfish10', 'lp40', 'wellcool', 'curtain', 'heatpump', 'bedled']);
 function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) return false; return isMain(S) ? !SHOP_MAIN_OFF.has(it.id) : !SHOP_PRO_OFF.has(it.id); }
-SHOP_TABS.length = 0; SHOP_TABS.push(['消耗品', '餌と消耗品'], ['機材', '機材'], ['生き物', '魚']);
-{ const _h = shopItemHtml; shopItemHtml = function (it) { const n = SHOP_NM[it.id]; if (!n) return _h(it); return _h({ ...it, what: n[0], name: n[1], fish: false, note: '', needRep: 0 }); }; }
-shopPane = function () {
-  if (!SHOP_TABS.some(t => t[0] === shopTab)) shopTab = '消耗品';
-  const tabs = `<div class="tabs" role="tablist">${SHOP_TABS.map(([k, n]) => `<button class="tab" role="tab" data-a="shoptab" data-id="${k}" aria-selected="${shopTab === k}">${n}</button>`).join('')}</div>`;
-  const L = SHOP.filter(x => shopAvail(x) && (shopTab === '機材' ? (x.cat === '機材' || x.cat === '拡張') : x.cat === shopTab));
-  return tabs + `<div class="shop2">${L.map(shopItemHtml).join('')}</div>`;
-};
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
 function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す

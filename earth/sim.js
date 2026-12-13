@@ -24,12 +24,6 @@ function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainF
 const ICH_COLD = { goldfish: 15, tilapia: 20, catfish: 10, trout: 6 };
 function ichColdT(S) { return ICH_COLD[ichSp(S)] || 15; } // 白点病が出やすい「寒すぎ」の線。ナマズは冬に5℃前後で冬眠のように過ごすので低め、ニジマスは冷水魚
 function isFood(f) { return !!FISH[f.sp || 'goldfish'].food; }
-const FISH_INFO = {
-  goldfish: { ph: [6.5, 7.0, 7.5, 8.0], temp: '18〜26℃（2〜32℃）', growth: 'ゆっくり（1年で約50g）', sell: '40g以上・ペットとして¥180〜', breed: '春に卵を産む（親が食べる）', note: '寒さにも汚れにも強い入門魚。食用ではない。' },
-  trout: { ph: [6.5, 6.8, 7.8, 8.5], temp: '12〜18℃（2〜24℃）', growth: '冷たい水でよく育つ（15℃で半年に約300g）', sell: '300g以上・食用 1gあたり約2.2円', breed: '水槽では殖えない', note: '夏の高水温と酸欠に弱い。25℃を超えると死ぬ。ハウスの中は寒冷地でも夏に25℃を超えるので、井戸水で冷やすか、夏前に売り切る。白点病は加温で治せない。' },
-  catfish: { ph: [6.5, 7.0, 8.0, 8.5], temp: '22〜28℃（2〜34℃）', growth: 'ふつう（暖かいと半年で約400g）', sell: '400g以上・食用 1gあたり約1.1円', breed: '水槽では殖えない', note: '酸欠と汚れに強く、失敗しにくい。売値は中くらい。' },
-  tilapia: { ph: [6.5, 7.0, 8.0, 9.0], temp: '27〜30℃（12〜38℃）', growth: '速い（28℃でよく食べれば、4か月で約450g・29cm、半年で約850g・36cm）。大きいものは50cm・3kgほどまで', sell: '250g以上・食用 1gあたり約1.3円', breed: '24℃以上で口の中で子育て。どんどん増える', note: '暑さとアンモニアに強い。12℃を切ると死ぬので冬は加温が必須。90cm水槽なら数匹は飼えるが、1匹100gを超えるころには数を絞るか売る。' },
-};
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
 // 本編はIBC1トンが何本もある。1本あたり60匹まで（成魚500gなら1トン30kg＝ふつうの密度）
 function maxFish(S) { return typeof isMain === 'function' && isMain(S) ? 60 * Math.max(1, S.tanks || 1) : MAX_FISH; }
@@ -108,7 +102,6 @@ function mkFish(w, sp, sex) {
   return { w, sp: sp || 'goldfish', sex: sex || (Math.random() < 0.5 ? 'm' : 'f'), hp: 100, sat: 0.6, dead: false, brood: 0,
     id: (Math.random().toString(36) + '000000').slice(2, 8) };
 }
-function tankWidthCm(S) { return S.cap >= 243 ? 120 : S.cap >= 157 ? 90 : S.cap >= 57 ? 60 : 45; }
 function maxBedExp(S) { return S.cap >= 243 ? 4 : S.cap >= 157 ? 3 : S.cap >= 57 ? 2 : 1; }
 // ---- 家計簿：お金の出入りを種類ごとに記録して、1日ごとに締める ----
 function ledger(S, cat, yen) {
@@ -179,7 +172,7 @@ function placeNails(S) {
 }
 function hasFeeder(S) { return S.eq.feeder || S.eq.pondfeeder; }
 function feederMax(S) { return isMain(S) ? 1000 : S.eq.pondfeeder ? 30 : 2; }          // 1回に出せる量(g)
-function feederShort(S) { if (!hasFeeder(S)) return 0; const need = S.feederG; return need > feederMax(S) + 0.01 ? need : 0; } // 給餌器の1回の上限で足りないとき、必要な量(g)
+ // 給餌器の1回の上限で足りないとき、必要な量(g)
 function feederCap(S) { return isMain(S) ? 1e9 : S.eq.pondfeeder ? 3000 : 40; }       // ためておける量(g)：ドラム式はドラム約100mL、池用は約3kg
 // 餌の予算：魚が食べたい量（魚ベース）と、菌が処理できる量（ろ過ベース）と、作物が吸える量（植物ベース）。いちばん小さい所が本当の上限
 function feedBudget(S) {
@@ -305,7 +298,6 @@ function nh3Free(S) { // 毒性のある遊離アンモニア（mg/L）
 }
 function doSat(T) { return Math.max(4, 14.6 - 0.39 * T + 0.0068 * T * T); }
 function hasPhMeter(S) { return S.eq.phmeter || S.eq.phctl; }
-function hasThermo(S) { return !!(S.eq.thermo || S.eq.thermod); }
 // 水温の読み：デジタルは0.1℃、ガラス棒は目で読むので0.5℃刻み。水温計が無ければ null
 function tempRead(S) { if (S.eq.thermod) return Math.round(S.T * 10) / 10; if (S.eq.thermo) return Math.round(S.T * 2) / 2; return null; }
 function no3cNow(S) { return S.no3 / S.vol * N_TO_NO3; }
@@ -1151,14 +1143,6 @@ function removeCorpses(S) {
   return null;
 }
 // 売ったときに入る金額の見込み（g を渡すと、その大きさになったときの見込み）
-function salePrice(S, p, gOverride) {
-  const P = PLANT[p.sp];
-  let yen;
-  if (P.type === 'fruit') yen = Math.round(Math.max(1, p.ripe) * P.price * priceMul(S, p.sp) * (0.4 + 0.6 * p.q / 100));
-  else yen = Math.round(P.price * priceMul(S, p.sp) * Math.min(1.15, gOverride != null ? gOverride : p.g) * (0.4 + 0.6 * p.q / 100) * (1 - 0.35 * Math.min(1, p.yellow || 0))); // 黄色い葉は出荷時にむしって捨てる分、目方と見た目で安くなる
-  if (S.channel === 'restaurant' && p.q < 80) yen = Math.round(yen / 3.2 * 1.8 * 0.85);
-  return yen * (p.n || 1);
-}
 function harvest(S, i) {
   const p = S.plants[i]; if (!p) return;
   const P = PLANT[p.sp];

@@ -43,10 +43,6 @@ function suHtml() {
   const pick = (k, v, txt) => `<button data-sup="${k}" data-v="${v}" aria-pressed="${String(o[k]) === String(v)}">${txt}</button>`;
   if (su.q === 'hello') return head + `<div class="q">こんにちは。今日からここで作業をするロボットです。<div class="fact">魚を飼って、その水で野菜を育てます。魚のフンを菌が肥料に変え、野菜が水をきれいにして魚に返します。何をいくつ置くか決めてもらえれば、注文して据え付けます。手持ちは${Y(MAIN_FUND)}です。まずパイプハウス（10坪・${Y(MAIN_KIT.house)}）を建てます。</div></div>
     <div class="opts"><button class="go" data-su="hello">はじめましょう</button></div>`;
-  if (su.q === 'house') return head + `<div class="q">まず場所です。パイプハウスを建てますか？${left}</div>
-    <div class="row">${pick('house', 'true', 'ハウス（10坪）' + Y(MAIN_KIT.house))}${pick('house', 'false', '建てない（軒下）')}</div>
-    <div class="fact">ハウスは昼の日差しで暖まり、冬の加温がずっと楽です。土地の広さは変わりません。</div>
-    <div class="opts"><button class="go" data-su="house">これで頼む</button></div>`;
   if (su.q === 'tank') { if (!o.tanks) o.tanks = 1; o.tanks = Math.min(o.tanks, suMaxTanks(o));
     return head + `<div class="q">魚のタンク（1トン）は何台にしますか？${left}</div>${step('t', o.tanks + '台')}
     <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
@@ -105,7 +101,6 @@ document.addEventListener('click', e => {
   if (d.sun) { o.n = Math.max(10, Math.min(SU_PER_TANK * (o.tanks || 1), (o.n || 10) + 10 * +d.sun)); ROBOT.uiKey = null; rbRender(); return; }
   const v = d.su; if (!v) return;
   if (v === 'hello') { su.ans.house = true; o.house = true; suApply(); addLog(S, 'ロボ：パイプハウス（10坪）を建てました。', 'info'); return suNext('tank'); } // ハウスは建てるだけ（露地は無し。2026-12-10）
-  if (v === 'house') { su.ans.house = true; o.house = !!o.house; suApply(); addLog(S, o.house ? 'ロボ：パイプハウスを建てました。' : 'ロボ：ハウスは建てず、軒下で始めます。', 'info'); return suNext('tank'); }
   if (v === 'tank') { su.ans.tank = true; suApply(); suOrder([{ k: 'tank', n: o.tanks }, { k: 'sump', n: 1 }, { k: 'mach', n: 1 }, { k: 'pipe', n: 1 }]); return suNext('sep'); }
   if (v === 'sep') { su.ans.sep = true; suApply(); suOrder([{ k: 'sep', n: o.seps }]); return suNext('drum'); }
   if (v === 'drum') { su.ans.drum = true; suApply(); suOrder([{ k: 'drum', n: o.drums }]); return suNext('bed'); }
