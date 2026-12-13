@@ -493,7 +493,7 @@ function lbPlantsLayer(b, p, bi, st, type, lit, sol, gV, cut) {
       b.strokeStyle = rc; b.lineWidth = type === 'dwc' ? 0.3 : 0.36; b.globalAlpha = type === 'media' ? 0.8 : 0.75; if (type === 'media') b.setLineDash([2.2, 0.8]);
       const ns = Math.max(1, Math.min(type === 'dwc' ? 7 : 4, Math.round(gr * (type === 'dwc' ? 14 : 9))));
       for (let r = 0; r < ns; r++) { const off = (r - (ns - 1) / 2) * (type === 'dwc' ? 0.9 : 1.2), len = rl * (1 - Math.abs(off) * 0.08) * (0.85 + l2H(i * 7 + r) * 0.3), pts = [];
-        for (let k = 0; k <= 10; k++) { const u = k / 10, y = ry0 + len * u; let x = cx + off * (1 + u * 1.5) + Math.sin(u * 6 + r * 2 + i) * 0.6; if (type === 'nft' && y > ry1 - 0.6) { pts.push([x, ry1 - 0.6]); break; } pts.push([x, y]); }
+        for (let k = 0; k <= 10; k++) { const u = k / 10, y = ry0 + len * u; let x = cx + off * (1 + u * 1.5) + Math.sin(u * 6 + r * 2 + i) * 0.6; if (y > ry1 - 0.6) { pts.push([x, ry1 - 0.6]); break; } /* どの槽でも底で止める（2026-12-13 トマトの根が槽の底から出ていた） */ pts.push([x, y]); }
         lbLine(b, pts);
         if (type !== 'nft' && len > 8 && ns > 2) { const q = pts[5]; b.beginPath(); b.moveTo(q[0], q[1]); b.lineTo(q[0] + (r % 2 ? 1.6 : -1.6), q[1] + 2.4); b.stroke(); } } // ひげ根
       b.setLineDash([]);
