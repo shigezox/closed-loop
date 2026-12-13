@@ -10,6 +10,9 @@ function autoPrep(a) {
   if (a.id === 'wc') ROBOT.de = { d: a.sug || 14 };
   else if (a.id === 'powder') ROBOT.pe = { kind: 'alt', d: 10, m: 1 };
   else if (AUTO_PRESET[a.id]) ROBOT.de = AUTO_PRESET[a.id]();
+  else if (a.id === 'plant') { // 空いたベッド：気候に合う作物を混ぜて植え、次からは同じものを種から（2026-12-13 おまかせで種をまかなかった）
+    const mix = { tropic: ['kangkong', 'basil', 'tomato', 'kangkong', 'chard', 'basil'], temperate: ['lettuce', 'chard', 'tomato', 'basil', 'lettuce', 'kangkong'], cold: ['lettuce', 'cress', 'chard', 'lettuce', 'tomato', 'cress'] }[S.climate] || ['lettuce', 'chard', 'basil', 'tomato'];
+    const R = rbOf(S), map = {}; rbEmpty(S).forEach(i => { map[i] = (R.plan && R.plan[i]) || (R.lastSp || [])[i] || mix[i % mix.length]; }); ROBOT.pe = { map, sp: null, how: 'seed' }; R.replant = true; }
 }
 { const _p = cardsPut; cardsPut = function (id, html) {
   if (id === 'cd-date' && S && isMain(S) && !(S.setup && !S.setup.done) && !S.hold) {
