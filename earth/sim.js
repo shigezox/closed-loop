@@ -174,12 +174,6 @@ function takeFeed(S, g) {
 function addFood(S, g, frac) { // 浮いている餌に混ぜる（鉄入りの割合は加重平均）
   const tot = S.food + g; S.foodFeFrac = tot > 0 ? ((S.foodFeFrac || 0) * S.food + frac * g) / tot : 0; S.food = tot;
 }
-function sprayIron(S) { // 葉面散布：葉に直接鉄をかける。3日間は水の鉄が足りなくても葉が元気
-  if (!(S.inv.spray > 0)) return '葉面散布液がありません。';
-  const ps = S.plants.filter(Boolean); if (!ps.length) return '植えている株がありません。';
-  S.inv.spray--; ps.forEach(p => { p.foliar = 72; }); S.sprayFx = 90;
-  return null;
-}
 function placeNails(S) {
   if ((S.nails || 0) >= 3) return 'これ以上入れても錆びるだけです。';
   S.nails = (S.nails || 0) + 1; S.nailsG = (S.nailsG || 0) + 50; return null;
@@ -799,22 +793,6 @@ function breeding(S) {
     }
   }
 }
-function separateEggs(S) {
-  if (!S.eggs) return '卵はありません。';
-  if (S.eggs.sep) return 'もう隔離しています。';
-  S.eggs.sep = true;
-  return null;
-}
-function cullFry(S) {
-  const small = S.fish.filter(f => !f.dead && f.w < 2);
-  if (!small.length) return '2g未満の稚魚はいません。';
-  let yen = 0;
-  for (const f of small) yen += fishSp(f).fryPrice;
-  S.fish = S.fish.filter(f => !small.includes(f));
-  S.money += yen; S.stats.earned += yen; ledger(S, 'fish', yen);
-  addLog(S, `小さい魚${small.length}匹を間引いて、¥${yen} で引き取ってもらいました。`, 'info');
-  return null;
-}
 // 作物が感じる温度：葉と茎は部屋の空気、根はベッドを流れる水（＝水温）に浸かっている。おおよそ 気温6：水温4 で効く
 function cropT(S) { return 0.6 * roomT(S) + 0.4 * S.T; }
 function plantTempF(P, T) {
@@ -1214,17 +1192,6 @@ function harvest(S, i) {
   return null;
 }
 function uproot(S, i) { const p = S.plants[i]; if (p && S.eq.wormbin) S.wormFood = (S.wormFood || 0) + 40 + 160 * Math.min(1.2, p.g); S.plants[i] = null; }
-function addScraps(S) { // 台所の野菜くずを入れる（1日1回、約150g）
-  if (!S.eq.wormbin) return 'ミミズコンポストがありません。';
-  const d = Math.floor(S.t / 24); if (S.scrapsDay === d) return '今日はもう入れました。1日ぶんの野菜くずは150gほどです。';
-  S.scrapsDay = d; S.wormFood = (S.wormFood || 0) + 150; return null;
-}
-function spreadCastings(S) { // 堆肥をベッドにまく：50gで カリウム・鉄・微量要素がゆっくり出て、KHも少し支える
-  if (!S.eq.wormbin) return 'ミミズコンポストがありません。';
-  if ((S.castings || 0) < 50) return `堆肥がまだ ${(S.castings || 0).toFixed(0)}g。50g 溜まったらまけます。`;
-  S.castings -= 50; S.k += 320; S.fe += 14; S.kh += 0.4 * S.vol / 40; S.castSlow = (S.castSlow || 0) + 50;
-  S.stats.castings = (S.stats.castings || 0) + 50; return null;
-}
 function plant(S, i, sp) {
   const P = PLANT[sp];
   const n = plantNOf(S, sp), cost = P.seed * n;
@@ -1306,7 +1273,6 @@ function fishPrice(f) {
   if (f.w < 2) return sp.fryPrice;
   return isFood(f) ? Math.max(sp.fryPrice || 20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));
 }
-function fishPriceLabel(f) { const sp = fishSp(f); return f.w >= sp.sellMinW ? (isFood(f) ? '食用として出荷' : 'ペットとして引き取り') : f.w < 2 ? '稚魚として通販' : '小魚として（安い）'; }
 function sellFishById(S, id) {
   const f = S.fish.find(x => x.id === id && !x.dead);
   if (!f) return 'その魚はいません。';

@@ -97,12 +97,6 @@ function toast(msg) { // 文の長さに合わせて表示時間を延ばす。�
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, Math.max(4000, Math.min(20000, 2000 + msg.length * 110)));
 }
-function alertCard(title, msg) { // 閉じるまで消えない
-  const c = $('alertcard');
-  c.innerHTML = `<div class="lb">${title}</div><p>${msg}</p><div class="row"><button class="btn" data-a="alertclose">閉じる</button><button class="btn primary" data-a="alertgo">閉じて再開</button></div>`;
-  c.hidden = false;
-}
-const BUY_TIP = { feedfe: 'ironways', spray: 'ironways', nails: 'ironways', air7: 'aeration', lp40: 'aeration', shell: 'shell', phctl: 'shell', pondfeeder: 'feeding', tank90: 'bigtank', tank120: 'bigtank', shade: 'greenwater', uv: 'greenwater', helper: 'labor', robot: 'robot', fetest: 'iron', ato: 'ato', cover: 'cover', tilapia5: 'tilapiaBreed', tilapiaM: 'tilapiaBreed', goldfish5: 'breeding', air: 'aeration', heater: 'heater', fan: 'cooling', led: 'led', net: 'net', predator: 'biocontrol', pollinator: 'pollination', nh3: 'freenh3', k2co3: 'potassium', fe: 'iron', dechlor: 'chlorine', starter: 'bacteria', tank60: 'temp', bed: 'hydroton', phmeter: 'ph', feeder: 'feeding', market: 'channel', strip: 'ph', pump: 'pump' };
 let tipShown = null;
 function showTip(id) { // 自動の解説カードは出さない（説明なしで分かる見た目を目指す）。見た印だけ残す
   if (!S.seenTips) S.seenTips = {};
@@ -136,90 +130,13 @@ function bind() {
     const a = b.dataset.a, i = +b.dataset.i, id = b.dataset.id;
     if (b.closest('#smenu') && !['sellask', 'uproot', 'tip'].includes(a)) setTimeout(closeMenu, 0);
     const A = {
-      feed1: () => act(() => feed(S, 0.2), '餌をひとつまみ（0.2g）'),
-      feed3: () => act(() => feed(S, 0.6), '餌を3つまみ（0.6g）'),
-      feed5: () => act(() => feed(S, 5), 'どっさり5g！'),
-      strip: () => act(() => testStrip(S), '試験紙で測りました'),
-      nh3: () => act(() => testNH3(S), 'アンモニアを測りました'),
-      fetest: () => act(() => testFe(S), '鉄を測りました'),
-      top: () => act(() => topOff(S), '足し水しました'),
-      change: () => act(() => waterChange(S), '水を1/4換えました'),
-      vac: () => act(() => vacuumGravel(S), '底のフンを吸い出しました（水も1割入れ替え）'),
-      drain: () => act(() => drainSludge(S), '分離層を排泥しました'),
-      scraps: () => act(() => addScraps(S), '野菜くずを入れました。ミミズが食べて堆肥になります'),
-      castings: () => act(() => spreadCastings(S), 'ミミズ堆肥50gをベッドにまきました（カリウム・鉄・微量要素）'),
-      potash: () => act(() => dosePotash(S), '炭酸カリウムを1g入れました'),
-      iron: () => act(() => doseIron(S), '鉄キレートを0.4g入れました'),
-      spray: () => { act(() => sprayIron(S), '葉に鉄をスプレーしました（3日ほど効きます）'); showTip('ironways'); },
-      starter: () => act(() => doseStarter(S), '硝化菌スターターを入れました'),
-      pick: () => act(() => pickPests(S), 'アブラムシを手で取りました'),
-      pollen: () => act(() => pollinate(S), 'トマトの花を揺らして受粉させました（2日間有効）'),
-      corpse: () => act(() => removeCorpses(S), '死骸を回収しました'),
-      sellfish: () => openFishPicker(),
-      sellone: () => { act(() => sellFishById(S, id)); if (!$('picker').hidden) openFishPicker(); },
-      sellask: () => { if (MENU.sellId === id) { MENU.sellId = null; act(() => sellFishById(S, id)); closeMenu(); } else { MENU.sellId = id; if (MENU.rebuild) MENU.rebuild(); } },
-      goequip: () => { tankTab = 'equip'; openSheet('tank'); },
-      tanktab: () => { tankTab = id; renderAll(true); const b = $('tankBody'); if (b) { b.scrollTop = 0; if (b.parentElement) b.parentElement.scrollTop = 0; } },
-      goshop: () => { shopTab = 'all'; openSheet('shop'); },
       closesheet: () => closeSheets(),
-      rotateok: () => { rotateDismissed = true; try { sessionStorage.setItem('aqp-rot', '1'); } catch (e) {} checkOrientation(); },
-      sheet: () => openSheet(id),
-      shoptab: () => { shopTab = id; renderAll(true); },
       recview: () => { recView = id || ''; renderAll(true); },
       snd: () => { SFX.init(); SFX.setOn(!SFX.on); if (SFX.on) SFX.click(); try { localStorage.setItem('aqp-sound', SFX.on ? '1' : '0'); } catch (e) {} renderAll(true); },
-      watermenu: () => { $('wchip').hidden = true; if (WCHIP.q) waterMenu(WCHIP.q); },
-      focusplant: () => { closeSheets(); S.touched.plant = false; toast('株をタップするとアブラムシを取れます'); },
-      sellbig: () => { act(() => sellBigFish(S)); openFishPicker(); },
-      sepEggs: () => { act(() => separateEggs(S), '卵を隔離ケースに移しました。親に食べられずに孵ります'); showTip('breeding'); },
-      cull: () => { act(() => cullFry(S)); showTip('stocking'); },
-      harvest: () => { const sp = S.plants[i] && S.plants[i].sp; if (!plantCanH(i)) return pullPlant(i); act(() => harvest(S, i)); showTip(sp && PLANT[sp] ? sp : 'channel'); },
-      picker: () => openPicker(i),
-      pickclose: () => { $('picker').hidden = true; },
-      plantSp: () => { $('picker').hidden = true; act(() => plant(S, i, id), PLANT[id].name + 'の苗を植えました'); showTip(id); },
-      uproot: () => { if (confirmKey === 'u' + i) { confirmKey = null; act(() => uproot(S, i), '抜きました'); } else { confirmKey = 'u' + i; renderAll(true); } },
-      buy: () => { const r = buy(S, id); act(() => r); if (!r) { SFX.buy(); showTip(BUY_TIP[id]); if (id === 'helper') openHelperDays(); } else SFX.click(); },
-      helperdays: () => { S.helperDays = Math.max(1, Math.min(5, i)); $('picker').hidden = true; addLog(S, `アルバイトは週${S.helperDays}回（月〜${['月', '火', '水', '木', '金'][S.helperDays - 1]}の10時）に来てもらうことにしました。`, 'info'); renderAll(true); save(); },
-      helperdaysPlus: () => { S.helperDays = Math.max(1, Math.min(5, helperDays(S) + i)); renderAll(true); save(); },
-      heat: () => { S.heaterSet = Math.max(18, Math.min(30, S.heaterSet + i)); renderAll(true); },
-      fan: () => { S.fanSet = Math.max(22, Math.min(30, S.fanSet + i)); renderAll(true); },
-      feeder: () => { const g = S.feederG, st = v => v < 0.5 ? 0.05 : v < 2 ? 0.1 : v < 10 ? 0.5 : 1; const step = i > 0 ? st(g) : st(Math.max(0.05, g - 0.001)); S.feederG = Math.max(0, Math.min(feederMax(S), Math.round((g + i * step) * 100) / 100)); renderAll(true); },
-      refill: () => act(() => refillFeeder(S), '給餌器に餌を補充しました'),
-      airpow: () => { S.airPower = Math.max(0.25, Math.min(1, (S.airPower || 1) + i * 0.25)); renderAll(true); },
-      phset: () => { S.phSet = Math.max(6.4, Math.min(7.6, Math.round(((S.phSet || 7.0) + i * 0.1) * 10) / 10)); renderAll(true); },
-      helperFeed: () => { S.helperFeed = !S.helperFeed; renderAll(true); },
-      led: () => { S.ledOn = !S.ledOn; renderAll(true); },
-      ledfrom: () => { S.ledFrom = ((S.ledFrom ?? 0) + i + 24) % 24; renderAll(true); },
-      ledto: () => { S.ledTo = ((S.ledTo ?? 0) + i + 24) % 24; renderAll(true); },
-      channel: () => { S.channel = id; renderAll(true); },
-      autop: () => { autoPause = !autoPause; renderAll(true); },
       reset: () => { if (confirmKey === 'reset') { confirmKey = null; S = newGame(); addLog(S, '最初からやり直しました。', 'info'); save(); renderAll(true); } else { confirmKey = 'reset'; renderAll(true); } },
       cancel: () => { confirmKey = null; renderAll(true); },
       tipclose: () => { $('tipcard').hidden = true; },
-      trend: () => { trendOpen = !trendOpen; try { localStorage.setItem('aq_trend', trendOpen ? '1' : '0'); } catch (e) {} renderAll(true); },
-      feedcalc: () => { // 答えの数字は出さない。本物と同じ材料と手順だけ
-        const alive = S.fish.filter(f => !f.dead), W = alive.reduce((a, f) => a + f.w, 0), nT = alive.filter(f => f.sp === 'tilapia').length;
-        const area = (S.bedL / 10 * 0.035);
-        alertCard('餌の目安の出し方（答えは自分で）', `<b>① 魚ベース</b>　いまの魚：${alive.length}匹・総体重 約${W.toFixed(0)}g・水温 ${S.T.toFixed(1)}℃。<br>
-          1日の餌＝総体重 × 率。率は1匹の大きさで変わる${nT ? '（ティラピア）' : '（金魚）'}：<br>
-          ${nT ? '〜5g 10〜15%／5〜20g 6〜8%／20〜100g 4〜5%／100〜300g 2.5〜3%／300g〜 1.5〜2%' : '夏 1〜2%／春秋 0.5〜1%／冬はごく少なく'}。<br>
-          水温で補正：${nT ? '26〜30℃で満額、22℃で半分、18℃以下はほぼ食べない' : '20℃以上で満額、15℃で半分、10℃以下はほぼ食べない'}。これを朝夕2回に分ける。<br><br>
-          <b>② 野菜ベース</b>　栽培面積 約${area.toFixed(3)}㎡（ハイドロコーン ${S.bedL}L）。メディアベッドの目安は 1㎡あたり1日 60〜100g。<br><br>
-          <b>③ 菌ベース（本当の上限）</b>　数字では見えない。立ち上げ中や魚を足した直後は①より必ず少なくし、試験紙でアンモニアか亜硝酸が出たら半分に。5分で食べきる量、食べ残しが底に残らない量が合格。<br><br>
-          3つのうちいちばん小さい所に合わせる。`);
-      },
-      noop: () => {},
-      gofin: () => { recView = 'fin'; openSheet('rec'); },
       finrange: () => { finRange = +id; renderAll(true); },
-      alertclose: () => { $('alertcard').hidden = true; },
-      alertgo: () => { $('alertcard').hidden = true; setSpeed(1); },
-      scopeoff: () => { S.scopeAt = null; closeMenu(); renderAll(true); save(); },
-      helper: () => { S.helperOff = !S.helperOff; S.eq.helper = true; addLog(S, S.helperOff ? 'アルバイトをしばらく休みにしました。' : 'アルバイトにまた毎日来てもらうことにしました。', 'info'); renderAll(true); },
-      robot: () => { S.robotOn = S.robotOn === false; renderAll(true); },
-      circ: () => { S.circOff = !S.circOff; renderAll(true); save(); },
-      uv: () => { S.uvOff = !S.uvOff; renderAll(true); save(); },
-      autocrop: () => { S.autoCrop = id; renderAll(true); },
-      diag: () => { diagOpen = !diagOpen; try { localStorage.setItem('aqp-diag', diagOpen ? '1' : '0'); } catch (e) {} renderAll(true); },
-      cheat: () => { S.money += 100000; ledger(S, 'other', 100000); S.cheated = (S.cheated || 0) + 100000; addLog(S, 'テスト用に ¥100,000 を受け取りました。', 'info'); toast('¥100,000 を足しました'); renderAll(true); save(); },
       tip: () => {
         tipOpen = id; $('tipcard').hidden = true; recView = 'tips'; openSheet('rec');
         const el = document.getElementById('tip-' + id); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -494,7 +411,6 @@ function gauges() { // 左カラム「いまの状態」：アイコン無しの
 
 const TIP_OF = { '魚の重さ': 'feedratio', '硝化菌': 'bacteria', '室温': 'temp', '外気': 'temp', '水温': 'temp', '水量': 'evap', 'pH（計器）': 'ph', 'pH': 'ph', 'KH（緩衝力）': 'kh', 'アンモニア': 'nh3', '鉄': 'iron', '亜硝酸': 'no2', '硝酸': 'no3', '魚': 'goldfish', '光（ベッド）': 'ppfd', '餌の在庫': 'feeding', '浮いている餌': 'feedbudget', '底の食べ残し': 'siphon', '底のフン': 'siphon', '評判': 'channel' };
 // ---- 総合診断（いまの状態を項目ごとに評価） ----
-let diagOpen = true;
 try { diagOpen = localStorage.getItem('aqp-diag') !== '0'; } catch (e) {}
 function dliToday() { // 今日1日の光の合計（mol/m²/日）の見込み
   const base = S.t - hourOf(S); let sum = 0;
@@ -785,23 +701,6 @@ function fishCard(sp) {
   const I = FISH_INFO[sp]; if (!I) return '';
   return `<dl class="feat"><dt>水温</dt><dd>${I.temp}</dd><dt>pH</dt><dd>${I.ph[1]}〜${I.ph[2]}（${I.ph[0]}〜${I.ph[3]}）${phMini(I.ph)}</dd><dt>育ち</dt><dd>${I.growth}</dd><dt>売れる</dt><dd>${I.sell}</dd><dt>繁殖</dt><dd>${I.breed}</dd></dl><div class="w">${I.note}</div>`;
 }
-function openFishPicker() {
-  const alive = S.fish.filter(f => !f.dead).sort((a, b) => b.w - a.w);
-  const big = bigFish(S), bigYen = big.reduce((a, f) => a + fishPrice(f), 0);
-  const rows = alive.map(f => { const sp = fishSp(f), ok = !(f.brood > 0), ship = f.w >= sp.sellMinW;
-    return `<div class="frow ${ship ? 'ship' : ''}"><span class="fn">${sp.name}<small>${f.sex === 'm' ? 'オス' : 'メス'}${f.brood > 0 ? '・子育て中' : ''}${f.hp < 60 ? '・弱っている' : ''}</small></span><span class="fw">${f.w < 10 ? f.w.toFixed(1) : f.w.toFixed(0)}g・${fishLen(f).toFixed(0)}cm</span><span class="fp">¥${fishPrice(f).toLocaleString()}<small>${fishPriceLabel(f)}</small></span><button class="btn" data-a="sellone" data-id="${f.id}" ${ok ? '' : 'disabled'}>売る</button></div>`; }).join('');
-  const c = $('picker');
-  c.innerHTML = `<div class="pk-head"><b>魚を売る</b><span>出荷サイズ：金魚40g・ティラピア250g以上。小さい魚は安く、稚魚は稚魚の値段です</span><button class="btn" data-a="pickclose">閉じる</button></div>
-    <div class="frow head"><span class="fn">${alive.length}匹</span><span class="fw">合計 ${fishBiomass(S).toFixed(0)}g</span><span class="fp"></span>${big.length ? `<button class="btn primary" data-a="sellbig">出荷サイズ${big.length}匹をまとめて売る ¥${bigYen.toLocaleString()}</button>` : '<span class="fine">出荷サイズの魚はまだいません</span>'}</div>
-    <div class="flist">${rows || '<p class="fine">魚がいません。</p>'}</div>`;
-  c.hidden = false;
-}
-function openHelperDays() { // 雇うとき：週に何回来てもらうか
-  const c = $('picker');
-  c.innerHTML = `<div class="pk-head"><b>アルバイトは週に何回？</b><span>時給¥${WAGE.toLocaleString()}・1回あたり最低1時間。月曜から数えてその日数、10時に来ます</span></div>
-    <div class="row2" style="padding:10px 12px 14px;gap:8px;flex-wrap:wrap">${[1, 2, 3, 4, 5].map(n => `<button class="btn ${n === 3 ? 'primary' : ''}" data-a="helperdays" data-i="${n}" style="min-width:96px">週${n}回<small>月 約¥${(WAGE * n * 4.3).toLocaleString(undefined, { maximumFractionDigits: 0 })}〜</small></button>`).join('')}</div>`;
-  c.hidden = false;
-}
 function openPicker(i) {
   const known = hasPhMeter(S) || S.test;
   const ph = hasPhMeter(S) ? pH(S) : S.test ? S.test.ph : null;
@@ -1017,7 +916,6 @@ function placeHandle() {
 }
 // ===== 絵の中をタップ → その場に小さなメニュー（作業はボタン一覧ではなく、物をさわって行う） =====
 const MENU = { rebuild: null, sellId: null };
-const WCHIP = { q: null, t: null };
 function sceneToScreen(p) { const r = cv.getBoundingClientRect(), TW = W + 2 * (VIEW.mx || 0), TH = H + (VIEW.my || 0) + (VIEW.myB || 0); return { x: r.left + (p.x + (VIEW.mx || 0)) / TW * r.width, y: r.top + (p.y + (VIEW.my || 0) + sceneExtra()) / TH * r.height }; }
 function sceneMenu(title, items, q) {
   const m = $('smenu'); items = items.filter(Boolean);
@@ -1048,29 +946,6 @@ function pullPlant(i) {
   confirmKey = 'u' + i; pullPlant.t = performance.now(); toast(PLANT[p.sp].type === 'fruit' ? '熟した実がまだ無い。もう一度引っぱると株ごと抜きます' : 'まだ小さい。もう一度引っぱると抜きます（売り物にはなりません）'); renderAll(true);
 }
 function drawerShown() { const d = document.getElementById('drawer'); return !!d && getComputedStyle(d).display !== 'none'; }
-function waterMenu(q) {
-  const build = () => {
-    const dead = S.fish.some(f => f.dead), fry = S.fish.filter(f => !f.dead && f.w < 2).length;
-    sceneMenu(`水槽 ${S.vol.toFixed(1)}/${S.cap}L${tempRead(S) != null ? '・' + tempRead(S).toFixed(1) + '℃' : ''}`, [
-      dead ? { a: 'corpse', label: '死骸を回収する', cls: 'primary' } : null,
-      S.eggs && !S.eggs.sep ? { a: 'sepEggs', label: '卵を隔離する', sub: `約${S.eggs.n}個・親が食べる前に`, cls: 'primary' } : null,
-      ...(drawerShown() ? [] : [ // PCでは右の付箋に同じ道具があるので、黒メニューには出さない（重なって邪魔）
-      { a: 'strip', label: '試験紙で測る', sub: `pH・KH・亜硝酸・硝酸／残り${S.inv.strip}枚`, dis: S.inv.strip <= 0 },
-      (S.inv.nh3test > 0 || S.nh3Test) ? { a: 'nh3', label: 'アンモニアを測る', sub: `残り${S.inv.nh3test}回`, dis: S.inv.nh3test <= 0 } : null,
-      (S.inv.fetest > 0 || S.feTest) ? { a: 'fetest', label: '鉄を測る', sub: `残り${S.inv.fetest || 0}回`, dis: !(S.inv.fetest > 0) } : null,
-      { a: 'top', label: '足し水', sub: `${Math.max(0, S.cap - S.vol).toFixed(1)}L・カルキ抜き${S.inv.dechlor}回` },
-      { a: 'change', label: '水を1/4換える', sub: 'アンモニア・亜硝酸を薄める' },
-      S.eq.siphon ? { a: 'vac', label: '底のフンを吸い出す', sub: `掃除ホース・フン${(S.wPoop || 0).toFixed(1)}g＋食べ残し${(S.wFood || 0).toFixed(1)}g・水も1割出る`, cls: (S.waste || 0) > 0.5 ? 'primary' : '' } : (S.waste || 0) > 0.3 ? { a: 'goshop', label: 'フンが溜まっている（掃除ホースをショップで）' } : null,
-      S.inv.k2co3 >= 1 ? { a: 'potash', label: '炭酸カリウム 1g', sub: `KH+${(40 / S.vol).toFixed(2)}・残り${S.inv.k2co3.toFixed(0)}g` } : null,
-      S.inv.fe >= 0.4 ? { a: 'iron', label: '鉄キレート 0.4g', sub: `残り${S.inv.fe.toFixed(1)}g` } : null,
-      S.inv.starter > 0 ? { a: 'starter', label: '硝化菌スターター', sub: `残り${S.inv.starter}本` } : null,
-      ]),
-      fry >= 6 ? { a: 'cull', label: '小さい魚を間引く', sub: `2g未満の稚魚 ${fry}匹` } : null,
-      S.fish.some(f => !f.dead) ? { a: 'sellfish', label: '魚をまとめて売る', sub: '一覧から選ぶ' } : null,
-    ], q);
-  };
-  MENU.rebuild = build; build();
-}
 const FEEDER_RECT = { x: 560, y: 226, w: 36, h: 24 }; // 位置は applyTankGeom() で水槽に合わせる
 const WORM_RECT = { x: 36, y: 392, w: 58, h: 48 }; // ミミズコンポスト（台の上の左端）
 // 画面上の点 → 絵の中の座標

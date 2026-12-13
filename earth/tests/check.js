@@ -65,6 +65,11 @@ async function play(b, c, extra) {
     ok(await p.evaluate(() => new Set(MAIN_SPEEDS.map(x => x[0])).size === MAIN_SPEEDS.length && new Set(MAIN_SPEEDS.map(x => x[1])).size === MAIN_SPEEDS.length), '速さの名前と速さがかぶっていない');
     const h = await p.evaluate(() => { const a = rbHtml(S); ROBOT.uiKey = null; rbRender(); return typeof a === 'string' && a.length > 50; });
     ok(h, 'ロボの画面が描ける');
+    // 記録・設定の画面のボタンを一通り押す（押してもエラーが出ないか）
+    for (const sel of ['[data-cd="rec"]', '[data-a="recview"]', '[data-a="finrange"]', '[data-a="snd"]', '[data-a="snd"]', '[data-cd="set"]', '[data-a="reset"]', '[data-a="cancel"]']) {
+      for (const el of (await p.$$(sel + ':visible')).slice(0, 8)) { await el.click({ timeout: 1000 }).catch(() => {}); await p.waitForTimeout(150); } }
+    await p.evaluate(() => closeSheets());
+    ok(await p.evaluate(() => isMain(S) && S.t > 24 * 300), '記録・設定のボタンを押しても、続きのまま（やり直しは「やめる」で取り消し）');
     await p.evaluate(() => { setSpeed(FF * 9); S.rb.asks.length = 0; }); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => S.t > 0), '9×で動かしても止まらない');
   });
