@@ -5240,7 +5240,7 @@ function uriCustomer(S2, U) {
     const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
     for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, k);
-      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 ? g * uriSlump(S2) : g) * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
+      const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 ? g * URI_REP_GAIN * uriSlump(S2) : g) * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
   } else if (!fish) { U.day.miss++; if (U.mon) U.mon.miss = (U.mon.miss || 0) + 1; const dr = U.day.n > 0 ? 0 : Math.min(0.01, Math.max(0, 0.15 - (U.day.missRep || 0))); /* その日に1つでも売れていれば売り切れ＝評判は下げない。一日じゅう空なら1人−0.01・1日−0.15まで */ U.day.missRep = (U.day.missRep || 0) + dr; S2.rep = Math.max(0, S2.rep - dr); } // 棚が空っぽ：がっかりして帰る
   U.n += bought; U.yen += yen; U.day.n += bought; U.day.yen += yen; if (U.mon) { U.mon.n += bought; U.mon.yen += yen; }
@@ -5340,6 +5340,7 @@ function uriStall(Rc, box, shadow, m, F, t) {
 // ---- カード：売上・出荷・評判・品質・棚・月の固定費 ----
 // 今月・先月の収支（2026-12-13）：毎日の帳簿（S.fin）から月ごとに足す。開業資金は入れない
 // 出来の悪い野菜（品質65未満）が採れたら、そこから7日は評判が上がりにくい（直後は0、7日でもとに戻る）。下げはしない（2026-12-13）
+const URI_REP_GAIN = 0.75; // 評判の上がり方（2026-12-13：全体に少し上げにくく。1＝前と同じ）。下がり方は変えない
 function uriSlump(S2) { const U = uriOf(S2); return U.badT == null ? 1 : Math.max(0, Math.min(1, (S2.t - U.badT) / (24 * 7))); }
 function uriMonthBal(S2) {
   const key = t => { const D = dateOf(Object.assign({}, S2, { t })); return D.y * 12 + D.m; }, now = key(S2.t), B = { [now]: { inc: 0, out: 0 }, [now - 1]: { inc: 0, out: 0 } };
@@ -8155,7 +8156,7 @@ function kitSell(S2, U) {
     if (typeof uriMonVeg === 'function') uriMonVeg(S2, kinds.length); }
   if (kind !== 'bowl') { kitTake(S2, KIT.PORTION); fy = Math.round(KIT.FRY_YEN * (kind === 'both' ? 0.85 : 1) * uriMul(S2)); g += 0.02 * (1 - S2.rep / 110); }
   yen = vy + fy; S2.money += yen; S2.stats.earned += yen; if (vy) ledger(S2, 'veg', vy); if (fy) ledger(S2, 'fish', fy);
-  S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 && typeof uriSlump === 'function' ? g * uriSlump(S2) : g))); // 出来の悪い野菜のあとは上がりにくい
+  S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 && typeof uriSlump === 'function' ? g * URI_REP_GAIN * uriSlump(S2) : g))); // 出来の悪い野菜のあとは上がりにくい
   const K = kitOf(S2); K[kind]++; K.made++; const M = U.mon; if (M) { M.kit = M.kit || { bowl: 0, fry: 0, both: 0 }; M.kit[kind]++; }
   U.n += 1; U.yen += yen; U.day.n += 1; U.day.yen += yen; if (U.mon) { U.mon.n += 1; U.mon.yen += yen; }
   if (typeof uriWalkIn === 'function') uriWalkIn(S2, true, kind !== 'bowl');
