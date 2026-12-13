@@ -555,6 +555,6 @@ function lbDraw(time) {
   if (S.outage) { G.fillStyle = 'rgba(217,83,63,.85)'; G.fillText('停電', 176, 100.5); } else if (lit) { G.fillStyle = 'rgba(255,150,236,.7)'; G.fillText('LED', 175, 100.5); }
   const age = (time - LB.on0) / 1000; if (age < 0.35) { G.fillStyle = `rgba(8,12,14,${(1 - age / 0.35).toFixed(3)})`; G.fillRect(0, 0, 192, 108); }
   const nm = document.querySelector('#cd-vis .nm'); if (nm) { const P = p && PLANT[p.sp];
-    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < 65 ? (p.q < 10 ? '（廃棄）' : '（八百屋へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
+    nm.textContent = `栽培槽 ${bi + 1}/${NB}　${p ? `${P.short || P.name} ${p.n || 1}株 ${Math.round(Math.min(1, p.g) * 100)}%・品質${Math.round(p.q)}${p.q < URI_QOK ? (p.q < URI_QTOSS ? '（コンポストへ）' : '（加工用へ）') : ''}${p.bolted ? '・とう立ち' : ''}${p.ripe ? `・赤い実${p.ripe}` : ''}${(sy => sy.length ? '\n' + sy.join('・') : '')(bedSymptoms(p))}` : '空き'}${S.outage ? '・停電' : run ? '' : '・ポンプ停止'}${age < 6 ? '　（タップで全景へ）' : ''}`; }
 }
 (function lbLoop(time) { requestAnimationFrame(lbLoop); if (!LB.cv || LB.cv.hidden || typeof S !== 'object' || !S || !isMain(S) || document.hidden) return; if (time - LB.last < 50) return; LB.last = time; lbDraw(time); })(0);

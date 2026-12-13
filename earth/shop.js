@@ -29,18 +29,18 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
       U.badT = S2.t; // 出来の悪い野菜が出た：しばらく評判が上がりにくい（2026-12-13）
       const L = S2.log[0], tag = P.type === 'fruit' ? `（品質${q}${why ? '。' + why : ''}）` : ''; // 品質が低い物は棚に出さない（2026-12-12）：評判を落とさないよう八百屋さんへ、ひどい物は廃棄
       let tail; if (q < URI_QTOSS) { const gr = units * (P.type === 'head' ? 300 : P.type === 'fruit' ? 80 : 30), put = S2.bsf ? bsfAdd(S2, gr, true) : 0; if (!S2.bsf) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; // 廃棄はコンポストへ（ミズアブの箱。入りきらない分は外の堆肥）
-        tail = `店頭にも八百屋さんにも出せないので、${put > 0 ? 'ミズアブの箱（コンポスト）に入れました' + (put < gr ? '。入りきらない分は外の堆肥へ' : '') : '外の堆肥に積みました'}。`; }
-      else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, units); tail = `店頭には出さず、八百屋さんに安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
+        tail = `売り物にならないので、${put > 0 ? 'ミズアブの箱（コンポスト）に入れました' + (put < gr ? '。入りきらない分は外の堆肥へ' : '') : '外の堆肥に積みました'}。`; }
+      else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, units); tail = `店頭には出さず、加工用（ソース・ジュース）に安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
       if (L && typeof L.msg === 'string' && L.msg.includes('売り場に並べました')) L.msg = L.msg.replace('売り場に並べました', '').replace(/^(.*?)(摘んで|収穫して)/, (m0, a, v) => a + (v === '摘んで' ? '摘みました' : '収穫しました')).replace(/。また伸びてきます。$/, '。') .replace(/。?$/, '') + tag + '。' + tail + (P.type === 'cut' ? 'また伸びてきます。' : '');
       if (L) L.kind = 'warn'; } } }
   return r; }; }
-const URI_QOK = 65, URI_QTOSS = 10; // 65を切ったら棚に出さない（評判が下がるから）、10を切ったら廃棄
+const URI_QOK = 65, URI_QTOSS = 30; // 65を切ったら棚に出さず加工用に安く（評判を守る）、30を切ったら売り物にならずコンポストへ（2026-12-13 10→30。八百屋さんは傷んだ物を買わない）
 // 品質が落ちてきたら、収穫の前にロボが一言（気づきにくいので）。65を切ったとき・10を切ったときに1回ずつ。70に戻ったら忘れる
 TICK_AFTER.push(S2 => { if (S2 !== S || !uriOn(S2) || hourOf(S2) !== 12) return;
   S2.plants.forEach((p, i) => { if (!p) return; const q = Math.max(0, Math.round(p.q * (1 - 0.5 * Math.min(1, p.yellow || 0)))), w = p.qWarn || 0;
     if (q >= 70) { p.qWarn = 0; return; }
     const lv = q < URI_QTOSS ? 2 : q < URI_QOK ? 1 : 0; if (lv <= w) return; p.qWarn = lv; const why = uriWhy(p), nm = PLANT[p.sp].short;
-    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても廃棄になります。' : `${URI_QOK}を切った物は売り場に並べず、八百屋さんに安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); if (typeof rbTrouble === 'function' && typeof rbOn === 'function' && rbOn(S2)) rbTrouble(S2, 'qlow', { b: i + 1, nm, q, sy: typeof bedSymptoms === 'function' ? bedSymptoms(p).join('・') : '' }); }); }); // 2026-12-13 打つ手を選ぶ質問も
+    addLog(S2, `${typeof rbOn === 'function' && rbOn(S2) ? 'ロボ：' : ''}ベッド${i + 1}の${nm}の品質が${q}まで下がっています${why ? `（${why}）` : ''}。${lv === 2 ? 'このままだと、採っても売り物にならずコンポストへ回します。' : `${URI_QOK}を切った物は売り場に並べず、加工用に安く引き取ってもらいます。`}`, lv === 2 ? 'bad' : 'warn'); if (typeof rbTrouble === 'function' && typeof rbOn === 'function' && rbOn(S2)) rbTrouble(S2, 'qlow', { b: i + 1, nm, q, sy: typeof bedSymptoms === 'function' ? bedSymptoms(p).join('・') : '' }); }); }); // 2026-12-13 打つ手を選ぶ質問も
 { const _pb = rbPullBolted; rbPullBolted = function (S2, beds) { URI.capB = true; try { return _pb(S2, beds); } finally { URI.capB = false; } }; }
 
 // ---- 1時間ごと：お客さん・売れ残り・地代 ----
