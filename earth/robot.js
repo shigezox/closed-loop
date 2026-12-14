@@ -384,7 +384,7 @@ function rbFront(Rc, x0, hipY, F, t, look) {
 // 質問の札に出す顔（正面）。16×16のドット絵を一度だけ作る
 let RB_FACE = null;
 // 見た目の版：RB_V2＝黒いバイザーに白い目・胸に黒い板（2026-12-11 試作。作者が比べてから決める）
-let RB_V2 = false; /* 2026-12-14 作者の判断で前の顔（四角い表示窓）に戻す */ const RB_VIS = '#16191c', RB_EYE = '#eef2f2';
+let RB_V2 = true; /* 2026-12-14 前の顔に一度戻したが、作者の判断でバイザーのまま */ const RB_VIS = '#16191c', RB_EYE = '#eef2f2';
 function rbFace() { // 質問枠の顔：全景と同じ、平らな四角い頭に黒い点の目だけ（すっとんきょうな顔）
   if (RB_FACE) return RB_FACE; const c = document.createElement('canvas'); c.width = 16; c.height = 16; const g = c.getContext('2d'), P = RBP.b;
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
