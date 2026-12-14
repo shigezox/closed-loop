@@ -43,7 +43,7 @@ function start(data) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     { const t0 = performance.now(); frame.t0 = t0; }
     if (speed > 0 && !S.hold) { // 実時間（RT）は本編でも時計どおりに進む（2026-12-13 前は本編だけ一時停止だった）
-      acc += dt * speed;
+      acc += dt * (S.setup && !S.setup.done ? RT : speed); // 据え付けのあいだ時計は実時間（2026-12-14 前は速さどおりに進めて戻していたので、1日のゲージが左右に揺れた）
       let n = Math.floor(acc); acc -= n;
       const before = S.log.length ? S.log[0] : null;
       while (n-- > 0) {

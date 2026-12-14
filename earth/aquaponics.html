@@ -2258,7 +2258,7 @@ function start(data) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     { const t0 = performance.now(); frame.t0 = t0; }
     if (speed > 0 && !S.hold) { // 実時間（RT）は本編でも時計どおりに進む（2026-12-13 前は本編だけ一時停止だった）
-      acc += dt * speed;
+      acc += dt * (S.setup && !S.setup.done ? RT : speed); // 据え付けのあいだ時計は実時間（2026-12-14 前は速さどおりに進めて戻していたので、1日のゲージが左右に揺れた）
       let n = Math.floor(acc); acc -= n;
       const before = S.log.length ? S.log[0] : null;
       while (n-- > 0) {
@@ -5149,7 +5149,12 @@ function suTx(k, i) { const L = zenLayout(); return { tank: L.tanks[i] + 0.6, dr
     save(); ROBOT.uiKey = null; rbRender(); } }; }
 setInterval(() => {
   if (typeof S !== 'object' || !S || !S.setup || S.setup.done || !isMain(S)) return;
-  if (ROBOT.cur || ROBOT.q.length) return; const su = S.setup;
+  const su = S.setup;
+  if (typeof speed === 'number' && speed > ANIM_MAX + 0.01) { // とても速いとき（1日1秒など）はロボの動きを描かないので、届く・据えるをその場で済ませる（2026-12-14 前は止まって進まなかった）
+    ROBOT.q = ROBOT.q.filter(c => !c.su); if (ROBOT.cur && ROBOT.cur.su) ROBOT.cur = null;
+    if (su.orders.length) { const list = su.orders.shift(); for (const x of list) su.box[x.k] = (su.box[x.k] || 0) + x.n; addLog(S, 'ロボ：' + list.map(x => SU_NAME[x.k] + (x.n > 1 ? x.n : '')).join('・') + ' が届きました。', 'info'); save(); ROBOT.uiKey = null; rbRender(); return; }
+    for (const k of SU_KINDS) if ((su.box[k] || 0) > (su.set[k] || 0)) { su.set[k] = (su.set[k] || 0) + 1; if (k === 'fish' && S.fishAll) S.fish = S.fishAll; save(); ROBOT.uiKey = null; rbRender(); return; }
+  } else if (ROBOT.cur || ROBOT.q.length) return;
   if (su.orders.length) { const list = su.orders.shift(); ROBOT.q.push({ kind: 'order', su: 1, list, tx: ROBOT.x, dir: 1, pose: 'lean', dur: 5 }); save(); return; }
   for (const k of SU_KINDS) if ((su.box[k] || 0) > (su.set[k] || 0)) { const i = su.set[k] || 0; ROBOT.q.push({ kind: 'install', su: 1, k, tx: suTx(k, i), dir: k === 'tank' || k === 'fish' ? -1 : 1, pose: k === 'fish' ? 'lean' : 'crouch', dur: k === 'pipe' ? 4 : 3 }); return; }
   if (su.q === 'wait' && !suRest()) { su.q = 'go'; ROBOT.uiKey = null; rbRender(); }
