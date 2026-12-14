@@ -206,7 +206,7 @@ function rbStep(dt) {
 // 全景にロボットを描く（zen.js から呼ぶ）。背丈170cm（68ドット）の人型：白い外装の板、濃い灰の関節と手、
 // 平らな顔に小さな黒い目2つ、胸に小さな表示窓。肩は角ばらせ、手足は細く（筋肉っぽい丸みは付けない）。
 // 動きは人に近く滑らかに：脚と腕は角度で振り、止まる・手を伸ばすは少しずつ寄せる
-const RBP = { b: ['#4a4f54', '#8d9297', '#c4c8cb', '#e2e4e5', '#f6f7f7'], j: '#2b2f33', j2: '#3d4247', red: '#c24a32', eye: '#16191c', scr: '#1e2a30' };
+const RBP = { b: ['#4a4f54', '#8d9297', '#c4c8cb', '#e2e4e5', '#f6f7f7'], j: '#2b2f33', j2: '#3d4247', red: '#d4552c', redHi: '#ef7a44', eye: '#16191c', scr: '#1e2a30' };
 const RB_TORSO = [ // 肩(0)から腰(21)まで、各段の [後ろ, 前]（前向きを正）。胸は平らな板、腰は細い関節、骨盤は小さな箱
   [-4, 3], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-3, 4], [-3, 4], [-3, 3], [-3, 3], [-3, 3],
   [-2, 2], [-2, 2], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-2, 2]];
@@ -287,7 +287,7 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (waist) { dot(ox + bk, y, w, 1, RBP.j); dot(ox + bk + 1, y, 1, 1, RBP.j2); return; }
     dot(ox + bk, y, w, 1, P[3]); dot(ox + fr, y, 1, 1, P[4]); dot(ox + bk, y, 1, 1, P[1]); dot(ox + bk + 1, y, 1, 1, P[2]);
     if (r === 0) dot(ox - 4, y, 8, 1, P[4]); if (r === 11) dot(ox - 3, y, 7, 1, P[1]); if (r === 16) dot(ox - 3, y, 6, 1, P[2]);
-    if (r >= 3 && r <= 8) dot(ox - 3, y, 1, 1, RBP.red); if (RB_V2) { if (r >= 2 && r <= 5) dot(ox + 1, y, 2, 1, RB_VIS); } else { if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); } });
+    if (r === 7 || r === 8) dot(ox + bk + 1, y, w - 1, 1, r === 7 ? RBP.redHi : RBP.red); /* 胸を横切る塗装の帯（2026-12-14 縦の細い線は血やコードに見えた） */ if (RB_V2) { if (r >= 2 && r <= 5) dot(ox + 1, y, 2, 1, RB_VIS); } else { if (r === 3 || r === 4) dot(ox + 1, y, 3, 1, RBP.scr); if (r === 4) dot(ox + 2, y, 1, 1, '#4f8aa0'); } });
   // 首と頭。歩くと少し頷き、かがむと下を覗き込む
   const [nx, nY] = T(-3), nod = Math.sin(ph * 2) * 0.12 * wa + rc * 1.2 + ln * 3 + gR * 1.2, /* 夜は頭を少し下げて止まる（待機）。舟をこぐ動きはやめた：感情を見せず淡々と */ hy = nY - 9 + nod * 0.4, hx = nx + 0.3 + nod * 0.5 + look.tilt * 0.4 * (look.mode !== 'side' ? 0 : 1);
   seg(sfx, sY, nx, nY + 1, 2, RBP.j);
@@ -345,7 +345,7 @@ function rbBackShelf(Rc, x0, F, t, jw) {
   for (const [lx, sd, c1, c2] of [[-4, -1, P[2], P[1]], [1, 1, P[3], P[2]]]) { R(lx, 0, 3, 4, c1); R(lx + sd, 4, 3, 3, c1); R(lx + sd * 2, 7, 3, 3, c1); R(lx + sd * 2, 9, 3, 2, RBP.j); // 腿：膝を外へ開いて中腰
     R(lx + sd * 2, 11, 3, 6, c2); R(lx + sd, 17, 3, 6, c2); R(lx + sd, 23, 3, 2, P[1]); } // すね：足もとへすぼまる
   for (let r = 0; r < 4; r++) R(-2, -6 - r + 1, 5, 1, RBP.j); R(-4, -5, 9, 6, P[3]); R(-4, 0, 9, 1, P[1]); R(-3, -5, 7, 1, P[4]); // 腰の関節・骨盤
-  for (let y = shY; y < -8; y++) { R(-5, y, 11, 1, P[3]); R(-5, y, 1, 1, P[2]); R(5, y, 1, 1, P[2]); } R(0, shY + 1, 1, -9 - shY - 1, P[2]); R(-5, shY + 2, 1, 4, RBP.red); R(-6, shY, 13, 2, P[4]); // 背中・背骨・肩
+  for (let y = shY; y < -8; y++) { R(-5, y, 11, 1, P[3]); R(-5, y, 1, 1, P[2]); R(5, y, 1, 1, P[2]); } R(0, shY + 1, 1, -9 - shY - 1, P[2]); R(-5, shY + 7, 11, 1, RBP.redHi); R(-5, shY + 8, 11, 1, RBP.red); R(-6, shY, 13, 2, P[4]); // 背中・背骨・肩
   R(0, shY - 3, 1, 3, RBP.j); for (let r = 0; r < 8; r++) R(r < 2 || r > 6 ? -2 : -3, shY - 11 + r, r < 2 || r > 6 ? 5 : 7, 1, r < 3 ? P[4] : P[3]); // 首と後ろ頭
   const u = (jw % 1.3) / 1.3, hi = Math.floor(jw / 1.3) % 2 === 0, e = u < 0.5 ? u / 0.5 : 1 - (u - 0.5) / 0.5, sm = v => v * v * (3 - 2 * v);
   for (const sd of [-1, 1]) { const act = (sd > 0) === hi, k = act ? sm(e) : 0, ex = sd * 7, ey = shY + 7 - Math.round(k * 4), hx = sd * (6 - Math.round(k * 2)), hy = act ? shY + 12 - Math.round(k * (hi ? 18 : 6)) : shY + 14;
@@ -361,7 +361,7 @@ function rbBackBend(Rc, x0, F, t, k) {
   for (let r = 0; r < 4; r++) R(-2 + sway, -6 - r + 1, 5, 1, RBP.j); // 腰の関節
   R(-4, -5, 9, 6, P[3]); R(-4, 0, 9, 1, P[1]); R(0, -5, 1, 6, P[2]); R(-4, -5, 1, 6, P[2]); R(4, -5, 1, 6, P[2]); R(-3, -5, 7, 1, P[4]); // 骨盤（おしり）
   for (let y = shY; y < -8; y++) { const top = y - shY < 2; R(-5 + sway, y, 11, 1, top ? P[4] : P[3]); R(-5 + sway, y, 1, 1, P[2]); R(5 + sway, y, 1, 1, P[2]); } // 背中の板（上を向いて明るい）
-  R(sway, shY + 1, 1, -9 - shY - 1, P[2]); R(-5 + sway, shY + 2, 1, 4, RBP.red); R(-6 + sway, shY, 13, 2, P[4]); // 背骨の線・差し色・肩
+  R(sway, shY + 1, 1, -9 - shY - 1, P[2]); R(-5 + sway, shY + 7, 11, 1, RBP.redHi); R(-5 + sway, shY + 8, 11, 1, RBP.red); R(-6 + sway, shY, 13, 2, P[4]); // 背骨の線・差し色・肩
   for (const [r, w] of [[0, 3], [1, 5], [2, 5]]) R(-(w >> 1) + sway, shY - 3 + r, w, 1, r === 0 ? P[4] : P[3]); // 頭のてっぺん（肩の向こう）
   for (const sd of [-1, 1]) { const pk = Math.max(0, Math.sin(t * 5 + (sd > 0 ? Math.PI : 0))), ex = sd * (8 + Math.round(pk)), ey = shY + 4 - Math.round(pk * 2);
     for (let i = 0; i <= 4; i++) { const u = i / 4; R(Math.round(sd * 5 + (ex - sd * 5) * u) + sway - (sd < 0 ? 1 : 0), Math.round(shY + 1 + (ey - shY - 1) * u), 2, 2, P[2]); } // 上腕：肩から外へ
@@ -374,8 +374,9 @@ function rbFront(Rc, x0, hipY, F, t, look) {
   R(-4, -6, 9, 6, P[3]); R(-4, -6, 1, 6, P[2]); R(4, -6, 1, 6, P[2]); R(-3, -6, 7, 1, P[2]); // 骨盤
   R(-2, -10, 5, 4, RBP.j); // 腰
   R(-5, -21, 11, 11, P[3]); R(-6, -22, 13, 2, P[4]); R(-5, -11, 11, 1, P[1]); R(-5, -21, 1, 10, P[2]); R(5, -21, 1, 10, P[2]); // 胸板
-  if (RB_V2) { R(-2, -19, 4, 4, RB_VIS); R(3, -19, 1, 4, RBP.red); R(2, -15, 1, 3, RBP.red); } /* 胸の黒い板・脇の赤い線 */
-  else { R(-1, -18, 3, 2, RBP.scr); R(0, -17, 1, 1, '#4f8aa0'); R(-5, -19, 1, 5, RBP.red); } // 表示窓・差し色
+  R(-5, -14, 11, 1, RBP.redHi); R(-5, -13, 11, 1, RBP.red); /* 胸を横切る塗装の帯 */
+  if (RB_V2) { R(-2, -19, 4, 4, RB_VIS); } /* 胸の黒い板 */
+  else { R(-1, -18, 3, 2, RBP.scr); R(0, -17, 1, 1, '#4f8aa0'); } // 表示窓・差し色
   const sw = Math.round(Math.sin(t * 1.3) * 0.6);
   for (const ax of [-8, 7]) { R(ax, -21, 2, 10, P[2]); R(ax, -11, 2, 1, RBP.j); R(ax, -10 + sw, 2, 9, P[3]); R(ax, -1 + sw, 2, 3, RBP.j2); } // 腕
   R(-1, -25, 3, 3, RBP.j); // 首
