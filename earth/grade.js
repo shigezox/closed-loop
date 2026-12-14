@@ -62,16 +62,4 @@ function capRun(S2, R) {
 }
 { const _f = rbFish; rbFish = function (S2, R, h) { const had = R.asks.some(a => a.id === 'crowd'); _f(S2, R, h); if (!R.capKg) return; if (!had) R.asks = R.asks.filter(a => a.id !== 'crowd'); /* 上限があれば自分からは聞かない（決まりごとの「変える」からは出る） */
   if (h === 9 && (typeof rbE !== 'function' || rbE(S2) > 0)) capRun(S2, R); }; }
-{ const _h = rbHtml; rbHtml = function (S2) { const h = _h(S2), R = S2.rb, a = R && R.asks[0]; if (!a || a.id !== 'crowd' || !ROBOT.de) return h; const E = ROBOT.de;
-  if (E.kg == null) E.kg = R.capKg || Math.max(1, Math.round(fishBiomass(S2) / 1000)); if (E.cap == null) E.cap = !!R.capKg;
-  const blk = rbStepper('rbkg', `上限 ${E.kg}kg`) + `<label class="q2"><input type="checkbox" id="rbcap"${E.cap ? ' checked' : ''}> 次から総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から出荷して</label>`;
-  return h.replace('<div class="opts">', blk + '<div class="opts">'); }; }
-document.addEventListener('change', e => { if (e.target && e.target.id === 'rbcap' && ROBOT.de) ROBOT.de.cap = e.target.checked; }, true);
-document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button[data-rbkg]'); if (!b || !S || !ROBOT.de) return; const E = ROBOT.de;
-  E.kg = Math.max(1, (E.kg || 1) + (E.kg >= 20 ? 2 : 1) * +b.dataset.rbkg); e.stopImmediatePropagation(); ROBOT.uiKey = null; rbRender(); }, true);
-document.addEventListener('pointerdown', e => { const b = e.target.closest('#cd-ask button[data-rb="crowdok"],#cd-ask button[data-rb="crowdkeep"]'); if (!b || !S || !S.rb || !ROBOT.de) return; const R = S.rb, E = ROBOT.de;
-  if (E.cap) { const ch = R.capKg !== E.kg || R.capCw !== E.cw; R.capKg = E.kg; R.capCw = E.cw; if (ch) addLog(S, `ロボ：わかりました。総重量が${E.kg}kgを超えたら、超えた分を${E.cw === 'big' ? '大きい' : '小さい'}魚から毎朝9時に出荷します。`, 'info'); }
-  else if (R.capKg) { delete R.capKg; delete R.capCw; addLog(S, 'ロボ：重さの上限はやめます。増えたらまた聞きます。', 'info'); } }, true);
-RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return ''; const R = rbOf(S2); if (!R.capKg) return '';
-  const row = `<div class="rr"><span class="k">重さの上限</span><span class="v">${R.capKg}kgを超えたら${R.capCw === 'big' ? '大きい' : '小さい'}魚から出荷</span><button data-rr="crowd">変える</button></div>`;
-  return row; });
+// 上限の決め方は fishpow.js の「魚の決まり」の画面（2026-12-14）
