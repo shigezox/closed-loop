@@ -28,6 +28,7 @@ body.cards .c-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1
 body.cards .c-bars .v { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 2px; font-size: 10px; min-width: 0; }
 body.cards .c-bars .v b { font-weight: 600; color: #8a969c; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .c-bars .v span { font: 700 11px var(--f-num, ui-monospace, monospace); color: #dfe5e7; white-space: nowrap; }
 body.cards .c-bars .v i { grid-column: 1 / -1; display: block; height: 3px; margin-top: 3px; background: #262f33; border-radius: 2px; overflow: hidden; } body.cards .c-bars .v u { display: block; height: 100%; background: #5f9ea0; }
+body.cards .c-bars .dh { grid-column: 1 / -1; font-size: 9.5px; font-weight: 700; color: #6c787d; letter-spacing: .12em; border-bottom: 1px solid #262f33; padding: 4px 0 2px; margin-top: 2px; } /* 2026-12-15 バーを分類ごとに見出し */
 body.cards .c-bars .v span small { font-size: 8.5px; font-weight: 600; margin-left: 1px; color: #8a969c; } body.cards .c-bars .v.bad span { color: #ff8a7a; } body.cards .c-bars .v.bad u { background: #ff6b5a; }
 body.cards .c-date .tb { grid-column: 1 / -1; display: flex; gap: 3px; align-items: center; height: 14px; cursor: pointer; }
 body.cards .c-date .tb em { font: 700 9px var(--f-num, ui-monospace, monospace); color: #6f7b80; font-style: normal; width: 2.2em; flex: none; }
@@ -159,27 +160,31 @@ function cardsRender(force) {
     const light = isMain(S) ? Math.max(0, ...Array.from({ length: S.slots || 1 }, (_, i) => bedPPFD(S, i))) : totalPPFD(S); // 光＝ベッドに当たる明るさ（µmol）。本編はいちばん明るいベッド
     const fw = days(fromH('fw')); fw[6] = fishBiomass(S); /* 今日のぶんは今の値（売った分がすぐ減って見えるように。前は今日の平均だった） */ const fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
     const rows = [
+      '空気と水',
       [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
+      ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
       ...(S.eq.dometer ? [['酸素', [S.DO], [0, 12], v => v < 5, v => v.toFixed(1) + 'mg/L']] : []), // 溶存酸素計を買ったときだけ
       ['pH', days(hasPhMeter(S) ? fromH('ph') : fromL(tl, 'ph')), [5.5, 8.5], v => v < 6.2 || v > 8, v => v.toFixed(1)],
+      ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
+      '窒素の流れ（餌→アンモニア→亜硝酸→硝酸）',
       ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(v > 0 && v < 0.1 ? 2 : 1) + 'mg/L'], // 2026-12-15 濃度の単位を出す（前は単位なし・ほかは mg だけで、水全体の量に見えた）
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg/L'],
       ['硝酸', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
-      ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
-      ['カリウム', [C.k(S)], [0, 80], v => v < 24, v => Math.round(v) + 'mg/L'], // 2026-12-15 いつも出す（今の値）。トマトは40ほしい・24を切ると葉のふちが傷む
-      ['鉄', [C.fe(S)], [0, 3], v => v < 0.2 || v > 3, v => v.toFixed(2) + 'mg/L'], // 2026-12-15 試薬がなくても今の値を出す
-      ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
+      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
+      '魚',
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['魚の元気', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
-      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       ...(isMain(S) && S.bsf ? [['ミズアブ', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（100gは種として残し、130gから集められる）
+      '野菜',
       ['光', [light], [0, 800], () => false, v => Math.round(v) + 'µmol'],
+      ['カリウム', [C.k(S)], [0, 80], v => v < 24, v => Math.round(v) + 'mg/L'], // 2026-12-15 いつも出す（今の値）。トマトは40ほしい・24を切ると葉のふちが傷む
+      ['鉄', [C.fe(S)], [0, 3], v => v < 0.2 || v > 3, v => v.toFixed(2) + 'mg/L'], // 2026-12-15 試薬がなくても今の値を出す
       // ベッドごとの品質（2026-12-13）：65を切ると棚に出せず赤（30を切るとコンポストへ）。しおれる前に気づけるように。名前は「ベッド番号 作物」
       ...(isMain(S) ? S.plants.map((p, i) => p && PLANT[p.sp] ? [`品質 ${S.plants.length > 1 ? (i + 1) : ''}${PLANT[p.sp].short}`, [p.q], [0, 100], v => v < 65, v => Math.round(v) + ''] : null).filter(Boolean) : []),
     ];
-    cardsPut('cd-graph', rows.map(([nm, a, [lo, hi], bad, fmt]) => { const last = [...a].reverse().find(v => v != null);
+    cardsPut('cd-graph', rows.map(r => { if (typeof r === 'string') return `<div class="dh">${r}</div>`; const [nm, a, [lo, hi], bad, fmt] = r; const last = [...a].reverse().find(v => v != null);
       return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
 }
 setInterval(() => { if (CARDS.on && S) cardsRender(); }, 500);
