@@ -405,8 +405,11 @@ function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
       g.globalAlpha = al; g.strokeStyle = Cg; g.lineWidth = 0.65; lbLine(g, pts); g.globalAlpha = al * 0.4; g.lineWidth = 0.18; g.beginPath(); // 茎の毛
       for (let k = 0; k < h / 1.3; k++) { const q = lbAt(pts, k * 1.3 / h), d = k % 2 ? 1 : -1; g.moveTo(q[0] + d * 0.3, q[1]); g.lineTo(q[0] + d * 0.75, q[1] - 0.35); } g.stroke(); g.globalAlpha = 1;
       const fr = (p.fruits || []).slice().sort((A, B) => B - A), ripe = p.ripe || 0, overR = (p.ripeAge || 0) > 24 * 5, fruits = [];
-      if (gI >= 1 || fr.length || ripe) { for (let k = 0; k < Math.min(ripe, 8); k++) fruits.push(1.1); for (const f of fr) if (fruits.length < 16) fruits.push(f); }
       const trusses = []; for (let k = 7; k <= kMax; k += 3) if (arc[k + 1] < h) trusses.push(k);
+      // 房ごとに分ける：熟した実がいちばん下の房、その上に古い房から順に（同じ房の実は育ち具合が同じ）。2026-12-14 前は房に1個ずつ配っていて、赤と青が混ざった
+      const grp = []; if (ripe) grp.push(Array(Math.min(ripe, TRUSS_N + 2)).fill(1.1));
+      for (const f of fr) { const G = grp[grp.length - 1]; if (G && G[0] <= 1 && Math.abs(G[0] - f) < 0.02 && G.length < TRUSS_N + 2) G.push(f); else grp.push([f]); }
+      if (!(gI >= 0.3 || fr.length || ripe)) grp.length = 0;
       const bagF = [];
       for (let k = Math.max(0, kMax - 12); k <= kMax + 1; k++) { const gk = 0.07 + k * 0.055, e = lbSm((gI - gk) / 0.22); if (e <= 0.02 || arc[k + 1] > h + 0.5) continue;
         const q = lbAt(pts, arc[k + 1] / h), rank = kMax - k, s = Math.sin(k * 2.513 + R(11) * 6.283), d = Math.sign(s) || 1, sen = lbC01((rank - 9) / 2.5);
@@ -425,10 +428,10 @@ function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
       // 花房：花は葉の反対側へ。下の房ほど早く、実は下の房から大きく色づく
       trusses.forEach((k, ti) => { const q = lbAt(pts, (arc[k + 1] + 1.2) / h), d = Math.sin(k * 2.513 + R(11) * 6.283) > 0 ? -1 : 1, tx = q[0] + d * 3.5, ty = q[1] + 1.2, open = lbSm((gI - (0.07 + k * 0.055) - 0.05) / 0.15);
         g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[0] + d * 2, q[1] - 1, tx, ty); g.stroke();
-        const mine = fruits.filter((_, m) => m % Math.max(1, trusses.length) === ti);
+        const mine = grp[ti] || [];
         if (!mine.length) { if (open < 0.05) return; g.strokeStyle = '#f0d24a'; g.lineWidth = 0.28; g.beginPath(); const nfl = 2 + (k % 3); // 花：黄色い星、花弁は反り返る
           for (let m = 0; m < nfl; m++) { const fx = tx + d * m * 1.4, fy = ty + 0.6 + (m % 2) * 0.8; g.moveTo(fx, fy - 0.4); g.lineTo(fx, fy); for (let r = 0; r < 5; r++) { const a = r / 5 * 6.283 + 1.57, rr = 0.75 * open; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr * 0.6 - rr * 0.35); } } g.stroke(); return; }
-        mine.forEach((f, m) => { const r = f > 1 ? 1.5 : 0.5 + Math.min(1, f) * 1.0, fx = tx + d * (m * 2.8 - 0.6), fy = ty + (m % 2) * 1.4 + r;
+        mine.forEach((f, m) => { const r = f > 1 ? 1.5 : 0.5 + Math.min(1, f) * 1.0, fx = tx + d * (m * 1.8 - 0.4), fy = ty + m * 0.9 + (m % 2) * 1.8 + r; /* 房の軸に沿って垂れ下がる */
           const col = f > 1 ? (overR ? '#a8443a' : '#ec5d4c') : f > 0.8 ? '#e8a656' : '#9ccc72';
           if (LB.green) { /* 緑で塗る版：実も色で塗る（線画のままだった 2026-12-12） */ g.fillStyle = col; g.beginPath(); g.arc(fx, fy, r, 0, 7); g.fill();
             g.strokeStyle = zenMix(col, '#000000', 0.45); g.lineWidth = 0.3; g.stroke();

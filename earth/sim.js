@@ -800,13 +800,16 @@ function plantTempF(P, T) {
   if (T < P.tMax) return 1 - 0.6 * (T - P.tOpt[1]) / (P.tMax - P.tOpt[1]);
   return 0.4 * (1 - (T - P.tMax) / 6);
 }
+const TRUSS_N = 6; // 1房の実の数（中玉・摘果のあと）
 function tomatoFruit(S, p, tf, fK, mol) {
-  if (p.g < 1) return;
+  // 2026-12-14 実物に合わせる：茎1本に葉3枚ごとに花房が1つ、暖かければ週に1房。1房に中玉が6個ほど（摘果のあと）。
+  // 花から収穫まで約45日なので、株には6〜7房がぶら下がり、下の房から順に赤くなる。最初の房は植えて約1か月（育ち3割）で咲く
+  if (p.g < 0.3) return;
   const pol = S.eq.pollinator || S.pollen > 0 ? 1 : 0.3;
   const light = Math.min(1, mol / (PLANT[p.sp].dli / 10));
-  if (p.fruits.length < 36 && cropT(S) > 15 && cropT(S) < 32 && hourOf(S) > 8 && hourOf(S) < 17) {
-    if (rnd(S) < 0.09 * tf * pol * (0.25 + 0.75 * fK) * light * (p.hp / 100)) p.fruits.push(0);
-  }
+  p.trT = (p.trT || 0) + Math.max(0, tf) / (24 * 7); // 房のできる速さは主に温度で決まる
+  if (p.trT >= 1) { p.trT -= 1; const trusses = new Set(p.fruits).size;
+    if (trusses < 7 && cropT(S) > 15 && cropT(S) < 32) { const k = Math.round(TRUSS_N * pol * (0.25 + 0.75 * fK) * Math.min(1, p.hp / 100)); for (let i = 0; i < k; i++) p.fruits.push(0); } } // 同じ房の実は同じ速さで育つ（値が同じ＝同じ房）
   for (let j = p.fruits.length - 1; j >= 0; j--) {
     const dev = Math.max(0, plantTempF(PLANT[p.sp], cropT(S))) / (45 * 24);
     const nNeed = 90 * dev * (p.n || 1), kNeed = 160 * dev * (p.n || 1); // 実1個（約60g）に窒素約90mg・カリウム約160mg（ベッド単位なら株数ぶん）
