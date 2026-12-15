@@ -159,7 +159,7 @@ function cardsRender(force) {
     const need = S.nInAvg || 0, bact = Math.min(S.aob, S.nob) / Math.max(1, need); // 魚の元気＝平均の調子、硝化菌＝餌の量に対して菌が足りているか（1.1以上で十分）
     const light = isMain(S) ? Math.max(0, ...Array.from({ length: S.slots || 1 }, (_, i) => bedPPFD(S, i))) : totalPPFD(S); // 光＝ベッドに当たる明るさ（µmol）。本編はいちばん明るいベッド
     const fw = days(fromH('fw')); fw[6] = fishBiomass(S); /* 今日のぶんは今の値（売った分がすぐ減って見えるように。前は今日の平均だった） */ const fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
-    const rows = [
+    let rows = [
       '空気と水',
       [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
@@ -184,8 +184,14 @@ function cardsRender(force) {
       // ベッドごとの品質（2026-12-13）：65を切ると棚に出せず赤（30を切るとコンポストへ）。しおれる前に気づけるように。名前は「ベッド番号 作物」
       ...(isMain(S) ? S.plants.map((p, i) => p && PLANT[p.sp] ? [`品質 ${S.plants.length > 1 ? (i + 1) : ''}${PLANT[p.sp].short}`, [p.q], [0, 100], v => v < 65, v => Math.round(v) + ''] : null).filter(Boolean) : []),
     ];
-    cardsPut('cd-graph', rows.map(r => { if (typeof r === 'string') return `<div class="dh">${r}</div>`; const [nm, a, [lo, hi], bad, fmt] = r; const last = [...a].reverse().find(v => v != null);
-      return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }).join('')); }
+    if (typeof gaugeMerge === 'function') rows = gaugeMerge(S, rows); // くわしい数字を同じ分類に混ぜる（data.js。2026-12-15）
+    // 2026-12-15 分類ごとに別の窓（カード）にする。1つ目は cd-graph、2つ目からは下に足していく
+    const bar = r => { if (typeof r === 'string') return `<div class="dh">${r}</div>`; const [nm, a, [lo, hi], bad, fmt] = r; const last = [...a].reverse().find(v => v != null);
+      return `<div class="v${last != null && bad(last) ? ' bad' : ''}"><b>${nm}</b><span>${last == null ? '—' : fmt(last).replace(/^([-\d.,]+)([^\d.,].*)$/, '$1<small>$2</small>')}</span><i><u style="width:${last == null ? 0 : Math.max(3, Math.min(100, (last - lo) / (hi - lo) * 100)).toFixed(0)}%"></u></i></div>`; }, grp = []; for (const r of rows) { if (typeof r === 'string' || !grp.length) grp.push([]); grp[grp.length - 1].push(r); }
+    let prev = document.getElementById('cd-graph'); grp.forEach((L, k) => { const id = k ? 'cd-g' + k : 'cd-graph'; let el = document.getElementById(id);
+      if (!el && prev) { const sec = document.createElement('section'); sec.className = 'card'; sec.innerHTML = `<div class="c-bars" id="${id}"></div>`; prev.closest('section').after(sec); el = sec.firstChild; delete CARDS.html[id]; }
+      cardsPut(id, L.map(bar).join('')); if (el) prev = el; });
+    for (let k = grp.length; document.getElementById('cd-g' + k); k++) { document.getElementById('cd-g' + k).closest('section').remove(); delete CARDS.html['cd-g' + k]; } }
 }
 setInterval(() => { if (CARDS.on && S) cardsRender(); }, 500);
 addEventListener('resize', () => { const w = cardsWanted(); if (w !== CARDS.on) cardsEnable(w); else if (CARDS.on) fit(); });
