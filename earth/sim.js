@@ -7,17 +7,17 @@ const N_TO_NO2 = 3.28, N_TO_NO3 = 4.43, N_TO_NH4 = 1.29;
 
 const FISH = {
   goldfish: { name: '金魚', maxW: 150, fcr: 1.8, tOk: [4, 31], tLethal: [0.5, 34.5],
-    nh3Tol: 0.3, no2Tol: 8, doMin: 3, resp: 160, aT: [8, 18, 27, 32],
+    nh3: [0.1, 1.5], no2Tol: 8, doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3Tol: 0.45, no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
+    nh3: [0.1, 2.0], no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
     sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
-    nh3Tol: 0.3, no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
+    nh3: [0.02, 0.4], no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
     sellMinW: 300, sell: w => Math.round(w * 2.2), fryPrice: 30, matureW: 9e9, food: true },
   catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.3, tOk: [6, 32], tLethal: [1, 36],
-    nh3Tol: 0.5, no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
+    nh3: [0.1, 2.0], no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
     sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
 function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainFish : 'goldfish'; }
@@ -527,7 +527,7 @@ function tick(S) {
   for (const f of alive) {
     const sp = fishSp(f);
     const d = {
-      nh3: Math.max(0, nh3 - 0.05) / sp.nh3Tol * 2,
+      nh3: Math.max(0, nh3 - sp.nh3[0]) / (sp.nh3[1] - sp.nh3[0]) * 1.1, // 遊離アンモニア（mg/L）。[弱り始める, 4日ほどで死ぬ（半数致死濃度）]。2026-12-15 実物の値に（前は3〜5倍弱く、5トンに稚魚80匹でも40日で全滅した）
       no2: Math.max(0, no2 - 1) / sp.no2Tol * 0.35,
       cold: (S.T < sp.tOk[0] ? (sp.tOk[0] - S.T) * 0.3 : 0) + (S.T < sp.tLethal[0] ? 8 : 0),
       hot: (S.T > sp.tOk[1] ? (S.T - sp.tOk[1]) * 0.8 : 0) + (S.T > sp.tLethal[1] ? 8 : 0),
