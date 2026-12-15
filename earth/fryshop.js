@@ -94,7 +94,7 @@ URI_LINES.push(S2 => { if (!(S2.rb && S2.rb.fryShop)) return ''; const F = fryOf
 const BIG_CAP = 8, BIG_LIFE = 72;
 function bigOf(S2) { const U = uriOf(S2); if (!U.big) U.big = { lots: [], sold: 0, yen: 0, day: 0, dayYen: 0, whole: 0 }; return U.big; }
 function bigN(S2) { return S2.uri && S2.uri.big ? S2.uri.big.lots.length : 0; }
-function bigPick(S2) { return crowdPick(S2, 1e9, 'big').filter(f => f.w >= fishSp(f).sellMinW); }
+function bigPick(S2) { const w = typeof shipW === 'function' ? shipW(S2) : 0; return crowdPick(S2, 1e9, 'big').filter(f => f.w >= Math.max(fishSp(f).sellMinW, w)); } // 魚の決まりの「出荷する大きさ」に届いた魚だけ（2026-12-15 前は売れる大きさ250gで並べていた）
 function bigMove(S2) {
   const B = bigOf(S2), room = BIG_CAP - B.lots.length; if (room <= 0) return 0;
   const L = bigPick(S2).slice(0, room); if (!L.length) return 0;

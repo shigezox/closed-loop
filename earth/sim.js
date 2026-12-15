@@ -1060,7 +1060,7 @@ function feed(S, g, auto) {
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;
   return null;
 }
-const STRIP_STEPS = { no3: [0, 10, 25, 50, 100, 250], no2: [0, 0.5, 1, 3, 5, 10], ph: [6.4, 6.8, 7.2, 7.6, 8.0, 8.4], kh: [0, 3, 6, 10, 15, 20] };
+const STRIP_STEPS = { no3: [0, 10, 25, 50, 100, 250, 500], no2: [0, 0.5, 1, 3, 5, 10], ph: [6.4, 6.8, 7.2, 7.6, 8.0, 8.4], kh: [0, 3, 6, 10, 15, 20] };
 const NH4_STEPS = [0, 0.25, 0.5, 1, 3, 5];
 function nearest(arr, v) { return arr.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); }
 function testStrip(S) {

@@ -82,6 +82,7 @@ const MUS = {
     // 外の音の土台
     const mk = (type, f, q) => { const s = c.createBufferSource(); s.buffer = SFX.noise; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(SFX.master); s.start(0, Math.random() * 1.5); return { g, fl }; };
     this.rain = mk('bandpass', 2400, 0.5); this.rain2 = mk('lowpass', 500, 0.3); this.wind = mk('lowpass', 380, 0.8);
+    this.rainS = mk('highpass', 2600, 0.2); this.rainI = 0.4; this.rainT = 0.4; this.nextRainT = 0; this.nextDrip = 0; // 雨の強弱（2026-12-15）：やわらかい「サー」と、ぽつぽつ落ちる粒。強いときだけ「ザー」
     this.cic = mk('bandpass', 5200, 9); { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 34; og.gain.value = 0; o.connect(og); og.connect(this.cic.g.gain); o.start(); this.cicMod = og; }
     this.nextChord = 0; this.nextBell = c.currentTime + 2; this.nextBug = 0; this.nextBird = 0; this.nextGust = 0;
   },
@@ -129,8 +130,16 @@ const MUS = {
     }
     if (!sc) this.cues(now, M);
     // ---- 外の音 ----
-    const so = SFX.on, rain = so ? (M.w === 'typhoon' ? 0.05 : M.w === 'rain' ? 0.028 : 0) : 0;
-    this.rain.g.gain.setTargetAtTime(rain, now, 2); this.rain2.g.gain.setTargetAtTime(rain * 0.9, now, 2);
+    const so = SFX.on, wet = so && (M.w === 'rain' || M.w === 'typhoon');
+    // 雨の強さは数十秒かけてゆっくり変わる。ふつうの雨はたいてい弱め（シトシト・サー）、ときどき強まる。台風はずっと強い
+    if (now > this.nextRainT) { this.nextRainT = now + 15 + Math.random() * 30; this.rainT = M.w === 'typhoon' ? 0.75 + Math.random() * 0.25 : Math.pow(Math.random(), 1.8) * 0.85 + 0.1; }
+    this.rainI += (this.rainT - this.rainI) * 0.04; const I = this.rainI;
+    this.rain.g.gain.setTargetAtTime(wet ? 0.03 * Math.max(0, I - 0.45) / 0.55 : 0, now, 2); // 強いときだけの「ザー」
+    this.rainS.g.gain.setTargetAtTime(wet ? 0.006 + 0.012 * I : 0, now, 2);                  // やわらかい「サー」
+    this.rain2.g.gain.setTargetAtTime(wet ? 0.022 * I : 0, now, 2);                          // 低いところの響き
+    if (wet && now > this.nextDrip) { const c = this.ctx || SFX.ctx; this.nextDrip = now + (0.05 + Math.random() * 0.25) / (0.3 + I); // 粒が落ちる音（弱い雨ほど一粒ずつ聞こえる）
+      try { const s0 = c.createBufferSource(); s0.buffer = SFX.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 3200; f.Q.value = 6 + Math.random() * 6; const g = c.createGain(), t0 = now + Math.random() * 0.05, a = (0.006 + Math.random() * 0.012) * (1.2 - I * 0.6);
+        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04 + Math.random() * 0.05); s0.connect(f); f.connect(g); g.connect(SFX.master); s0.start(t0, Math.random() * 1.5, 0.12); } catch (e) { } }
     if (now > this.nextGust) { const base = M.w === 'typhoon' ? 0.07 : M.w === 'rain' ? 0.012 : M.w === 'cloudy' ? 0.008 : 0.004; this.wind.g.gain.setTargetAtTime(so ? base * (0.3 + Math.random() * 1.2) : 0, now, M.w === 'typhoon' ? 0.8 : 2.5); this.wind.fl.frequency.setTargetAtTime(250 + Math.random() * (M.w === 'typhoon' ? 700 : 250), now, 1.5); this.nextGust = now + 1.5 + Math.random() * 3; }
     const cicada = so && M.T >= 24 && M.h >= 8 && M.h < 17 && (M.w === 'sunny' || M.w === 'cloudy') && (M.season === 'summer');
     const cv = cicada ? 0.006 * (0.5 + 0.5 * Math.sin(now * 0.35) * Math.sin(now * 0.13 + 1)) + 0.002 : 0;
