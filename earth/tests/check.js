@@ -20,7 +20,7 @@ async function play(b, c, extra) {
   p.on('pageerror', e => errs.push(e.message));
   const name = `[${['熱帯', '温暖', '寒冷'][c.st]}・${c.bed}・${c.fish}]`;
   await p.goto('file://' + path.resolve(__dirname, '../aquaponics.html')); await p.waitForTimeout(800);
-  await p.evaluate(st => { localStorage.clear(); stageSet({ cur: st, best: st }); stageNew(st); }, c.st); await p.waitForTimeout(300);
+  await p.evaluate(st => { localStorage.clear(); localStorage.setItem('cl-intro-seen', '1'); stageSet({ cur: st, best: st }); stageNew(st); }, c.st); await p.waitForTimeout(300);
   await p.click('#title button[data-t="go"]'); await p.waitForTimeout(400);
   await p.evaluate(c => Object.assign(S.setup.opts, { bed: c.bed, fish: c.fish, house: c.house }), c);
   for (let i = 0; i < 40; i++) { // 据え付け：目立つ答え（カキ殻は「沈める・減ったら足す」）
