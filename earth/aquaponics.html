@@ -392,17 +392,17 @@ const N_TO_NO2 = 3.28, N_TO_NO3 = 4.43, N_TO_NH4 = 1.29;
 
 const FISH = {
   goldfish: { name: '金魚', maxW: 150, fcr: 1.8, tOk: [4, 31], tLethal: [0.5, 34.5],
-    nh3: [0.1, 1.5], no2Tol: 8, doMin: 3, resp: 160, aT: [8, 18, 27, 32],
+    nh3: [0.1, 1.5], no2: [3, 30], ph: [5.5, 9.0], doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3: [0.1, 2.0], no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
+    nh3: [0.1, 2.0], no2: [5, 40], ph: [5.0, 9.5], doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
     sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
-    nh3: [0.02, 0.4], no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
+    nh3: [0.02, 0.4], no2: [0.3, 1.5], ph: [6.0, 8.5], doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
     sellMinW: 300, sell: w => Math.round(w * 2.2), fryPrice: 30, matureW: 9e9, food: true },
   catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.3, tOk: [6, 32], tLethal: [1, 36],
-    nh3: [0.1, 2.0], no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
+    nh3: [0.1, 2.0], no2: [5, 30], ph: [5.0, 9.5], doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
     sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
 function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainFish : 'goldfish'; }
@@ -583,6 +583,8 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
+// 水が悪いと、死ぬほどでなくても食いが落ちて育ちが遅くなる（2026-12-15）。弱り始める濃度の半分あたりから落ち始め、その濃度で約3分の2、2倍で約4割
+function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], C.no2(S) * N_TO_NO2 / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -805,7 +807,7 @@ function tick(S) {
     if (!f.sp) f.sp = 'goldfish';
     if (!f.sex) f.sex = rnd(S) < 0.5 ? 'm' : 'f';
     const appetite = fishAppetite(S.T, f.sp) * (f.brood > 0 ? 0.05 : 1); // 口で子育て中のメスはほぼ食べない
-    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * Math.max(0.2, Math.min(1, f.hp / 70)) / (1 + (f.str || 0) * 3) : 0; // 弱った魚・水が合わず苦しい魚は食いが落ちる（食べ残しが増える）
+    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * Math.max(0.2, Math.min(1, f.hp / 70)) / (1 + (f.str || 0) * 3) * wqAppetite(S, fishSp(f)) : 0; // 弱った魚・水が合わず苦しい魚は食いが落ちる（食べ残しが増える）
     desire += f.want;
   }
   if (S.waste == null) S.waste = 0;
@@ -825,7 +827,7 @@ function tick(S) {
     const e = share.get(f) || 0;
     const ration = rationOf(f);
     f.sat = Math.max(0, f.sat + (ration > 0 ? e / ration : 0) - appetite / 24);
-    f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW);
+    f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW) * (0.4 + 0.6 * wqAppetite(S, sp)); // 水が悪いと、食べても身になりにくい（体を守るほうに使う）
     f.satAvg = (f.satAvg == null ? 1 : f.satAvg) * (1 - 1 / 72) + (ration > 0 ? e * 24 / ration : 1) / 72; f.satAvg = Math.min(2, f.satAvg); // ここ3日ほど、1日の適量の何割を食べられたか
     f.hungryH = f.sat <= 0 ? (f.hungryH || 0) + 1 : 0;                       // 空腹が丸1日以上続いたときだけ痩せる（朝夕きっちりの量なら痩せない）
     if (f.hungryH > 24 && appetite > 0.2) {
@@ -913,11 +915,11 @@ function tick(S) {
     const sp = fishSp(f);
     const d = {
       nh3: Math.max(0, nh3 - sp.nh3[0]) / (sp.nh3[1] - sp.nh3[0]) * 1.1, // 遊離アンモニア（mg/L）。[弱り始める, 4日ほどで死ぬ（半数致死濃度）]。2026-12-15 実物の値に（前は3〜5倍弱く、5トンに稚魚80匹でも40日で全滅した）
-      no2: Math.max(0, no2 - 1) / sp.no2Tol * 0.35,
+      no2: Math.max(0, no2 - sp.no2[0]) / (sp.no2[1] - sp.no2[0]) * 1.1, // 亜硝酸（亜硝酸として mg/L）。[弱り始める, 4日ほどで死ぬ]。2026-12-15 実物の値に（ニジマスはとても弱い）
       cold: (S.T < sp.tOk[0] ? (sp.tOk[0] - S.T) * 0.3 : 0) + (S.T < sp.tLethal[0] ? 8 : 0),
       hot: (S.T > sp.tOk[1] ? (S.T - sp.tOk[1]) * 0.8 : 0) + (S.T > sp.tLethal[1] ? 8 : 0),
       do: S.DO < sp.doMin ? (sp.doMin - S.DO) * 1.6 : 0,
-      ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
+      ph: (ph < sp.ph[0] ? (sp.ph[0] - ph) * 1.5 : 0) + (ph > sp.ph[1] ? 0.6 : 0), // 2026-12-15 魚ごとに（ティラピア・ナマズは5、ニジマスは6を切ると傷む。前はみな6）
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
       thin: (f.satAvg != null && f.satAvg < FISH_MAINT && appetiteNow(S, f) > 0.2 && f.wRef && f.w < f.wRef * 0.85) ? 0.05 * (FISH_MAINT - f.satAvg) / FISH_MAINT * Math.min(1, (1 - f.w / f.wRef - 0.15) * 5) : 0, // 維持量に届かない日が続き、1割5分より痩せると弱る
@@ -8352,7 +8354,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // メディア（粒）のベッドだけ。粒のすき間に、分解しきれない汚泥・菌の膜・抜いた株の根が少しずつたまる。
 // ・たまる速さ：魚の量（＝餌の量）に比例＋株を抜くたびに根の残り＋分離層からあふれた汚れ。ふつうに回して1年で2〜4割
 // ・20%から水の引きが悪くなり育ちが遅くなる（50%で半分ほど）。50%を超えると根腐れで品質が落ちる
-// ・直し方：株を抜いたとき（植え替え・収穫で空いたとき）に、ロボが粒を洗う（決まりごと「培地の洗浄」）。菌も少し流れる
+// ・直し方：目詰まりが決めた%になったら、ロボが株を抜いて粒を洗う（決まりごと「培地の洗浄」）。株を抜いたときも、超えていれば洗う。菌も少し流れる
 // ・ミミズ（シマミミズ）：一度入れれば住みつき、汚泥を食べて、たまる速さを半分にする
 const CLOG = { FEED: 0.004, ROOT: 2, SOLID: 0.01, SLOW0: 20, ROT0: 50 };
 function clogOn(S2) { return isMain(S2) && (S2.bedType || 'media') === 'media'; }
@@ -8365,7 +8367,8 @@ TICK_AFTER.push(S2 => {
   for (let i = 0; i < n; i++) { const before = C[i]; C[i] = Math.min(100, C[i] + (feed * CLOG.FEED + sol * CLOG.SOLID) * w * (0.85 + 0.3 * ((i * 37) % 10) / 10));
     if (before < 20 && C[i] >= 20) addLog(S2, `ロボ：ベッド${i + 1}の水の引きが遅くなっています（目詰まり${Math.round(C[i])}%）。粒のすき間に汚れがたまっています。`, 'warn');
     if (before < 50 && C[i] >= 50) addLog(S2, `ロボ：ベッド${i + 1}の目詰まりが${Math.round(C[i])}%です。根のまわりの水が入れ替わらず、根が傷み始めています。`, 'bad'); }
-  if (typeof rbTrouble === 'function' && rbOn(S2)) { const M = C.map((v, i) => [v, i]).filter(([v, i]) => v >= 50 && S2.plants[i]).sort((a, b) => b[0] - a[0])[0]; if (M) { const P = PLANT[S2.plants[M[1]].sp]; rbTrouble(S2, 'clog', { b: M[1] + 1, c: Math.round(M[0]), nm: P.short || P.name }); } } // 50%を超えた植わっているベッド：抜いて洗うか聞く（7日に1回まで）
+  { const th = washTh(S2.rb); if (th > 0 && rbOn(S2) && !(S2.setup && !S2.setup.done)) for (let i = 0; i < n; i++) if (C[i] >= th && (typeof rbE !== 'function' || rbE(S2) >= CLOG_E)) { const P = S2.plants[i]; if (P) { addLog(S2, `ロボ：ベッド${i + 1}の目詰まりが${Math.round(C[i])}%になったので、${(PLANT[P.sp] || {}).short || '株'}を抜いて粒を洗います。`, 'info'); uproot(S2, i); } if (C[i] > 0) clogWash(S2, i, `${th}%になったので`); } }
+  if (typeof rbTrouble === 'function' && rbOn(S2) && washTh(S2.rb) === 0) { const M = C.map((v, i) => [v, i]).filter(([v, i]) => v >= 50 && S2.plants[i]).sort((a, b) => b[0] - a[0])[0]; if (M) { const P = PLANT[S2.plants[M[1]].sp]; rbTrouble(S2, 'clog', { b: M[1] + 1, c: Math.round(M[0]), nm: P.short || P.name }); } } // 50%を超えた植わっているベッド：抜いて洗うか聞く（7日に1回まで）
 });
 // 育ちと品質への影響（1時間ごと）
 { const _t = tick; tick = function (S2) { let g0 = null; if (clogOn(S2)) g0 = S2.plants.map(p => p ? p.g : null);
@@ -8375,12 +8378,13 @@ TICK_AFTER.push(S2 => {
       if (c > CLOG.ROT0) { const hit = 0.03 * (c - CLOG.ROT0) / 50; p.q = Math.max(0, p.q - hit); p.qc = p.qc || {}; p.qc.root = (p.qc.root || 0) + hit; } });
   } catch (e) { } return r; }; }
 // 株を抜いたとき：根が残る。決まりごとどおりなら洗う
+function washTh(R) { return R && R.washP != null ? R.washP : 50; } // 目詰まりが何%になったら株を抜いて洗うか（2026-12-15 作者：前は「株を抜いたときに○%を超えていたら」）。0＝洗わない
 const CLOG_E = 25; // 洗うのは大仕事：粒を掘り出して洗って戻す。ロボの電池を25%使う
 function clogWash(S2, i, why) { const C = clogOf(S2), c = C[i]; if (typeof rbE === 'function' && rbE(S2) < CLOG_E) { addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いたいのですが、電池が${Math.round(rbE(S2))}%で足りません（洗うのに${CLOG_E}%使う）。次に抜いたときにします。`, 'warn'); return; } C[i] = 0; S2.aob *= 0.97; S2.nob *= 0.97; S2.stats.washes = (S2.stats.washes || 0) + 1;
   addLog(S2, `ロボ：ベッド${i + 1}の粒を洗いました（目詰まり${Math.round(c)}%→0%${why ? '・' + why : ''}）。粒に住む菌も少し流れました。電池を${CLOG_E}%使いました。`, 'info');
   if (typeof rbTask === 'function' && typeof rbBedX === 'function') rbTask('wash', { tx: rbBedX(i), dir: 1, dur: 12 }); if (typeof rbUse === 'function') rbUse(S2, CLOG_E); }
 { const _u = uproot; uproot = function (S2, i) { const had = !!S2.plants[i]; const r = _u.apply(this, arguments); try {
-  if (had && clogOn(S2)) { const C = clogOf(S2); C[i] = Math.min(100, C[i] + CLOG.ROOT * (S2.eq && S2.eq.worms ? 0.5 : 1)); const R = S2.rb || {}, th = R.washP == null ? 30 : R.washP; if (th > 0 && C[i] >= th) clogWash(S2, i, `${th}%を超えていたので`); }
+  if (had && clogOn(S2)) { const C = clogOf(S2); C[i] = Math.min(100, C[i] + CLOG.ROOT * (S2.eq && S2.eq.worms ? 0.5 : 1)); const th = washTh(S2.rb); if (th > 0 && C[i] >= th) clogWash(S2, i, `${th}%を超えていたので`); }
 } catch (e) { } return r; }; }
 // 品質のわけ
 if (typeof URI_QWHY === 'object') URI_QWHY.root = '粒が詰まって根が傷んだ';
@@ -8389,10 +8393,10 @@ SHOP.push({ id: 'worms', cat: '機材', name: 'シマミミズ（メディアベ
 if (typeof SHOP_NM === 'object') SHOP_NM.worms = ['シマミミズ', 'メディアの目詰まりを遅くする'];
 { const _l = rbEquipList; rbEquipList = function (S2) { return _l(S2).filter(it => it.id !== 'worms' || clogOn(S2)); }; }
 // 決まりごと：培地の洗浄
-RULE_ROWS.push(S2 => {  if (!clogOn(S2)) return ''; const R = rbOf(S2), th = R.washP == null ? 30 : R.washP, M = clogMax(S2);
-  return (`<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `株を抜いたとき、目詰まり${th}%を超えていたら洗う` : '洗わない'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div>`); });
-document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="washP"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S), L = [30, 50, 20, 0], cur = R.washP == null ? 30 : R.washP;
-  R.washP = L[(L.indexOf(cur) + 1) % L.length]; addLog(S, R.washP ? `ロボ：わかりました。株を抜いたとき、目詰まりが${R.washP}%を超えていたら粒を洗います。` : 'ロボ：わかりました。粒は洗いません。', 'info'); }, true);
+RULE_ROWS.push(S2 => {  if (!clogOn(S2)) return ''; const R = rbOf(S2), th = washTh(R), M = clogMax(S2);
+  return (`<div class="rr"><span class="k">培地の洗浄</span><span class="v">${th ? `目詰まりが${th}%になったら、株を抜いて洗う` : '洗わない（50%を超えたら聞く）'}（いちばん詰まっているのはベッド${M.i + 1}：${Math.round(M.m)}%${S2.eq.worms ? '・ミミズあり' : ''}）</span><button data-rr="washP">変える</button></div>`); });
+document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="washP"]'); if (!b || !S) return; e.stopImmediatePropagation(); const R = rbOf(S), L = [50, 70, 30, 0], cur = washTh(R);
+  R.washP = L[(L.indexOf(cur) + 1) % L.length]; addLog(S, R.washP ? `ロボ：わかりました。目詰まりが${R.washP}%になったら、株を抜いて粒を洗います。` : 'ロボ：わかりました。粒は洗いません（50%を超えたら聞きます）。', 'info'); }, true);
 // ベッドの拡大：詰まっているほど粒のすき間が黒っぽい
 if (typeof bedpxSol === 'function') { const _s = bedpxSol; bedpxSol = function () { const v = _s(); try { if (S && clogOn(S) && typeof BEDV === 'object') return Math.max(v, (clogOf(S)[BEDV.bi] || 0) / 100); } catch (e) { } return v; }; }
 // 普及員さん
@@ -8784,7 +8788,7 @@ const TROUBLE = {
     acts: [['feed', '餌の表を見直す', '残らない量にすると水が汚れない。減らしすぎるとやせる'],
       ['heat', 'ヒーターの温度を見直す', '水が温かいとよく食べる。電気代が増える', S2 => !!S2.eq.heater]] },
   clog: { name: '培地が詰まったとき', q: a => `ベッド${a.b}の粒が${a.c}%詰まっています（${a.nm}が植わっている）。`, // 2026-12-13 長く採るトマトは抜かないので、洗う機会が来なかった
-    fact: '粒は株を抜いたときに洗う。50%を超えると根のまわりの水が入れ替わらず、根が傷んで品質が下がる。シマミミズがいると、たまり方が半分になる。',
+    fact: '決まりごとで「洗わない」にしているので、ロボは自分からは洗わない。50%を超えると根のまわりの水が入れ替わらず、根が傷んで品質が下がる。シマミミズがいると、たまり方が半分になる。',
     acts: [['wash', '株を抜いて洗う', 'いまの株は失う。粒はきれいになる。電池を25%使う']] },
   qlow: { name: '野菜の品質が下がったとき', q: a => `ベッド${a.b}の${a.nm}の品質が${a.q}まで下がっています${a.sy ? `（${a.sy}）` : ''}。`, // 見た目の症状だけ。原因は言わない
     fact: `品質が${URI_QOK}を切ると棚に出せず加工用に安く、${URI_QTOSS}を切ると売り物にならずコンポストへ。暑さ・寒さ・光・肥料（窒素・カリ・鉄）・pHで品質は下がる。`,
@@ -8876,7 +8880,7 @@ const RR_HELP = {
   'パネル掃除': 'パネルが汚れたら拭くか。',
   '足りない物': '消耗品が切れたときに、聞かずに買う物。',
   '設備・消耗品': '停電用の電源・加温機・カーテンなどの設備を足すか、ロボが季節ごとに相談してくる。消耗品はここでは聞かない（それぞれの決まりごとで買う）。',
-  '培地の洗浄': '大仕事でロボの電池を25%使う（足りなければ次に回す）。メディアの粒のすき間に汚泥や根がたまると、水の引きが悪くなり（20%から育ちが遅く、50%を超えると根が傷む）。株を抜いたときに粒を洗えば0%に戻る。粒の菌も少し流れる。ミミズを入れると、たまるのが半分になる。',
+  '培地の洗浄': '大仕事でロボの電池を25%使う（足りなければ次に回す）。メディアの粒のすき間に汚泥や根がたまると、水の引きが悪くなり（20%から育ちが遅く、50%を超えると根が傷む）。決めた%になったら、ロボが株を抜いて粒を洗う（0%に戻る）。粒の菌も少し流れる。ミミズを入れると、たまるのが半分になる。',
   '仕込み場': '出荷サイズの魚を、ロボがさばいて切り身にして冷凍しておく。お客さんにフライやフライのせボウルを出すのに使う。',
   'カキ殻': '牡蠣の殻（炭酸カルシウム）。沈めておくと、pHが7を切ったときに少しずつ溶けてKHとカルシウムを補う。7より上には上げない。上げすぎの心配がない保険。',
   'しないこと': '「もう聞かないで」と答えたこと。',
@@ -8888,7 +8892,7 @@ const RR_TOGGLE = ['circ', 'uv', 'never', 'feTest', 'bsfKeep', 'replant', 'autoS
 function rr2BtnLabel(k, t) {
   if (k === 'never' || k === 'autoTour') return 'また聞くようにする';
   if (k === 'bsfKeep') return '残す量を変える（押すたびに次の量）';
-  if (k === 'washP') return '洗う目安を変える（押すたびに 30%→50%→20%→洗わない）';
+  if (k === 'washP') return '洗う目安を変える（押すたびに 50%→70%→30%→洗わない）';
   if (t === '聞いて') return '自分で決めるのをやめて、毎回聞くようにする';
   if (t === '今聞いて') return '今すぐ相談する';
   return t;

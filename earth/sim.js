@@ -7,17 +7,17 @@ const N_TO_NO2 = 3.28, N_TO_NO3 = 4.43, N_TO_NH4 = 1.29;
 
 const FISH = {
   goldfish: { name: '金魚', maxW: 150, fcr: 1.8, tOk: [4, 31], tLethal: [0.5, 34.5],
-    nh3: [0.1, 1.5], no2Tol: 8, doMin: 3, resp: 160, aT: [8, 18, 27, 32],
+    nh3: [0.1, 1.5], no2: [3, 30], ph: [5.5, 9.0], doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3: [0.1, 2.0], no2Tol: 10, doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
+    nh3: [0.1, 2.0], no2: [5, 40], ph: [5.0, 9.5], doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
     sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
-    nh3: [0.02, 0.4], no2Tol: 5, doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
+    nh3: [0.02, 0.4], no2: [0.3, 1.5], ph: [6.0, 8.5], doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
     sellMinW: 300, sell: w => Math.round(w * 2.2), fryPrice: 30, matureW: 9e9, food: true },
   catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.3, tOk: [6, 32], tLethal: [1, 36],
-    nh3: [0.1, 2.0], no2Tol: 12, doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
+    nh3: [0.1, 2.0], no2: [5, 30], ph: [5.0, 9.5], doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
     sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
 function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainFish : 'goldfish'; }
@@ -198,6 +198,8 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
+// 水が悪いと、死ぬほどでなくても食いが落ちて育ちが遅くなる（2026-12-15）。弱り始める濃度の半分あたりから落ち始め、その濃度で約3分の2、2倍で約4割
+function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], C.no2(S) * N_TO_NO2 / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -420,7 +422,7 @@ function tick(S) {
     if (!f.sp) f.sp = 'goldfish';
     if (!f.sex) f.sex = rnd(S) < 0.5 ? 'm' : 'f';
     const appetite = fishAppetite(S.T, f.sp) * (f.brood > 0 ? 0.05 : 1); // 口で子育て中のメスはほぼ食べない
-    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * Math.max(0.2, Math.min(1, f.hp / 70)) / (1 + (f.str || 0) * 3) : 0; // 弱った魚・水が合わず苦しい魚は食いが落ちる（食べ残しが増える）
+    f.want = f.sat < 1.2 ? rationOf(f) * (1.2 - f.sat) * appetite * Math.max(0.2, Math.min(1, f.hp / 70)) / (1 + (f.str || 0) * 3) * wqAppetite(S, fishSp(f)) : 0; // 弱った魚・水が合わず苦しい魚は食いが落ちる（食べ残しが増える）
     desire += f.want;
   }
   if (S.waste == null) S.waste = 0;
@@ -440,7 +442,7 @@ function tick(S) {
     const e = share.get(f) || 0;
     const ration = rationOf(f);
     f.sat = Math.max(0, f.sat + (ration > 0 ? e / ration : 0) - appetite / 24);
-    f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW);
+    f.w += e / fcrOf(f) * (f.hp / 100) * Math.max(0, 1 - f.w / sp.maxW) * (0.4 + 0.6 * wqAppetite(S, sp)); // 水が悪いと、食べても身になりにくい（体を守るほうに使う）
     f.satAvg = (f.satAvg == null ? 1 : f.satAvg) * (1 - 1 / 72) + (ration > 0 ? e * 24 / ration : 1) / 72; f.satAvg = Math.min(2, f.satAvg); // ここ3日ほど、1日の適量の何割を食べられたか
     f.hungryH = f.sat <= 0 ? (f.hungryH || 0) + 1 : 0;                       // 空腹が丸1日以上続いたときだけ痩せる（朝夕きっちりの量なら痩せない）
     if (f.hungryH > 24 && appetite > 0.2) {
@@ -528,11 +530,11 @@ function tick(S) {
     const sp = fishSp(f);
     const d = {
       nh3: Math.max(0, nh3 - sp.nh3[0]) / (sp.nh3[1] - sp.nh3[0]) * 1.1, // 遊離アンモニア（mg/L）。[弱り始める, 4日ほどで死ぬ（半数致死濃度）]。2026-12-15 実物の値に（前は3〜5倍弱く、5トンに稚魚80匹でも40日で全滅した）
-      no2: Math.max(0, no2 - 1) / sp.no2Tol * 0.35,
+      no2: Math.max(0, no2 - sp.no2[0]) / (sp.no2[1] - sp.no2[0]) * 1.1, // 亜硝酸（亜硝酸として mg/L）。[弱り始める, 4日ほどで死ぬ]。2026-12-15 実物の値に（ニジマスはとても弱い）
       cold: (S.T < sp.tOk[0] ? (sp.tOk[0] - S.T) * 0.3 : 0) + (S.T < sp.tLethal[0] ? 8 : 0),
       hot: (S.T > sp.tOk[1] ? (S.T - sp.tOk[1]) * 0.8 : 0) + (S.T > sp.tLethal[1] ? 8 : 0),
       do: S.DO < sp.doMin ? (sp.doMin - S.DO) * 1.6 : 0,
-      ph: (ph < 6.0 ? (6.0 - ph) * 1.5 : 0) + (ph > 8.5 ? 0.6 : 0),
+      ph: (ph < sp.ph[0] ? (sp.ph[0] - ph) * 1.5 : 0) + (ph > sp.ph[1] ? 0.6 : 0), // 2026-12-15 魚ごとに（ティラピア・ナマズは5、ニジマスは6を切ると傷む。前はみな6）
       no3: Math.max(0, no3 - (sp === FISH.tilapia ? 400 : 300)) / 1000 * 0.4, // 硝酸はかなり濃くなってから、じわじわ効く
       ich: S.ich && S.ich.on ? 0.18 : 0,
       thin: (f.satAvg != null && f.satAvg < FISH_MAINT && appetiteNow(S, f) > 0.2 && f.wRef && f.w < f.wRef * 0.85) ? 0.05 * (FISH_MAINT - f.satAvg) / FISH_MAINT * Math.min(1, (1 - f.w / f.wRef - 0.15) * 5) : 0, // 維持量に届かない日が続き、1割5分より痩せると弱る
