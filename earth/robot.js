@@ -534,6 +534,7 @@ body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
 body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; } body.cards .card .rbtip { display: inline; margin: 0 0 0 6px; padding: 0; min-height: 0; height: auto; width: auto; border: 0 !important; box-shadow: none !important; background: none !important; font-weight: normal; line-height: inherit; color: #8fc9d8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
 body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } body.cards .c-ask .row.dd button { padding: 4px 0; font-size: 12px; white-space: nowrap; }
+body.cards .c-ask .row.stp { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; flex-wrap: nowrap; } body.cards .c-ask .row.stp .num { white-space: normal; }
 body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
 body.cards .c-ask button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 4px 2px; font: 700 11px var(--f-num, ui-monospace, monospace); }
 body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
@@ -599,7 +600,7 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 1 }; /* いまの設定から始める（勧めた数字に引っぱられないように） */
+  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 30 }; /* 2026-12-15 初めは月1回（アクアポニックスは栄養が抜けるので、ふだんはほとんど換えない。前は1日おき） */ /* いまの設定から始める（勧めた数字に引っぱられないように） */
     return head + `<div class="q">${a.no3 ? `硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button><button data-rb="wcquiet">もう聞かない</button></div>`; }
@@ -668,7 +669,7 @@ function rbHtml(S) {
   if (a.id === 'starter') { if (!(S.inv.starter > 0)) { R.asks.shift(); return ''; }
     return head + `<div class="q">硝化菌スターターが${S.inv.starter}本あります。入れますか？${more}<div class="fact">1回に1本／いまのアンモニア ${S.nh3Test ? S.nh3Test.v + 'mg/L（' + Math.floor((S.t - S.nh3Test.t) / 24) + '日前）' : '測っていない'}</div></div>
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
-  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: R.drainP || 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 || 0; const P = S.sep || {};
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: R.drainP || 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 != null ? R.drainD2 : R.drainP == null ? 7 : 0; /* 2026-12-15 初めは週1回も（魚が少ないと%に届かず、泥が腐るまで抜かれなかった） */ const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="fact">または、前の排泥から</div>${rbStepper('rbdd', ROBOT.de.dd ? ROBOT.de.dd + '日たったら' : '日数では抜かない')}
@@ -680,7 +681,7 @@ const RB_DAYS = [...rbRange(1, 14, 1), ...rbRange(16, 30, 2), ...rbRange(35, 95,
 const RB_STEPS = { cool: rbRange(5, 35, 1), fan: rbRange(10, 40, 1), led: rbRange(0, 23, 1), air: rbRange(10, 100, 10), wpump: rbRange(10, 100, 10), drain: rbRange(5, 100, 5), strip: RB_DAYS, wc: RB_DAYS, iron: RB_DAYS, restock: rbRange(10, 1000, 10), powder: RB_DAYS };
 const RB_DRAIN_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]; // 0＝日数では抜かない
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
-function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
+function rbStepper(key, txt) { return `<div class="row stp"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; } // 2026-12-15 −と＋は両端に固定（文字の幅で＋が動いて空振りしていた）
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {

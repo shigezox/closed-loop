@@ -1174,7 +1174,7 @@ function breeding(S) {
         const n = fryRoom(S, surv, S.fish.filter(x => !x.dead).length);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;
-        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > n ? `魚が混み合っていて、残りの${surv - n}匹は育ちませんでした（水1000Lあたり${(fishBiomass(S) / Math.max(1, S.vol)).toFixed(0)}kg）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
+        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > n ? (fishBiomass(S) / Math.max(1, S.vol) >= 10 ? `魚が混み合っていて、残りの${surv - n}匹は育ちませんでした（水1000Lあたり${(fishBiomass(S) / Math.max(1, S.vol)).toFixed(0)}kg）。` : `残りの${surv - n}匹は育ちませんでした。`) : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
       }
     } else if (maleT.has(tankOf(S, f)) && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;
@@ -1449,7 +1449,7 @@ function feed(S, g, auto) {
   addFood(S, g, takeFeed(S, g)); S.fedToday = (S.fedToday || 0) + g;
   return null;
 }
-const STRIP_STEPS = { no3: [0, 10, 25, 50, 100, 250, 500], no2: [0, 0.5, 1, 3, 5, 10], ph: [6.4, 6.8, 7.2, 7.6, 8.0, 8.4], kh: [0, 3, 6, 10, 15, 20] };
+const STRIP_STEPS = { no3: [0, 5, 10, 25, 50, 100, 250, 500], no2: [0, 0.5, 1, 3, 5, 10], ph: [6.4, 6.8, 7.2, 7.6, 8.0, 8.4], kh: [0, 3, 6, 10, 15, 20] };
 const NH4_STEPS = [0, 0.25, 0.5, 1, 3, 5];
 function nearest(arr, v) { return arr.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); }
 function testStrip(S) {
@@ -3067,7 +3067,7 @@ function cardsRender(force) {
       ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(v > 0 && v < 0.1 ? 2 : 1) + 'mg/L'], // 2026-12-15 濃度の単位を出す（前は単位なし・ほかは mg だけで、水全体の量に見えた）
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg/L'],
       ['硝酸', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
-      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => Math.round(v * 100) + '%'], // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
+      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 2 ? '十分' : Math.round(v * 100) + '%'], // 2026-12-15 200%を超えたら「十分」（餌が少ないと1000%などになり、意味が分からなかった） // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       '魚',
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
@@ -3267,7 +3267,7 @@ function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) 
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
 function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
-  for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf) S.bsf = { food: 0, larvae: 0, act: 0 };
+  for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf && !S.setup) S.bsf = { food: 0, larvae: 0, act: 0 }; /* 据え付けで買わなかった人には作らない（2026-12-15） */
   if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
 // ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
 function holdOn(msg) {
@@ -4440,6 +4440,7 @@ body.cards .c-ask .more { font-size: 10px; color: #8a949b; margin-left: 4px; }
 body.cards .c-ask .q { font-size: 13px; line-height: 1.4; margin-bottom: 4px; } body.cards .c-ask .fact { font-size: 11px; color: #9aa3a9; } body.cards .card .rbtip { display: inline; margin: 0 0 0 6px; padding: 0; min-height: 0; height: auto; width: auto; border: 0 !important; box-shadow: none !important; background: none !important; font-weight: normal; line-height: inherit; color: #8fc9d8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 body.cards .c-ask .hrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 5px; }
 body.cards .c-ask .row.dd { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } body.cards .c-ask .row.dd.dd5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } body.cards .c-ask .row.dd button { padding: 4px 0; font-size: 12px; white-space: nowrap; }
+body.cards .c-ask .row.stp { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; flex-wrap: nowrap; } body.cards .c-ask .row.stp .num { white-space: normal; }
 body.cards .c-ask .row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; align-items: center; font-size: 12px; }
 body.cards .c-ask button { background: #23292d; border: 1px solid #3d464c; color: #e2e6e9; border-radius: 6px; padding: 4px 2px; font: 700 11px var(--f-num, ui-monospace, monospace); }
 body.cards .c-ask .row button { padding: 3px 10px; font-size: 13px; }
@@ -4505,7 +4506,7 @@ function rbHtml(S) {
       ${rbStepper('rbs', ROBOT.de.d + '匹')}
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から${rbAlive(S) + ROBOT.de.d}匹を切ったら、その数まで買い足して</label>
       <div class="opts"><button class="go" data-rb="restockok">${ROBOT.de.d}匹 買って（¥${(it.price * ROBOT.de.d / 10).toLocaleString()}）</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 1 }; /* いまの設定から始める（勧めた数字に引っぱられないように） */
+  if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 30 }; /* 2026-12-15 初めは月1回（アクアポニックスは栄養が抜けるので、ふだんはほとんど換えない。前は1日おき） */ /* いまの設定から始める（勧めた数字に引っぱられないように） */
     return head + `<div class="q">${a.no3 ? `硝酸が${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3}mg/L以上（目盛りのいちばん上）` : a.no3 + 'mg/L'}です。いまの水換えは${R.wcD ? `${R.wcD}日おき` : 'なし'}。` : ''}水換えは何日おきにしますか？${more}<div class="fact">1回に4分の1（約${Math.round(S.vol * 0.25)}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り${S.inv.dechlor || 0}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + '日おき' : 'しない')}
       <div class="opts"><button class="go" data-rb="wcok">これで頼む</button><button data-rb="wcno">水換えはしない</button><button data-rb="later">今は決めない</button><button data-rb="wcquiet">もう聞かない</button></div>`; }
@@ -4574,7 +4575,7 @@ function rbHtml(S) {
   if (a.id === 'starter') { if (!(S.inv.starter > 0)) { R.asks.shift(); return ''; }
     return head + `<div class="q">硝化菌スターターが${S.inv.starter}本あります。入れますか？${more}<div class="fact">1回に1本／いまのアンモニア ${S.nh3Test ? S.nh3Test.v + 'mg/L（' + Math.floor((S.t - S.nh3Test.t) / 24) + '日前）' : '測っていない'}</div></div>
       <div class="opts"><button class="go" data-rb="starterok">1本入れて</button><button data-rb="later">今は入れない</button></div>`; }
-  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: R.drainP || 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 || 0; const P = S.sep || {};
+  if (a.id === 'drain') { if (!ROBOT.de) ROBOT.de = { d: R.drainP || 5 }; if (ROBOT.de.dd == null) ROBOT.de.dd = R.drainD2 != null ? R.drainD2 : R.drainP == null ? 7 : 0; /* 2026-12-15 初めは週1回も（魚が少ないと%に届かず、泥が腐るまで抜かれなかった） */ const P = S.sep || {};
     return head + `<div class="q">分離層のヘドロが何%たまったら抜きますか？${more}<div class="fact">いま ${rbSludgeP(S)}%（約${Math.round(P.solids || 0)}g）${P.lastDrain != null ? '・' + Math.floor((S.t - P.lastDrain) / 24) + '日前に排泥' : ''}／水が30Lほど一緒に出ます</div></div>
       ${rbStepper('rbs', ROBOT.de.d + '%')}
       <div class="fact">または、前の排泥から</div>${rbStepper('rbdd', ROBOT.de.dd ? ROBOT.de.dd + '日たったら' : '日数では抜かない')}
@@ -4586,7 +4587,7 @@ const RB_DAYS = [...rbRange(1, 14, 1), ...rbRange(16, 30, 2), ...rbRange(35, 95,
 const RB_STEPS = { cool: rbRange(5, 35, 1), fan: rbRange(10, 40, 1), led: rbRange(0, 23, 1), air: rbRange(10, 100, 10), wpump: rbRange(10, 100, 10), drain: rbRange(5, 100, 5), strip: RB_DAYS, wc: RB_DAYS, iron: RB_DAYS, restock: rbRange(10, 1000, 10), powder: RB_DAYS };
 const RB_DRAIN_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]; // 0＝日数では抜かない
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
-function rbStepper(key, txt) { return `<div class="row"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; }
+function rbStepper(key, txt) { return `<div class="row stp"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; } // 2026-12-15 −と＋は両端に固定（文字の幅で＋が動いて空振りしていた）
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
 function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
@@ -5262,7 +5263,7 @@ function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] 
       const L = S2.log[0], tag = P.type === 'fruit' ? `（品質${q}${why ? '。' + why : ''}）` : ''; // 品質が低い物は棚に出さない（2026-12-12）：評判を落とさないよう八百屋さんへ、ひどい物は廃棄
       let tail; if (q < URI_QTOSS) { const gr = units * (P.type === 'head' ? 300 : P.type === 'fruit' ? 80 : 30), put = S2.bsf ? bsfAdd(S2, gr, true) : 0; if (!S2.bsf) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; // 廃棄はコンポストへ（ミズアブの箱。入りきらない分は外の堆肥）
         tail = `売り物にならないので、${put > 0 ? 'ミズアブの箱（コンポスト）に入れました' + (put < gr ? '。入りきらない分は外の堆肥へ' : '') : '外の堆肥に積みました'}。`; }
-      else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, units); tail = `店頭には出さず、加工用（ソース・ジュース）に安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
+      else { const y = Math.max(1, Math.round(g.yen * 0.5)); S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, units); if (S2.uri && S2.uri.mon) S2.uri.mon.proc = (S2.uri.mon.proc || 0) + y; /* 2026-12-15 加工用も月の締めに出す */ tail = `店頭には出さず、加工用（ソース・ジュース）に安く引き取ってもらいました（¥${y.toLocaleString()}）。`; }
       if (L && typeof L.msg === 'string' && L.msg.includes('売り場に並べました')) L.msg = L.msg.replace('売り場に並べました', '').replace(/^(.*?)(摘んで|収穫して)/, (m0, a, v) => a + (v === '摘んで' ? '摘みました' : '収穫しました')).replace(/。また伸びてきます。$/, '。') .replace(/。?$/, '') + tag + '。' + tail + (P.type === 'cut' ? 'また伸びてきます。' : '');
       if (L) L.kind = 'warn'; } } }
   return r; }; }
@@ -5283,7 +5284,7 @@ function uriHour(S2) {
   const key = D.y + '-' + D.m;
   if (!U.mon || U.mon.key !== key) { if (U.mon) U.prev = Object.assign({}, U.mon, { elec: (S2.stats.elec || 0) - U.mon.e0, water: (S2.stats.waterBill || 0) - U.mon.w0 });
     U.mon = { key, yen: 0, n: 0, c: 0, fy: 0, vy: 0, vn: 0, f0: S2.stats.fishSold || 0, e0: S2.stats.elec || 0, w0: S2.stats.waterBill || 0 };
-    S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）。`, 'info'); }
+    S2.money -= URI_RENT; ledger(S2, 'rent', -URI_RENT); if (U.prev) addLog(S2, `${D.m}月になった。地代 ¥${URI_RENT.toLocaleString()} を払った。先月の売り場の売上は ¥${Math.round(U.prev.yen).toLocaleString()}（${U.prev.n}点）${U.prev.proc ? `・加工用 ¥${Math.round(U.prev.proc).toLocaleString()}` : ''}。`, 'info'); }
   if (h === 0) { U.day = { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }; if (S2.rep < 20) S2.rep = Math.min(20, S2.rep + 0.3); } // 評判は20を切ると忘れられない（ご近所は覚えている）
   if (!U.opened) { if (!U.stock.length && !bigFish(S2).length) return; U.opened = true; addLog(S2, '売り場を開けた。採れた物を並べると、ご近所の人が見に来る。', 'good'); } // 並べる物ができるまでは開けない
   if (h >= URI_HOURS[0] && h <= URI_HOURS[1]) {
@@ -5437,7 +5438,7 @@ function uriCard() {
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
     <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
     ${uriSlump(S) < 1 ? `<div class="sh" style="color:#f0c070">出来の悪い野菜が出たので、あと${Math.ceil((1 - uriSlump(S)) * 7)}日は評判が上がりにくい</div>` : ''}<div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
-    ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
+    ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売り場の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
 }
 { const _cr = cardsRender; cardsRender = function (...a) { const r = _cr.apply(this, a); try { uriCard(); } catch (e) { console.warn(e); } return r; }; }
 
@@ -8341,8 +8342,10 @@ function advLines(S2) {
     if (hot.length) { const a = alt(P => T >= P.tOpt[0] && T <= P.tOpt[1]); tips.push(`いまの水温${T.toFixed(0)}℃だと、${hot.map(P => `${P.short}（好きなのは${P.tOpt[0]}〜${P.tOpt[1]}℃）`).join('・')}には暑い。${a ? `この水温なら${a}が合うよ。` : ''}`); }
     else if (cold.length) { const a = alt(P => T >= P.tOpt[0] && T <= P.tOpt[1]); tips.push(`いまの水温${T.toFixed(0)}℃だと、${cold.map(P => `${P.short}（好きなのは${P.tOpt[0]}〜${P.tOpt[1]}℃）`).join('・')}には寒い。${a ? `この水温なら${a}が合うよ。` : ''}`); } }
   // 3. pH と作物・魚
-  if (t && t.ph != null) { const off = [...new Set(ps.map(p => p.sp))].map(k => PLANT[k]).filter(P => t.ph > P.ph[2] + 0.1 || t.ph < P.ph[1] - 0.1);
-    if (off.length) tips.push(`試験紙のpHが${t.ph}。${off.map(P => `${P.short}が好きなのは${P.ph[1]}〜${P.ph[2]}`).join('、')}。魚と野菜の両方なら6.8〜7.0くらいが落としどころだね。${t.ph > 7.2 ? '粉を少し控えてみたら。' : 'KHの粉を少し増やすか、カキ殻で下支えを。'}`); }
+  // 2026-12-15 pH計があれば今の値で話す（前回の試験紙と計器が食い違って見えた）。高いときは「控える」、低いときだけ「増やす」（前は7.2でも増やすと言っていた）
+  { const meter = hasPhMeter(S), ph = meter ? Math.round(pH(S) * 10) / 10 : t && t.ph;
+    if (ph != null) { const off = [...new Set(ps.map(p => p.sp))].map(k => PLANT[k]).filter(P => ph > P.ph[2] + 0.1 || ph < P.ph[1] - 0.1), hi = off.some(P => ph > P.ph[2] + 0.1);
+      if (off.length) tips.push(`${meter ? 'pH計' : '前回の試験紙'}のpHが${ph}。${off.map(P => `${P.short}が好きなのは${P.ph[1]}〜${P.ph[2]}`).join('、')}。魚と野菜の両方なら6.8〜7.0くらいが落としどころだね。${hi ? 'KHの粉を控えて、菌が働くぶん自然に下がるのを待ってみたら。' : 'KHの粉を少し増やすか、カキ殻で下支えを。'}`); } }
   // 4. 品質を落としたわけ（いちばん多いもの）
   { const sum = {}; for (const p of ps) for (const [k, v] of Object.entries(p.qc || {})) sum[k] = (sum[k] || 0) + v; const top = Object.keys(sum).filter(k => URI_QWHY[k] && k !== 'ph' && k !== 'hot' && k !== 'cold').sort((a, b) => sum[b] - sum[a])[0];
     if (top && sum[top] / Math.max(1, ps.length) >= 5) tips.push(`野菜の品質を落としているのは、主に「${URI_QWHY[top]}」だね。${{ fe: '鉄の肥料の間隔を見直してみて。', k: 'カリウムは炭酸カリウムの粉で入る。', n: '餌が少ないと、野菜の肥料も減るよ。', ca: 'カルシウムは消石灰やカキ殻で入る。', pest: '虫は早めに手当てを。' }[top] || ''}`); }

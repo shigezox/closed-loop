@@ -15,8 +15,10 @@ function advLines(S2) {
     if (hot.length) { const a = alt(P => T >= P.tOpt[0] && T <= P.tOpt[1]); tips.push(`いまの水温${T.toFixed(0)}℃だと、${hot.map(P => `${P.short}（好きなのは${P.tOpt[0]}〜${P.tOpt[1]}℃）`).join('・')}には暑い。${a ? `この水温なら${a}が合うよ。` : ''}`); }
     else if (cold.length) { const a = alt(P => T >= P.tOpt[0] && T <= P.tOpt[1]); tips.push(`いまの水温${T.toFixed(0)}℃だと、${cold.map(P => `${P.short}（好きなのは${P.tOpt[0]}〜${P.tOpt[1]}℃）`).join('・')}には寒い。${a ? `この水温なら${a}が合うよ。` : ''}`); } }
   // 3. pH と作物・魚
-  if (t && t.ph != null) { const off = [...new Set(ps.map(p => p.sp))].map(k => PLANT[k]).filter(P => t.ph > P.ph[2] + 0.1 || t.ph < P.ph[1] - 0.1);
-    if (off.length) tips.push(`試験紙のpHが${t.ph}。${off.map(P => `${P.short}が好きなのは${P.ph[1]}〜${P.ph[2]}`).join('、')}。魚と野菜の両方なら6.8〜7.0くらいが落としどころだね。${t.ph > 7.2 ? '粉を少し控えてみたら。' : 'KHの粉を少し増やすか、カキ殻で下支えを。'}`); }
+  // 2026-12-15 pH計があれば今の値で話す（前回の試験紙と計器が食い違って見えた）。高いときは「控える」、低いときだけ「増やす」（前は7.2でも増やすと言っていた）
+  { const meter = hasPhMeter(S), ph = meter ? Math.round(pH(S) * 10) / 10 : t && t.ph;
+    if (ph != null) { const off = [...new Set(ps.map(p => p.sp))].map(k => PLANT[k]).filter(P => ph > P.ph[2] + 0.1 || ph < P.ph[1] - 0.1), hi = off.some(P => ph > P.ph[2] + 0.1);
+      if (off.length) tips.push(`${meter ? 'pH計' : '前回の試験紙'}のpHが${ph}。${off.map(P => `${P.short}が好きなのは${P.ph[1]}〜${P.ph[2]}`).join('、')}。魚と野菜の両方なら6.8〜7.0くらいが落としどころだね。${hi ? 'KHの粉を控えて、菌が働くぶん自然に下がるのを待ってみたら。' : 'KHの粉を少し増やすか、カキ殻で下支えを。'}`); } }
   // 4. 品質を落としたわけ（いちばん多いもの）
   { const sum = {}; for (const p of ps) for (const [k, v] of Object.entries(p.qc || {})) sum[k] = (sum[k] || 0) + v; const top = Object.keys(sum).filter(k => URI_QWHY[k] && k !== 'ph' && k !== 'hot' && k !== 'cold').sort((a, b) => sum[b] - sum[a])[0];
     if (top && sum[top] / Math.max(1, ps.length) >= 5) tips.push(`野菜の品質を落としているのは、主に「${URI_QWHY[top]}」だね。${{ fe: '鉄の肥料の間隔を見直してみて。', k: 'カリウムは炭酸カリウムの粉で入る。', n: '餌が少ないと、野菜の肥料も減るよ。', ca: 'カルシウムは消石灰やカキ殻で入る。', pest: '虫は早めに手当てを。' }[top] || ''}`); }
