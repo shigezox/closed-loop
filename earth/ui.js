@@ -18,7 +18,7 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = spKey(typeof ROBOT !== 'undefined' && ROBOT.resume ? ROBOT.resume : speed); /* 質問で実時間に落ちているあいだは、元の速さを覚えておく（2026-12-15） */ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
@@ -34,7 +34,8 @@ function start(data) {
   }
   if (!S.touched) S.touched = {};
   if (S.eq.thermo === undefined && S.eq.thermod === undefined) S.eq.thermo = true; // 水温計をお店に出す前のデータ：ガラス棒を持っていた扱い
-  bind(); setSpeed(speed); renderAll(true);
+  bind(); { const ms = mainSpeed(S.spd), v = ms ? ms[1] : speed; // 2026-12-15 開き直したら前の速さで（前は毎回実時間から）。質問が残っていれば実時間で、答えたら戻る
+    if (v > RT && S.rb && S.rb.asks && S.rb.asks.length && typeof ROBOT !== 'undefined') { ROBOT.resume = v; setSpeed(RT); } else setSpeed(v); } renderAll(true);
   let last = performance.now();
   let hiddenAt = null;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = performance.now(); else { last = performance.now(); hiddenAt = null; } });

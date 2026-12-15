@@ -2251,7 +2251,7 @@ function load() {
   try { const s = localStorage.getItem(SAVE_KEY); if (s) { const o = JSON.parse(s); if (o && o.v === 1) return o; } } catch (e) {}
   return null;
 }
-function save() { try { S.savedAt = Date.now(); S.spd = spKey(speed); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { S.savedAt = Date.now(); S.spd = spKey(typeof ROBOT !== 'undefined' && ROBOT.resume ? ROBOT.resume : speed); /* 質問で実時間に落ちているあいだは、元の速さを覚えておく（2026-12-15） */ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 function start(data) {
   S = (data && data.S) || load() || newGame();
@@ -2267,7 +2267,8 @@ function start(data) {
   }
   if (!S.touched) S.touched = {};
   if (S.eq.thermo === undefined && S.eq.thermod === undefined) S.eq.thermo = true; // 水温計をお店に出す前のデータ：ガラス棒を持っていた扱い
-  bind(); setSpeed(speed); renderAll(true);
+  bind(); { const ms = mainSpeed(S.spd), v = ms ? ms[1] : speed; // 2026-12-15 開き直したら前の速さで（前は毎回実時間から）。質問が残っていれば実時間で、答えたら戻る
+    if (v > RT && S.rb && S.rb.asks && S.rb.asks.length && typeof ROBOT !== 'undefined') { ROBOT.resume = v; setSpeed(RT); } else setSpeed(v); } renderAll(true);
   let last = performance.now();
   let hiddenAt = null;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = performance.now(); else { last = performance.now(); hiddenAt = null; } });
@@ -3067,7 +3068,7 @@ function cardsRender(force) {
       ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(v > 0 && v < 0.1 ? 2 : 1) + 'mg/L'], // 2026-12-15 濃度の単位を出す（前は単位なし・ほかは mg だけで、水全体の量に見えた）
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg/L'],
       ['硝酸', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
-      ['硝化菌', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 2 ? '十分' : Math.round(v * 100) + '%'], // 2026-12-15 200%を超えたら「十分」（餌が少ないと1000%などになり、意味が分からなかった） // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
+      ['菌の処理力', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 2 ? '十分' : Math.round(v * 100) + '%'], // 2026-12-15 200%を超えたら「十分」（餌が少ないと1000%などになり、意味が分からなかった） // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       '魚',
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
