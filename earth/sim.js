@@ -463,7 +463,7 @@ function tick(S) {
     } else if (f.sat > 0.2 && f.wRef && f.w >= f.wRef) f.wRef = null;           // 食べて戻ったら基準をリセット
     respO2 += f.w / 1000 * sp.resp * Math.pow(2, (S.T - 20) / 10);
   }
-  S.tan += eaten * 20;              // 食べた餌の窒素のうち、エラから出るアンモニア（mgN）
+  S.gutN = (S.gutN || 0) + eaten * 20; { const g = S.gutN * 0.12; S.gutN -= g; S.tan += g; } // 食べた餌の窒素のうち、エラから出るアンモニア（mgN）。消化しながら半日ほどかけて出る（2026-12-15。前は食べたその時間に全部出て、餌のあと酸素と亜硝酸が跳ねていた）
   S.waste += eaten * 0.25; S.wPoop += eaten * 0.25; // 残りはフン（固形）として底に。腐ってからアンモニアになる
   if (pump) { const toBed = S.wPoop * 0.006 * pf; S.wPoop -= toBed; S.waste -= toBed; S.bedSolids = (S.bedSolids || 0) + toBed; } // ポンプが細かいフンをベッドへ運ぶ（1日に約1.5割。食べ残しの粒は重くて運ばれない）
   if (S.bedSolids > 0) { const m = S.bedSolids * 0.01 * Math.max(0.15, fTb); S.bedSolids -= m; S.tan += m * 48; } // ベッドの中でゆっくり分解

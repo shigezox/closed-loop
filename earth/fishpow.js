@@ -57,7 +57,7 @@ function shipW(S2) { const R = S2.rb || {}, sp = FISH[S2.mainFish] || FISH.tilap
 function perT(S2) { return fishBiomass(S2) / Math.max(1, S2.vol) ; } // kg/1000L（＝g/L）
 function canBreed(S2) { const sp = FISH[S2.mainFish] || FISH.tilapia; return (sp.matureW || 9e9) < 1e6; }
 function crowdInit(S2) { const R = rbOf(S2), vol = Math.max(1, S2.vol);
-  return { ship: R.shipW || shipOpts(S2)[0], cap: !!R.capKg, perT: R.capKg ? Math.max(5, Math.round(R.capKg * 1000 / vol)) : Math.max(10, Math.min(60, Math.round(perT(S2) / 5) * 5 || 20)), cw: R.capCw || 'small',
+  return { ship: R.shipW || shipOpts(S2)[0], cap: !!R.capKg, perT: R.capKg ? Math.max(1, Math.round(R.capKg * 1000 / vol)) : Math.max(10, Math.min(60, Math.round(perT(S2) / 5) * 5 || 20)), cw: R.capCw || 'small',
     kf: R.keepF != null ? R.keepF : Math.round((R.keepN || 0) * 3 / 4), km: R.keepM != null ? R.keepM : (R.keepN || 0) - Math.round((R.keepN || 0) * 3 / 4) }; }
 function crowdApply(S2, E) { const R = rbOf(S2);
   R.shipW = E.ship; if (E.cap) { R.capKg = Math.round(E.perT * S2.vol / 1000 * 10) / 10; R.capCw = E.cw; } else { delete R.capKg; delete R.capCw; }
@@ -85,7 +85,7 @@ document.addEventListener('click', e => {
   if (d.crship) { E.ship = +d.crship; return stop(); }
   if (d.crcap) { E.cap = d.crcap === '1'; return stop(); }
   if (d.crcw) { E.cw = d.crcw; return stop(); }
-  if (d.crpt) { E.perT = Math.max(5, Math.min(100, E.perT + 5 * +d.crpt)); return stop(); }
+  if (d.crpt) { const k = +d.crpt, st = (k < 0 ? E.perT <= 10 : E.perT < 10) ? 1 : 5; E.perT = Math.max(1, Math.min(100, E.perT + st * k)); return stop(); } // 10kgより下は1kg刻み（2026-12-15）
   if (d.crkf) { E.kf = Math.max(0, Math.min(KEEP_MAX, E.kf + +d.crkf)); return stop(); }
   if (d.crkm) { E.km = Math.max(0, Math.min(KEEP_MAX, E.km + +d.crkm)); return stop(); }
   const v = d.rb;
