@@ -3057,7 +3057,7 @@ function cardsRender(force) {
     const fw = days(fromH('fw')); fw[6] = fishBiomass(S); /* 今日のぶんは今の値（売った分がすぐ減って見えるように。前は今日の平均だった） */ const fwMax = Math.max(1, ...fw.filter(v => v != null)) * 1.15;
     let rows = [
       '空気と水',
-      [isMain(S) ? 'ハウス内' : '室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
+      ['室温', [roomT(S)], [-5, 38], v => v < 5 || v > 35, v => v.toFixed(0) + '℃'], // 外気温は全景の左上に
       ['水温', days(fromH('T')), [0, 36], v => { const f = S.fish.find(x => !x.dead), o = FISH[(f && f.sp) || 'goldfish'].tOk; return v < o[0] || v > o[1]; }, v => v.toFixed(1) + '℃'],
       ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
       ...(S.eq.dometer ? [['酸素', [S.DO], [0, 12], v => v < 5, v => v.toFixed(1) + 'mg/L']] : []), // 溶存酸素計を買ったときだけ
@@ -5866,19 +5866,19 @@ TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return;
 });
 // ---- 残量バー：日付カードのいちばん上（いつも見える場所） ----
 function rbeBarHtml(S2) { if (!rbOn(S2)) return ''; const e = rbE(S2), c = rbDead(S2) ? '#d9543f' : e < 25 ? '#d9a33f' : '#5fbf8f';
-  const st = rbDead(S2) ? (S2.rbDock ? '切れて充電台で充電中' : '切れて止まっている') : S2.rbDock ? (S2.rbChg ? (S2.outage ? '充電台・予備電源から充電中' : '充電台で充電中') : S2.outage ? '充電台・停電で充電できない' : '充電台') : '作業中';
+  const st = rbDead(S2) ? (S2.rbDock ? '切れ・充電中' : '電池切れ') : S2.rbDock ? (S2.rbChg ? (S2.outage ? '予備で充電' : '充電中') : S2.outage ? '停電で待機' : '待機') : '作業中'; // 2026-12-15 短く・幅を決めて、文字が変わってもバーの長さが動かないように
   return `<div class="rbe${rbDead(S2) ? ' dead' : ''}"><span class="l">ロボ電池</span><span class="bar"><i style="width:${Math.round(e)}%;background:${c}"></i></span><span class="v">${Math.round(e)}%</span><span class="s">${st}</span></div>`; }
 // ポータブル電源：持っていれば、ロボ電池の下に残量と今の状態（待機・使用中・充電中・空）を出す（2026-12-11）
 function batBarHtml(S2) { const n = S2.batN || 0; if (!n || typeof batCap !== 'function') return ''; const cap = batCap(S2), e = Math.max(0, S2.batE || 0), pc = cap > 0 ? Math.min(100, e / cap * 100) : 0;
   const kw = S2.outage > 0 && typeof batLoadKW === 'function' ? batLoadKW(S2) : 0;
-  const st = S2.outage > 0 ? (e > 0 ? `使用中・約${kw > 0 ? Math.floor(e / kw) : 99}時間` : '空・止まっている') : pc < 99.5 ? '充電中' : '待機';
+  const st = S2.outage > 0 ? (e > 0 ? `使用中 ${kw > 0 ? Math.min(99, Math.floor(e / kw)) : 99}h` : '空') : pc < 99.5 ? '充電中' : '待機';
   const c = S2.outage > 0 && e <= 0 ? '#d9543f' : S2.outage > 0 ? '#e0b04a' : '#6fa8d8';
-  return `<div class="rbe${S2.outage > 0 && e <= 0 ? ' dead' : ''}"><span class="l">予備電源</span><span class="bar"><i style="width:${Math.round(pc)}%;background:${c}"></i></span><span class="v">${e.toFixed(1)}kWh</span><span class="s">${n}台・${st}</span></div>`; }
+  return `<div class="rbe${S2.outage > 0 && e <= 0 ? ' dead' : ''}"><span class="l">予備電源</span><span class="bar"><i style="width:${Math.round(pc)}%;background:${c}"></i></span><span class="v">${e.toFixed(1)}kWh</span><span class="s">${st}</span></div>`; }
 { const _p = cardsPut; cardsPut = function (id, html) { if (id === 'cd-date' && typeof S !== 'undefined' && S) html = rbeBarHtml(S) + batBarHtml(S) + html; return _p(id, html); }; }
 { const st = document.createElement('style'); st.textContent = `body.cards .c-date .rbe { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 12px var(--f-num, ui-monospace, monospace); color: #c9d0d3; }
 body.cards .c-date .rbe .bar { flex: 1; height: 12px; background: #1a2024; border: 1px solid #3a464c; border-radius: 3px; overflow: hidden; }
 body.cards .c-date .rbe .bar i { display: block; height: 100%; }
-body.cards .c-date .rbe .v { min-width: 3.2em; text-align: right; font-size: 14px; } body.cards .c-date .rbe .s { color: #8a969c; font-weight: 600; font-size: 11px; white-space: nowrap; }
+body.cards .c-date .rbe .v { width: 5em; text-align: right; font-size: 14px; } body.cards .c-date .rbe .s { color: #8a969c; font-weight: 600; font-size: 11px; white-space: nowrap; width: 6.2em; flex: none; overflow: hidden; text-overflow: ellipsis; } body.cards .c-date .rbe .l { width: 4.5em; flex: none; } body.cards .c-date .rbe .v { flex: none; }
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
