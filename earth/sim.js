@@ -26,7 +26,9 @@ function ichColdT(S) { return ICH_COLD[ichSp(S)] || 15; } // 白点病が出や�
 function isFood(f) { return !!FISH[f.sp || 'goldfish'].food; }
 const MAX_FISH = 80; // 画面と計算が重くならないよう、これ以上は稚魚が育たない扱い
 // 本編はIBC1トンが何本もある。1本あたり60匹まで（成魚500gなら1トン30kg＝ふつうの密度）
-function maxFish(S) { return typeof isMain === 'function' && isMain(S) ? 60 * Math.max(1, S.tanks || 1) : MAX_FISH; }
+function maxFish(S) { return typeof isMain === 'function' && isMain(S) ? 1000 : MAX_FISH; } // 本編は数ではなく重さで決まる（2026-12-15）。1000匹は計算が重くならないための安全の上限
+const FRY_DENS = 30; // 水1000Lあたりの魚の重さ（kg）。混み合うほど生まれた稚魚が育たず（食べられる・餌をとれない）、これで0になる
+function fryRoom(S, surv, alive) { const cnt = Math.max(0, maxFish(S) - alive); if (!(typeof isMain === 'function' && isMain(S))) return Math.min(surv, cnt); const d = fishBiomass(S) / Math.max(1, S.vol); return Math.min(cnt, Math.round(surv * Math.max(0, 1 - d / FRY_DENS))); }
 
 // nNeed: 育ちきるまでに吸う窒素(mg)。レタス1株（約300g）≒600mg など実物の含有量から
 // type: head＝1回で丸ごと収穫 / cut＝摘んでもまた伸びる / fruit＝実を何度も収穫
@@ -496,6 +498,9 @@ function tick(S) {
   S.nob += S.nob * 0.75 / 24 * (no2C / (no2C + 0.4)) * env * inhib * (1 - S.nob / capB) - S.nob * 0.025 / 24;
   S.aob = Math.max(0.5, Math.min(capA, S.aob)); S.nob = Math.max(0.3, Math.min(capB, S.nob));
   S.kh = Math.max(0, S.kh - r1 * 0.4);
+  // 脱窒（2026-12-15）：分離層の泥・目詰まりした粒・底のフンの酸素の少ない所で、別の菌が硝酸を窒素ガスにして空気へ逃がす。KHは少し戻る（硝化で減る分の半分）
+  if (isMain(S)) { const sl = (S.sep ? S.sep.solids || 0 : 0) + (S.clog ? S.clog.reduce((a, c) => a + (c || 0), 0) * 3 : 0) + (S.wPoop || 0), no3C = C.no3(S);
+    const dn = Math.min(S.no3, 0.4 * sl * no3C / (no3C + 5) * fTb); S.no3 -= dn; S.kh += dn * 0.2; S.denit = (S.denit || 0) * 0.96 + dn * 24 * 0.04; } // denit：1日あたり（mg）のならし
   // カキ殻：pHが7を切ると炭酸カルシウムが少しずつ溶けてKHを補う（1 dKH·L ≒ 炭酸カルシウム17.8mg）
   if (S.shell > 0) {
     const add = Math.min(S.shell * 1000 / 17.8, 2.6 * Math.max(0, 7.05 - pH(S)) * Math.sqrt(S.shell / 1000) * (S.vol / 40));
@@ -781,11 +786,10 @@ function breeding(S) {
       f.brood--;
       if (f.brood === 0) {
         const surv = Math.round(15 + rnd(S) * 45);
-        const room = Math.max(0, maxFish(S) - S.fish.filter(x => !x.dead).length);
-        const n = Math.min(surv, room);
+        const n = fryRoom(S, surv, S.fish.filter(x => !x.dead).length);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;
-        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > room ? `魚が多すぎて、残りの${surv - room}匹は育ちませんでした（上限${maxFish(S)}匹）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
+        addLog(S, n ? `ティラピアのお母さんが口から稚魚を${n}匹放しました。` + (surv > n ? `魚が混み合っていて、残りの${surv - n}匹は育ちませんでした（水1000Lあたり${(fishBiomass(S) / Math.max(1, S.vol)).toFixed(0)}kg）。` : '') : `ティラピアのお母さんが口から稚魚を放しましたが、魚が多すぎて1匹も育ちませんでした（上限${maxFish(S)}匹）。`, n ? 'good' : 'warn');
       }
     } else if (maleT.has(tankOf(S, f)) && f.w >= tl.matureW && S.T >= tl.breedT[0] && S.T <= tl.breedT[1] && f.hp > 70 && rnd(S) < 0.05) {
       f.brood = 14;

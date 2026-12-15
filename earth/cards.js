@@ -167,7 +167,8 @@ function cardsRender(force) {
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg/L'],
       ['硝酸', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
       ['KH', days(fromL(tl, 'kh')), [0, 12], v => v < 2, v => v.toFixed(0) + '°'],
-      ...((S.inv.fetest > 0 || S.feTest) ? [['鉄', days(S.feTest ? [[S.t - S.feTest.t, S.feTest.v]] : []), [0, 3], v => v < 0.15 || v > 3, v => v + 'mg/L']] : []), // 鉄の試薬を持っているときだけ。最後に測った値
+      ['カリウム', [C.k(S)], [0, 80], v => v < 24, v => Math.round(v) + 'mg/L'], // 2026-12-15 いつも出す（今の値）。トマトは40ほしい・24を切ると葉のふちが傷む
+      ['鉄', [C.fe(S)], [0, 3], v => v < 0.2 || v > 3, v => v.toFixed(2) + 'mg/L'], // 2026-12-15 試薬がなくても今の値を出す
       ['水量', [S.vol], [0, S.cap], v => v < S.cap * 0.9, v => Math.round(v).toLocaleString() + 'L'], // 水の量（蒸発で減る）。棒は満水に対して
       ['魚の数', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + '匹'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['総重量', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
