@@ -201,7 +201,7 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
 // 水が悪いと、死ぬほどでなくても食いが落ちて育ちが遅くなる（2026-12-15）。弱り始める濃度の半分あたりから落ち始め、その濃度で約3分の2、2倍で約4割
-function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], C.no2(S) * N_TO_NO2 / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
+function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], no2Fish(S) / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -288,7 +288,7 @@ function totalPPFD(S) { return windowPPFD(S) + ledPPFD(S); }
 // ---- 水質の計算値 ----
 const C = {
   tan: S => S.tan / S.vol, no2: S => S.no2 / S.vol, no3: S => S.no3 / S.vol,
-  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol, ca: S => caOf(S) / S.vol,
+  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol, ca: S => caOf(S) / S.vol, cl: S => clOf(S) / S.vol,
 };
 function pH(S) {
   const kh = C.kh(S);
@@ -343,8 +343,8 @@ function fishShare(S, alive, eaten, desire) {
 function fishBiomass(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 
 function addLog(S, msg, kind) {
-  const d = dateOf(S);
-  S.log.unshift({ at: `${d.y}年目 ${d.m}/${d.d} ${d.h}時`, msg, kind: kind || 'info' });
+  const D = realDate(S); // 2026-12-16 出来事の日付は暦で（前は「6年目 4/20」で、日付の窓の暦や経過日数と食い違って見えた）
+  S.log.unshift({ at: `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()} ${D.getHours()}時`, msg, kind: kind || 'info' });
   if (S.log.length > 300) S.log.length = 300;
 }
 
@@ -403,7 +403,7 @@ function tick(S) {
   S.atoFlow = false;
   if (S.eq.ato && S.vol < S.cap * 0.97) {
     const add = S.cap - S.vol;
-    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.ca = caOf(S) + add * 12;
+    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.ca = caOf(S) + add * 12; S.cl = clOf(S) + add * 15;
     S.T += (15 - S.T) * add / S.vol * 0.6;
     S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25; // 上下水道 約250円/m³
     S.atoFlow = true;
@@ -526,7 +526,7 @@ function tick(S) {
   S.DO = Math.max(0, S.DO + (doSat(S.T) - S.DO) * (1 - Math.exp(-kla * 1.3)) - o2demand / vol); // 強いエアでも行き過ぎないように
 
   // --- 魚の体調 ---
-  const nh3 = nh3Free(S), no2 = C.no2(S) * N_TO_NO2, no3 = C.no3(S) * N_TO_NO3;
+  const nh3 = nh3Free(S), no2 = no2Fish(S), no3 = C.no3(S) * N_TO_NO3; // 亜硝酸は塩化物で防がれたぶんを引いた値（2026-12-16）
   // 大きなティラピアのオスは縄張りを作り、金魚を追い回す
   const bullies = alive.filter(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= 100).length;
   const crowd = Math.min(2.5, 1 + Math.max(0, fishBiomass(S) / S.vol - 3) / 3);
@@ -645,6 +645,7 @@ function tick(S) {
       if (Tc > P.bolt && p.g > 0.5) qHit(p, 'heat', 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1)); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
       if (p.g > 1.25) { p.q -= 0.08; p.over = true; } // 採り遅れて育ちすぎ（硬く苦い）
     }
+    { const clC = C.cl(S); if (clC > 800) qHit(p, 'salt', 0.04 * Math.min(2, (clC - 800) / 800)); } // 塩化物が多すぎる（レタスは2000mg/Lで明らかに傷む）
     if (Tc < P.tMin + 2) qHit(p, 'cold', 0.03); // 寒さ傷み
     if (Tc > P.tMax) { qHit(p, 'hot', 0.05); p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
     if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) + 0.03; }
@@ -686,8 +687,16 @@ function tick(S) {
   if (S.outage > 0) { S.outage--; if (!S.outage) addLog(S, '停電が復旧しました。', 'good'); }
 
   // 自動給餌器（8時と17時）
-  if (hasFeeder(S) && (typeof rbFeedHour === 'function' ? rbFeedHour(S, h) : (h === 8 || h === 17))) {
-    if (isMain(S) && S.inv.feed > 0) refillFeeder(S, true); // 本編は餌の在庫から直接出る（補充の手間なし）
+  // 本編はロボが在庫から量って撒く（2026-12-16 前は見えない給餌器が出していて、ロボの電池が切れていても餌が出た）。電池切れのあいだは撒けない
+  if (isMain(S) && typeof rbFeedHour === 'function' && rbFeedHour(S, h)) {
+    if (S.feederStock > 0) { S.inv.feed += S.feederStock; S.inv.feedFe = (S.inv.feedFe || 0) + (S.feederFe || 0); S.feederStock = 0; S.feederFe = 0; } // 前の版で給餌器に入っていた分は在庫へ戻す
+    const g = S.feederG || 0;
+    if (g > 0.005) {
+      if (typeof rbDead === 'function' && rbDead(S)) { if (!S.rbNoFeedLog) { addLog(S, 'ロボの電池が切れていて、餌を撒けなかった。', 'warn'); S.rbNoFeedLog = true; } }
+      else if (S.inv.feed > 0) { const x = Math.min(g, S.inv.feed); addFood(S, x, takeFeed(S, x)); S.fedToday = (S.fedToday || 0) + x; S.feederDrop = (S.feederDrop || 0) + x; S.feederEmptyLog = false; S.rbNoFeedLog = false; }
+      else if (!S.feederEmptyLog) { addLog(S, '餌の在庫が尽きた。お店で買う。', 'bad'); S.feederEmptyLog = true; }
+    }
+  } else if (!isMain(S) && hasFeeder(S) && (typeof rbFeedHour === 'function' ? rbFeedHour(S, h) : (h === 8 || h === 17))) {
     const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {
       const ffrac = S.feederStock > 0 ? Math.min(1, (S.feederFe || 0) / S.feederStock) : 0;
@@ -923,7 +932,7 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const P = S.sep;
   if (P.solids < 20 && P.rot < 0.1) { P.lastDrain = S.t; return '分離層はまだきれいです（バルブを開けて確かめた）。'; } // 確かめた日も「見た」に数える
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
-  for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
+  clOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'cl']) S[k] *= keep / S.vol;
   S.vol = keep;
   const out = P.solids * 0.95; P.solids -= out; if (S.bsf) bsfAdd(S, out * 3); // ヘドロ（湿った重さ）はミズアブの箱へ。ドロドロなので全部入る（多すぎるとあふれる）
   P.rot = 0; P.lastDrain = S.t; P.lastDrainOut = out; P.warned = false;
@@ -1033,7 +1042,7 @@ function startMain(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1; S.tanks = NT; // 段階：①IBC1台・ベッド1台 ②ベッド2台 ③IBC2台・ベッド6台
   S.tankL = 1000 * NT; S.sump = { cap: 1000 }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
-  const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
+  const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.cl = clOf(S) + add * 15; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
@@ -1092,7 +1101,7 @@ function testFe(S) {
 function tapWater(S, L) {
   const chlorine = S.inv.dechlor <= 0;
   if (!chlorine) S.inv.dechlor--;
-  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; S.ca = caOf(S) + L * 12; // 水道水のカルシウム 約12mg/L // 水道水にもわずかに鉄（0.05mg/L）
+  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; S.ca = caOf(S) + L * 12; S.cl = clOf(S) + L * 15; // 水道水のカルシウム 約12mg/L // 水道水にもわずかに鉄（0.05mg/L）
   S.T += (15 - S.T) * L / S.vol * 0.6;
   if (chlorine) {
     S.aob *= 0.8; S.nob *= 0.8;
@@ -1108,7 +1117,7 @@ function topOff(S) {
 }
 function waterChange(S) {
   const L = S.vol * 0.25;
-  S.ca = caOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'ca']) S[k] *= 0.75;
+  S.ca = caOf(S); clOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'ca', 'cl']) S[k] *= 0.75;
   S.rust = (S.rust || 0) * 0.6;
   S.cloud = (S.cloud || 0) * 0.7; S.green = (S.green || 0) * 0.75;
   S.food *= 0.5; S.waste = (S.waste || 0) * 0.5; S.wFood = (S.wFood || 0) * 0.5; S.wPoop = (S.wPoop || 0) * 0.5; S.vol -= L;
@@ -1123,6 +1132,10 @@ function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム
   S.inv.k2co3 -= g; S.kh += 40 * g; S.k += 565 * g; // 1gでKH 40°dH·L（40Lなら+1）。本編は1回30g
   return null;
 }
+// 塩化物（2026-12-16）：水道水に約15mg/L。えらで亜硝酸と同じ入口を取り合うので、塩化物：亜硝酸の窒素が16：1を超えると亜硝酸の害はほぼ消える（10：1でだいぶ防げる）。蒸発で濃くなり、水換えで薄まる。多すぎると野菜の根が傷む
+function clOf(S) { return S.cl != null ? S.cl : (S.cl = S.vol * 15); }
+function no2Fish(S) { const n = C.no2(S); if (n <= 0) return 0; return n * N_TO_NO2 * Math.max(0.05, 1 - C.cl(S) / n / 16); } // 魚に効く亜硝酸（NO2⁻ mg/L）
+function doseSalt(S, g) { if ((S.inv.salt || 0) < g) return '塩がありません。'; S.inv.salt -= g; S.cl = clOf(S) + 607 * g; return null; } // 食塩1gに塩化物607mg
 function caOf(S) { return S.ca != null ? S.ca : (S.ca = S.vol * 12); } // カルシウム(mg)。最初は水道水ぶん
 function limeG(S) { return isMain(S) ? Math.max(15, Math.round((S.cap || 1000) / 1000 * 3) * 5) : 0.5; } // 本編は水の量に合わせる（1000Lで15g）
 function doseLime(S) { // 消石灰（水酸化カルシウム）1g ≒ KH 76°dH·L、カルシウム540mg。効きが強いので少しずつ
@@ -1326,6 +1339,7 @@ const SHOP = [
   { id: 'strip', cat: '消耗品', name: '6項目試験紙（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: '鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
+  { id: 'salt', cat: '消耗品', name: '食塩（精製塩）1kg', what: '塩化物（亜硝酸の害を防ぐ）', price: 200, inv: ['salt', 1000], note: '塩化物が、えらに亜硝酸が入るのを防ぐ。入れすぎると野菜が傷む。' },
   { id: 'lime', cat: '消耗品', name: '消石灰 2kg', what: 'pH・KHとカルシウム', price: 600, inv: ['lime', 2000] },
   { id: 'limebig', cat: '消耗品', name: '消石灰 20kg', what: 'pH・KHとカルシウム', price: 1800, inv: ['lime', 20000] },
   { id: 'shellbig', cat: '消耗品', name: 'カキ殻 10kg', what: '入れっぱなしでpHを支える', price: 3000, shell: 10000 },

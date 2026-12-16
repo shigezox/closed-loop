@@ -598,7 +598,7 @@ function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
 // 水が悪いと、死ぬほどでなくても食いが落ちて育ちが遅くなる（2026-12-15）。弱り始める濃度の半分あたりから落ち始め、その濃度で約3分の2、2倍で約4割
-function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], C.no2(S) * N_TO_NO2 / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
+function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], no2Fish(S) / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
     const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
@@ -685,7 +685,7 @@ function totalPPFD(S) { return windowPPFD(S) + ledPPFD(S); }
 // ---- 水質の計算値 ----
 const C = {
   tan: S => S.tan / S.vol, no2: S => S.no2 / S.vol, no3: S => S.no3 / S.vol,
-  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol, ca: S => caOf(S) / S.vol,
+  kh: S => S.kh / S.vol, fe: S => S.fe / S.vol, k: S => S.k / S.vol, ca: S => caOf(S) / S.vol, cl: S => clOf(S) / S.vol,
 };
 function pH(S) {
   const kh = C.kh(S);
@@ -740,8 +740,8 @@ function fishShare(S, alive, eaten, desire) {
 function fishBiomass(S) { return S.fish.filter(f => !f.dead).reduce((a, f) => a + f.w, 0); }
 
 function addLog(S, msg, kind) {
-  const d = dateOf(S);
-  S.log.unshift({ at: `${d.y}年目 ${d.m}/${d.d} ${d.h}時`, msg, kind: kind || 'info' });
+  const D = realDate(S); // 2026-12-16 出来事の日付は暦で（前は「6年目 4/20」で、日付の窓の暦や経過日数と食い違って見えた）
+  S.log.unshift({ at: `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()} ${D.getHours()}時`, msg, kind: kind || 'info' });
   if (S.log.length > 300) S.log.length = 300;
 }
 
@@ -800,7 +800,7 @@ function tick(S) {
   S.atoFlow = false;
   if (S.eq.ato && S.vol < S.cap * 0.97) {
     const add = S.cap - S.vol;
-    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.ca = caOf(S) + add * 12;
+    S.vol += add; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.ca = caOf(S) + add * 12; S.cl = clOf(S) + add * 15;
     S.T += (15 - S.T) * add / S.vol * 0.6;
     S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25; // 上下水道 約250円/m³
     S.atoFlow = true;
@@ -923,7 +923,7 @@ function tick(S) {
   S.DO = Math.max(0, S.DO + (doSat(S.T) - S.DO) * (1 - Math.exp(-kla * 1.3)) - o2demand / vol); // 強いエアでも行き過ぎないように
 
   // --- 魚の体調 ---
-  const nh3 = nh3Free(S), no2 = C.no2(S) * N_TO_NO2, no3 = C.no3(S) * N_TO_NO3;
+  const nh3 = nh3Free(S), no2 = no2Fish(S), no3 = C.no3(S) * N_TO_NO3; // 亜硝酸は塩化物で防がれたぶんを引いた値（2026-12-16）
   // 大きなティラピアのオスは縄張りを作り、金魚を追い回す
   const bullies = alive.filter(f => f.sp === 'tilapia' && f.sex === 'm' && f.w >= 100).length;
   const crowd = Math.min(2.5, 1 + Math.max(0, fishBiomass(S) / S.vol - 3) / 3);
@@ -1042,6 +1042,7 @@ function tick(S) {
       if (Tc > P.bolt && p.g > 0.5) qHit(p, 'heat', 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1)); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
       if (p.g > 1.25) { p.q -= 0.08; p.over = true; } // 採り遅れて育ちすぎ（硬く苦い）
     }
+    { const clC = C.cl(S); if (clC > 800) qHit(p, 'salt', 0.04 * Math.min(2, (clC - 800) / 800)); } // 塩化物が多すぎる（レタスは2000mg/Lで明らかに傷む）
     if (Tc < P.tMin + 2) qHit(p, 'cold', 0.03); // 寒さ傷み
     if (Tc > P.tMax) { qHit(p, 'hot', 0.05); p.hp -= 0.03; p.cause.hot = (p.cause.hot || 0) + 0.03; }
     if (Tc < P.tMin) { p.hp -= 0.03; p.cause.cold = (p.cause.cold || 0) + 0.03; }
@@ -1083,8 +1084,16 @@ function tick(S) {
   if (S.outage > 0) { S.outage--; if (!S.outage) addLog(S, '停電が復旧しました。', 'good'); }
 
   // 自動給餌器（8時と17時）
-  if (hasFeeder(S) && (typeof rbFeedHour === 'function' ? rbFeedHour(S, h) : (h === 8 || h === 17))) {
-    if (isMain(S) && S.inv.feed > 0) refillFeeder(S, true); // 本編は餌の在庫から直接出る（補充の手間なし）
+  // 本編はロボが在庫から量って撒く（2026-12-16 前は見えない給餌器が出していて、ロボの電池が切れていても餌が出た）。電池切れのあいだは撒けない
+  if (isMain(S) && typeof rbFeedHour === 'function' && rbFeedHour(S, h)) {
+    if (S.feederStock > 0) { S.inv.feed += S.feederStock; S.inv.feedFe = (S.inv.feedFe || 0) + (S.feederFe || 0); S.feederStock = 0; S.feederFe = 0; } // 前の版で給餌器に入っていた分は在庫へ戻す
+    const g = S.feederG || 0;
+    if (g > 0.005) {
+      if (typeof rbDead === 'function' && rbDead(S)) { if (!S.rbNoFeedLog) { addLog(S, 'ロボの電池が切れていて、餌を撒けなかった。', 'warn'); S.rbNoFeedLog = true; } }
+      else if (S.inv.feed > 0) { const x = Math.min(g, S.inv.feed); addFood(S, x, takeFeed(S, x)); S.fedToday = (S.fedToday || 0) + x; S.feederDrop = (S.feederDrop || 0) + x; S.feederEmptyLog = false; S.rbNoFeedLog = false; }
+      else if (!S.feederEmptyLog) { addLog(S, '餌の在庫が尽きた。お店で買う。', 'bad'); S.feederEmptyLog = true; }
+    }
+  } else if (!isMain(S) && hasFeeder(S) && (typeof rbFeedHour === 'function' ? rbFeedHour(S, h) : (h === 8 || h === 17))) {
     const g = Math.min(feederMax(S), S.feederG);
     if (g > 0.005) {
       const ffrac = S.feederStock > 0 ? Math.min(1, (S.feederFe || 0) / S.feederStock) : 0;
@@ -1320,7 +1329,7 @@ function drainSludge(S) { // 排泥：底のバルブを開けてヘドロを捨
   const P = S.sep;
   if (P.solids < 20 && P.rot < 0.1) { P.lastDrain = S.t; return '分離層はまだきれいです（バルブを開けて確かめた）。'; } // 確かめた日も「見た」に数える
   const L = Math.min(30, S.vol * 0.1), keep = S.vol - L;
-  for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k']) S[k] *= keep / S.vol;
+  clOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'cl']) S[k] *= keep / S.vol;
   S.vol = keep;
   const out = P.solids * 0.95; P.solids -= out; if (S.bsf) bsfAdd(S, out * 3); // ヘドロ（湿った重さ）はミズアブの箱へ。ドロドロなので全部入る（多すぎるとあふれる）
   P.rot = 0; P.lastDrain = S.t; P.lastDrainOut = out; P.warned = false;
@@ -1430,7 +1439,7 @@ function startMain(S, o) {
   const NT = o.tanks || 1, NB = o.beds || 1; S.tanks = NT; // 段階：①IBC1台・ベッド1台 ②ベッド2台 ③IBC2台・ベッド6台
   S.tankL = 1000 * NT; S.sump = { cap: 1000 }; S.cap = S.tankL + S.sump.cap; S.tank = 'out500';
   S.sep = { solids: 0, rot: 0, lastDrain: t, warned: false };
-  const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
+  const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.cl = clOf(S) + add * 15; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
@@ -1489,7 +1498,7 @@ function testFe(S) {
 function tapWater(S, L) {
   const chlorine = S.inv.dechlor <= 0;
   if (!chlorine) S.inv.dechlor--;
-  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; S.ca = caOf(S) + L * 12; // 水道水のカルシウム 約12mg/L // 水道水にもわずかに鉄（0.05mg/L）
+  S.vol += L; S.kh += L * 2.5; S.k += L * 1.5; S.no3 += L * 1 / N_TO_NO3; S.fe += L * 0.05; S.ca = caOf(S) + L * 12; S.cl = clOf(S) + L * 15; // 水道水のカルシウム 約12mg/L // 水道水にもわずかに鉄（0.05mg/L）
   S.T += (15 - S.T) * L / S.vol * 0.6;
   if (chlorine) {
     S.aob *= 0.8; S.nob *= 0.8;
@@ -1505,7 +1514,7 @@ function topOff(S) {
 }
 function waterChange(S) {
   const L = S.vol * 0.25;
-  S.ca = caOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'ca']) S[k] *= 0.75;
+  S.ca = caOf(S); clOf(S); for (const k of ['tan', 'no2', 'no3', 'kh', 'fe', 'k', 'ca', 'cl']) S[k] *= 0.75;
   S.rust = (S.rust || 0) * 0.6;
   S.cloud = (S.cloud || 0) * 0.7; S.green = (S.green || 0) * 0.75;
   S.food *= 0.5; S.waste = (S.waste || 0) * 0.5; S.wFood = (S.wFood || 0) * 0.5; S.wPoop = (S.wPoop || 0) * 0.5; S.vol -= L;
@@ -1520,6 +1529,10 @@ function dosePotash(S) { // 炭酸カリウム 1g ≒ 40Lで KH+1、カリウム
   S.inv.k2co3 -= g; S.kh += 40 * g; S.k += 565 * g; // 1gでKH 40°dH·L（40Lなら+1）。本編は1回30g
   return null;
 }
+// 塩化物（2026-12-16）：水道水に約15mg/L。えらで亜硝酸と同じ入口を取り合うので、塩化物：亜硝酸の窒素が16：1を超えると亜硝酸の害はほぼ消える（10：1でだいぶ防げる）。蒸発で濃くなり、水換えで薄まる。多すぎると野菜の根が傷む
+function clOf(S) { return S.cl != null ? S.cl : (S.cl = S.vol * 15); }
+function no2Fish(S) { const n = C.no2(S); if (n <= 0) return 0; return n * N_TO_NO2 * Math.max(0.05, 1 - C.cl(S) / n / 16); } // 魚に効く亜硝酸（NO2⁻ mg/L）
+function doseSalt(S, g) { if ((S.inv.salt || 0) < g) return '塩がありません。'; S.inv.salt -= g; S.cl = clOf(S) + 607 * g; return null; } // 食塩1gに塩化物607mg
 function caOf(S) { return S.ca != null ? S.ca : (S.ca = S.vol * 12); } // カルシウム(mg)。最初は水道水ぶん
 function limeG(S) { return isMain(S) ? Math.max(15, Math.round((S.cap || 1000) / 1000 * 3) * 5) : 0.5; } // 本編は水の量に合わせる（1000Lで15g）
 function doseLime(S) { // 消石灰（水酸化カルシウム）1g ≒ KH 76°dH·L、カルシウム540mg。効きが強いので少しずつ
@@ -1723,6 +1736,7 @@ const SHOP = [
   { id: 'strip', cat: '消耗品', name: '6項目試験紙（25枚）', what: '試験紙', price: 2200, inv: ['strip', 25], note: 'pH・KH・亜硝酸・硝酸が分かる。アンモニアは測れない。' },
   { id: 'nh3', cat: '消耗品', name: 'アンモニア試薬', what: 'アンモニア試薬（約20回）', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: '消耗品', name: '鉄テスト（Fe）', what: '鉄の試薬（約20回）', price: 1800, inv: ['fetest', 20], note: '作物に効く鉄が足りているか分かる。目安は0.5〜2mg/L。' },
+  { id: 'salt', cat: '消耗品', name: '食塩（精製塩）1kg', what: '塩化物（亜硝酸の害を防ぐ）', price: 200, inv: ['salt', 1000], note: '塩化物が、えらに亜硝酸が入るのを防ぐ。入れすぎると野菜が傷む。' },
   { id: 'lime', cat: '消耗品', name: '消石灰 2kg', what: 'pH・KHとカルシウム', price: 600, inv: ['lime', 2000] },
   { id: 'limebig', cat: '消耗品', name: '消石灰 20kg', what: 'pH・KHとカルシウム', price: 1800, inv: ['lime', 20000] },
   { id: 'shellbig', cat: '消耗品', name: 'カキ殻 10kg', what: '入れっぱなしでpHを支える', price: 3000, shell: 10000 },
@@ -2425,7 +2439,7 @@ function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}・小遣い 毎月¥${ALLOWANCE.toLocaleString()}</span></button>
     ${isMain(S) ? '' : `<button data-a="door"><b>本編への扉</b><span>${doorReady(S) ? '開いている。屋外1トンへ' : doorConds(S).filter(c => c.ok).length + '/3 そろった・飛ばして本編へも行ける'}</span></button>`}
-    <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
+    <button data-a="result"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `始めて${e.y ? e.y + '年' : ''}${e.m ? e.m + 'ヶ月' : ''}${e.d}日目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>目標とこの先</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} 達成</span></button>
     <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>
@@ -3079,6 +3093,7 @@ function cardsRender(force) {
       '窒素の流れ（餌→アンモニア→亜硝酸→硝酸）',
       ['アンモニア', days(fromL(nl, 'v')), [0, 3], v => v >= 1, v => v.toFixed(v > 0 && v < 0.1 ? 2 : 1) + 'mg/L'], // 2026-12-15 濃度の単位を出す（前は単位なし・ほかは mg だけで、水全体の量に見えた）
       ['亜硝酸', days(fromL(tl, 'no2')), [0, 5], v => v >= 1, v => v.toFixed(1) + 'mg/L'],
+      ['塩化物', [C.cl(S)], [0, 200], v => v > 800, v => Math.round(v) + 'mg/L'], // 2026-12-16 亜硝酸の害を防ぐ。今の値（水道水で約15）
       ['硝酸', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
       ['菌の処理力', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 2 ? '十分' : Math.round(v * 100) + '%'], // 2026-12-15 200%を超えたら「十分」（餌が少ないと1000%などになり、意味が分からなかった） // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       '魚',
@@ -3267,7 +3282,7 @@ const SHOP_NM = {
   bedled: ['育成LED（ベッド1台）', '150W・タイマー付き。冬の光を補う。付けたベッドだけ'],
   feed: ['餌 200g', '浮く餌'], feed2: ['餌 2kg', '浮く餌'], feed10k: ['餌 10kg', '浮く餌・業務用'], feedfe: ['鉄入りの餌 500g', '鉄を少し足せる浮く餌'],
   strip: ['試験紙 25枚', 'pH・KH・亜硝酸・硝酸'], nh3: ['アンモニア試薬', '約20回分'], fetest: ['鉄の試薬', '約20回分'],
-  k2co3: ['炭酸カリウム 500g', 'pHとKHを上げる'], k2co3big: ['炭酸カリウム 5kg', 'pHとKHを上げる・本編向け'], lime: ['消石灰 2kg', 'KHとカルシウム。効きが強い'], limebig: ['消石灰 20kg', 'KHとカルシウム。本編向け'], shellbig: ['牡蠣殻 10kg', '入れておくとpHが下がりにくい'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
+  salt: ['食塩 1kg', '塩化物で亜硝酸の害を防ぐ。入れすぎると野菜が傷む'], k2co3: ['炭酸カリウム 500g', 'pHとKHを上げる'], k2co3big: ['炭酸カリウム 5kg', 'pHとKHを上げる・本編向け'], lime: ['消石灰 2kg', 'KHとカルシウム。効きが強い'], limebig: ['消石灰 20kg', 'KHとカルシウム。本編向け'], shellbig: ['牡蠣殻 10kg', '入れておくとpHが下がりにくい'], fe: ['鉄キレート', '水に溶かして鉄を足す'], spray: ['鉄の葉面散布液', '葉に吹きかける。約20回'],
   nails: ['鉄釘', '沈めると少しずつ鉄が出る'], dechlor: ['カルキ抜き', '水換えに使う。30回分'], starter: ['バクテリアの素', '立ち上げを早める'],
   goldfish: ['金魚 1匹', '約5g'], goldfish5: ['金魚 5匹', 'オスメス混合・約5g'], tilapia5: ['ティラピア稚魚 5匹', 'オスメス混合・約3g'], tilapiaM: ['ティラピア稚魚 5匹', 'オスだけ・増えない'],
   tilapia10: ['ティラピア稚魚 10匹', '約3g。暖かい水が好き'], trout10: ['ニジマス稚魚 10匹', '約30g（中くらいまで育てたもの）。冷たい水が好き'], catfish10: ['ナマズ稚魚 10匹', '約4g。丈夫'],
@@ -3982,7 +3997,7 @@ function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
 function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(sp)[1];
   for (const i of beds) { if (rbNurs(S).some(x => x.bed === i)) continue; if (S.money < c) break; S.money -= c; ledger(S, 'seed', -c);
     rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
-  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
+  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます（そこから育つまで約${PLANT[sp].days}日）。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
   return ok; }
 // もうすぐベッドが空く株：レタスは収穫まで、摘む葉物・トマトは寿命まで、まく日数を切ったら。とう立ち・弱った株も
 function rbSoonOut(p) { const P = PLANT[p.sp], d = rbSowOf(p.sp)[1];
@@ -4071,7 +4086,7 @@ function rbWc(S, R, h) {
   else if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); }
 }
 // 買い物：足りなければ買うか聞く（「次回から足りなくなったら買って」で聞かない）。買ったものはすぐ届く
-const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
+const RB_BUY = { salt: 'salt', lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
 function rbHave(S, R, inv, amt) {
   if ((S.inv[inv] || 0) >= amt) return true; const it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) return false;
   if ((R.autoBuy || {})[inv]) { if (!buy(S, it.id)) { addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return (S.inv[inv] || 0) >= amt; } }
@@ -4884,7 +4899,7 @@ rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0];
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
   const pe = ROBOT.pe, sps = Object.keys(PLANT), ch = [...Array(n).keys()].filter(i => pe.map[i] && pe.map[i] !== rbNowOf(S2, i)), tot = ch.reduce((t, i) => t + rbSowCost(S2, pe.map[i]), 0);
   return face + `<div class="q">ベッドごとに、植える野菜を決めます。${more}<div class="fact">作物を選んでから、ベッドを押す<br>空いたら替える：いまの株は寿命・収穫まで育てて、次から新しい作物を種からまく<br>いま植え替える：替わるベッドの株を採れる分だけ採って抜き、苗床にまく（育つまでベッドは空く）</div></div>
-    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}・${rbSowOf(sp)[1]}日</small></button>`).join('')}</div>
+    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}<br>苗${rbSowOf(sp)[1]}日→植えて${PLANT[sp].days}日</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">ベッド${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : '未定'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">全部${PLANT[pe.sp].short}に</button></div>` : ''}</div>
     ${rbPlantTable(S2, pe.sp)}
@@ -5097,6 +5112,9 @@ function suMaxTanks(o) { return suMax(o, 'tanks', 20); }
 function suMaxBeds(o) { return suMax(o, 'beds', 30); }
 
 // 答えどおりに組み立て直す
+// タンクの質問で、一緒に頼む物も込みの合計を見せる（2026-12-16 テスター：¥60,000と出ていたのに¥334,800減った）。計算は suApply と同じ
+function suTankCost(o) { try { const S2 = newGame(); S2.money = 0; startMain(S2, { tanks: o.tanks || 1, seps: o.seps || 1, drums: o.drums || 1, beds: o.beds || 1, bed: o.bed || 'media', fish: o.fish || 'tilapia', n: o.n || 1, house: !!o.house, keepFish: false });
+  const F = MAIN_FISH[o.fish || 'tilapia'], full = MAIN_FUND - S2.money; return full - MAIN_KIT.sep * (o.seps || 1) - MAIN_KIT.chips * (o.drums || 1) - (o.house ? MAIN_KIT.house : 0) - MAIN_KIT.bed[o.bed || 'media'] * (o.beds || 1) - ((o.n || 1) * F.price + 6000) - MAIN_KIT.bsf - 9800; } catch (e) { return MAIN_KIT.tank * (o.tanks || 1); } }
 function suApply() {
   const su = S.setup, o = su.opts, keep = { setup: su, stageN: S.stageN }; su.ans = su.ans || {};
   const S2 = newGame(); S2.money = 0; if (typeof S === 'object' && S && S.setup) S2.t = S.t; // 日時は止めずに引き継ぐ
@@ -5126,7 +5144,7 @@ function suHtml() {
     <div class="opts"><button class="go" data-su="hello">はじめましょう</button></div>`;
   if (su.q === 'tank') { if (!o.tanks) o.tanks = 1; o.tanks = Math.min(o.tanks, suMaxTanks(o));
     return head + `<div class="q">魚のタンク（1トン）は何台にしますか？${left}</div>${step('t', o.tanks + '台')}
-    <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
+    <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。<br><b>${o.tanks}台で合計 ${Y(suTankCost(o))}</b>（タンクと一緒に頼む物も込み）</div>
     <div class="opts"><button class="go" data-su="tank">これで頼む</button></div>`; }
   if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
     const qty = it => it.bedled ? o.ledN : it.batt ? o.batN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
@@ -5261,7 +5279,7 @@ function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S
 // ---- 収穫を、売る代わりに棚へ ----
 { const _s = sell; sell = function (S2, yen, q) { if (URI.cap) { URI.cap.push({ yen, q }); return; } return _s(S2, yen, q); }; }
 // 品質が落ちた主なわけ（収穫のときに一言添える）
-const URI_QWHY = { n: '窒素不足で色が薄い', fe: '鉄不足で葉が黄色い', k: 'カリウム不足で葉のふちが傷んだ', ph: 'pHが合わず栄養を吸えなかった', ca: 'カルシウム不足で葉先が焼けた', heat: '暑さで葉先が焼け、苦くなった', cold: '寒さで傷んだ', hot: '暑すぎて傷んだ', pest: '虫に食われた', dry: '根が乾いて傷んだ' };
+const URI_QWHY = { n: '窒素不足で色が薄い', fe: '鉄不足で葉が黄色い', k: 'カリウム不足で葉のふちが傷んだ', ph: 'pHが合わず栄養を吸えなかった', ca: 'カルシウム不足で葉先が焼けた', heat: '暑さで葉先が焼け、苦くなった', salt: '塩分が多くて根が傷んだ', cold: '寒さで傷んだ', hot: '暑すぎて傷んだ', pest: '虫に食われた', dry: '根が乾いて傷んだ' };
 function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] >= 3).sort((a, b) => c[b] - c[a]).slice(0, 2); const w = ks.map(k => URI_QWHY[k]); if (p.bolted) w.push('とう立ちして硬い'); else if (p.over) w.push('採り遅れて硬い'); return w.join('・'); }
 { const _al = addLog; addLog = function (S2, msg, kind) { if (URI.cap && typeof msg === 'string') { msg = msg.replace(/ ?¥[\d,]+ で売りました/, '売り場に並べました'); if (URI.why) msg = msg.replace(/（品質(\d+)）/, `（品質$1。${URI.why}）`); } if (URI.capB && typeof msg === 'string') msg = msg.replace(/売ったのは(\d+)株・¥[-\d,]+。/, '売り場に回したのは$1株。'); return _al(S2, msg, kind); }; }
 { const _h = harvest; harvest = function (S2, i) {
@@ -5846,7 +5864,7 @@ stageWhy = goWhy;
 
 // ===== ロボットの電池（2026-12-11）=====
 // ロボは充電式。作業のたびに電池を使い、待っているあいだも少しずつ減る。
-// 2026-12-13：充電は充電台（レジの右・ロボの待ち場所）に立っているときだけ。充電中は作業も質問もしない（餌は自動給餌器）。
+// 2026-12-13：充電は充電台（レジの右・ロボの待ち場所）に立っているときだけ。充電中は作業も質問もしない（餌の時刻には出ていって撒く）。
 // 2026-12-14：充電は選ばない・聞かない。仕事のない時間に充電台へ行って充電し、仕事が来たら出ていく。
 // 切れたら、2時間後に予備の電池で充電台へ戻り、満タンになるまで動かない。
 // 頼みごとを増やしすぎると、電池が切れてその時刻の作業（餌・収穫など）は飛ぶ。
@@ -5864,7 +5882,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 { const _t = rbTask; rbTask = function (kind, o) { if (typeof S !== 'undefined' && S && rbOn(S)) rbUse(S, RBE_COST[kind] || 2); return _t(kind, o); }; }
 // 電池が切れているあいだは、決まりごとの作業も質問もしない
 { const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; } // 充電台にいても、仕事があれば出ていく（仕事がなければ下でまた充電台へ）
-// 餌は自動給餌器が出すので、ロボの電池が切れていても止めない（2026-12-11：電池切れで餌が飛び、魚が飢えていた）
+// 2026-12-16 餌はロボが撒く。電池が切れているあいだは撒けない（sim.js。前は見えない給餌器が出していた）
 // 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return;
   rbE(S2); if (!S2.rbDock) S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
@@ -5897,7 +5915,7 @@ body.cards .c-date .rbe .v { width: 5em; text-align: right; font-size: 14px; } b
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
-  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌は自動給餌器）。</div>`); });
+  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌の時刻には出ていって撒く）。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし' }); }
@@ -8772,7 +8790,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>
-    <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
+    <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `始めて${e.y ? e.y + '年' : ''}${e.m ? e.m + 'ヶ月' : ''}${e.d}日目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
   </div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
     <div class="set"><label>音楽</label><button class="btn" data-a="mus">${typeof MUS === 'object' && MUS.on ? 'オン' : 'オフ'}</button></div>
@@ -8810,6 +8828,7 @@ const TROUBLE = {
     acts: [['feed', '餌の表を見直す', '亜硝酸のもとが減る。魚の育ちは遅くなる'],
       ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
       ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える'],
+      ['salt', '塩を入れる', '塩化物が、えらに亜硝酸が入るのを防ぐ。亜硝酸そのものは減らない。入れすぎると野菜が傷む'],
       ['crowd', '魚の数を見直す', '魚が少ないほど、亜硝酸のもとが減る。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2]] },
   nh3hi: { name: 'アンモニアが高いとき', q: a => `アンモニアが${a.v}mg/Lです。`,
     fact: 'アンモニアは魚にいちばん害がある。アンモニアを食べる菌が足りないか、餌や死んだ魚が多いと増える。pHと水温が高いほど毒が強い。',
@@ -8864,7 +8883,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   if (v === 'keep') { (R.later = R.later || {})[a.id] = S.t; addLog(S, 'ロボ：わかりました。このままにします。', 'info'); }
   else if (v === 'quiet') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${X.name}は、もう聞きません（決まりごとから戻せます）。`, 'info'); }
   else { const k = X.acts[+v][0];
-    if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
+    if (k === 'salt') { const g = Math.round(50 * S.vol / 607); if (rbHave(S, R, 'salt', g)) { const c0 = C.cl(S); doseSalt(S, g); addLog(S, `ロボ：塩を${g}g溶かしました（塩化物 ${Math.round(c0)}→${Math.round(C.cl(S))}mg/L）。`, 'info'); rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); } else (R.later = R.later || {})[a.id] = S.t - 24 * 6; }
+    else if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
     else if (k === 'wash') { const i = a.b - 1; if (typeof rbE === 'function' && rbE(S) < CLOG_E) { (R.later = R.later || {})[a.id] = S.t; addLog(S, `ロボ：電池が${Math.round(rbE(S))}%で、洗うのに足りません（${CLOG_E}%使う）。株はそのままにして、また聞きます。`, 'warn'); }
       else { if (S.plants[i]) uproot(S, i); if (clogOf(S)[i] > 0) clogWash(S, i, '聞いて決めた'); } }
     else { if (R.later) delete R.later[k]; if (R.never) delete R.never[k]; R.asks = R.asks.filter(q => q.id !== k); ROBOT.de = null; ROBOT.pe = null; if (k === 'feed') rbEditInit(S);

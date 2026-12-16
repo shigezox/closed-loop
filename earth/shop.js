@@ -15,7 +15,7 @@ function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S
 // ---- 収穫を、売る代わりに棚へ ----
 { const _s = sell; sell = function (S2, yen, q) { if (URI.cap) { URI.cap.push({ yen, q }); return; } return _s(S2, yen, q); }; }
 // 品質が落ちた主なわけ（収穫のときに一言添える）
-const URI_QWHY = { n: '窒素不足で色が薄い', fe: '鉄不足で葉が黄色い', k: 'カリウム不足で葉のふちが傷んだ', ph: 'pHが合わず栄養を吸えなかった', ca: 'カルシウム不足で葉先が焼けた', heat: '暑さで葉先が焼け、苦くなった', cold: '寒さで傷んだ', hot: '暑すぎて傷んだ', pest: '虫に食われた', dry: '根が乾いて傷んだ' };
+const URI_QWHY = { n: '窒素不足で色が薄い', fe: '鉄不足で葉が黄色い', k: 'カリウム不足で葉のふちが傷んだ', ph: 'pHが合わず栄養を吸えなかった', ca: 'カルシウム不足で葉先が焼けた', heat: '暑さで葉先が焼け、苦くなった', salt: '塩分が多くて根が傷んだ', cold: '寒さで傷んだ', hot: '暑すぎて傷んだ', pest: '虫に食われた', dry: '根が乾いて傷んだ' };
 function uriWhy(p) { const c = p.qc || {}, ks = Object.keys(c).filter(k => c[k] >= 3).sort((a, b) => c[b] - c[a]).slice(0, 2); const w = ks.map(k => URI_QWHY[k]); if (p.bolted) w.push('とう立ちして硬い'); else if (p.over) w.push('採り遅れて硬い'); return w.join('・'); }
 { const _al = addLog; addLog = function (S2, msg, kind) { if (URI.cap && typeof msg === 'string') { msg = msg.replace(/ ?¥[\d,]+ で売りました/, '売り場に並べました'); if (URI.why) msg = msg.replace(/（品質(\d+)）/, `（品質$1。${URI.why}）`); } if (URI.capB && typeof msg === 'string') msg = msg.replace(/売ったのは(\d+)株・¥[-\d,]+。/, '売り場に回したのは$1株。'); return _al(S2, msg, kind); }; }
 { const _h = harvest; harvest = function (S2, i) {

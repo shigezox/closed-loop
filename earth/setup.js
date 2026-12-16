@@ -16,6 +16,9 @@ function suMaxTanks(o) { return suMax(o, 'tanks', 20); }
 function suMaxBeds(o) { return suMax(o, 'beds', 30); }
 
 // 答えどおりに組み立て直す
+// タンクの質問で、一緒に頼む物も込みの合計を見せる（2026-12-16 テスター：¥60,000と出ていたのに¥334,800減った）。計算は suApply と同じ
+function suTankCost(o) { try { const S2 = newGame(); S2.money = 0; startMain(S2, { tanks: o.tanks || 1, seps: o.seps || 1, drums: o.drums || 1, beds: o.beds || 1, bed: o.bed || 'media', fish: o.fish || 'tilapia', n: o.n || 1, house: !!o.house, keepFish: false });
+  const F = MAIN_FISH[o.fish || 'tilapia'], full = MAIN_FUND - S2.money; return full - MAIN_KIT.sep * (o.seps || 1) - MAIN_KIT.chips * (o.drums || 1) - (o.house ? MAIN_KIT.house : 0) - MAIN_KIT.bed[o.bed || 'media'] * (o.beds || 1) - ((o.n || 1) * F.price + 6000) - MAIN_KIT.bsf - 9800; } catch (e) { return MAIN_KIT.tank * (o.tanks || 1); } }
 function suApply() {
   const su = S.setup, o = su.opts, keep = { setup: su, stageN: S.stageN }; su.ans = su.ans || {};
   const S2 = newGame(); S2.money = 0; if (typeof S === 'object' && S && S.setup) S2.t = S.t; // 日時は止めずに引き継ぐ
@@ -45,7 +48,7 @@ function suHtml() {
     <div class="opts"><button class="go" data-su="hello">はじめましょう</button></div>`;
   if (su.q === 'tank') { if (!o.tanks) o.tanks = 1; o.tanks = Math.min(o.tanks, suMaxTanks(o));
     return head + `<div class="q">魚のタンク（1トン）は何台にしますか？${left}</div>${step('t', o.tanks + '台')}
-    <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。</div>
+    <div class="fact">1台 ${Y(MAIN_KIT.tank)}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。<br><b>${o.tanks}台で合計 ${Y(suTankCost(o))}</b>（タンクと一緒に頼む物も込み）</div>
     <div class="opts"><button class="go" data-su="tank">これで頼む</button></div>`; }
   if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
     const qty = it => it.bedled ? o.ledN : it.batt ? o.batN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);

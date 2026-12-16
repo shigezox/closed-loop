@@ -1,6 +1,6 @@
 // ===== ロボットの電池（2026-12-11）=====
 // ロボは充電式。作業のたびに電池を使い、待っているあいだも少しずつ減る。
-// 2026-12-13：充電は充電台（レジの右・ロボの待ち場所）に立っているときだけ。充電中は作業も質問もしない（餌は自動給餌器）。
+// 2026-12-13：充電は充電台（レジの右・ロボの待ち場所）に立っているときだけ。充電中は作業も質問もしない（餌の時刻には出ていって撒く）。
 // 2026-12-14：充電は選ばない・聞かない。仕事のない時間に充電台へ行って充電し、仕事が来たら出ていく。
 // 切れたら、2時間後に予備の電池で充電台へ戻り、満タンになるまで動かない。
 // 頼みごとを増やしすぎると、電池が切れてその時刻の作業（餌・収穫など）は飛ぶ。
@@ -18,7 +18,7 @@ function rbUse(S2, pct) { if (!rbOn(S2)) return; S2.rbE = Math.max(0, rbE(S2) - 
 { const _t = rbTask; rbTask = function (kind, o) { if (typeof S !== 'undefined' && S && rbOn(S)) rbUse(S, RBE_COST[kind] || 2); return _t(kind, o); }; }
 // 電池が切れているあいだは、決まりごとの作業も質問もしない
 { const _r = rbTick; rbTick = function (S2) { if (rbOn(S2) && rbDead(S2)) return; return _r(S2); }; } // 充電台にいても、仕事があれば出ていく（仕事がなければ下でまた充電台へ）
-// 餌は自動給餌器が出すので、ロボの電池が切れていても止めない（2026-12-11：電池切れで餌が飛び、魚が飢えていた）
+// 2026-12-16 餌はロボが撒く。電池が切れているあいだは撒けない（sim.js。前は見えない給餌器が出していた）
 // 1時間ごと：待機で減る→充電する（電気代。停電中はポータブル電源から）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over) return;
   rbE(S2); if (!S2.rbDock) S2.rbE = Math.max(0, S2.rbE - RBE_IDLE); if (S2.rbE <= 0 && !S2.rbDown) rbUse(S2, 0);
@@ -51,7 +51,7 @@ body.cards .c-date .rbe .v { width: 5em; text-align: right; font-size: 14px; } b
 body.cards .c-date .rbe.dead { color: #ffb4a6; } body.cards .c-date .rbe.dead .s { color: #ffb4a6; }`; document.head.appendChild(st); }
 // 決まりごとにも、何に電気を使うかを1行で
 RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
-  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌は自動給餌器）。</div>`); });
+  return (`<div class="fact" style="margin-top:6px">ロボの電池：作業1回で1〜12%・待つだけで1時間に${RBE_IDLE}%。充電は充電台で1時間に${RBE_DOCK}%（電気代）。充電中と、切れているあいだは、作業も質問もしない（餌の時刻には出ていって撒く）。</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
   if (h.includes('やせ') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `ロボ：魚がやせてきています。餌はすぐ食べきっています（今は1日${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし'}）。`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'なし' }); }

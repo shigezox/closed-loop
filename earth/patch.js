@@ -10,7 +10,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
     <button data-a="recview" data-id="fin"><b>帳簿</b><span>${yen(S.money)}</span></button>
     <button data-a="recview" data-id="log"><b>出来事</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="tips"><b>豆知識</b><span>用語と仕組み ${TIPS.length}項目</span></button>
-    <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `${e.y}年${e.m}ヶ月目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
+    <button data-a="result" data-from="rec"><b>まとめ（リザルト）</b><span>${(() => { const e = elapsedYMD(S); return `始めて${e.y ? e.y + '年' : ''}${e.m ? e.m + 'ヶ月' : ''}${e.d}日目・${GOAL_YEARS}年でひと区切り`; })()}</span></button>
   </div>`;
   if (recView === 'set') return `<div class="set"><label>効果音</label><button class="btn" data-a="snd">${SFX.on ? 'オン' : 'オフ'}</button></div>
     <div class="set"><label>音楽</label><button class="btn" data-a="mus">${typeof MUS === 'object' && MUS.on ? 'オン' : 'オフ'}</button></div>

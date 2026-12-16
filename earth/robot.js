@@ -63,7 +63,7 @@ function rbSowCost(S, sp) { return rbSowOf(sp)[0] * plantNOf(S, sp); }
 function rbSow(S, beds, sp) { const ok = [], c = rbSowCost(S, sp), d = rbSowOf(sp)[1];
   for (const i of beds) { if (rbNurs(S).some(x => x.bed === i)) continue; if (S.money < c) break; S.money -= c; ledger(S, 'seed', -c);
     rbNurs(S).push({ sp, bed: i, n: plantNOf(S, sp), at: S.t + d * 24 }); ok.push(i); }
-  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
+  if (ok.length) { addLog(S, `ロボ：ベッド${ok.map(i => i + 1).join('・')}ぶんの${PLANT[sp].short}の種を苗床にまきました（¥${(c * ok.length).toLocaleString()}）。${d}日ほどで植えられます（そこから育つまで約${PLANT[sp].days}日）。`, 'info'); rbTask('sow', { tx: rbHome(ZEN.L || zenLayout()), pose: 'crouch', dir: 1, dur: 3 }); }
   return ok; }
 // もうすぐベッドが空く株：レタスは収穫まで、摘む葉物・トマトは寿命まで、まく日数を切ったら。とう立ち・弱った株も
 function rbSoonOut(p) { const P = PLANT[p.sp], d = rbSowOf(p.sp)[1];
@@ -152,7 +152,7 @@ function rbWc(S, R, h) {
   else if (R.wcD > 0 && h === 11 && S.t - (R.wcT == null ? R.t0 : R.wcT) >= R.wcD * 24 - 1) { const L = Math.round(S.vol * 0.25); waterChange(S); R.wcT = S.t; addLog(S, `ロボ：水を約${L}L換えました。`, 'info'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); }
 }
 // 買い物：足りなければ買うか聞く（「次回から足りなくなったら買って」で聞かない）。買ったものはすぐ届く
-const RB_BUY = { lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
+const RB_BUY = { salt: 'salt', lime: 'limebig', k2co3: 'k2co3big', fe: 'fe', feed: 'feed10k', nh3test: 'nh3', dechlor: 'dechlor' };
 function rbHave(S, R, inv, amt) {
   if ((S.inv[inv] || 0) >= amt) return true; const it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) return false;
   if ((R.autoBuy || {})[inv]) { if (!buy(S, it.id)) { addLog(S, `ロボ：${it.name}を買いました（¥${it.price.toLocaleString()}）。`, 'info'); return (S.inv[inv] || 0) >= amt; } }
@@ -965,7 +965,7 @@ rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0];
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
   const pe = ROBOT.pe, sps = Object.keys(PLANT), ch = [...Array(n).keys()].filter(i => pe.map[i] && pe.map[i] !== rbNowOf(S2, i)), tot = ch.reduce((t, i) => t + rbSowCost(S2, pe.map[i]), 0);
   return face + `<div class="q">ベッドごとに、植える野菜を決めます。${more}<div class="fact">作物を選んでから、ベッドを押す<br>空いたら替える：いまの株は寿命・収穫まで育てて、次から新しい作物を種からまく<br>いま植え替える：替わるベッドの株を採れる分だけ採って抜き、苗床にまく（育つまでベッドは空く）</div></div>
-    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}・${rbSowOf(sp)[1]}日</small></button>`).join('')}</div>
+    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)}株 ¥${rbSowCost(S2, sp).toLocaleString()}<br>苗${rbSowOf(sp)[1]}日→植えて${PLANT[sp].days}日</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">ベッド${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : '未定'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">全部${PLANT[pe.sp].short}に</button></div>` : ''}</div>
     ${rbPlantTable(S2, pe.sp)}

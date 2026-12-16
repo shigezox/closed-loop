@@ -14,6 +14,7 @@ const TROUBLE = {
     acts: [['feed', '餌の表を見直す', '亜硝酸のもとが減る。魚の育ちは遅くなる'],
       ['wc', '水換えの間隔を決める', 'すぐ薄まる。水道代とカルキ抜きを使う'],
       ['air', 'エアポンプの強さを変える', '菌は酸素を使って働く。強くすると電気代が増える'],
+      ['salt', '塩を入れる', '塩化物が、えらに亜硝酸が入るのを防ぐ。亜硝酸そのものは減らない。入れすぎると野菜が傷む'],
       ['crowd', '魚の数を見直す', '魚が少ないほど、亜硝酸のもとが減る。売る魚・育てる魚が減る', S2 => rbAlive(S2) >= 2]] },
   nh3hi: { name: 'アンモニアが高いとき', q: a => `アンモニアが${a.v}mg/Lです。`,
     fact: 'アンモニアは魚にいちばん害がある。アンモニアを食べる菌が足りないか、餌や死んだ魚が多いと増える。pHと水温が高いほど毒が強い。',
@@ -68,7 +69,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
   if (v === 'keep') { (R.later = R.later || {})[a.id] = S.t; addLog(S, 'ロボ：わかりました。このままにします。', 'info'); }
   else if (v === 'quiet') { (R.never = R.never || {})[a.id] = true; addLog(S, `ロボ：わかりました。${X.name}は、もう聞きません（決まりごとから戻せます）。`, 'info'); }
   else { const k = X.acts[+v][0];
-    if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
+    if (k === 'salt') { const g = Math.round(50 * S.vol / 607); if (rbHave(S, R, 'salt', g)) { const c0 = C.cl(S); doseSalt(S, g); addLog(S, `ロボ：塩を${g}g溶かしました（塩化物 ${Math.round(c0)}→${Math.round(C.cl(S))}mg/L）。`, 'info'); rbTask('dose', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 3.5 }); } else (R.later = R.later || {})[a.id] = S.t - 24 * 6; }
+    else if (k === 'shell') { R.autoShell = true; addLog(S, 'ロボ：わかりました。カキ殻は、減ったら足します。', 'info'); }
     else if (k === 'wash') { const i = a.b - 1; if (typeof rbE === 'function' && rbE(S) < CLOG_E) { (R.later = R.later || {})[a.id] = S.t; addLog(S, `ロボ：電池が${Math.round(rbE(S))}%で、洗うのに足りません（${CLOG_E}%使う）。株はそのままにして、また聞きます。`, 'warn'); }
       else { if (S.plants[i]) uproot(S, i); if (clogOf(S)[i] > 0) clogWash(S, i, '聞いて決めた'); } }
     else { if (R.later) delete R.later[k]; if (R.never) delete R.never[k]; R.asks = R.asks.filter(q => q.id !== k); ROBOT.de = null; ROBOT.pe = null; if (k === 'feed') rbEditInit(S);
