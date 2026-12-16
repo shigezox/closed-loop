@@ -26,7 +26,7 @@ function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) 
 { const st = document.createElement('style'); st.textContent = `#cd-vis canvas[hidden]{display:none!important}.shop2 .item{min-height:62px;align-items:center}.shop2 .item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop2 .item .w .brand{font-size:inherit;color:inherit;opacity:1}`; document.head.appendChild(st); }
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
 function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
-  for (const k of ['helper', 'robot', 'phctl', 'net']) if (S.eq[k]) S.eq[k] = false; if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf && !S.setup) S.bsf = { food: 0, larvae: 0, act: 0 }; /* 据え付けで買わなかった人には作らない（2026-12-15） */
+  for (const k of ['helper', 'robot', 'phctl', 'net', 'feeder', 'pondfeeder']) if (S.eq[k]) S.eq[k] = false; if (S.feederStock > 0) { S.inv.feed = (S.inv.feed || 0) + S.feederStock; S.inv.feedFe = (S.inv.feedFe || 0) + (S.feederFe || 0); S.feederStock = 0; S.feederFe = 0; } // 2026-12-16 自動給餌器はなくした（中の餌は在庫へ） if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf && !S.setup) S.bsf = { food: 0, larvae: 0, act: 0 }; /* 据え付けで買わなかった人には作らない（2026-12-15） */
   if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
 // ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
 function holdOn(msg) {

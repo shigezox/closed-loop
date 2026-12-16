@@ -1048,7 +1048,7 @@ function startMain(S, o) {
   S.bedLed = Array(NB).fill(false); S.eq.led = false;
   S.bedType = o.bed; S.chipL = 100 * (o.drums || NT); S.drumN = o.drums || NT; S.sepN = o.seps || 1; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
-  Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: true, feeder: false, wormbin: false, phctl: false, helper: false, robot: false, cover: false });
+  Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: false, feeder: false, /* 2026-12-16 自動給餌器はなくした。餌はロボが撒く */ wormbin: false, phctl: false, helper: false, robot: false, cover: false });
   S.airModel = 'lp40'; S.airStones = 3; S.airPower = 1; S.heaterSet = F.heat || 18; S.pumpOk = true;
   S.channel = 'market'; S.channels.market = true; S.bsf = { food: 0, larvae: 50, act: 0, frass: BSF_FRASS_BED, inAvg: 0, fAfter: 0 }; S.feederStock = 0; // 幼虫50gを入れて始める
   S.outdoor = true; S.house = !!o.house; S.ac = null; S.climate = CLIMATE[o.climate] ? o.climate : 'temperate';
