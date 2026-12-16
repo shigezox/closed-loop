@@ -10,7 +10,7 @@ const FISH = {
     nh3: [0.1, 1.5], no2: [3, 30], ph: [5.5, 9.0], doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
   tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3: [0.1, 2.0], no2: [5, 40], ph: [5.0, 9.5], doMin: 2.8, resp: 220, aT: [16, 24, 32, 36],
+    nh3: [0.1, 2.0], no2: [2.5, 26], ph: [5.0, 9.5], doMin: 2.8, resp: 120, /* 2026-12-16 調べ直し：亜硝酸は成魚の96時間LC50がNO2⁻で約26、長くさらして安全なのはその1/10前後。酸素は28℃で1日平均0.1〜0.2g/kg/時（前は約0.4） */ aT: [16, 24, 32, 36],
     sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
@@ -51,8 +51,8 @@ const PLANT = {
   cress: { name: 'クレソン', short: 'クレソン', type: 'cut', dli: 10, days: 28, tOpt: [12, 20], tMin: 2, tMax: 27, ph: [6.0, 6.5, 7.5, 8.2],
     nNeed: 360, kNeed: 180, feNeed: 2, price: 130, seed: 70, life: 180, regrow: 0.4,
     note: '川辺に生える植物で、pH7以上が好き。光が少なくても育つが、暑さに弱い。チョウザメやマスと水温が合う。' },
-  kangkong: { name: '空芯菜（エンサイ）', short: '空芯菜', type: 'cut', dli: 14, days: 25, tOpt: [25, 33], tMin: 10, tMax: 38, ph: [5.3, 5.8, 7.0, 7.8],
-    nNeed: 450, kNeed: 220, feNeed: 3, price: 100, seed: 40, life: 180, regrow: 0.55,
+  kangkong: { name: '空芯菜（エンサイ）', short: '空芯菜', type: 'cut', dli: 14, days: 25, tOpt: [24, 30], tMin: 10, tMax: 35, ph: [5.3, 5.8, 7.0, 7.8],
+    nNeed: 450, kNeed: 580, /* 2026-12-16 調べ直し：最適24〜30℃・35℃から悪影響。養分はカリが窒素の約1.3倍 */ feNeed: 3, price: 100, seed: 40, life: 180, regrow: 0.55,
     note: '熱帯アジアの水辺の葉物。茎が中空。30℃を超えてもぐんぐん伸び、摘めばすぐ脇芽が出る。寒さにとても弱い。ティラピアと水温が合う。' },
 };
 // 本編はベッド1台（2.4m²）を1単位で植える。1台に入る株数は作物ごとの実物の植え付け密度から（2026-12-08）
@@ -323,7 +323,7 @@ const AIR_MODELS = { sspp3: { name: '小型エアポンプ 1.5L', lpm: 1.5, w: 3
 function airModel(S) { return AIR_MODELS[S.airModel || 'sspp3']; }
 function airLpm(S) { return airRunning(S) ? airModel(S).lpm * (S.airPower || 1) * (isMain(S) ? (S.tanks || 1) : 1) : 0; } // 本編はIBC1台にブロワー1台
 function airStones(S) { return Math.max(1, Math.min(3, S.airStones || 1)); }
-function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol) * (isMain(S) ? 2.2 : 1)); } // 本編のIBCは深さ約0.9m（水槽の約2倍）。泡が長く水の中を通るぶん溶け込む // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
+function airKla(S) { return Math.min(4, 16 * airLpm(S) * (1 + 0.12 * (airStones(S) - 1)) / Math.max(10, S.vol) * (isMain(S) ? 4.5 : 1)); } /* 2026-12-16 本編：40L/分×タンク台数・深さ0.9mで、28℃のKLaが約3/時（調べると粗い泡で2、細かい泡で5）。前は2.2で約1.4 */ // 本編のIBCは深さ約0.9m（水槽の約2倍）。泡が長く水の中を通るぶん溶け込む // 石を増やすと同じ空気でも細かく散って少し効く // 空気の量÷水の量で酸素の溶け込みやすさが決まる
 // タンク（本編のIBC）：水はつながっているが、魚は網や仕切りで分かれる。f.tk＝どのタンクにいるか（0から）
 function tankN(S) { return isMain(S) ? Math.max(1, S.tanks || 1) : 1; }
 function tankOf(S, f) { const n = tankN(S); if (f.tk == null || f.tk >= n) { let h = 0; const id = String(f.id || ''); for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; f.tk = n > 1 ? h % n : 0; } return f.tk; }

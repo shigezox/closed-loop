@@ -7,7 +7,7 @@ const URI_HW = { 9: 0.6, 10: 1, 11: 1.3, 12: 0.9, 13: 0.8, 14: 1, 15: 1.3, 16: 1
 const URI_LIFE = { head: 120, cut: 120, fruit: 240 }; // 棚に置ける時間（h）。2026-12-12 保冷ショーケースで葉物5日・実10日（少しフィクション。2日だと棚がすぐ空になり、評判が上がらなかった）
 const URI = { cap: null, cust: [], lt: 0, seq: 0 }; // cap：収穫を棚へ回している最中 / cust：全景を歩くお客さん（保存しない）
 function uriOn(S2) { return !!S2 && isMain(S2) && !(S2.setup && !S2.setup.done); }
-function uriOf(S2) { if (!S2.uri) S2.uri = { stock: [], n: 0, yen: 0, qa: 75, day: { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }, mon: null, prev: null }; return S2.uri; }
+function uriOf(S2) { if (!S2.uri) S2.uri = { stock: [], n: 0, yen: 0, qa: null, day: { c: 0, n: 0, yen: 0, miss: 0, fish: 0 }, mon: null, prev: null }; return S2.uri; }
 function uriMul(S2) { return 1 + Math.max(0, S2.rep) / 50; } // 評判0で1倍、50で2倍、100で3倍
 function uriDow(S2) { return Math.floor(S2.t / 24) % 7; } // 5・6が土日
 function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S2))); }
@@ -73,6 +73,7 @@ function uriCustomer(S2, U) {
     const sp = lot.sp, P = PLANT[sp]; let want = P.type === 'fruit' ? 3 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * (P.type === 'head' ? 2 : 3));
     for (const l of U.stock) { if (l.sp !== sp || l.n <= 0 || want <= 0) continue; const k = Math.min(want, l.n); want -= k; l.n -= k; const y = uriUnitYen(S2, l) * k; yen += y; bought += k;
       S2.money += y; S2.stats.earned += y; ledger(S2, 'veg', y); uriMonVeg(S2, k);
+      U.qa = U.qa == null || U.qaN == null ? l.q : U.qa * 0.9 + l.q * 0.1; U.qaN = (U.qaN || 0) + 1; // 2026-12-15 売れた物の品質のならし（前は75のまま動いていなかった）
       const g = l.q >= 85 ? 0.06 * (1 - S2.rep / 110) : l.q >= 65 ? 0.015 + 0.045 * (l.q - 65) / 20 * (1 - S2.rep / 110) : -0.3 * Math.min(1, ((65 - l.q) / 30) ** 2); /* 65を切ると下がる。少し切っただけなら少し、ひどいほど大きく */ S2.rep = Math.max(0, Math.min(100, S2.rep + (g > 0 ? g * URI_REP_GAIN * uriSlump(S2) : g) * k)); U.qa += (l.q - U.qa) * Math.min(1, 0.02 * k); }
     U.stock = U.stock.filter(l => l.n > 0);
   } else if (!fish) { U.day.miss++; if (U.mon) U.mon.miss = (U.mon.miss || 0) + 1; const dr = U.day.n > 0 ? 0 : Math.min(0.01, Math.max(0, 0.15 - (U.day.missRep || 0))); /* その日に1つでも売れていれば売り切れ＝評判は下げない。一日じゅう空なら1人−0.01・1日−0.15まで */ U.day.missRep = (U.day.missRep || 0) + dr; S2.rep = Math.max(0, S2.rep - dr); } // 棚が空っぽ：がっかりして帰る
@@ -99,7 +100,7 @@ function uriWalkIn(S2, bought, fish) {
   if (!ROBOT.q.some(c => c.kind === 'serve') && !(ROBOT.cur && ROBOT.cur.kind === 'serve')) ROBOT.q.push({ kind: 'serve', tx: L.reg + 0.72, dir: -1, pose: 'lean', dur: 2.2 });
 }
 // お客さん：入口から入って棚の前で品物を見る → レジの向こう側に並ぶ → 袋を持って入口へ。ロボはレジの手前（右）で応対
-function uriStepCust(dt) {
+function uriStepCust(dt) { if (speed === 0) return; // 一時停止中はお客さんも止まる
   const fast = speed === RT ? 1 : speed <= FF + 1e-6 ? 4 : 10, v = 0.9 * dt * fast, slow = dt * Math.min(2, fast), L = ZEN.L || zenLayout();
   const go = (c, to) => { const d = to - c.x; if (Math.abs(d) < 0.02) return true; c.x += Math.sign(d) * Math.min(Math.abs(d), v); c.ph += Math.min(Math.abs(d), v); c.dir = Math.sign(d); return false; };
   let k = 0;
@@ -203,7 +204,7 @@ function uriCard() {
   const bal = `<div class="bal"><small>今月の収支</small><b class="${net >= 0 ? 'up' : 'down'}">${sg(net)}</b><span>入 ${Y(MB.now.inc)}・出 ${Y(MB.now.out)}${MB.prev.inc || MB.prev.out ? `／先月 <i class="${pn >= 0 ? 'up' : 'down'}">${sg(pn)}</i>` : ''}</span></div>`;
   cardsPut('cd-uri', bal + `<div class="big"><span><small>今月の売上</small><b class="two"><em>魚</em>${Y(mo.fy || 0)}</b><b class="two"><em>野菜</em>${Y(mo.vy || 0)}</b></span><span><small>今月の出荷</small><b class="two"><em>魚</em>${Math.max(0, (S.stats.fishSold || 0) - (mo.f0 ?? (S.stats.fishSold || 0)))}<small>点</small></b><b class="two"><em>野菜</em>${mo.vn || 0}<small>点</small></b></span><span><small>今月のお客さん</small><b>${mo.c || 0}<small>人</small></b></span></div>
     <div class="mt r"><b>評判</b><i><u style="width:${Math.min(100, S.rep).toFixed(0)}%"></u></i><span>${Math.floor(S.rep)}</span></div>
-    <div class="mt"><b>品質</b><i><u style="width:${Math.min(100, U.qa).toFixed(0)}%"></u></i><span>${Math.round(U.qa)}</span></div>
+    <div class="mt"><b>売れた品質</b><i><u style="width:${U.qaN ? Math.min(100, U.qa).toFixed(0) : 0}%"></u></i><span>${U.qaN ? Math.round(U.qa) : '—'}</span></div>
     ${uriSlump(S) < 1 ? `<div class="sh" style="color:#f0c070">出来の悪い野菜が出たので、あと${Math.ceil((1 - uriSlump(S)) * 7)}日は評判が上がりにくい</div>` : ''}<div class="sh">棚（${open ? '開店中' : '閉店'}・値段は評判で×${uriMul(S).toFixed(1)}）：${shelf}</div>
     ${uriLines(URI_LINES)}<div class="fx">今月の固定費 ${Y(URI_RENT + elec + water)}（地代 ${Y(URI_RENT)}・電気 ${Y(elec)}・水道 ${Y(water)}）${U.prev ? `／先月の売り場の売上 ${Y(U.prev.yen)}` : ''}${uriLines(URI_FX)}</div>`);
 }

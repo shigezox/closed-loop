@@ -188,7 +188,7 @@ function rbTickQuiet(S) { const R = rbOf(S), n0 = R.asks.length; ROBOT.q.length 
 function rbTask(kind, o) { if (typeof speed !== 'undefined' && speed > ANIM_MAX + 0.01) return; if (ROBOT.q.length < 8) ROBOT.q.push(Object.assign({ kind }, o || {})); }
 function rbHome(L) { return L.reg != null ? L.reg + 0.72 : L.sep + 1.1; } // 待つ場所：レジの前（売り場の応対と同じ所。2026-12-11）。売り場が無ければ分離層とベッドの間
 function rbTargetX(kind) { const L = ZEN.L || zenLayout(); if (kind === 'feed' || kind === 'weigh') return L.tanks[0] + 1.25; return rbHome(L); }
-function rbStep(dt) {
+function rbStep(dt) { if (speed === 0) return; // 一時停止中はロボも止まる（2026-12-15）
   const L = ZEN.L || zenLayout(), home = rbHome(L), fast = speed === RT ? 1 : 3;
   if (ROBOT.x == null) ROBOT.x = home;
   if (speed > ANIM_MAX + 0.01) { ROBOT.q = []; if (ROBOT.cur) { ROBOT.cur = null; ROBOT.pose = 'idle'; } if (typeof S === 'object' && S && S.rbDock) ROBOT.x = home; return; } // とても速いときは動きを省いて立っているだけ（2026-12-13 ずっと屈伸しているように見えた）。充電中は充電台に立つ
@@ -525,7 +525,7 @@ function cutDraw(now) {
 // ---- 聞く札（日付の下） ----
 const RB_TIMES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 function rbCss() { if (document.getElementById('rbcss')) return; const st = document.createElement('style'); st.id = 'rbcss'; st.textContent = `
-body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
+body.cards .c-date .sp5 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); } body.cards .c-date .sp5 button { white-space: nowrap; padding: 5px 2px; }
 body.cards .c-date .e .m { color: #e6e9ea; font-size: 13px; }
 body.cards .c-ask { border-color: #4a5258; background: #161a1d; padding: 8px 10px; display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; }
 body.cards .c-ask[hidden] { display: none; }
@@ -562,7 +562,7 @@ function rbHtml(S) {
     <div class="row">量は <button data-rbu="size" aria-pressed="${E.u === 'size'}" style="width:auto;padding:0 12px;white-space:nowrap">大きさ別</button><button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">体重の%で</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">gで</button></div>
     ${E.u === 'size' ? `${FEED_BANDS.map((b, i) => `<div class="row"><span style="min-width:5.5em">${b[1]}<small style="opacity:.7">（${S.fish.filter(f => !f.dead && feedBand(f.wW ?? f.w) === i).length}匹）</small></span> 体重の <button data-rbz="${i}:-1">−</button><span class="num">${rbPctStr(E.tab[i])}</span><button data-rbz="${i}:1">＋</button></div>`).join('')}<div class="row">いまの魚なら1回${rbTabG(S, E.tab, E.times.length)}g・1日${(v => v < 10 ? v.toFixed(1) : Math.round(v))(rbTabG(S, E.tab, 1))}g（毎週量るたびに合わせる）</div>` : E.u === 'pct' ? `<div class="row">1日 体重の <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">＋</button> ＝1回${rbPctG(S, rbOf(S), E.p, E.times.length)}g</div>` : `<div class="row">1回 <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">＋</button> 1日${E.g * E.times.length}g</div>`}</div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
-    return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg(S.inv.feed || 0)}${guide()}</div></div>` + editor() +
+    return head + `<div class="q">魚の餌、何時にどれだけにしますか？${more}<div class="fact">魚${n}匹・${rbKg(bio)}／餌の在庫 ${rbKg((S.inv.feed || 0) + (S.feederStock || 0))}${guide()}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="later">今はやらない</button></div>`; }
   if (a.id === 'weigh') { const tm = (R.feedT || []).map(h => h + '時').join('・');
     if (ROBOT.edit) return head + `<div class="q">餌の時刻と量は？${more}<div class="fact">${n}匹・${rbKg(a.bio)}（7日前 ${rbKg(a.prev)}）${guide()}</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">これで頼む</button><button data-rb="cancel">やめる</button></div>`;
@@ -609,7 +609,7 @@ function rbHtml(S) {
       <div class="row"><button data-rbh="-1">−</button><span class="num">${ROBOT.de.d ? ROBOT.de.d + '℃' : '切'}</span><button data-rbh="1">＋</button></div>
       <div class="opts"><button class="go" data-rb="heatok">これで頼む</button><button data-rb="later">今は決めない</button></div>`; }
   if (a.id.startsWith('buy_')) { const inv = a.id.slice(4), it = SHOP.find(x => x.id === RB_BUY[inv]); if (!it) { R.asks.shift(); return ''; }
-    const left = inv === 'feed' ? `残り${rbKg(S.inv.feed || 0)}` : inv === 'nh3test' || inv === 'dechlor' ? `残り${S.inv[inv] || 0}回` : `残り${Math.round(S.inv[inv] || 0)}g`;
+    const left = inv === 'feed' ? `残り${rbKg((S.inv.feed || 0) + (S.feederStock || 0))}` : inv === 'nh3test' || inv === 'dechlor' ? `残り${S.inv[inv] || 0}回` : `残り${Math.round(S.inv[inv] || 0)}g`;
     return head + `<div class="q">${it.name.replace(/ [0-9.]+k?g$/, '')}が足りません。買いますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／${left}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <label class="q2"><input type="checkbox" id="rbsame"> 次回から足りなくなったら買って</label>
       <div class="opts"><button class="go" data-rb="buyok">買って</button><button data-rb="later">今は買わない</button></div>`; }
