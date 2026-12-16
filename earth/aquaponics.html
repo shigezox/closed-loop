@@ -7645,7 +7645,7 @@ function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
         if (age < 0.3) unders.push([ex, ey + 0.4]); if (oldN) lows.push([ex, ey]); }
       const tp = pts[pts.length - 1]; tips.push(tp); for (const d of [-1, 1]) bag(Cnew).push([tp[0] + d * 0.45, tp[1] + 0.2, 0.32, 0.5, tp[2] + d * (0.5 - fold * 0.3)]); // 先の若い葉
       if (flower > 0.2) { g.fillStyle = '#f2f0ea'; g.beginPath(); for (let k = 0; k < Math.round(flower * 5); k++) { const fx = tp[0] + (l2H(k + s * 9 + i) - 0.5) * 2.4, fy = tp[1] - 0.6 - l2H(k * 3 + s) * 1.6; lbDot(g, fx - 0.3, fy, 0.22); lbDot(g, fx + 0.3, fy, 0.22); lbDot(g, fx, fy - 0.3, 0.22); lbDot(g, fx, fy + 0.3, 0.22); } g.fill(); } }
-    for (const [C, a] of bags) { g.beginPath(); for (const q of a) lbOv(g, q[0], q[1], q[2], q[3], q[4]); g.globalAlpha = al * 0.6; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al; g.strokeStyle = C; g.lineWidth = 0.3; g.stroke(); }
+    for (const [C, a] of bags) { g.beginPath(); for (const q of a) lbOv(g, q[0], q[1], q[2], q[3], q[4]); if (LB.green && typeof C === 'string' && C[0] === '#') { /* 緑で塗る版（クレソンの小さな葉も。2026-12-16 線画のままだった） */ g.globalAlpha = al; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al * 0.92; g.fillStyle = zenMix(C, '#1e3b24', 0.42); g.fill(); g.globalAlpha = al; g.strokeStyle = zenMix(C, '#0b1215', 0.5); g.lineWidth = 0.3; g.stroke(); } else { g.globalAlpha = al * 0.6; g.fillStyle = '#0b1215'; g.fill(); g.globalAlpha = al; g.strokeStyle = C; g.lineWidth = 0.3; g.stroke(); } }
     g.globalAlpha = 1;
   } else if (sp === 'tomato') {
     // 中玉トマト：子葉は細長い披針形で毛がある。本葉は互生（2/5の螺旋）の羽状複葉：初めは小葉3〜5枚、のちに鋸歯のある小葉5〜9枚の間に
@@ -7682,7 +7682,7 @@ function lbPlant(g, p, cx, by, i, bi, st, lit, gV, cut) {
         LF(ex, ey, ra + wilt * d * 0.3, lf * 1.15, lf * 0.62, C, o, ex2); // 先の小葉
         if (rank <= 2) unders.push([mx, my + 0.5]); if (rank > 7) lows.push([ex, ey]);
         if (k >= 4 && k % 3 === 1 && rank > 2 && R(30 + k) < 0.45 && st.over < 0.5) { const sa = q[2] + d * 0.5, sl = 2.5 * lbSm((gI - gk - 0.1) / 0.3); if (sl > 0.5) { g.strokeStyle = Cg; g.lineWidth = 0.3; const sx = q[0] + Math.sin(sa) * sl, sy = q[1] - Math.cos(sa) * sl; lbLine(g, [[q[0], q[1]], [sx, sy]]); LF(sx, sy, sa - 0.5, sl * 0.7, sl * 0.4, Cnew, oNew, { shape: 'ovate', simple: true }); LF(sx, sy, sa + 0.6, sl * 0.6, sl * 0.4, Cnew, oNew, { shape: 'ovate', simple: true }); } } } // 脇芽
-      if (bagF.length) { g.beginPath(); for (const b of bagF) lbOv(g, b[0], b[1], b[2], b[3], b[4]); g.strokeStyle = Cmid; g.lineWidth = 0.25; g.globalAlpha = al * 0.8; g.stroke(); g.globalAlpha = 1; }
+      if (bagF.length) { g.beginPath(); for (const b of bagF) lbOv(g, b[0], b[1], b[2], b[3], b[4]); if (LB.green && typeof Cmid === 'string' && Cmid[0] === '#') { g.globalAlpha = al * 0.92; g.fillStyle = zenMix(Cmid, '#1e3b24', 0.42); g.fill(); g.strokeStyle = zenMix(Cmid, '#0b1215', 0.5); } else g.strokeStyle = Cmid; g.lineWidth = 0.25; g.globalAlpha = al * 0.8; g.stroke(); g.globalAlpha = 1; } // 緑で塗る版は間の小葉も塗る（2026-12-16）
       // 花房：花は葉の反対側へ。下の房ほど早く、実は下の房から大きく色づく
       trusses.forEach((k, ti) => { const q = lbAt(pts, (arc[k + 1] + 1.2) / h), d = Math.sin(k * 2.513 + R(11) * 6.283) > 0 ? -1 : 1, tx = q[0] + d * 3.5, ty = q[1] + 1.2, open = lbSm((gI - (0.07 + k * 0.055) - 0.05) / 0.15);
         g.strokeStyle = Cg; g.lineWidth = 0.3; g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[0] + d * 2, q[1] - 1, tx, ty); g.stroke();
