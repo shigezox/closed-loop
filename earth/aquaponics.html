@@ -6148,8 +6148,76 @@ const LN_LOOK = { // 成魚はオリーブがかった灰緑（写真）
   S: { top: '#46574f', mid: '#9eab9f', bel: '#eef0ea', bar: 0.26 },
   W: { top: '#38443a', mid: '#879383', bel: '#e9eadf', bar: 0.1 },
 };
+
+// ---- ナマズ（チャネルキャットフィッシュに寄せた。2026-12-16 調べものから）----
+// 形：鱗のない細長い円筒形の体（体高は全長の2割強）、小さめで少し平たい頭、上あごが出た下向きの口、ひげ8本（口の端の2本が最長・あご下4本は白っぽい・鼻2本）、
+//     高く短い背びれ（棘1本）、小さな脂びれ、縁の丸い長いしりびれ、深く切れ込んだ二又の尾、棘のある胸びれ、まっすぐな側線
+// 色：浮上したての稚魚は黒く無地／若い魚は背が淡い灰色〜オリーブ・わき腹は銀・小さな黒い斑点がはっきり散る／成魚は背がオリーブ褐色〜青灰で斑点が薄れる／大型は背が青黒く斑点なし。腹は白
+function lnCatLook(f) { return f.w < 5 ? 'F' : f.w < 150 ? 'J' : f.w < 1000 ? 'A' : 'B'; }
+const LN_CAT = { F: { top: '#1d2226', mid: '#2e353a', bel: '#59615f', spot: 0 }, J: { top: '#6b7268', mid: '#aab3b0', bel: '#eef0ea', spot: 0.85 },
+  A: { top: '#4d5547', mid: '#8d9897', bel: '#e9ebe4', spot: 0.4 }, B: { top: '#26313f', mid: '#5f6f7c', bel: '#e4e6e0', spot: 0 } };
+function lnCat(g, f, a, L, wp, sp01, mouth, lod, lit) {
+  const lk = lnCatLook(f), C = LN_CAT[lk], dead = f.dead, weak = f.hp < 40, lw = px => px / L, fry = lk === 'F';
+  const wag = dead ? 0 : Math.sin(wp) * (0.1 + 0.34 * sp01), flap = dead ? 0 : Math.sin(wp * 0.8) * 0.3;
+  const env = s => Math.pow(Math.max(0, 0.3 - s) / 0.8, 1.6), bend = s => dead ? 0 : Math.sin(wp - (0.5 - s) * 2.6) * (0.035 + 0.11 * sp01) * env(s); // 体の後ろ半分を大きくくねらせる
+  const P = (s, yy) => [s, bend(s) + yy];
+  const top = dead ? '#b9aea2' : weak ? '#6a6f72' : C.top, midC = dead ? '#d6cbbf' : C.mid, bel = dead ? '#ebe2d6' : C.bel, fin = dead ? 'rgba(200,190,180,.7)' : fry ? 'rgba(40,44,46,.8)' : 'rgba(150,140,105,.62)', finEdge = 'rgba(20,22,24,.55)';
+  if (fry) g.globalAlpha *= 0.9;
+  // 尾びれ：深い二又（上下の葉が尖る）
+  const tb = bend(-0.5), tw = wag * 0.3, tl = (yy, k) => tb + yy + tw * k + (dead ? 0 : Math.sin(wp - 2.2) * 0.04 * k);
+  const tail = [[-0.47, tl(-0.04, 0)], [-0.56, tl(-0.09, 0.5)], [-0.7, tl(-0.19, 1)], [-0.65, tl(-0.09, 0.9)], [-0.58, tl(0, 0.7)], [-0.65, tl(0.09, 0.9)], [-0.69, tl(0.18, 1)], [-0.56, tl(0.085, 0.5)], [-0.47, tl(0.04, 0)]];
+  g.fillStyle = fin; g.beginPath(); tail.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill();
+  if (lod > 0) { g.strokeStyle = finEdge; g.lineWidth = lw(0.7); g.beginPath(); g.moveTo(tail[1][0], tail[1][1]); g.lineTo(tail[2][0], tail[2][1]); g.lineTo(tail[3][0], tail[3][1]); g.lineTo(tail[4][0], tail[4][1]); g.lineTo(tail[5][0], tail[5][1]); g.lineTo(tail[6][0], tail[6][1]); g.stroke(); } // ひれの縁の細い黒線
+  if (lod > 0) {
+    // しりびれ：長く、縁が丸い
+    g.fillStyle = fin; g.beginPath(); const an = [P(-0.13, 0.085), P(-0.19, 0.13), P(-0.33, 0.13), P(-0.42, 0.09), P(-0.46, 0.045), P(-0.3, 0.065)]; lnShape(g, an); g.fill();
+    // 背びれ：高く短い。前縁に硬い棘
+    const d0 = P(0.24, -0.11), d1 = P(0.17, -0.3 - 0.03 * (a.dorsal ?? 0.5)), d2 = P(0.1, -0.19), d3 = P(0.08, -0.12);
+    g.fillStyle = fin; g.beginPath(); g.moveTo(d0[0], d0[1]); g.lineTo(d1[0], d1[1]); g.quadraticCurveTo(d2[0] + 0.01, d1[1] + 0.06, d2[0], d2[1]); g.lineTo(d3[0], d3[1]); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(30,30,28,.75)'; g.lineWidth = lw(1.1); g.beginPath(); g.moveTo(d0[0], d0[1]); g.lineTo(d1[0], d1[1]); g.stroke();
+    // 脂びれ：小さな肉のひれ
+    g.fillStyle = 'rgba(120,115,95,.7)'; g.beginPath(); const p0 = P(-0.33, -0.065), p1 = P(-0.38, -0.12), p2 = P(-0.44, -0.048); g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(p1[0], p1[1] - 0.02, p2[0], p2[1]); g.closePath(); g.fill();
+  }
+  // 体：鱗のない細長い円筒。頭は少し平たく、上あごが前に出る
+  const body = [[0.5, 0.03], [0.49, -0.015], [0.45, -0.05], [0.36, -0.085], [0.24, -0.115], [0.12, -0.125], [0, -0.12], [-0.15, -0.1], [-0.3, -0.075], [-0.42, -0.05], [-0.49, -0.035], [-0.49, 0.035], [-0.42, 0.045], [-0.3, 0.065], [-0.12, 0.095], [0.05, 0.11], [0.22, 0.105], [0.36, 0.085], [0.45, 0.06]].map(([s0, yy]) => P(s0, yy));
+  const bq = Math.round(Math.max(-0.75, Math.min(0.75, a.bank || 0)) * 5) / 5;
+  g.fillStyle = lod > 0 ? lnGrad(g, 'cb' + top + midC + bel + bq, () => lnLin(g, 0, -0.13, 0, 0.11, [[0, top], [Math.max(0.25, Math.min(0.75, 0.5 + bq * 0.3)), midC], [0.8, bel], [1, bel]])) : midC;
+  lnShape(g, body); g.fill();
+  if (!dead && lod > 0) {
+    g.save(); lnShape(g, body); g.clip();
+    if (C.spot > 0) { g.fillStyle = `rgba(16,18,20,${C.spot})`; g.beginPath(); const n = lk === 'J' ? 22 : 12; for (let i = 0; i < n; i++) { const h1 = ((f.id || 1) * 97 + i * 131) % 1000 / 1000, h2 = ((f.id || 1) * 53 + i * 71) % 1000 / 1000, q = P(0.32 - h1 * 0.78, -0.09 + h2 * 0.13), r = 0.008 + (i % 3) * 0.003; g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, 7); } g.fill(); } // 小さな丸い黒い斑点（若い魚ではっきり、大きくなると薄れる）
+    if (lod > 1) { g.strokeStyle = 'rgba(235,235,225,.28)'; g.lineWidth = lw(0.7); g.beginPath(); for (let i = 0; i <= 10; i++) { const q = P(0.3 - i * 0.078, -0.012 + i * 0.002); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); } // まっすぐな側線
+    g.strokeStyle = `rgba(255,255,255,${(0.2 + 0.25 * Math.min(1, lit)).toFixed(2)})`; g.lineWidth = lw(lod > 1 ? 1 : 0.7); g.beginPath(); for (let i = 0; i <= 9; i++) { const q = P(0.4 - i * 0.085, -0.085 + Math.pow((i - 3) / 6, 2) * 0.03); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); // ぬめった肌の照り
+    if (lod > 1) { g.fillStyle = lnGrad(g, 'ctm', () => lnLin(g, 0, -0.13, 0, 0.11, [[0, 'rgba(255,255,255,.18)'], [0.35, 'rgba(255,255,255,0)'], [0.75, 'rgba(10,12,20,0)'], [1, 'rgba(10,12,20,.25)']])); g.fillRect(-0.55, -0.15, 1.1, 0.3); }
+    g.restore();
+  }
+  // 胸びれ（硬い棘つき）と腹びれ
+  if (lod > 0) {
+    g.save(); g.translate(0.3, 0.075); g.rotate(0.35 + flap * 0.35); g.fillStyle = fin; g.beginPath(); g.moveTo(0, -0.012); g.quadraticCurveTo(-0.1, -0.02, -0.17, 0.02); g.quadraticCurveTo(-0.08, 0.045, 0, 0.018); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(30,30,28,.7)'; g.lineWidth = lw(0.9); g.beginPath(); g.moveTo(0, -0.012); g.quadraticCurveTo(-0.1, -0.02, -0.17, 0.02); g.stroke(); g.restore();
+    g.save(); g.translate(0.0, 0.105); g.rotate(0.55 + flap * 0.2); g.fillStyle = fin; g.beginPath(); g.ellipse(-0.05, 0, 0.065, 0.02, 0, 0, 7); g.fill(); g.restore();
+  }
+  // 口（下向き・上あごが前）と、ひげ8本
+  const m2 = mouth > 0 ? mouth : dead ? 0 : 0.15;
+  g.fillStyle = dead ? '#cbbfb1' : '#2a2420'; g.beginPath(); g.ellipse(0.475, 0.048, 0.02, 0.007 + 0.016 * m2, 0.25, 0, 7); g.fill();
+  if (lod > 0 || fry) {
+    const sw = dead ? 0 : Math.sin(wp * 0.7) * 0.02, mx = fry ? 1.5 : lk === 'J' ? 1.15 : 1; // 稚魚は上あごのひげが頭より長い
+    g.lineCap = 'round';
+    g.strokeStyle = dead ? 'rgba(150,140,130,.7)' : 'rgba(30,28,26,.85)'; g.lineWidth = lw(1.1); g.beginPath();
+    g.moveTo(0.45, 0.035); g.quadraticCurveTo(0.42 - 0.08 * mx, 0.02 + sw, 0.42 - 0.3 * mx, 0.13 + sw * 2); // 口の端のひげ（最長）
+    g.moveTo(0.47, -0.02); g.quadraticCurveTo(0.49, -0.07, 0.44, -0.1 + sw); g.stroke(); // 鼻のひげ
+    g.strokeStyle = dead ? 'rgba(200,190,180,.7)' : 'rgba(225,220,205,.85)'; g.lineWidth = lw(0.8); g.beginPath(); // あご下の4本（白っぽい）
+    for (const [x0, l] of [[0.43, 0.1], [0.4, 0.12], [0.37, 0.1], [0.34, 0.08]]) { g.moveTo(x0, 0.085); g.quadraticCurveTo(x0 - 0.02, 0.085 + l * 0.6, x0 - 0.05 + sw, 0.085 + l); }
+    g.stroke(); g.lineCap = 'butt';
+  }
+  // 目：小さめ、頭の前寄り・やや上
+  const er = fry ? 0.03 : 0.02; g.fillStyle = '#8a7a50'; g.beginPath(); g.arc(0.39, -0.045, er, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(0.392, -0.045, er * 0.72, 0, 7); g.fill();
+  if (!dead && lod > 0) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(0.396, -0.052, er * 0.22, 0, 7); g.fill(); }
+  if (S.ich && S.ich.on && !dead && lod > 0) { g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 9; i++) { const q = P(-0.3 + i * 0.07, (i % 2 ? -1 : 1) * 0.05); g.moveTo(q[0] + 0.012, q[1]); g.arc(q[0], q[1], 0.012, 0, 7); } g.fill(); } // 白点病
+}
 // 魚1匹（体長を1とした座標で描く）。lod: 0 遠い・小さい、1 ふつう、2 大きく写っている
 function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
+  if (f.sp === 'catfish') return lnCat(g, f, a, L, wp, sp01, mouth, lod, lit);
   const lk = LN_LOOK[lnLook(f)], C = lk ? Object.assign({}, LN_SP.tilapia, lk) : (LN_SP[f.sp] || LN_SP.tilapia), dead = f.dead, weak = f.hp < 40, male = !!(lk && lk.red), lw = px => px / L;
   if (lk === LN_LOOK.F) g.globalAlpha *= 0.82; // 稚魚はうっすら透ける
   // 体高（2026-12-11 本物と見比べ）：ナイルティラピアの体高は全長の4割ほど。前は5割を超えてディスカスのように丸かった
@@ -6272,7 +6340,7 @@ function lnFish(g, x, y, L, dir, f, a, tilt, mouth, lit, devPx) {
   const sb = Math.ceil(Math.log(Math.max(12, Math.min(300, L * devPx)) / 12) / Math.log(1.5)), Lb = 12 * Math.pow(1.5, sb); // 大きさは1.5倍きざみ。大きい方の絵を縮めて貼る
   const NQ = f.w >= 30 && !f.dead ? 16 : 8; // 成魚は振りの段階を倍にして、ゆらりと滑らかに
   const wq = Math.round(((a.wagPhase || 0) % 6.2832 + 6.2832) % 6.2832 / 6.2832 * NQ) % NQ, mq = mouth > 0.45 ? 1 : 0, lq = (Lb >= 60 || (f.w >= 30 && Lb >= 22)) && lit > 0.2 ? 1 : 0, ledK = lq && f.w >= 30 && typeof ledActive === 'function' && ledActive(S) ? 'L' : '';
-  const kind = f.sp + (f.dead ? 'd' : '') + (f.hp < 40 ? 'w' : '') + lnLook(f) + (f.brood > 0 ? 'b' : '') + (S.ich && S.ich.on ? 'i' : '') + '|' + sb + '|' + lq + ledK + '|';
+  const kind = f.sp + (f.dead ? 'd' : '') + (f.hp < 40 ? 'w' : '') + lnLook(f) + (f.sp === 'catfish' ? lnCatLook(f) + (f.id || 0) % 7 : '') + (f.brood > 0 ? 'b' : '') + (S.ich && S.ich.on ? 'i' : '') + '|' + sb + '|' + lq + ledK + '|';
   let c = lnSprite(kind + wq + mq, Lb, f, wq / NQ * 6.2832, f.w >= 30 ? 0.55 : 0.45, mq ? 0.9 : 0.12, lq);
   for (let d = 1; d < NQ && !c; d++) for (const k2 of [kind + ((wq + d) % NQ) + mq, kind + ((wq + NQ - d) % NQ) + mq, kind + ((wq + d) % NQ) + (1 - mq)]) if (LN_SPR.has(k2)) { c = LN_SPR.get(k2); break; }
   g.save(); g.globalAlpha = 0.5 + 0.5 * z; g.translate(x, y); g.scale(fx, f.dead ? -1 : 1);
@@ -6324,7 +6392,7 @@ function lnMove(f, a, L, t, dt, E) {
     const dir = (a.dirS ?? (a.vx < 0 ? -1 : 1)), mx = a.x + dir * Math.cos(a.tilt) * L * 0.5; if (a.y - E.surf < L * 0.6) LN.rip.push({ x: mx, ph: a.ph });
     a.mouth = 0.35 + 0.65 * Math.abs(Math.sin((t + a.ph) * 7));
   } else {
-    const sleep = E.sleep, night = sleep > 0.3;
+    const cat = f.sp === 'catfish', sleep = cat ? (1 - E.sleep) * 0.6 : E.sleep, night = sleep > 0.3; // ナマズは夜に動き、昼は底や物陰でじっとする（2026-12-16）
     if (!a.mode || t > (a.modeUntil || 0)) {
       const r = Math.random(); a.mode = night || E.cold > 0.5 ? (r < 0.9 ? 'hover' : 'glide') : f.w < 10 ? (r < 0.45 ? 'cruise' : r < 0.7 ? 'dart' : 'hover') : f.w >= 30 ? (r < 0.5 ? 'cruise' : r < 0.78 ? 'hover' : r < 0.97 ? 'glide' : 'dart') : r < 0.5 ? 'cruise' : r < 0.74 ? 'hover' : r < 0.9 ? 'dart' : 'glide'; // 成魚はめったに急がない
       a.modeUntil = t + (a.mode === 'dart' ? 0.5 + Math.random() * 0.5 : a.mode === 'glide' ? 1.2 + Math.random() * 1.5 : night ? 8 + Math.random() * 12 : (f.w >= 30 ? 5 + Math.random() * 8 : 3 + Math.random() * 6));
@@ -6368,7 +6436,7 @@ function lnMove(f, a, L, t, dt, E) {
 
 // ---- ティラピアの暮らし（2026-12-11 調べものから） ----
 // よくいる深さ（0＝水面、1＝底）。稚魚は水面近く、幼魚は中ほど、成魚は中層から底
-function lnBand(f) { if (f.sp !== 'tilapia') return [0, 1]; if (f.w < 10) return [0, 0.4]; if (f.w < 30) return [0.15, 0.7]; return f.sex === 'm' && f !== LN.domF ? [0.05, 0.55] : [0.35, 1]; }
+function lnBand(f) { if (f.sp === 'catfish') return f.w < 150 ? [0.35, 1] : [0.55, 1]; /* ナマズは底寄り。若い魚は少し広く動く */ if (f.sp !== 'tilapia') return [0, 1]; if (f.w < 10) return [0, 0.4]; if (f.w < 30) return [0.15, 0.7]; return f.sex === 'm' && f !== LN.domF ? [0.05, 0.55] : [0.35, 1]; }
 // 群れ・なわばり・子育て。戻り値で目標の深さ・寄り方・速さを差し替える
 function lnSocial(f, a, L, t, dt, E, ty, rate, mult, xLo, xHi, yLo, yHi) {
   if (f.sp !== 'tilapia' || E.sleep > 0.5 || E.cold > 0.5) return { ty, rate, mult };
