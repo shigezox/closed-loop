@@ -406,9 +406,10 @@ const FISH = {
   goldfish: { name: '金魚', maxW: 150, fcr: 1.8, tOk: [4, 31], tLethal: [0.5, 34.5],
     nh3: [0.1, 1.5], no2: [3, 30], ph: [5.5, 9.0], doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
-  tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3: [0.1, 2.0], no2: [2.5, 26], ph: [5.0, 9.5], doMin: 2.8, resp: 120, /* 2026-12-16 調べ直し：亜硝酸は成魚の96時間LC50がNO2⁻で約26、長くさらして安全なのはその1/10前後。酸素は28℃で1日平均0.1〜0.2g/kg/時（前は約0.4） */ aT: [16, 24, 32, 36],
-    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
+  // ティラピア（2026-12-16 総点検）：よく育つのは27〜31℃、17℃を切ると食べず、10〜11℃が数日続くと死ぬ。高い側は42℃。酸素は3.5を切ると育ちが落ちる。pHは5〜10で生きる。成熟は150〜200g
+  tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [17, 34], tLethal: [10.5, 42],
+    nh3: [0.1, 2.0], no2: [2.5, 26], ph: [5.0, 10], doMin: 3.0, resp: 120, /* 2026-12-16 調べ直し：亜硝酸は成魚の96時間LC50がNO2⁻で約26、長くさらして安全なのはその1/10前後。酸素は28℃で1日平均0.1〜0.2g/kg/時（前は約0.4） */ aT: [17, 27, 32, 37],
+    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 150, breedT: [22, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   // ニジマス（2026-12-16 調べ直し）：よく育つのは13〜18℃、4℃未満と20℃超で食いが落ちる。生きられるのは0.6〜25.6℃（長く続く24℃でも弱る）。
   // 亜硝酸にとても弱い（4日のLC50がNO2⁻で0.6〜1.3）。酸素は5を切ると育ちが落ち、3未満で死ぬ。餌の効率は0.8〜1.5。酸素の使い方は安静で20℃約100、食べている魚はその1.7倍ほど
@@ -605,7 +606,7 @@ const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）�
 function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], no2Fish(S) / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
-    const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
+    const r = Math.max(0.012, Math.min(0.18, 0.1282 * Math.pow(f.w, -0.3286))); // 2026-12-16 養殖の給餌表に合わせ直し：1gで13%、10gで6%、30gで4.2%、100gで2.9%、300gで2.0%、680gで1.5%（前は10g以上で1.5倍ほど多かった）   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
     return f.w * r;
   }
   const r = Math.max(0.012, Math.min(0.08, 0.065 * Math.pow(f.w / 3, -0.33)));
@@ -1195,7 +1196,7 @@ function breeding(S) {
     if (f.brood > 0) {
       f.brood--;
       if (f.brood === 0) {
-        const surv = Math.round(15 + rnd(S) * 45);
+        const surv = Math.max(10, Math.round(f.w * (0.1 + rnd(S) * 0.3))); /* 2026-12-16 メスが大きいほど多い（卵はメス1gに1〜4個。生き残って出てくる分） */
         const n = fryRoom(S, surv, S.fish.filter(x => !x.dead).length);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;
@@ -1964,7 +1965,7 @@ const TIPS = [
     game: 'ひとつまみ＝0.2g。最初の金魚4匹（合計約23g）なら1日に2〜3つまみが目安。水中の食べ残しは「餌の在庫」の欄に出ます。' },
   { id: 'fcr', cat: '魚', t: '飼料要求率（FCR）',
     b: '魚が1kg太るのに何kgの餌が要るか、という数字。ティラピアで1.2〜1.8、金魚はもう少し悪い。牛（6〜10）や豚（3前後）よりずっと効率がよいのが魚の強みです。',
-    game: 'ティラピアは小さいうちほど効率がよく、体重100gで約1.4、500gで約2.1、1kgで約3.0と、大きくなるほど餌の割に太らなくなります（出荷サイズで育てるのをやめる理由のひとつ）。金魚は1.8で計算しています。' },
+    game: 'ティラピアは小さいうちほど効率がよく、体重100gで約1.1、500gで約1.6、1kgで約2.2と、大きくなるほど餌の割に太らなくなります（出荷サイズで育てるのをやめる理由のひとつ。稚魚から出荷までならして1.4〜1.8は、実際のタンク養殖と同じくらい）。ナマズは1.3〜2.0、ニジマスは0.9〜1.5と、大きくなっても悪くなりにくい。金魚は1.8で計算しています。' },
   { id: 'feedratio', cat: '魚', t: '魚と作物のつり合い',
     b: '作物の量に対して魚が少ないと肥料不足、多いと水が汚れてバクテリアが追いつきません。実物では「栽培面積1平方メートルあたり、葉物なら1日に餌40〜50g、実物（トマトなど）なら50〜80g」がよく言われる目安です。',
     game: '作物が育ちきるまでに吸う窒素は実物の含有量に合わせています（レタス1株で約600mg、トマトの実1個で約90mg）。魚の餌1gから出る窒素は約30〜50mg。たとえば金魚4匹（約25g）なら、レタスをきちんと育てられるのは2株ほど。魚371gでもレタス5株前後が目安です。足りないと育ちが遅く、多すぎると硝酸が溜まります。餌のストライクゾーンの「作物」の帯が目安になります。' },
@@ -5601,7 +5602,7 @@ function keepStep(S2) { const n = (S2.rb && S2.rb.keepN) || 0; return rbStepper(
 // 決まりごと：親として残す
 RB_NO_NAME.keep = '親として残す魚';
 rbAskHtml(['keep'], S2 => { const R = S2.rb, a = R && R.asks[0];  const more = R.asks.length > 1 ? `<span class="more">ほか${R.asks.length - 1}件</span>` : '';
-  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは100g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; });
+  return `<img class="face" src="${rbFace()}" alt="ロボ"><div class="q">出荷や間引きのとき、親として残す魚の数を決めてください。${rbTipLink('crowd')}${more}<div class="fact">大人になったばかりの若い魚（ティラピアは150g〜）から、オス1にメス3くらいで残します。いちばん大きい魚は出荷に回ります${keepFact(S2)}</div></div>${keepStep(S2)}<div class="opts"><button class="go" data-rb="keepok">これでいい</button><button data-rb="keepok" data-k0="1">残さない</button></div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb;
   if (b.dataset.rbkeep) { R.keepN = Math.max(0, Math.min(KEEP_MAX, (R.keepN || 0) + +b.dataset.rbkeep)); e.stopImmediatePropagation(); save(); ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rb === 'keepok' && R.asks[0] && R.asks[0].id === 'keep') { e.stopImmediatePropagation(); R.asks.shift(); if (b.dataset.k0) R.keepN = 0; const n = R.keepN || 0; addLog(S, n ? `ロボ：わかりました。出荷するときも、親として${n}匹残します（${keepFact(S).replace(/^.*（|）$/g, '')}）。` : 'ロボ：わかりました。親は残さずに出荷します。', 'info'); save(); ROBOT.uiKey = null; rbRender(); if (typeof rbRulesRender === 'function') rbRulesRender(); }
@@ -6146,9 +6147,9 @@ function lnLook(f) { if (f.sp !== 'tilapia' || f.dead) return ''; if (f.w < 10) 
 const LN_LOOK = { // 成魚はオリーブがかった灰緑（写真）
   F: { top: '#5d6b6c', mid: '#a9b5b0', bel: '#e8eeea', bar: 0.45 },
   J: { top: '#3a4a58', mid: '#8a9cab', bel: '#e6ecef', bar: 0.34 },
-  D: { top: '#1c2433', mid: '#46566d', bel: '#8c98a6', bar: 0.12, red: 1 },
-  S: { top: '#46574f', mid: '#9eab9f', bel: '#eef0ea', bar: 0.26 },
-  W: { top: '#38443a', mid: '#879383', bel: '#e9eadf', bar: 0.1 },
+  D: { top: '#66707e', mid: '#c2b8c2', bel: '#3e3f4a', bar: 0.08, red: 1 }, // 2026-12-16 調べ直し：強いオスは明るい青みのピンク灰で、喉・腹・下のひれが暗い（前は逆に暗くしていた）
+  S: { top: '#242c29', mid: '#4f5a55', bel: '#a9afa6', bar: 0.55, dark: 1 }, // 負けたオスは体も目も暗く、縦帯がくっきり
+  W: { top: '#4a4535', mid: '#958c74', bel: '#ecebe2', bar: 0.22 }, // メスは茶色がかり腹は銀白、細い縦帯
 };
 
 
@@ -6281,7 +6282,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   const wag = dead ? 0 : Math.sin(wp) * (0.1 + 0.36 * sp01), flap = dead ? 0 : sp01 < 0.12 ? Math.sin((a.gill || 0) * 2.2) * 0.55 : Math.sin(wp * 0.8) * 0.3;
   const env = s => Math.pow(Math.max(0, 0.32 - s) / 0.82, 1.7), bend = s => dead ? 0 : Math.sin(wp - (0.5 - s) * 2.4) * (0.03 + 0.1 * sp01) * env(s);
   const P = (s, yy) => [s, bend(s) + yy];
-  const finBase = dead ? 'rgba(200,190,180,.7)' : adult ? (male ? 'rgba(60,62,72,.7)' : 'rgba(92,102,96,.58)') : C.fin, finEdge = dead ? 'rgba(220,200,190,.6)' : male ? 'rgba(225,70,70,.9)' : 'rgba(215,105,110,.75)';
+  const finBase = dead ? 'rgba(200,190,180,.7)' : adult ? (male ? 'rgba(150,84,96,.62)' : 'rgba(92,102,96,.58)') : C.fin, finEdge = dead ? 'rgba(220,200,190,.6)' : male ? 'rgba(35,35,45,.85)' : 'rgba(60,64,70,.7)'; // 背びれの縁は灰〜黒（赤い縁はブルーティラピアの特徴）。強いオスはひれ全体に赤み
   // 尾びれ（縦じま）
   const tw = wag * 0.32, tb = bend(-0.45), tail = (adult ? LN_TAIL_A : LN_TAIL).map(([s, yy], k) => [s, tb + yy + (k > 0 && k < (adult ? 8 : 7) ? tw * (Math.abs(s) - 0.44) * 2.5 + (dead ? 0 : Math.sin(wp - 2.2) * (Math.abs(s) - 0.44) * (adult ? 0.25 : 0.12)) : 0)]); // 尾の縁は振りより少し遅れてしなる
   g.fillStyle = finBase; lnShape(g, tail); g.fill();
@@ -6303,7 +6304,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     if (lod > 1) { g.strokeStyle = 'rgba(30,35,32,.7)'; g.lineWidth = lw(0.5); g.beginPath(); for (let i = 0; i <= 10; i++) { g.moveTo(dorsal[i][0], dorsal[i][1]); g.lineTo(tips[i][0], tips[i][1]); } g.stroke(); }
     g.strokeStyle = finEdge; g.lineWidth = lw(1.2); g.beginPath(); g.moveTo(tips[6][0], tips[6][1]); if (adult) { g.quadraticCurveTo(soft[0][0], soft[0][1], (soft[0][0] + soft[1][0]) / 2, (soft[0][1] + soft[1][1]) / 2); g.quadraticCurveTo(soft[1][0], soft[1][1], (soft[1][0] + soft[2][0]) / 2, (soft[1][1] + soft[2][1]) / 2); g.quadraticCurveTo(soft[2][0], soft[2][1], soft[3][0], soft[3][1]); } else for (let i = 0; i < 3; i++) g.lineTo(soft[i][0], soft[i][1]); g.stroke();
     if (lod > 1 && C.bars) { g.fillStyle = 'rgba(230,230,210,.35)'; g.beginPath(); for (let i = 0; i < 7; i++) { const q = adult ? P(-0.15 - i * 0.045, -0.37 - (i % 2) * 0.035 + i * 0.012) : P(-0.15 - i * 0.04, -0.42 - (i % 2) * 0.06); g.moveTo(q[0] + 0.01, q[1]); g.arc(q[0], q[1], 0.01, 0, 7); } g.fill(); }
-    if (lnLook(f) === 'J') { const q = P(-0.3, -0.42 - 0.1 * dr); g.fillStyle = 'rgba(10,12,12,.85)'; g.beginPath(); g.ellipse(q[0], q[1], 0.035, 0.03, 0, 0, 7); g.fill(); } // ティラピアマーク
+    if (lnLook(f) === 'J' || lnLook(f) === 'F') { const q = P(-0.3, -0.42 - 0.1 * dr); g.fillStyle = 'rgba(10,12,12,.85)'; g.beginPath(); g.ellipse(q[0], q[1], 0.035, 0.03, 0, 0, 7); g.fill(); } // ティラピアマーク
     // 尻びれ
     const anal = adult ? [P(-0.25, 0.28), P(-0.33, 0.42 - fl(1)), P(-0.5, 0.4 - fl(1.8)), P(-0.65, 0.28 - fl(2.4)), P(-0.54, 0.19), P(-0.42, 0.24)] : [P(-0.1, 0.3), P(-0.2, 0.45), P(-0.36, 0.42), P(-0.44, 0.14), P(-0.3, 0.24)];
     g.fillStyle = finBase; if (adult) { g.beginPath(); g.moveTo(anal[0][0], anal[0][1]); g.quadraticCurveTo(anal[1][0], anal[1][1], (anal[1][0] + anal[2][0]) / 2, (anal[1][1] + anal[2][1]) / 2); g.quadraticCurveTo(anal[2][0], anal[2][1], anal[3][0], anal[3][1]); for (let i = 4; i < anal.length; i++) g.lineTo(anal[i][0], anal[i][1]); g.closePath(); } else lnShape(g, anal); g.fill(); g.strokeStyle = finEdge; g.lineWidth = lw(1); g.beginPath(); g.moveTo(anal[1][0], anal[1][1]); g.lineTo(anal[2][0], anal[2][1]); g.stroke();
@@ -6331,7 +6332,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     if (C.barbel === undefined && lod > 1) { g.fillStyle = lnGrad(g, 'bl', () => lnRad(g, 0.1, 0.45, 0.34, [[0, 'rgba(255,255,255,.30)'], [0.6, 'rgba(255,255,255,.1)'], [1, 'rgba(255,255,255,0)']])); g.save(); g.scale(1, 0.45); g.fillRect(-0.5, 0, 1, 1); g.restore(); }
     if (lod > 0 && adult) { g.lineWidth = lw(lod > 1 ? 0.9 : 0.6); for (const [cs, dx] of [['rgba(15,25,20,.3)', 0], ['rgba(255,255,240,.12)', -0.008]]) { g.strokeStyle = cs; g.beginPath(); for (let r = 0; r < 7; r++) for (let c = 0; c < 15; c++) { const q = P(0.17 - c * 0.05 - (r % 2) * 0.026 + dx, -0.25 + r * 0.075); g.moveTo(q[0] + 0.03 * Math.cos(Math.PI - 1.3), q[1] + 0.03 * Math.sin(Math.PI - 1.3)); g.arc(q[0], q[1], 0.03, Math.PI - 1.3, Math.PI + 1.3); } g.stroke(); } } // うろこの網目（写真ではっきり見える）
     else if (lod > 1) { g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = lw(0.7); g.beginPath(); for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const q = P(0.18 - c * 0.085, -0.18 + r * 0.11); g.moveTo(q[0] + 0.04 * Math.cos(-1.2), q[1] + 0.04 * Math.sin(-1.2)); g.arc(q[0], q[1], 0.04, -1.2, 1.2); } g.stroke(); } // うろこ
-    if (male) { g.fillStyle = lnGrad(g, 'thr', () => lnRad(g, 0.3, 0.26, 0.3, [[0, 'rgba(215,55,55,.55)'], [0.6, 'rgba(200,60,60,.22)'], [1, 'rgba(200,60,50,0)']])); g.fillRect(-0.1, -0.1, 0.65, 0.5); } // 婚姻色の赤い喉
+    if (male) { g.fillStyle = lnGrad(g, 'thr2', () => lnRad(g, 0.28, 0.28, 0.34, [[0, 'rgba(25,25,35,.55)'], [0.6, 'rgba(25,25,35,.22)'], [1, 'rgba(25,25,35,0)']])); g.fillRect(-0.1, -0.1, 0.65, 0.5); g.fillStyle = lnGrad(g, 'hdp', () => lnRad(g, 0.38, -0.05, 0.22, [[0, 'rgba(230,140,160,.35)'], [1, 'rgba(230,140,160,0)']])); g.fillRect(0.15, -0.3, 0.4, 0.5); } // 婚姻色：喉と腹は暗く、頭は淡いピンク
     g.fillStyle = lnGrad(g, 'gl', () => lnLin(g, 0, -0.37, 0, -0.1, [[0, 'rgba(255,255,255,0)'], [0.6, 'rgba(255,255,255,.22)'], [1, 'rgba(255,255,255,0)']]));
     if (!adult) { g.beginPath(); g.ellipse(0.02, -(0.22 - bq * 0.08), 0.34, 0.07, -0.05, 0, 7); g.fill(); } // 背の色艶（成魚はぬめりの筋だけ）
     if (adult && lod > 1) { g.strokeStyle = led ? 'rgba(255,200,240,.55)' : `rgba(255,255,255,${(0.25 + 0.3 * Math.min(1, lit)).toFixed(2)})`; g.lineWidth = lw(1.1); g.beginPath(); for (let i = 0; i <= 10; i++) { const q = P(0.3 - i * 0.065, -0.27 + Math.pow((i - 4) / 6, 2) * 0.06); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); } // ぬめりの照り（細く鋭い光の筋）
@@ -6352,6 +6353,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     g.strokeStyle = 'rgba(20,25,22,.4)'; g.lineWidth = lw(1); g.beginPath(); g.moveTo(0.26 - go, -0.2); g.quadraticCurveTo(0.17 - go * 2, 0.02, 0.27 - go, 0.2); g.stroke();
     if (lod > 1) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(0.275 - go, -0.19); g.quadraticCurveTo(0.185 - go * 2, 0.02, 0.285 - go, 0.19); g.stroke(); }
     if (C.bars) { g.fillStyle = 'rgba(15,20,18,.6)'; g.beginPath(); g.ellipse(0.22, -0.1, 0.025, 0.035, 0, 0, 7); g.fill(); }
+    if (C.bars && !adult) { g.fillStyle = 'rgba(15,20,18,.55)'; g.beginPath(); g.ellipse(-0.44, -0.12 + bend(-0.44), 0.03, 0.025, 0, 0, 7); g.fill(); } // 若い魚は尾の付け根の上に黒い斑点
   }
   // 厚い唇・口（呼吸で少し開く）
   g.fillStyle = dead ? '#cbbfb1' : '#5a6660'; g.beginPath(); g.ellipse(0.48, 0.02, 0.035, 0.03, 0.3, 0, 7); g.fill();
@@ -6370,7 +6372,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   g.restore(); // ここまで体高を詰めて描いた。目は丸いまま
   // 目（振り向きの途中は向こう側の目がのぞく）。成魚は小さめで黒目が大きく、光は小さく鈍く（落ち着いた顔に。前はまんがの目だった）
   const eye = (ex, ey, r) => { ey *= ys; if (adult && lod > 0) { g.fillStyle = 'rgba(15,18,24,.55)'; g.beginPath(); g.arc(ex, ey, r * 1.22, 0, 7); g.fill(); }
-    g.fillStyle = adult ? (led ? '#b7884a' : '#a8873a') : C.iris; g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(ex + r * (adult ? 0.06 : 0.12), ey, r * (adult ? 0.8 : 0.62), 0, 7); g.fill();
+    g.fillStyle = lk && lk.dark ? '#2e2a22' : adult ? (led ? '#b7884a' : '#a8873a') : C.iris; /* 負けたオスは目も暗い */ g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(ex + r * (adult ? 0.06 : 0.12), ey, r * (adult ? 0.8 : 0.62), 0, 7); g.fill();
     if (!dead && lod > 0) { g.fillStyle = adult ? 'rgba(255,255,255,.6)' : '#fff'; g.beginPath(); g.arc(ex + r * 0.3, ey - r * 0.32, r * (adult ? 0.13 : 0.22), 0, 7); g.fill(); } };
   const er = adult ? 0.031 : lod > 0 ? 0.052 : 0.06;
   eye(adult ? 0.39 : 0.34, adult ? -0.075 : -0.11, er);

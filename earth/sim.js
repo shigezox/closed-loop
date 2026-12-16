@@ -9,9 +9,10 @@ const FISH = {
   goldfish: { name: '金魚', maxW: 150, fcr: 1.8, tOk: [4, 31], tLethal: [0.5, 34.5],
     nh3: [0.1, 1.5], no2: [3, 30], ph: [5.5, 9.0], doMin: 3, resp: 160, aT: [8, 18, 27, 32],
     sellMinW: 40, sell: w => Math.round(80 + w * 2.5), fryPrice: 5, matureW: 25, breedT: [15, 23] },
-  tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [18, 34], tLethal: [11, 40],
-    nh3: [0.1, 2.0], no2: [2.5, 26], ph: [5.0, 9.5], doMin: 2.8, resp: 120, /* 2026-12-16 調べ直し：亜硝酸は成魚の96時間LC50がNO2⁻で約26、長くさらして安全なのはその1/10前後。酸素は28℃で1日平均0.1〜0.2g/kg/時（前は約0.4） */ aT: [16, 24, 32, 36],
-    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 100, breedT: [24, 33], food: true },
+  // ティラピア（2026-12-16 総点検）：よく育つのは27〜31℃、17℃を切ると食べず、10〜11℃が数日続くと死ぬ。高い側は42℃。酸素は3.5を切ると育ちが落ちる。pHは5〜10で生きる。成熟は150〜200g
+  tilapia: { name: 'ティラピア', maxW: 3000, fcr: 1.4, tOk: [17, 34], tLethal: [10.5, 42],
+    nh3: [0.1, 2.0], no2: [2.5, 26], ph: [5.0, 10], doMin: 3.0, resp: 120, /* 2026-12-16 調べ直し：亜硝酸は成魚の96時間LC50がNO2⁻で約26、長くさらして安全なのはその1/10前後。酸素は28℃で1日平均0.1〜0.2g/kg/時（前は約0.4） */ aT: [17, 27, 32, 37],
+    sellMinW: 250, sell: w => Math.round(w * 1.3), fryPrice: 100, /* 稚魚は通販で1匹100円（買うと300円。箱代・送料を引いた手取り） */ matureW: 150, breedT: [22, 33], food: true },
   // 本編の魚：ニジマス（冷たい水・高く売れる・酸素を多く使う）とナマズ（幅広い水温・酸欠に強い）。どちらも水槽では殖えない扱い
   // ニジマス（2026-12-16 調べ直し）：よく育つのは13〜18℃、4℃未満と20℃超で食いが落ちる。生きられるのは0.6〜25.6℃（長く続く24℃でも弱る）。
   // 亜硝酸にとても弱い（4日のLC50がNO2⁻で0.6〜1.3）。酸素は5を切ると育ちが落ち、3未満で死ぬ。餌の効率は0.8〜1.5。酸素の使い方は安静で20℃約100、食べている魚はその1.7倍ほど
@@ -208,7 +209,7 @@ const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）�
 function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], no2Fish(S) / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }
 function rationOf(f) {
   if (isFood(f)) { // 養殖の給餌表に近い割合：50gで約3.5%、100gで約3%、400gで約2%、1kgで約1.5%
-    const r = Math.max(0.016, Math.min(0.12, 0.12 * Math.pow(f.w / 3, -0.3)));   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
+    const r = Math.max(0.012, Math.min(0.18, 0.1282 * Math.pow(f.w, -0.3286))); // 2026-12-16 養殖の給餌表に合わせ直し：1gで13%、10gで6%、30gで4.2%、100gで2.9%、300gで2.0%、680gで1.5%（前は10g以上で1.5倍ほど多かった）   // 50gで約4%、100gで約3.3%、400gで約2.1%、1kgで約1.6%
     return f.w * r;
   }
   const r = Math.max(0.012, Math.min(0.08, 0.065 * Math.pow(f.w / 3, -0.33)));
@@ -798,7 +799,7 @@ function breeding(S) {
     if (f.brood > 0) {
       f.brood--;
       if (f.brood === 0) {
-        const surv = Math.round(15 + rnd(S) * 45);
+        const surv = Math.max(10, Math.round(f.w * (0.1 + rnd(S) * 0.3))); /* 2026-12-16 メスが大きいほど多い（卵はメス1gに1〜4個。生き残って出てくる分） */
         const n = fryRoom(S, surv, S.fish.filter(x => !x.dead).length);
         for (let i = 0; i < n; i++) S.fish.push(Object.assign(mkFish(0.5, 'tilapia'), { born: true, tk: tankOf(S, f) })); /* 稚魚はお母さんのタンクに出る */
         if (n) S.stats.born = (S.stats.born || 0) + n;

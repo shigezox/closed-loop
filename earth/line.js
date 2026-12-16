@@ -62,9 +62,9 @@ function lnLook(f) { if (f.sp !== 'tilapia' || f.dead) return ''; if (f.w < 10) 
 const LN_LOOK = { // 成魚はオリーブがかった灰緑（写真）
   F: { top: '#5d6b6c', mid: '#a9b5b0', bel: '#e8eeea', bar: 0.45 },
   J: { top: '#3a4a58', mid: '#8a9cab', bel: '#e6ecef', bar: 0.34 },
-  D: { top: '#1c2433', mid: '#46566d', bel: '#8c98a6', bar: 0.12, red: 1 },
-  S: { top: '#46574f', mid: '#9eab9f', bel: '#eef0ea', bar: 0.26 },
-  W: { top: '#38443a', mid: '#879383', bel: '#e9eadf', bar: 0.1 },
+  D: { top: '#66707e', mid: '#c2b8c2', bel: '#3e3f4a', bar: 0.08, red: 1 }, // 2026-12-16 調べ直し：強いオスは明るい青みのピンク灰で、喉・腹・下のひれが暗い（前は逆に暗くしていた）
+  S: { top: '#242c29', mid: '#4f5a55', bel: '#a9afa6', bar: 0.55, dark: 1 }, // 負けたオスは体も目も暗く、縦帯がくっきり
+  W: { top: '#4a4535', mid: '#958c74', bel: '#ecebe2', bar: 0.22 }, // メスは茶色がかり腹は銀白、細い縦帯
 };
 
 
@@ -197,7 +197,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   const wag = dead ? 0 : Math.sin(wp) * (0.1 + 0.36 * sp01), flap = dead ? 0 : sp01 < 0.12 ? Math.sin((a.gill || 0) * 2.2) * 0.55 : Math.sin(wp * 0.8) * 0.3;
   const env = s => Math.pow(Math.max(0, 0.32 - s) / 0.82, 1.7), bend = s => dead ? 0 : Math.sin(wp - (0.5 - s) * 2.4) * (0.03 + 0.1 * sp01) * env(s);
   const P = (s, yy) => [s, bend(s) + yy];
-  const finBase = dead ? 'rgba(200,190,180,.7)' : adult ? (male ? 'rgba(60,62,72,.7)' : 'rgba(92,102,96,.58)') : C.fin, finEdge = dead ? 'rgba(220,200,190,.6)' : male ? 'rgba(225,70,70,.9)' : 'rgba(215,105,110,.75)';
+  const finBase = dead ? 'rgba(200,190,180,.7)' : adult ? (male ? 'rgba(150,84,96,.62)' : 'rgba(92,102,96,.58)') : C.fin, finEdge = dead ? 'rgba(220,200,190,.6)' : male ? 'rgba(35,35,45,.85)' : 'rgba(60,64,70,.7)'; // 背びれの縁は灰〜黒（赤い縁はブルーティラピアの特徴）。強いオスはひれ全体に赤み
   // 尾びれ（縦じま）
   const tw = wag * 0.32, tb = bend(-0.45), tail = (adult ? LN_TAIL_A : LN_TAIL).map(([s, yy], k) => [s, tb + yy + (k > 0 && k < (adult ? 8 : 7) ? tw * (Math.abs(s) - 0.44) * 2.5 + (dead ? 0 : Math.sin(wp - 2.2) * (Math.abs(s) - 0.44) * (adult ? 0.25 : 0.12)) : 0)]); // 尾の縁は振りより少し遅れてしなる
   g.fillStyle = finBase; lnShape(g, tail); g.fill();
@@ -219,7 +219,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     if (lod > 1) { g.strokeStyle = 'rgba(30,35,32,.7)'; g.lineWidth = lw(0.5); g.beginPath(); for (let i = 0; i <= 10; i++) { g.moveTo(dorsal[i][0], dorsal[i][1]); g.lineTo(tips[i][0], tips[i][1]); } g.stroke(); }
     g.strokeStyle = finEdge; g.lineWidth = lw(1.2); g.beginPath(); g.moveTo(tips[6][0], tips[6][1]); if (adult) { g.quadraticCurveTo(soft[0][0], soft[0][1], (soft[0][0] + soft[1][0]) / 2, (soft[0][1] + soft[1][1]) / 2); g.quadraticCurveTo(soft[1][0], soft[1][1], (soft[1][0] + soft[2][0]) / 2, (soft[1][1] + soft[2][1]) / 2); g.quadraticCurveTo(soft[2][0], soft[2][1], soft[3][0], soft[3][1]); } else for (let i = 0; i < 3; i++) g.lineTo(soft[i][0], soft[i][1]); g.stroke();
     if (lod > 1 && C.bars) { g.fillStyle = 'rgba(230,230,210,.35)'; g.beginPath(); for (let i = 0; i < 7; i++) { const q = adult ? P(-0.15 - i * 0.045, -0.37 - (i % 2) * 0.035 + i * 0.012) : P(-0.15 - i * 0.04, -0.42 - (i % 2) * 0.06); g.moveTo(q[0] + 0.01, q[1]); g.arc(q[0], q[1], 0.01, 0, 7); } g.fill(); }
-    if (lnLook(f) === 'J') { const q = P(-0.3, -0.42 - 0.1 * dr); g.fillStyle = 'rgba(10,12,12,.85)'; g.beginPath(); g.ellipse(q[0], q[1], 0.035, 0.03, 0, 0, 7); g.fill(); } // ティラピアマーク
+    if (lnLook(f) === 'J' || lnLook(f) === 'F') { const q = P(-0.3, -0.42 - 0.1 * dr); g.fillStyle = 'rgba(10,12,12,.85)'; g.beginPath(); g.ellipse(q[0], q[1], 0.035, 0.03, 0, 0, 7); g.fill(); } // ティラピアマーク
     // 尻びれ
     const anal = adult ? [P(-0.25, 0.28), P(-0.33, 0.42 - fl(1)), P(-0.5, 0.4 - fl(1.8)), P(-0.65, 0.28 - fl(2.4)), P(-0.54, 0.19), P(-0.42, 0.24)] : [P(-0.1, 0.3), P(-0.2, 0.45), P(-0.36, 0.42), P(-0.44, 0.14), P(-0.3, 0.24)];
     g.fillStyle = finBase; if (adult) { g.beginPath(); g.moveTo(anal[0][0], anal[0][1]); g.quadraticCurveTo(anal[1][0], anal[1][1], (anal[1][0] + anal[2][0]) / 2, (anal[1][1] + anal[2][1]) / 2); g.quadraticCurveTo(anal[2][0], anal[2][1], anal[3][0], anal[3][1]); for (let i = 4; i < anal.length; i++) g.lineTo(anal[i][0], anal[i][1]); g.closePath(); } else lnShape(g, anal); g.fill(); g.strokeStyle = finEdge; g.lineWidth = lw(1); g.beginPath(); g.moveTo(anal[1][0], anal[1][1]); g.lineTo(anal[2][0], anal[2][1]); g.stroke();
@@ -247,7 +247,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     if (C.barbel === undefined && lod > 1) { g.fillStyle = lnGrad(g, 'bl', () => lnRad(g, 0.1, 0.45, 0.34, [[0, 'rgba(255,255,255,.30)'], [0.6, 'rgba(255,255,255,.1)'], [1, 'rgba(255,255,255,0)']])); g.save(); g.scale(1, 0.45); g.fillRect(-0.5, 0, 1, 1); g.restore(); }
     if (lod > 0 && adult) { g.lineWidth = lw(lod > 1 ? 0.9 : 0.6); for (const [cs, dx] of [['rgba(15,25,20,.3)', 0], ['rgba(255,255,240,.12)', -0.008]]) { g.strokeStyle = cs; g.beginPath(); for (let r = 0; r < 7; r++) for (let c = 0; c < 15; c++) { const q = P(0.17 - c * 0.05 - (r % 2) * 0.026 + dx, -0.25 + r * 0.075); g.moveTo(q[0] + 0.03 * Math.cos(Math.PI - 1.3), q[1] + 0.03 * Math.sin(Math.PI - 1.3)); g.arc(q[0], q[1], 0.03, Math.PI - 1.3, Math.PI + 1.3); } g.stroke(); } } // うろこの網目（写真ではっきり見える）
     else if (lod > 1) { g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = lw(0.7); g.beginPath(); for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const q = P(0.18 - c * 0.085, -0.18 + r * 0.11); g.moveTo(q[0] + 0.04 * Math.cos(-1.2), q[1] + 0.04 * Math.sin(-1.2)); g.arc(q[0], q[1], 0.04, -1.2, 1.2); } g.stroke(); } // うろこ
-    if (male) { g.fillStyle = lnGrad(g, 'thr', () => lnRad(g, 0.3, 0.26, 0.3, [[0, 'rgba(215,55,55,.55)'], [0.6, 'rgba(200,60,60,.22)'], [1, 'rgba(200,60,50,0)']])); g.fillRect(-0.1, -0.1, 0.65, 0.5); } // 婚姻色の赤い喉
+    if (male) { g.fillStyle = lnGrad(g, 'thr2', () => lnRad(g, 0.28, 0.28, 0.34, [[0, 'rgba(25,25,35,.55)'], [0.6, 'rgba(25,25,35,.22)'], [1, 'rgba(25,25,35,0)']])); g.fillRect(-0.1, -0.1, 0.65, 0.5); g.fillStyle = lnGrad(g, 'hdp', () => lnRad(g, 0.38, -0.05, 0.22, [[0, 'rgba(230,140,160,.35)'], [1, 'rgba(230,140,160,0)']])); g.fillRect(0.15, -0.3, 0.4, 0.5); } // 婚姻色：喉と腹は暗く、頭は淡いピンク
     g.fillStyle = lnGrad(g, 'gl', () => lnLin(g, 0, -0.37, 0, -0.1, [[0, 'rgba(255,255,255,0)'], [0.6, 'rgba(255,255,255,.22)'], [1, 'rgba(255,255,255,0)']]));
     if (!adult) { g.beginPath(); g.ellipse(0.02, -(0.22 - bq * 0.08), 0.34, 0.07, -0.05, 0, 7); g.fill(); } // 背の色艶（成魚はぬめりの筋だけ）
     if (adult && lod > 1) { g.strokeStyle = led ? 'rgba(255,200,240,.55)' : `rgba(255,255,255,${(0.25 + 0.3 * Math.min(1, lit)).toFixed(2)})`; g.lineWidth = lw(1.1); g.beginPath(); for (let i = 0; i <= 10; i++) { const q = P(0.3 - i * 0.065, -0.27 + Math.pow((i - 4) / 6, 2) * 0.06); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); } // ぬめりの照り（細く鋭い光の筋）
@@ -268,6 +268,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     g.strokeStyle = 'rgba(20,25,22,.4)'; g.lineWidth = lw(1); g.beginPath(); g.moveTo(0.26 - go, -0.2); g.quadraticCurveTo(0.17 - go * 2, 0.02, 0.27 - go, 0.2); g.stroke();
     if (lod > 1) { g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.moveTo(0.275 - go, -0.19); g.quadraticCurveTo(0.185 - go * 2, 0.02, 0.285 - go, 0.19); g.stroke(); }
     if (C.bars) { g.fillStyle = 'rgba(15,20,18,.6)'; g.beginPath(); g.ellipse(0.22, -0.1, 0.025, 0.035, 0, 0, 7); g.fill(); }
+    if (C.bars && !adult) { g.fillStyle = 'rgba(15,20,18,.55)'; g.beginPath(); g.ellipse(-0.44, -0.12 + bend(-0.44), 0.03, 0.025, 0, 0, 7); g.fill(); } // 若い魚は尾の付け根の上に黒い斑点
   }
   // 厚い唇・口（呼吸で少し開く）
   g.fillStyle = dead ? '#cbbfb1' : '#5a6660'; g.beginPath(); g.ellipse(0.48, 0.02, 0.035, 0.03, 0.3, 0, 7); g.fill();
@@ -286,7 +287,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   g.restore(); // ここまで体高を詰めて描いた。目は丸いまま
   // 目（振り向きの途中は向こう側の目がのぞく）。成魚は小さめで黒目が大きく、光は小さく鈍く（落ち着いた顔に。前はまんがの目だった）
   const eye = (ex, ey, r) => { ey *= ys; if (adult && lod > 0) { g.fillStyle = 'rgba(15,18,24,.55)'; g.beginPath(); g.arc(ex, ey, r * 1.22, 0, 7); g.fill(); }
-    g.fillStyle = adult ? (led ? '#b7884a' : '#a8873a') : C.iris; g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(ex + r * (adult ? 0.06 : 0.12), ey, r * (adult ? 0.8 : 0.62), 0, 7); g.fill();
+    g.fillStyle = lk && lk.dark ? '#2e2a22' : adult ? (led ? '#b7884a' : '#a8873a') : C.iris; /* 負けたオスは目も暗い */ g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(ex + r * (adult ? 0.06 : 0.12), ey, r * (adult ? 0.8 : 0.62), 0, 7); g.fill();
     if (!dead && lod > 0) { g.fillStyle = adult ? 'rgba(255,255,255,.6)' : '#fff'; g.beginPath(); g.arc(ex + r * 0.3, ey - r * 0.32, r * (adult ? 0.13 : 0.22), 0, 7); g.fill(); } };
   const er = adult ? 0.031 : lod > 0 ? 0.052 : 0.06;
   eye(adult ? 0.39 : 0.34, adult ? -0.075 : -0.11, er);
