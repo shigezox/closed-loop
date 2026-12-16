@@ -53,7 +53,7 @@ const LN_SP = { // 色（ティラピアは昔の線画版のまま。ほかは�
 };
 const LN_TAIL = [[-0.44, -0.11], [-0.62, -0.27], [-0.78, -0.25], [-0.82, -0.05], [-0.82, 0.07], [-0.78, 0.25], [-0.62, 0.27], [-0.44, 0.11]];
 const LN_TAIL_A = [[-0.54, -0.17], [-0.66, -0.25], [-0.8, -0.31], [-0.86, -0.2], [-0.875, 0], [-0.86, 0.2], [-0.8, 0.31], [-0.66, 0.25], [-0.54, 0.17]]; // 成魚：大きく、縁はほぼまっすぐ（2026-12-11 実物の写真と見比べ）
-const LN_BODY_A = [[0.505, -0.01], [0.5, -0.05], [0.375, -0.19], [0.166, -0.29], [-0.068, -0.316], [-0.3, -0.29], [-0.51, -0.22], [-0.565, -0.19], [-0.565, 0.18], [-0.485, 0.205], [-0.25, 0.29], [-0.094, 0.335], [0.088, 0.3], [0.27, 0.205], [0.414, 0.085], [0.484, 0.017]]; // 写真から測った輪郭：頭は全長の2割強、背はえらの後ろで最も高く、尾の付け根は最大体高の6割と太い
+const LN_BODY_A = [[0.47, -0.012], [0.445, -0.07], [0.405, -0.14], [0.355, -0.205], [0.29, -0.262], [0.22, -0.305], [0.14, -0.335], [0.07, -0.345], [-0.1, -0.318], [-0.3, -0.258], [-0.46, -0.19], [-0.54, -0.15], [-0.565, -0.13], [-0.565, 0.12], [-0.5, 0.15], [-0.36, 0.21], [-0.2, 0.265], [-0.06, 0.3], [0.08, 0.298], [0.2, 0.258], [0.32, 0.18], [0.42, 0.1], [0.48, 0.055], [0.5, 0.03], [0.495, 0.01]]; // 2026-12-16 作者の指摘で作り直し：体高があってひし形に近い（背びれの付け根と腹びれのあたりが角）、背びれの付け根から口先へ弧を描いて下るおでこ、下あごが少し前に出た口
 const LN_BODY = [[0.5, 0.03], [0.47, -0.06], [0.36, -0.2], [0.22, -0.31], [0.02, -0.37], [-0.2, -0.32], [-0.38, -0.2], [-0.46, -0.1], [-0.46, 0.1], [-0.36, 0.2], [-0.15, 0.3], [0.08, 0.33], [0.3, 0.24], [0.44, 0.12]];
 // ティラピアの見た目（2026-12-11 調べものから）：稚魚＝半透明で縦じまがはっきり／幼魚＝背びれに黒点（ティラピアマーク）
 // 成熟（30g〜）のオス：いちばん強い1匹は体が暗く、ひれの縁と喉が赤い（婚姻色）。ほかのオスは白っぽく縦じまが浮く（負けた色）
@@ -191,7 +191,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   const lk = LN_LOOK[lnLook(f)], C = lk ? Object.assign({}, LN_SP.tilapia, lk) : (LN_SP[f.sp] || LN_SP.tilapia), dead = f.dead, weak = f.hp < 40, male = !!(lk && lk.red), lw = px => px / L;
   if (lk === LN_LOOK.F) g.globalAlpha *= 0.82; // 稚魚はうっすら透ける
   // 体高（2026-12-11 本物と見比べ）：ナイルティラピアの体高は全長の4割ほど。前は5割を超えてディスカスのように丸かった
-  const adult = !!lk && lk !== LN_LOOK.F && lk !== LN_LOOK.J, ys = f.sp === 'tilapia' ? (adult ? 0.76 : lk === LN_LOOK.J ? 0.8 : 0.78) : 0.86;
+  const adult = !!lk && lk !== LN_LOOK.F && lk !== LN_LOOK.J, ys = f.sp === 'tilapia' ? (adult ? 0.9 : lk === LN_LOOK.J ? 0.8 : 0.78) : 0.86;
   const led = !dead && lit > 0 && typeof ledActive === 'function' && typeof S !== 'undefined' && S && ledActive(S);
   g.save(); g.scale(1, ys);
   const wag = dead ? 0 : Math.sin(wp) * (0.1 + 0.36 * sp01), flap = dead ? 0 : sp01 < 0.12 ? Math.sin((a.gill || 0) * 2.2) * 0.55 : Math.sin(wp * 0.8) * 0.3;
@@ -206,7 +206,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
   const dr = 0.55 + 0.6 * (a.dorsal ?? 0.5);
   if (lod > 0) {
     const dorsal = [], tips = [];
-    const topA = s => { const U = LN_BODY_A.slice(1, 8); for (let j = 0; j < U.length - 1; j++) if (s <= U[j][0] && s >= U[j + 1][0]) return U[j][1] + (U[j + 1][1] - U[j][1]) * (U[j][0] - s) / (U[j][0] - U[j + 1][0]); return -0.15; };
+    const topA = s => { const U = LN_BODY_A.slice(1, 12); for (let j = 0; j < U.length - 1; j++) if (s <= U[j][0] && s >= U[j + 1][0]) return U[j][1] + (U[j + 1][1] - U[j][1]) * (U[j][0] - s) / (U[j][0] - U[j + 1][0]); return -0.15; };
     for (let i = 0; i <= 10; i++) { if (adult) { const s = 0.16 - i * 0.044, q = P(s, topA(s) + 0.012); dorsal.push(q); tips.push([q[0] - 0.04, q[1] - (0.13 + 0.015 * i / 10) * dr]); continue; } // 成魚：頭のすぐ後ろから、ほぼ同じ高さで長く続く
       const s = 0.24 - i * 0.034, q = P(s, -0.31 - 0.07 * Math.sin(Math.PI * i / 10)); dorsal.push(q); tips.push([q[0] - 0.03, q[1] - (0.12 + 0.03 * Math.sin(Math.PI * i / 10)) * dr]); }
     g.fillStyle = finBase; g.beginPath(); g.moveTo(dorsal[0][0], dorsal[0][1]);
@@ -271,9 +271,9 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     if (C.bars && !adult) { g.fillStyle = 'rgba(15,20,18,.55)'; g.beginPath(); g.ellipse(-0.44, -0.12 + bend(-0.44), 0.03, 0.025, 0, 0, 7); g.fill(); } // 若い魚は尾の付け根の上に黒い斑点
   }
   // 厚い唇・口（呼吸で少し開く）
-  g.fillStyle = dead ? '#cbbfb1' : '#5a6660'; g.beginPath(); g.ellipse(0.48, 0.02, 0.035, 0.03, 0.3, 0, 7); g.fill();
+  g.fillStyle = dead ? '#cbbfb1' : '#5a6660'; g.beginPath(); g.ellipse(0.462, -0.005, 0.028, 0.02, 0.2, 0, 7); g.fill(); g.beginPath(); g.ellipse(0.488, 0.032, 0.03, 0.022, 0.35, 0, 7); g.fill(); // 厚い唇。下あごが上あごより少し前に出る（2026-12-16）
   const m2 = mouth > 0 ? mouth : dead ? 0 : 0.22 * (0.5 + 0.5 * Math.sin(gillPh + 1));
-  if (m2 > 0.02 && lod > 0) { g.fillStyle = '#2a1a14'; g.beginPath(); g.ellipse(0.5, 0.03, 0.02, 0.05 * m2, 0, 0, 7); g.fill(); }
+  if (m2 > 0.02 && lod > 0) { g.fillStyle = '#2a1a14'; g.beginPath(); g.ellipse(0.49, 0.012, 0.018, 0.045 * m2, -0.3, 0, 7); g.fill(); }
   if (C.barbel) { g.strokeStyle = 'rgba(40,34,26,.8)'; g.lineWidth = lw(0.8); g.beginPath(); g.moveTo(0.46, 0.04); g.quadraticCurveTo(0.6, 0.12 + flap * 0.05, 0.62, 0.22); g.moveTo(0.44, 0.08); g.quadraticCurveTo(0.52, 0.22, 0.5, 0.3); g.stroke(); }
   // 胸びれと腹びれ
   if (lod > 0) {
@@ -290,7 +290,7 @@ function lnTila(g, f, a, L, wp, sp01, mouth, lod, lit) {
     g.fillStyle = lk && lk.dark ? '#2e2a22' : adult ? (led ? '#b7884a' : '#a8873a') : C.iris; /* 負けたオスは目も暗い */ g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = dead ? '#888' : '#0b0b0d'; g.beginPath(); g.arc(ex + r * (adult ? 0.06 : 0.12), ey, r * (adult ? 0.8 : 0.62), 0, 7); g.fill();
     if (!dead && lod > 0) { g.fillStyle = adult ? 'rgba(255,255,255,.6)' : '#fff'; g.beginPath(); g.arc(ex + r * 0.3, ey - r * 0.32, r * (adult ? 0.13 : 0.22), 0, 7); g.fill(); } };
   const er = adult ? 0.031 : lod > 0 ? 0.052 : 0.06;
-  eye(adult ? 0.39 : 0.34, adult ? -0.075 : -0.11, er);
+  eye(adult ? 0.375 : 0.34, adult ? -0.085 : -0.11, er);
   if (lod > 1 && Math.abs(a.face ?? 1) < 0.45) { g.save(); g.globalAlpha *= (0.45 - Math.abs(a.face)) / 0.45; eye(0.17, -0.11 - 0.047, er * 0.9); g.restore(); }
   if (S.ich && S.ich.on && !dead && lod > 0) { g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 9; i++) { const q = P(-0.3 + i * 0.07, (i % 2 ? -1 : 1) * 0.08 * ys); g.moveTo(q[0] + 0.012, q[1]); g.arc(q[0], q[1], 0.012, 0, 7); } g.fill(); } // 白点病
 }
