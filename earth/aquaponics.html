@@ -5104,7 +5104,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#title but
 // 質問は据え付けを待たずに先へ進む。全部据え終わったら「世話を始めて」でロボの毎日の仕事が始まる
 // 顕微鏡は初めの設備に入れる（お店には出さない）。昔は door.js にあった
 { const _sm = startMain; startMain = function (S, o) { const r = _sm(S, o); if (!r) S.eq.scope = true; return r; }; }
-const LAND_M = 35;            // 土地の横幅（m）。今の最大形（IBC2台・ベッド6台）＋売り場＋ベッド4台ぶん
+const LAND_M = 50;            // 土地の横幅（m）。2026-12-16 作者：35→50m（ベッドがあと6台ほど置ける）
 const LAND_FIXED = 3.85 + 3.1; // 通路・機械・顕微鏡の机・売り場のぶん
 const SU_PER_TANK = 60;       // 1トンタンク1台に入れられる魚の数の上限
 const SU_KINDS = ['tank', 'drum', 'sep', 'sump', 'mach', 'pipe', 'bed', 'fish', 'bsf', 'scope', 'shelf', 'reg', 'equip'];
