@@ -16,9 +16,11 @@ const FISH = {
   trout: { name: 'ニジマス', maxW: 3000, fcr: 1.1, tOk: [3, 21], tLethal: [0.5, 25.5],
     nh3: [0.02, 0.4], no2: [0.3, 1.5], ph: [6.0, 8.5], doMin: 5.5, resp: 320, aT: [3, 10, 17, 22],
     sellMinW: 300, sell: w => Math.round(w * 2.2), fryPrice: 30, matureW: 9e9, food: true },
-  catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.3, tOk: [6, 32], tLethal: [1, 36],
-    nh3: [0.1, 2.0], no2: [5, 30], ph: [5.0, 9.5], doMin: 1.5, resp: 180, aT: [9, 18, 28, 33],
-    sellMinW: 400, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
+  // ナマズ（2026-12-16 チャネルキャットフィッシュに寄せた。名前は「ナマズ」のまま）：よく育つのは27〜30℃、10℃を切るとほぼ食べないが凍る手前まで生きる。
+  // 酸素は1mg/Lで死に、2.5〜3を切ると食いが落ちる。亜硝酸にはティラピアの2倍以上弱い（96時間LC50がNO2⁻で約23）。餌の効率は1.1〜1.5で、大きくなっても大きくは悪くならない
+  catfish: { name: 'ナマズ', maxW: 3000, fcr: 1.6, fcrW: 0.3, tOk: [4, 34], tLethal: [0.5, 38],
+    nh3: [0.1, 2.0], no2: [3, 23], ph: [5.0, 9.5], doMin: 2.0, resp: 120, aT: [10, 22, 30, 36],
+    sellMinW: 500, sell: w => Math.round(w * 1.1), fryPrice: 25, matureW: 9e9, food: true },
 };
 function ichSp(S) { return isMain(S) && S.mainFish && FISH[S.mainFish] ? S.mainFish : 'goldfish'; }
 const ICH_COLD = { goldfish: 15, tilapia: 20, catfish: 10, trout: 6 };
@@ -198,7 +200,7 @@ function fishLen(f) { return Math.cbrt(f.w / (isFood(f) ? 0.018 : 0.03)); } // �
 function fishSp(f) { return FISH[f.sp || 'goldfish']; }
 // 1日に食べられる量（g）。小さい魚ほど体重に対してたくさん食べる
 // 飼料要求率：小さいうちは効率がよく、大きくなるほど餌の割に太らなくなる
-function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * 1.2 : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
+function fcrOf(f) { return isFood(f) ? FISH[f.sp].fcr - 0.4 + f.w / 1000 * (FISH[f.sp].fcrW ?? 1.2) : FISH[f.sp || 'goldfish'].fcr; } // ティラピアは餌の効率が良い（養殖の実績 FCR 1.0〜1.6）
 const FISH_MAINT = 0.2; // 維持量：たっぷり食べる量（給餌表）の2割ほどで、痩せも太りもしない（2026-12-11）
 // 水が悪いと、死ぬほどでなくても食いが落ちて育ちが遅くなる（2026-12-15）。弱り始める濃度の半分あたりから落ち始め、その濃度で約3分の2、2倍で約4割
 function wqAppetite(S, sp) { const s = Math.max(nh3Free(S) / sp.nh3[0], no2Fish(S) / sp.no2[0], S.DO < sp.doMin * 1.4 ? (sp.doMin * 1.4 - S.DO) / (sp.doMin * 0.4) : 0); return 1 / (1 + Math.max(0, s - 0.5)); }

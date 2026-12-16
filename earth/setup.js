@@ -76,7 +76,7 @@ function suHtml() {
   if (su.q === 'fish') { const F = MAIN_FISH[o.fish || 'tilapia'], mx = SU_PER_TANK * (o.tanks || 1); if (!o.n) o.n = 10; o.n = Math.min(o.n, mx);
     return head + `<div class="q">魚は何を何匹にしますか？${left}</div>
     <div class="row">${pick('fish', 'tilapia', 'ティラピア')}${pick('fish', 'catfish', 'ナマズ')}${pick('fish', 'trout', 'ニジマス')}</div>${step('n', o.n + '匹')}
-    <div class="fact">${{ tilapia: 'ティラピア：暖かい水が好き。育つのが速い。', catfish: 'ナマズ：丈夫で酸欠に強い。', trout: 'ニジマス：冷たい水が好き。暑いと弱る。' }[o.fish || 'tilapia']}1匹 ${Y(F.price)}・合計 ${Y(F.price * o.n)}。タンク1台に${SU_PER_TANK}匹まで。</div>
+    <div class="fact">${{ tilapia: 'ティラピア：暖かい水が好き。育つのが速い。', catfish: 'ナマズ：丈夫で酸欠にやや強い。寒いと食べずに休むが、凍る手前まで生きる。亜硝酸には弱い。', trout: 'ニジマス：冷たい水が好き。暑いと弱る。' }[o.fish || 'tilapia']}1匹 ${Y(F.price)}・合計 ${Y(F.price * o.n)}。タンク1台に${SU_PER_TANK}匹まで。</div>
     <div class="opts"><button class="go" data-su="fish">これで頼む</button></div>`; }
   if (su.q === 'extra') return head + `<div class="q">ほかに付けますか？${left}</div>
     <div class="row">${tog('bsf', 'ミズアブのコンポスト ' + Y(MAIN_KIT.bsf))}</div>
