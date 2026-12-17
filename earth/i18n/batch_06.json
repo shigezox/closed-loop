@@ -1,0 +1,1002 @@
+[
+{
+"id": 1665,
+"ja": "ロボ：わかりました。魚を大きさで{0}つのタンクに分けました（{1}匹移した）。これから毎朝9時に見直します。",
+"file": "grade.js"
+},
+{
+"id": 1666,
+"ja": "ロボ：わかりました。魚は混ぜたままにします。",
+"file": "grade.js"
+},
+{
+"id": 1667,
+"ja": "タンク{0}つに大きさ順（毎朝9時）",
+"file": "grade.js"
+},
+{
+"id": 1668,
+"ja": "混ぜたまま",
+"file": "grade.js"
+},
+{
+"id": 1669,
+"ja": "<div class=\"rr\"><span class=\"k\">大きさで分ける</span><span class=\"v\">{0}</span><button data-rr=\"grade\">変える</button></div>",
+"file": "grade.js"
+},
+{
+"id": 1670,
+"ja": "ロボ：稚魚{0}匹を売り場の水槽に移しました（水槽に{1}匹）。",
+"file": "grade.js"
+},
+{
+"id": 1671,
+"ja": "ロボ：売れる大きさの魚{0}匹を売り場の水槽に並べました（水槽に{1}匹）。",
+"file": "grade.js"
+},
+{
+"id": 1672,
+"ja": "ロボ：総重量が{0}kgを超えたので、{1}魚から{2}匹出荷しました（¥{3}・残り{4}kg）。",
+"file": "grade.js"
+},
+{
+"id": 1673,
+"ja": "ロボ：残りは親として残す魚と卵を抱えたメスなので、これ以上は減らせません。",
+"file": "grade.js"
+},
+{
+"id": 1674,
+"ja": "稚魚を売り場で売ること",
+"file": "fryshop.js"
+},
+{
+"id": 1675,
+"ja": "<img class=\"face\" src=\"{0}\" alt=\"ロボ\"><div class=\"q\">稚魚が{1}匹います。売り場の水槽に移して売りますか？{2}<div class=\"fact\">売り場の棚の上に小さな水槽（{3}匹まで）を置きます。毎朝9時に、{4}gより小さい稚魚を移します。タンクの魚が少ないあいだは、次の世代として残して育てます（タンク1つに{5}匹まで）。<br>お客さんが買っていきます（1匹¥{6}）。{7}日売れ残った分は、熱帯魚屋さんが1匹¥{8}で引き取ります。<br>タンクの魚が減るので、餌と酸素の取り合いも減ります。</div>\n    <div class=\"opts\"><button class=\"go\" data-rb=\"fryok\">売り場で売る</button><button data-rb=\"fryno\">しない</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "fryshop.js"
+},
+{
+"id": 1676,
+"ja": "（{0}匹移した）",
+"file": "fryshop.js"
+},
+{
+"id": 1677,
+"ja": "ロボ：わかりました。売り場に稚魚の水槽を置きました{0}。これから毎朝9時に移します。",
+"file": "fryshop.js"
+},
+{
+"id": 1678,
+"ja": "ロボ：わかりました。稚魚はタンクに置いたままにします。",
+"file": "fryshop.js"
+},
+{
+"id": 1679,
+"ja": "売り場の水槽で売る（毎朝9時に移す・育てる分は残す・今{0}匹）",
+"file": "fryshop.js"
+},
+{
+"id": 1680,
+"ja": "<div class=\"rr\"><span class=\"k\">稚魚の売り場</span><span class=\"v\">{0}</span><button data-rr=\"fryshop\">変える</button></div>",
+"file": "fryshop.js"
+},
+{
+"id": 1681,
+"ja": "。{0}匹は仕込み場で小魚の唐揚げ用に冷凍した",
+"file": "fryshop.js"
+},
+{
+"id": 1682,
+"ja": "ミズアブの箱（コンポスト）",
+"file": "fryshop.js"
+},
+{
+"id": 1683,
+"ja": "外の堆肥",
+"file": "fryshop.js"
+},
+{
+"id": 1684,
+"ja": "。引き取り手のない{0}匹は{1}に入れた",
+"file": "fryshop.js"
+},
+{
+"id": 1685,
+"ja": "今日{0}匹売れた（¥{1}）",
+"file": "fryshop.js"
+},
+{
+"id": 1686,
+"ja": "今日は売れなかった",
+"file": "fryshop.js"
+},
+{
+"id": 1687,
+"ja": "。{0}日売れ残った{1}匹を熱帯魚屋さんに引き取ってもらった（¥{2}。今月{3}／{4}匹）",
+"file": "fryshop.js"
+},
+{
+"id": 1688,
+"ja": "売り場の稚魚：{0}{1}{2}。",
+"file": "fryshop.js"
+},
+{
+"id": 1689,
+"ja": "・熱帯魚屋さんへ{0}匹",
+"file": "fryshop.js"
+},
+{
+"id": 1690,
+"ja": "・コンポストへ{0}匹",
+"file": "fryshop.js"
+},
+{
+"id": 1691,
+"ja": "<div class=\"sh\">稚魚の水槽：<b>{0}匹</b>／{1}（1匹¥{2}）・これまで{3}匹売れた{4}{5}</div>",
+"file": "fryshop.js"
+},
+{
+"id": 1692,
+"ja": "魚を売り場の水槽に並べること",
+"file": "fryshop.js"
+},
+{
+"id": 1693,
+"ja": "<img class=\"face\" src=\"{0}\" alt=\"ロボ\"><div class=\"q\">売れる大きさ（{1}g以上）の魚が{2}匹います。売り場の水槽に並べて売りますか？{3}<div class=\"fact\">売り場の棚の上に90cmの水槽（{4}匹まで）を置きます。毎朝9時に、大きい魚から移します（親になる魚は残します）。<br>お客さんが選んで買います（評判が高いほど高く売れる）。{5}日売れ残った魚は、卸値で引き取ってもらいます。</div>\n    <div class=\"opts\"><button class=\"go\" data-rb=\"bigok\">水槽に並べる</button><button data-rb=\"bigno\">しない</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "fryshop.js"
+},
+{
+"id": 1694,
+"ja": "（{0}匹並べた）",
+"file": "fryshop.js"
+},
+{
+"id": 1695,
+"ja": "ロボ：わかりました。売り場に魚の水槽を置きました{0}。これから毎朝9時に並べます。",
+"file": "fryshop.js"
+},
+{
+"id": 1696,
+"ja": "ロボ：わかりました。魚はお客さんに頼まれたらタンクからすくいます。",
+"file": "fryshop.js"
+},
+{
+"id": 1697,
+"ja": "売り場の水槽に並べる（毎朝9時・今{0}匹）",
+"file": "fryshop.js"
+},
+{
+"id": 1698,
+"ja": "しない（頼まれたらすくう）",
+"file": "fryshop.js"
+},
+{
+"id": 1699,
+"ja": "<div class=\"rr\"><span class=\"k\">魚の売り場</span><span class=\"v\">{0}</span><button data-rr=\"bigshop\">変える</button></div>",
+"file": "fryshop.js"
+},
+{
+"id": 1700,
+"ja": "売り場の魚：{0}日売れ残った{1}匹を卸値で引き取ってもらった（¥{2}）。",
+"file": "fryshop.js"
+},
+{
+"id": 1701,
+"ja": "（¥{0}〜{1}）",
+"file": "fryshop.js"
+},
+{
+"id": 1702,
+"ja": "・卸へ{0}匹",
+"file": "fryshop.js"
+},
+{
+"id": 1703,
+"ja": "<div class=\"sh\">魚の水槽：<b>{0}匹</b>／{1}{2}・これまで{3}匹売れた{4}</div>",
+"file": "fryshop.js"
+},
+{
+"id": 1704,
+"ja": "パネルを12枚足して10kWに",
+"file": "solar.js"
+},
+{
+"id": 1705,
+"ja": "蓄電池10kWhを付ける",
+"file": "solar.js"
+},
+{
+"id": 1706,
+"ja": "両方",
+"file": "solar.js"
+},
+{
+"id": 1707,
+"ja": "太陽光を増やすこと",
+"file": "solar.js"
+},
+{
+"id": 1708,
+"ja": "太陽光発電を付けること",
+"file": "solar.js"
+},
+{
+"id": 1709,
+"ja": "パネルを拭くこと",
+"file": "solar.js"
+},
+{
+"id": 1710,
+"ja": "ロボ：外の太陽光パネル{0}枚を拭きました（発電が{1}%戻った）。",
+"file": "solar.js"
+},
+{
+"id": 1711,
+"ja": "<div class=\"q\">外の太陽光パネルが汚れて、発電が{0}%落ちています。拭きますか？{1}<div class=\"fact\">砂ぼこり・花粉・鳥のふんがたまります。雨で少しは流れますが、放っておくと2〜3割落ちます。<br>汚れが1割を超えたら、晴れた朝9時に拭きます（電池を使う）。</div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"solcok\">汚れたら拭く</button><button data-rb=\"solcno\">しない</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "solar.js"
+},
+{
+"id": 1712,
+"ja": "<button{0} data-rb=\"solu_{1}\"{2}>{3}　{4}</button>",
+"file": "solar.js"
+},
+{
+"id": 1713,
+"ja": "＋蓄電池{0}kWh",
+"file": "solar.js"
+},
+{
+"id": 1714,
+"ja": "（蓄電池なし）",
+"file": "solar.js"
+},
+{
+"id": 1715,
+"ja": "<br>先月は{0}kWh（電気代 −¥{1}・売電 ¥{2}）。",
+"file": "solar.js"
+},
+{
+"id": 1716,
+"ja": "<br>パネルを足すと、発電は倍。昼に使いきれない分は1kWh ¥{0}で売ることになります（買う電気は¥{1}）。",
+"file": "solar.js"
+},
+{
+"id": 1717,
+"ja": "<br>蓄電池は、昼の余りをためて夜に使います（売れば1kWh ¥{0}、夜に使えば¥{1}ぶん浮く）。停電の夜もポンプとエアが動きます。",
+"file": "solar.js"
+},
+{
+"id": 1718,
+"ja": "<div class=\"q\">太陽光を増やしますか？いまは{0}kW{1}です。{2}<div class=\"fact\">これまで{3}kWh発電（浮いた電気代 ¥{4}・売電 ¥{5}）。{6}{7}{8}<br>置けるのは10kW＋蓄電池10kWhまでです。</div>\n      <div class=\"opts\">{9}<button data-rb=\"soluno\">しない</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "solar.js"
+},
+{
+"id": 1719,
+"ja": "<button{0} data-rb=\"sol_{1}\"{2}>{3}kW{4}　{5}</button>",
+"file": "solar.js"
+},
+{
+"id": 1720,
+"ja": "<div class=\"q\">お金に余裕ができました。ハウスの外に太陽光パネルを並べますか？{0}<div class=\"fact\">昼に発電した電気をポンプ・エア・ヒーターに使い、そのぶん電気代が浮きます。余りは1kWh ¥{1}で売れます。<br>5kWで年におよそ{2}kWh（全部自分で使えば ¥{3} ぶん）。今月の電気代は今のところ ¥{4}。<br>停電の日も、昼に日が出ていればポンプとエアが動きます。蓄電池つきなら夜も。<br>パネルは汚れると発電が落ちるので、ときどき拭きます。</div>\n    <div class=\"opts\">{5}<button data-rb=\"solno\">しない</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "solar.js"
+},
+{
+"id": 1721,
+"ja": "パネルを{0}枚足しました",
+"file": "solar.js"
+},
+{
+"id": 1722,
+"ja": "蓄電池{0}kWhを付けました",
+"file": "solar.js"
+},
+{
+"id": 1723,
+"ja": "業者さんが来て、{0}{1}{2}（{3}）。いまは{4}kW{5}。",
+"file": "solar.js"
+},
+{
+"id": 1724,
+"ja": "ロボ：わかりました。太陽光は今のままにします。",
+"file": "solar.js"
+},
+{
+"id": 1725,
+"ja": "・蓄電池{0}kWh",
+"file": "solar.js"
+},
+{
+"id": 1726,
+"ja": "業者さんが来て、ハウスの外に太陽光パネルを{0}枚並べました（{1}kW{2}、{3}）。",
+"file": "solar.js"
+},
+{
+"id": 1727,
+"ja": "ロボ：わかりました。電気は今のまま買います。",
+"file": "solar.js"
+},
+{
+"id": 1728,
+"ja": "ロボ：わかりました。汚れが1割を超えたら、晴れた朝にパネルを拭きます。",
+"file": "solar.js"
+},
+{
+"id": 1729,
+"ja": "ロボ：わかりました。パネルは拭きません（雨まかせ）。",
+"file": "solar.js"
+},
+{
+"id": 1730,
+"ja": "<button data-rr=\"solarup\">増やす</button>",
+"file": "solar.js"
+},
+{
+"id": 1731,
+"ja": "<div class=\"rr\"><span class=\"k\">太陽光発電</span><span class=\"v\">{0}kW{1}・これまで{2}kWh（浮いた電気代 ¥{3}・売電 ¥{4}）</span>{5}</div>",
+"file": "solar.js"
+},
+{
+"id": 1732,
+"ja": "汚れが1割を超えたら拭く（今の汚れ{0}%・{1}回拭いた）",
+"file": "solar.js"
+},
+{
+"id": 1733,
+"ja": "しない（今の汚れ{0}%）",
+"file": "solar.js"
+},
+{
+"id": 1734,
+"ja": "<div class=\"rr\"><span class=\"k\">パネル掃除</span><span class=\"v\">{0}</span><button data-rr=\"solarclean\">変える</button></div>",
+"file": "solar.js"
+},
+{
+"id": 1735,
+"ja": "<div class=\"rr\"><span class=\"k\">太陽光発電</span><span class=\"v\">付けない</span><button data-rr=\"solar\">変える</button></div>",
+"file": "solar.js"
+},
+{
+"id": 1736,
+"ja": "・太陽光 {0}kWh（電気代 −¥{1}・売電 ¥{2}）",
+"file": "solar.js"
+},
+{
+"id": 1737,
+"ja": "減ったら足す（今{0}kg／目安{1}kg）",
+"file": "kaki.js"
+},
+{
+"id": 1738,
+"ja": "足さない（今{0}kg／目安{1}kg）",
+"file": "kaki.js"
+},
+{
+"id": 1739,
+"ja": "足さない",
+"file": "kaki.js"
+},
+{
+"id": 1740,
+"ja": "減ったら足す",
+"file": "kaki.js"
+},
+{
+"id": 1741,
+"ja": "<div class=\"rr\"><span class=\"k\">カキ殻</span><span class=\"v\">{0}</span><button data-rr=\"autoShell\">{1}</button></div>",
+"file": "kaki.js"
+},
+{
+"id": 1742,
+"ja": "ロボ：わかりました。カキ殻が目安より10kg以上減ったら、毎朝9時に10kg足します（1回¥{0}）。",
+"file": "kaki.js"
+},
+{
+"id": 1743,
+"ja": "ロボ：わかりました。カキ殻は足しません。",
+"file": "kaki.js"
+},
+{
+"id": 1744,
+"ja": "設備や消耗品を足しますか？",
+"file": "kaki.js"
+},
+{
+"id": 1745,
+"ja": "設備を足しますか？",
+"file": "kaki.js"
+},
+{
+"id": 1746,
+"ja": "<img class=\"face\" src=\"{0}\" alt=\"ロボ\"><div class=\"q\">カキ殻を沈めておきますか？<div class=\"fact\">手持ち ¥{1}。カキ殻は牡蠣の殻（炭酸カルシウム）。pHが7を切ると少しずつ溶けてKHとカルシウムを足し、7より上には上げません。目安は水40Lに1kgで、この水の量なら{2}kg（¥{3}）。溶けて減っていきます。</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"shellauto\">沈める・減ったら足す（¥{4}）</button><button data-su=\"shellonce\">沈める（今回だけ・¥{5}）</button><button data-su=\"shellno\">入れない</button></div>",
+"file": "kaki.js"
+},
+{
+"id": 1747,
+"ja": "ロボ：カキ殻は入れません。",
+"file": "kaki.js"
+},
+{
+"id": 1748,
+"ja": "。減ったら足します",
+"file": "kaki.js"
+},
+{
+"id": 1749,
+"ja": "ロボ：カキ殻を{0}kg沈めました{1}。",
+"file": "kaki.js"
+},
+{
+"id": 1750,
+"ja": "仕込み場（業務用冷凍庫・調理台・フライヤー）",
+"file": "kitchen.js"
+},
+{
+"id": 1751,
+"ja": "魚を切り身にして冷凍。サラダボウルとフライを売る",
+"file": "kitchen.js"
+},
+{
+"id": 1752,
+"ja": "売り場の奥に置く。ロボが出荷サイズの魚をさばいて冷凍し、来たお客さんにサラダボウル・フライ・フライのせボウルを作って出す。",
+"file": "kitchen.js"
+},
+{
+"id": 1753,
+"ja": "仕込み場",
+"file": "kitchen.js"
+},
+{
+"id": 1754,
+"ja": "切り身・サラダボウル・フライ",
+"file": "kitchen.js"
+},
+{
+"id": 1755,
+"ja": "仕込み場：冷凍して{0}日たった切り身{1}kgを{2}へ。",
+"file": "kitchen.js"
+},
+{
+"id": 1756,
+"ja": "ロボ：{0}{1}匹をさばいて、切り身{2}kgを冷凍しました（冷凍庫 {3}kg）。頭や骨など{4}kgは{5}へ。",
+"file": "kitchen.js"
+},
+{
+"id": 1757,
+"ja": "・小魚の唐揚げ{0}袋（冷凍の稚魚{1}匹）",
+"file": "kitchen.js"
+},
+{
+"id": 1758,
+"ja": "<div class=\"sh\">仕込み場：冷凍の切り身 <b>{0}kg</b>／{1}kg・今月 サラダボウル{2}・{3}のフライ{4}・フライのせボウル{5}{6}</div>",
+"file": "kitchen.js"
+},
+{
+"id": 1759,
+"ja": "出荷サイズの魚を切り身にして冷凍（毎朝8時・1日{0}匹まで・冷凍庫{1}kg）",
+"file": "kitchen.js"
+},
+{
+"id": 1760,
+"ja": "切り身にしない（冷凍庫の分だけ使う）",
+"file": "kitchen.js"
+},
+{
+"id": 1761,
+"ja": "切り身にしない",
+"file": "kitchen.js"
+},
+{
+"id": 1762,
+"ja": "切り身にする",
+"file": "kitchen.js"
+},
+{
+"id": 1763,
+"ja": "<div class=\"rr\"><span class=\"k\">仕込み場</span><span class=\"v\">{0}</span><button data-rr=\"kitFish\">{1}</button></div>",
+"file": "kitchen.js"
+},
+{
+"id": 1764,
+"ja": "ロボ：わかりました。出荷サイズの魚を毎朝さばいて冷凍します。",
+"file": "kitchen.js"
+},
+{
+"id": 1765,
+"ja": "ロボ：わかりました。魚はさばきません。冷凍庫にある分だけ使います。",
+"file": "kitchen.js"
+},
+{
+"id": 1766,
+"ja": "フライ：出荷サイズ（{0}g以上）の魚がまだいない（いちばん大きい魚 {1}g）",
+"file": "kitchen.js"
+},
+{
+"id": 1767,
+"ja": "サラダボウル：棚に野菜が2種類以上そろっていない",
+"file": "kitchen.js"
+},
+{
+"id": 1768,
+"ja": "仕込み場ができました。ロボは毎朝8時に、出荷サイズ（{0}g以上）の魚をさばいて冷凍します。サラダボウルは棚に野菜が2種類以上あると作れます。売れ残った稚魚は小魚の唐揚げ用に冷凍します。",
+"file": "kitchen.js"
+},
+{
+"id": 1769,
+"ja": "、そのうち何も買えずに帰った人が{0}%",
+"file": "advisor.js"
+},
+{
+"id": 1770,
+"ja": "{0}から{1}",
+"file": "advisor.js"
+},
+{
+"id": 1771,
+"ja": "いま{0}",
+"file": "advisor.js"
+},
+{
+"id": 1772,
+"ja": "先月のお客さんは{0}人{1}。評判は{2}。売上は¥{3}。",
+"file": "advisor.js"
+},
+{
+"id": 1773,
+"ja": "同じ作物",
+"file": "advisor.js"
+},
+{
+"id": 1774,
+"ja": "ベッドが全部{0}だと、採れる日が重なりやすい。",
+"file": "advisor.js"
+},
+{
+"id": 1775,
+"ja": "棚が空いている時間が長かったね。{0}植え替えを何日かずつずらすと、収穫が途切れにくい。トマトは毎日少しずつ熟れて日持ちもするから、棚の支えになるよ。",
+"file": "advisor.js"
+},
+{
+"id": 1776,
+"ja": "{0}（{1}〜{2}℃）",
+"file": "advisor.js"
+},
+{
+"id": 1777,
+"ja": "や",
+"file": "advisor.js"
+},
+{
+"id": 1778,
+"ja": "{0}（好きなのは{1}〜{2}℃）",
+"file": "advisor.js"
+},
+{
+"id": 1779,
+"ja": "この水温なら{0}が合うよ。",
+"file": "advisor.js"
+},
+{
+"id": 1780,
+"ja": "いまの水温{0}℃だと、{1}には暑い。{2}",
+"file": "advisor.js"
+},
+{
+"id": 1781,
+"ja": "いまの水温{0}℃だと、{1}には寒い。{2}",
+"file": "advisor.js"
+},
+{
+"id": 1782,
+"ja": "pH計",
+"file": "advisor.js"
+},
+{
+"id": 1783,
+"ja": "前回の試験紙",
+"file": "advisor.js"
+},
+{
+"id": 1784,
+"ja": "{0}が好きなのは{1}〜{2}",
+"file": "advisor.js"
+},
+{
+"id": 1785,
+"ja": "、",
+"file": "advisor.js"
+},
+{
+"id": 1786,
+"ja": "KHの粉を控えて、菌が働くぶん自然に下がるのを待ってみたら。",
+"file": "advisor.js"
+},
+{
+"id": 1787,
+"ja": "KHの粉を少し増やすか、カキ殻で下支えを。",
+"file": "advisor.js"
+},
+{
+"id": 1788,
+"ja": "{0}のpHが{1}。{2}。魚と野菜の両方なら6.8〜7.0くらいが落としどころだね。{3}",
+"file": "advisor.js"
+},
+{
+"id": 1789,
+"ja": "鉄の肥料の間隔を見直してみて。",
+"file": "advisor.js"
+},
+{
+"id": 1790,
+"ja": "カリウムは炭酸カリウムの粉で入る。",
+"file": "advisor.js"
+},
+{
+"id": 1791,
+"ja": "餌が少ないと、野菜の肥料も減るよ。",
+"file": "advisor.js"
+},
+{
+"id": 1792,
+"ja": "カルシウムは消石灰やカキ殻で入る。",
+"file": "advisor.js"
+},
+{
+"id": 1793,
+"ja": "虫は早めに手当てを。",
+"file": "advisor.js"
+},
+{
+"id": 1794,
+"ja": "野菜の品質を落としているのは、主に「{0}」だね。{1}",
+"file": "advisor.js"
+},
+{
+"id": 1795,
+"ja": "250以上",
+"file": "advisor.js"
+},
+{
+"id": 1796,
+"ja": "試験紙の硝酸が{0}。野菜が吸いきれていない。pHが合っていれば野菜がよく吸うし、足りなければ水換えで薄めることになる。",
+"file": "advisor.js"
+},
+{
+"id": 1797,
+"ja": "KHが{0}。菌が出す酸を受け止める分が残っていないから、pHが急に下がりやすい。",
+"file": "advisor.js"
+},
+{
+"id": 1798,
+"ja": "サラダボウルは、棚に2種類以上そろうと作れる。いろいろ入っているほど喜ばれるよ。",
+"file": "advisor.js"
+},
+{
+"id": 1799,
+"ja": "棚もよく埋まっていたし、いい月だった。この調子で。",
+"file": "advisor.js"
+},
+{
+"id": 1800,
+"ja": "大きな心配はなさそうだね。",
+"file": "advisor.js"
+},
+{
+"id": 1801,
+"ja": "普及員さんの月報",
+"file": "advisor.js"
+},
+{
+"id": 1802,
+"ja": "「{0}」",
+"file": "advisor.js"
+},
+{
+"id": 1803,
+"ja": "<div class=\"face\" style=\"width:30px;height:30px;border-radius:50%;background:#34474d;color:#cfe3e6;display:grid;place-items:center;font-size:12px;font-weight:700\">普</div><div class=\"q\">普及員さんが来ました。{0}<div class=\"fact\" style=\"line-height:1.7\">{1}</div></div>\n    <div class=\"opts\"><button class=\"go\" data-rb=\"advok\">ありがとうございます</button><button data-rb=\"no\">もう来なくていい</button></div>",
+"file": "advisor.js"
+},
+{
+"id": 1804,
+"ja": "普及員さん「{0}」",
+"file": "advisor.js"
+},
+{
+"id": 1805,
+"ja": "ロボ：ベッド{0}の水の引きが遅くなっています（目詰まり{1}%）。粒のすき間に汚れがたまっています。",
+"file": "clog.js"
+},
+{
+"id": 1806,
+"ja": "ロボ：ベッド{0}の目詰まりが{1}%です。根のまわりの水が入れ替わらず、根が傷み始めています。",
+"file": "clog.js"
+},
+{
+"id": 1807,
+"ja": "ロボ：ベッド{0}の目詰まりが{1}%になったので、{2}を抜いて粒を洗います。",
+"file": "clog.js"
+},
+{
+"id": 1808,
+"ja": "{0}%になったので",
+"file": "clog.js"
+},
+{
+"id": 1809,
+"ja": "ロボ：ベッド{0}の粒を洗いたいのですが、電池が{1}%で足りません（洗うのに{2}%使う）。次に抜いたときにします。",
+"file": "clog.js"
+},
+{
+"id": 1810,
+"ja": "ロボ：ベッド{0}の粒を洗いました（目詰まり{1}%→0%{2}）。粒に住む菌も少し流れました。電池を{3}%使いました。",
+"file": "clog.js"
+},
+{
+"id": 1811,
+"ja": "{0}%を超えていたので",
+"file": "clog.js"
+},
+{
+"id": 1812,
+"ja": "粒が詰まって根が傷んだ",
+"file": "clog.js"
+},
+{
+"id": 1813,
+"ja": "シマミミズ（メディアベッド全部に放す）",
+"file": "clog.js"
+},
+{
+"id": 1814,
+"ja": "粒の汚泥を食べて、目詰まりを遅くする",
+"file": "clog.js"
+},
+{
+"id": 1815,
+"ja": "メディアベッドの粒に住みつく。汚泥や枯れた根を食べ、フンは野菜の肥料になる。満ち引きで空気が入るメディアだから住める。",
+"file": "clog.js"
+},
+{
+"id": 1816,
+"ja": "シマミミズ",
+"file": "clog.js"
+},
+{
+"id": 1817,
+"ja": "メディアの目詰まりを遅くする",
+"file": "clog.js"
+},
+{
+"id": 1818,
+"ja": "目詰まりが{0}%になったら、株を抜いて洗う",
+"file": "clog.js"
+},
+{
+"id": 1819,
+"ja": "洗わない（50%を超えたら聞く）",
+"file": "clog.js"
+},
+{
+"id": 1820,
+"ja": "・ミミズあり",
+"file": "clog.js"
+},
+{
+"id": 1821,
+"ja": "<div class=\"rr\"><span class=\"k\">培地の洗浄</span><span class=\"v\">{0}（いちばん詰まっているのはベッド{1}：{2}%{3}）</span><button data-rr=\"washP\">変える</button></div>",
+"file": "clog.js"
+},
+{
+"id": 1822,
+"ja": "ロボ：わかりました。目詰まりが{0}%になったら、株を抜いて粒を洗います。",
+"file": "clog.js"
+},
+{
+"id": 1823,
+"ja": "ロボ：わかりました。粒は洗いません（50%を超えたら聞きます）。",
+"file": "clog.js"
+},
+{
+"id": 1824,
+"ja": "、ミミズを入れておくと楽になる",
+"file": "clog.js"
+},
+{
+"id": 1825,
+"ja": "メディアの粒が詰まり気味だね（ベッド{0}が{1}%）。株を抜いたときに洗うか{2}よ。",
+"file": "clog.js"
+},
+{
+"id": 1826,
+"ja": "昨日の餌",
+"file": "data.js"
+},
+{
+"id": 1827,
+"ja": "餌/体重",
+"file": "data.js"
+},
+{
+"id": 1828,
+"ja": "今日の餌",
+"file": "data.js"
+},
+{
+"id": 1829,
+"ja": "浮いた餌",
+"file": "data.js"
+},
+{
+"id": 1830,
+"ja": "底のフン",
+"file": "data.js"
+},
+{
+"id": 1832,
+"ja": "あと何日",
+"file": "data.js"
+},
+{
+"id": 1833,
+"ja": "大人",
+"file": "data.js"
+},
+{
+"id": 1834,
+"ja": "若い魚",
+"file": "data.js"
+},
+{
+"id": 1835,
+"ja": "抱卵中",
+"file": "data.js"
+},
+{
+"id": 1836,
+"ja": "最大",
+"file": "data.js"
+},
+{
+"id": 1837,
+"ja": "最小",
+"file": "data.js"
+},
+{
+"id": 1838,
+"ja": "平均",
+"file": "data.js"
+},
+{
+"id": 1839,
+"ja": "腹ぺこ",
+"file": "data.js"
+},
+{
+"id": 1840,
+"ja": "密度",
+"file": "data.js"
+},
+{
+"id": 1841,
+"ja": "生まれた",
+"file": "data.js"
+},
+{
+"id": 1842,
+"ja": "食われた",
+"file": "data.js"
+},
+{
+"id": 1843,
+"ja": "死んだ",
+"file": "data.js"
+},
+{
+"id": 1844,
+"ja": "タンク{0}",
+"file": "data.js"
+},
+{
+"id": 1845,
+"ja": "{0}匹 {1}",
+"file": "data.js"
+},
+{
+"id": 1846,
+"ja": "カキ殻",
+"file": "data.js"
+},
+{
+"id": 1847,
+"ja": "殻の溶け/日",
+"file": "data.js"
+},
+{
+"id": 1848,
+"ja": "殻がもつ",
+"file": "data.js"
+},
+{
+"id": 1849,
+"ja": "999日+",
+"file": "data.js"
+},
+{
+"id": 1850,
+"ja": "汚れ",
+"file": "data.js"
+},
+{
+"id": 1851,
+"ja": "濁り",
+"file": "data.js"
+},
+{
+"id": 1852,
+"ja": "緑の水",
+"file": "data.js"
+},
+{
+"id": 1853,
+"ja": "分離層の泥",
+"file": "data.js"
+},
+{
+"id": 1854,
+"ja": "泥の腐り",
+"file": "data.js"
+},
+{
+"id": 1855,
+"ja": "培地の汚れ",
+"file": "data.js"
+},
+{
+"id": 1856,
+"ja": "植物",
+"file": "data.js"
+},
+{
+"id": 1857,
+"ja": "株の数",
+"file": "data.js"
+},
+{
+"id": 1858,
+"ja": "品質の平均",
+"file": "data.js"
+},
+{
+"id": 1859,
+"ja": "収穫計",
+"file": "data.js"
+},
+{
+"id": 1860,
+"ja": "電気/月",
+"file": "data.js"
+},
+{
+"id": 1861,
+"ja": "水道計",
+"file": "data.js"
+},
+{
+"id": 1862,
+"ja": "売れた魚",
+"file": "data.js"
+},
+{
+"id": 1863,
+"ja": "ロボの電池",
+"file": "data.js"
+},
+{
+"id": 1864,
+"ja": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>帳簿</b><span>{0}</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>出来事</b><span>{1}</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>豆知識</b><span>用語と仕組み {2}項目</span></button>\n    <button data-a=\"result\" data-from=\"rec\"><b>まとめ（リザルト）</b><span>{3}</span></button>\n  </div>",
+"file": "patch.js"
+},
+{
+"id": 1865,
+"ja": "<div class=\"set\"><label>効果音</label><button class=\"btn\" data-a=\"snd\">{0}</button></div>\n    <div class=\"set\"><label>音楽</label><button class=\"btn\" data-a=\"mus\">{1}</button></div>\n    <div class=\"set\" style=\"display:block\"><label>別の端末へ</label><p class=\"fine\">「コードをコピー」で今のデータを文字にします。別の端末でこのページを開き、下の欄に貼って「読み込む」を押すと続きから遊べます。</p>\n    <div class=\"row2\"><button class=\"btn\" data-a=\"xcopy\">コードをコピー</button><button class=\"btn\" data-a=\"xload\">読み込む</button></div>\n    <textarea id=\"xcode\" rows=\"3\" placeholder=\"ここに引き継ぎコードを貼る\" aria-label=\"引き継ぎコード\" style=\"width:100%;margin-top:6px\"></textarea></div>\n    {2}",
+"file": "patch.js"
+}
+]

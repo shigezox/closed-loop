@@ -1,0 +1,772 @@
+[
+{
+"id": 1243,
+"ja": "試験紙と一緒に測る",
+"file": "robot.js"
+},
+{
+"id": 1244,
+"ja": "測らない",
+"file": "robot.js"
+},
+{
+"id": 1245,
+"ja": "試験紙と一緒に測る（切れたら買う）",
+"file": "robot.js"
+},
+{
+"id": 1246,
+"ja": "あるうちは測る（残り{0}回）",
+"file": "robot.js"
+},
+{
+"id": 1247,
+"ja": "測って",
+"file": "robot.js"
+},
+{
+"id": 1248,
+"ja": "試験紙切れ",
+"file": "robot.js"
+},
+{
+"id": 1250,
+"ja": "聞く",
+"file": "robot.js"
+},
+{
+"id": 1251,
+"ja": "死んだ魚",
+"file": "robot.js"
+},
+{
+"id": 1252,
+"ja": "すぐ回収",
+"file": "robot.js"
+},
+{
+"id": 1253,
+"ja": "大きくなった魚",
+"file": "robot.js"
+},
+{
+"id": 1254,
+"ja": "売る",
+"file": "robot.js"
+},
+{
+"id": 1255,
+"ja": "魚が減ったら",
+"file": "robot.js"
+},
+{
+"id": 1256,
+"ja": "{0}匹まで買い足す",
+"file": "robot.js"
+},
+{
+"id": 1257,
+"ja": "KHの粉",
+"file": "robot.js"
+},
+{
+"id": 1258,
+"ja": "消石灰と炭酸カリウムを交互",
+"file": "robot.js"
+},
+{
+"id": 1259,
+"ja": " {0}すくい",
+"file": "robot.js"
+},
+{
+"id": 1260,
+"ja": "{0} {1}日おき{2} 12時",
+"file": "robot.js"
+},
+{
+"id": 1261,
+"ja": "{0}日おき 12時",
+"file": "robot.js"
+},
+{
+"id": 1262,
+"ja": "すぐ抜く",
+"file": "robot.js"
+},
+{
+"id": 1263,
+"ja": "{0}g残して、30g増えたら集める",
+"file": "robot.js"
+},
+{
+"id": 1264,
+"ja": "ミズアブの種",
+"file": "robot.js"
+},
+{
+"id": 1265,
+"ja": "{0}g残す",
+"file": "robot.js"
+},
+{
+"id": 1266,
+"ja": "ミズアブの糞砂",
+"file": "robot.js"
+},
+{
+"id": 1267,
+"ja": "{0}kgたまったら取り出して売る",
+"file": "robot.js"
+},
+{
+"id": 1268,
+"ja": "足りない物",
+"file": "robot.js"
+},
+{
+"id": 1269,
+"ja": "は買う",
+"file": "robot.js"
+},
+{
+"id": 1270,
+"ja": "水温{0}℃を超えたら",
+"file": "robot.js"
+},
+{
+"id": 1271,
+"ja": "水温{0}℃から",
+"file": "robot.js"
+},
+{
+"id": 1272,
+"ja": "ベッドのLED",
+"file": "robot.js"
+},
+{
+"id": 1273,
+"ja": "つけない",
+"file": "robot.js"
+},
+{
+"id": 1274,
+"ja": "{0}時〜{1}時",
+"file": "robot.js"
+},
+{
+"id": 1275,
+"ja": "つけっぱなし",
+"file": "robot.js"
+},
+{
+"id": 1276,
+"ja": "止めている",
+"file": "robot.js"
+},
+{
+"id": 1277,
+"ja": "回している",
+"file": "robot.js"
+},
+{
+"id": 1278,
+"ja": "回して",
+"file": "robot.js"
+},
+{
+"id": 1279,
+"ja": "止めて",
+"file": "robot.js"
+},
+{
+"id": 1280,
+"ja": "消している",
+"file": "robot.js"
+},
+{
+"id": 1281,
+"ja": "つけている",
+"file": "robot.js"
+},
+{
+"id": 1282,
+"ja": "消して",
+"file": "robot.js"
+},
+{
+"id": 1283,
+"ja": "設備・消耗品",
+"file": "robot.js"
+},
+{
+"id": 1284,
+"ja": "季節の初めに聞く",
+"file": "robot.js"
+},
+{
+"id": 1285,
+"ja": "今聞いて",
+"file": "robot.js"
+},
+{
+"id": 1287,
+"ja": "毎朝8時に減った分",
+"file": "robot.js"
+},
+{
+"id": 1288,
+"ja": "{0}日おき 11時",
+"file": "robot.js"
+},
+{
+"id": 1289,
+"ja": "しないこと",
+"file": "robot.js"
+},
+{
+"id": 1290,
+"ja": "<details id=\"rbrules\"{0}><summary>決まりごと</summary>{1}{2}</details>",
+"file": "robot.js"
+},
+{
+"id": 1291,
+"ja": "サーキュレーターを",
+"file": "robot.js"
+},
+{
+"id": 1292,
+"ja": "止めました",
+"file": "robot.js"
+},
+{
+"id": 1293,
+"ja": "回しました",
+"file": "robot.js"
+},
+{
+"id": 1294,
+"ja": "UV殺菌灯を",
+"file": "robot.js"
+},
+{
+"id": 1295,
+"ja": "消しました",
+"file": "robot.js"
+},
+{
+"id": 1296,
+"ja": "つけました",
+"file": "robot.js"
+},
+{
+"id": 1297,
+"ja": "ロボ：{0}。",
+"file": "robot.js"
+},
+{
+"id": 1298,
+"ja": "ロボ：わかりました。また聞きます。",
+"file": "robot.js"
+},
+{
+"id": 1299,
+"ja": "ロボ：わかりました。試験紙の日に鉄も測ります。試薬が切れたら買います（約20回分 ¥1,800）。",
+"file": "robot.js"
+},
+{
+"id": 1300,
+"ja": "ロボ：わかりました。鉄は測りません。",
+"file": "robot.js"
+},
+{
+"id": 1301,
+"ja": "ロボ：わかりました。次からは聞きます。",
+"file": "robot.js"
+},
+{
+"id": 1302,
+"ja": "{0}明るい時間は1日{1}時間です。",
+"file": "robot.js"
+},
+{
+"id": 1303,
+"ja": "<button class=\"rbtip\" data-a=\"tip\" data-id=\"{0}\">{1}とは？</button>",
+"file": "robot.js"
+},
+{
+"id": 1304,
+"ja": "<img class=\"face\" src=\"{0}\" alt=\"ロボ\"><span>{1}{2}</span>",
+"file": "robot.js"
+},
+{
+"id": 1305,
+"ja": "$1<button data-rb=\"never\">買わない・もう聞かない</button>",
+"file": "robot.js"
+},
+{
+"id": 1306,
+"ja": "ロボ：{0}つのベッドで、葉のふちが茶色く焼けています（カリ不足の跡）。",
+"file": "robot.js"
+},
+{
+"id": 1307,
+"ja": "いまの粉は{0}を{1}日おき（1回{2}g）。",
+"file": "robot.js"
+},
+{
+"id": 1308,
+"ja": "KHの粉はまだ決めていません。",
+"file": "robot.js"
+},
+{
+"id": 1309,
+"ja": "〜",
+"file": "robot.js"
+},
+{
+"id": 1310,
+"ja": "少",
+"file": "robot.js"
+},
+{
+"id": 1312,
+"ja": "多",
+"file": "robot.js"
+},
+{
+"id": 1313,
+"ja": "弱",
+"file": "robot.js"
+},
+{
+"id": 1314,
+"ja": "強",
+"file": "robot.js"
+},
+{
+"id": 1315,
+"ja": "<tr{0}><th style=\"text-align:left;font-weight:600\">{1}</th><td>{2}〜{3}℃ {4}</td><td>{5}〜{6} {7}</td><td>{8}</td><td>{9}</td><td>{10}</td></tr>",
+"file": "robot.js"
+},
+{
+"id": 1316,
+"ja": "未測定",
+"file": "robot.js"
+},
+{
+"id": 1317,
+"ja": "・硝酸 {0}mg/L",
+"file": "robot.js"
+},
+{
+"id": 1318,
+"ja": "<div style=\"overflow-x:auto;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap\" class=\"rbpt\">\n    <caption style=\"text-align:left;font-size:12px;opacity:.8;padding-bottom:2px\">いまの水：まわり {0}℃・pH {1}{2}</caption>\n    <tr style=\"opacity:.7\"><th></th><td>合う温度</td><td>合うpH</td><td>窒素</td><td>カリ</td><td>光</td></tr>{3}</table><div style=\"font-size:11.5px;opacity:.75;margin-top:4px;white-space:normal\">トマトは暗い時間がいる（日の光とLEDで1日20時間以上明るいと、葉が黄ばんで実りが落ちる）。レタス・バジルは明るい時間が長いと、とう立ちしやすい。</div></div>",
+"file": "robot.js"
+},
+{
+"id": 1319,
+"ja": "<button data-rbpsp=\"{0}\" aria-pressed=\"{1}\">{2}<small>{3}株 ¥{4}<br>苗{5}日→植えて{6}日</small></button>",
+"file": "robot.js"
+},
+{
+"id": 1320,
+"ja": "未定",
+"file": "robot.js"
+},
+{
+"id": 1321,
+"ja": "<button data-rbpbed=\"{0}\" aria-pressed=\"{1}\">ベッド{2}<small>{3}</small></button>",
+"file": "robot.js"
+},
+{
+"id": 1322,
+"ja": "<div class=\"row\"><button data-rbpbed=\"all\" style=\"width:auto;padding:0 12px\">全部{0}に</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1323,
+"ja": "（{0}台・¥{1}）",
+"file": "robot.js"
+},
+{
+"id": 1324,
+"ja": "<div class=\"q\">ベッドごとに、植える野菜を決めます。{0}<div class=\"fact\">作物を選んでから、ベッドを押す<br>空いたら替える：いまの株は寿命・収穫まで育てて、次から新しい作物を種からまく<br>いま植え替える：替わるベッドの株を採れる分だけ採って抜き、苗床にまく（育つまでベッドは空く）</div></div>\n    <div><div class=\"sps\">{1}</div>\n    <div class=\"sps bedsel\">{2}</div>\n    {3}</div>\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-rb=\"planok\">空いたら替える</button><button data-rb=\"plannow\"{5}>いま植え替える{6}</button><button data-rb=\"plancancel\">やめる</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1325,
+"ja": "ロボ：わかりました。ベッドが空いたら、{0}を種からまきます。",
+"file": "robot.js"
+},
+{
+"id": 1326,
+"ja": "{0}の{1}",
+"file": "robot.js"
+},
+{
+"id": 1327,
+"ja": "ロボ：植え替えのため、ベッド{0}を抜きました。",
+"file": "robot.js"
+},
+{
+"id": 1328,
+"ja": "一年中暑い町の郊外。雨季がある",
+"file": "stage.js"
+},
+{
+"id": 1329,
+"ja": "四季のある町の郊外。夏は暑く冬は寒い",
+"file": "stage.js"
+},
+{
+"id": 1330,
+"ja": "夏も涼しく冬の長い町の郊外",
+"file": "stage.js"
+},
+{
+"id": 1331,
+"ja": "ステージ{0}　{1}",
+"file": "stage.js"
+},
+{
+"id": 1332,
+"ja": "<button data-st=\"{0}\" aria-pressed=\"{1}\"{2}>{3}　{4}</button>",
+"file": "stage.js"
+},
+{
+"id": 1333,
+"ja": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>\n    <p>評判{3}超えと黒字（手元が元手300万円以上）を、{4}日続けて保てばクリア。お金が尽きたら終わり。</p>\n    <div class=\"stgl\">{5}　{6}</div>{7}\n    <button class=\"go\" data-t=\"go\">はじめる</button></div>",
+"file": "stage.js"
+},
+{
+"id": 1334,
+"ja": "評判が{0}を超え、黒字になりました。このまま{1}日保てばクリア。",
+"file": "stage.js"
+},
+{
+"id": 1335,
+"ja": "クリアの条件（評判{0}超え・黒字）から外れました。数え直しです。",
+"file": "stage.js"
+},
+{
+"id": 1336,
+"ja": "か月",
+"file": "stage.js"
+},
+{
+"id": 1337,
+"ja": "<p>ここまでのステージは全部クリア。続きは準備中です。</p>",
+"file": "stage.js"
+},
+{
+"id": 1338,
+"ja": "<button class=\"go\" data-c=\"next\">次へ　{0}</button>",
+"file": "stage.js"
+},
+{
+"id": 1339,
+"ja": "<div class=\"in\">\n    <div class=\"stgl\">{0}</div><h1>クリア</h1>\n    <p>評判{1}超えと黒字を{2}日保ちました。始めてから{3}。</p>\n    <div class=\"nums\">\n      <span class=\"k\">売上（ここまで）</span><span class=\"v big\">{4}</span>\n      <span class=\"k\">　野菜</span><span class=\"v\">{5}</span><span class=\"k\">　魚</span><span class=\"v\">{6}</span>\n      <span class=\"k\">経費（電気・水道・餌・種など）</span><span class=\"v\">{7}</span>\n      <span class=\"k\">粗利（売上 − 経費）</span><span class=\"v {8}\">{9}</span>\n      <span class=\"k\">初めの設備・魚</span><span class=\"v\">{10}</span>\n      <span class=\"k\">あとから買った設備・魚</span><span class=\"v\">{11}</span>\n      <span class=\"k\">純利益（手元 − 元手300万円）</span><span class=\"v big {12}\">{13}</span>\n      <span class=\"k\">収穫 / 魚の出荷 / 死なせた魚</span><span class=\"v\">{14}回 / {15}匹 / {16}匹</span>\n    </div>\n    {17}\n    <button class=\"sub\" data-c=\"stay\">このまま続ける</button></div>",
+"file": "stage.js"
+},
+{
+"id": 1340,
+"ja": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">\n    <div class=\"robo\"><span class=\"glow\"></span><i style=\"left:24px;top:0;width:24px;height:26px;border-radius:9px\"></i><i style=\"left:16px;top:30px;width:40px;height:52px\"></i><i style=\"left:8px;top:34px;width:7px;height:46px\"></i><i style=\"left:57px;top:34px;width:7px;height:46px\"></i><i style=\"left:20px;top:84px;width:12px;height:64px\"></i><i style=\"left:40px;top:84px;width:12px;height:64px\"></i></div>\n    <h1>GAME OVER</h1>\n    <p style=\"text-align:center\">{0}　{1}年{2}か月目、お金が尽きました。</p>\n    <button class=\"sub\" data-o=\"why\">原因を分析する</button>\n    <button class=\"go\" data-o=\"again\">もう一度　{3}</button></div>",
+"file": "stage.js"
+},
+{
+"id": 1341,
+"ja": "<li><small style=\"color:#8fa0a6\">{0}</small>　{1}</li>",
+"file": "stage.js"
+},
+{
+"id": 1342,
+"ja": "<div class=\"stgl\">最後のころの出来事</div><ul>{0}</ul>",
+"file": "stage.js"
+},
+{
+"id": 1343,
+"ja": "<div class=\"in\">\n    <h1 style=\"font-size:22px;letter-spacing:.1em\">原因</h1>\n    <div class=\"nums\">\n      <span class=\"k\">売上</span><span class=\"v\">{0}</span>\n      <span class=\"k\">経費（電気・水道・餌・種など）</span><span class=\"v\">{1}</span>\n      <span class=\"k\">　うち電気代</span><span class=\"v\">{2}</span>\n      <span class=\"k\">初めの設備・魚</span><span class=\"v\">{3}</span>\n      <span class=\"k\">あとから買った設備・魚</span><span class=\"v\">{4}</span>\n      <span class=\"k\">収穫 / 魚の出荷</span><span class=\"v\">{5}回 / {6}匹</span>\n      <span class=\"k\">死なせた魚</span><span class=\"v\">{7}匹</span>\n      <span class=\"k\">亜硝酸が高かった日 / アンモニアが出た日</span><span class=\"v\">{8}日 / {9}日</span>\n      <span class=\"k\">水温30℃超 / 12℃未満の日</span><span class=\"v\">{10}日 / {11}日</span>\n    </div>\n    {12}\n    <button class=\"go\" data-o=\"again\">もう一度　{13}</button></div>",
+"file": "stage.js"
+},
+{
+"id": 1344,
+"ja": "カキ殻 10kg（漁港のもらい物）",
+"file": "stage.js"
+},
+{
+"id": 1345,
+"ja": "入れっぱなしでpHを支える。軽トラのガソリン代だけ",
+"file": "stage.js"
+},
+{
+"id": 1346,
+"ja": "{0}｜{1}",
+"file": "stage.js"
+},
+{
+"id": 1347,
+"ja": "クリアの画面を見る",
+"file": "stage.js"
+},
+{
+"id": 1348,
+"ja": "次へ　{0}",
+"file": "stage.js"
+},
+{
+"id": 1349,
+"ja": "<div class=\"sh\">{0}はクリア済み。<button class=\"stnext\" data-stnext=\"1\">{1}</button></div>",
+"file": "stage.js"
+},
+{
+"id": 1350,
+"ja": "（いま{0}）",
+"file": "stage.js"
+},
+{
+"id": 1351,
+"ja": "（手元 ¥{0}万／元手¥300万）",
+"file": "stage.js"
+},
+{
+"id": 1352,
+"ja": "・{0}／{1}日",
+"file": "stage.js"
+},
+{
+"id": 1353,
+"ja": "・そろえて{0}日",
+"file": "stage.js"
+},
+{
+"id": 1354,
+"ja": "<div class=\"sh\">クリアの条件：評判{0}超え{1}・黒字{2}{3}</div>",
+"file": "stage.js"
+},
+{
+"id": 1355,
+"ja": "開発中の試遊版です。毎日のように中身が変わります。",
+"file": "version.js"
+},
+{
+"id": 1356,
+"ja": "ゲームが新しい版になりました。前の版の続きは、うまく動かないことがあります。",
+"file": "version.js"
+},
+{
+"id": 1357,
+"ja": "続きからはじめる",
+"file": "version.js"
+},
+{
+"id": 1358,
+"ja": "最初からはじめる",
+"file": "version.js"
+},
+{
+"id": 1359,
+"ja": "魚のタンク",
+"file": "setup.js"
+},
+{
+"id": 1360,
+"ja": "バイオチップ槽",
+"file": "setup.js"
+},
+{
+"id": 1361,
+"ja": "分離層",
+"file": "setup.js"
+},
+{
+"id": 1362,
+"ja": "サンプ",
+"file": "setup.js"
+},
+{
+"id": 1363,
+"ja": "ポンプと計器",
+"file": "setup.js"
+},
+{
+"id": 1364,
+"ja": "配管",
+"file": "setup.js"
+},
+{
+"id": 1365,
+"ja": "栽培ベッド",
+"file": "setup.js"
+},
+{
+"id": 1366,
+"ja": "ミズアブのコンポスト",
+"file": "setup.js"
+},
+{
+"id": 1367,
+"ja": "売り場の棚",
+"file": "setup.js"
+},
+{
+"id": 1368,
+"ja": "レジ台",
+"file": "setup.js"
+},
+{
+"id": 1369,
+"ja": "<div class=\"fact\">手持ち {0}／土地の残り {1}m（横幅{2}m）</div>",
+"file": "setup.js"
+},
+{
+"id": 1370,
+"ja": "<div class=\"row\"><button data-su{0}=\"-1\">−</button><span class=\"num\">{1}</span><button data-su{2}=\"1\">＋</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1371,
+"ja": "<div class=\"q\">こんにちは。今日からここで作業をするロボットです。<div class=\"fact\">魚を飼って、その水で野菜を育てます。魚のフンを菌が肥料に変え、野菜が水をきれいにして魚に返します。何をいくつ置くか決めてもらえれば、注文して据え付けます。手持ちは{0}です。まずパイプハウス（10坪・{1}）を建てます。</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"hello\">はじめましょう</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1372,
+"ja": "台",
+"file": "setup.js"
+},
+{
+"id": 1373,
+"ja": "<div class=\"q\">魚のタンク（1トン）は何台にしますか？{0}</div>{1}\n    <div class=\"fact\">1台 {2}。ヒーター・ブロワー・サンプ（1トン）・ポンプ・計器・配管も一緒に頼みます。<br><b>{3}台で合計 {4}</b>（タンクと一緒に頼む物も込み）</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"tank\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1374,
+"ja": "育成LED ",
+"file": "setup.js"
+},
+{
+"id": 1375,
+"ja": "台（ベッド",
+"file": "setup.js"
+},
+{
+"id": 1376,
+"ja": "ポータブル電源 ",
+"file": "setup.js"
+},
+{
+"id": 1377,
+"ja": "台（",
+"file": "setup.js"
+},
+{
+"id": 1378,
+"ja": "kWh）",
+"file": "setup.js"
+},
+{
+"id": 1379,
+"ja": "これを頼む（¥{0}）",
+"file": "setup.js"
+},
+{
+"id": 1380,
+"ja": "今はいらない",
+"file": "setup.js"
+},
+{
+"id": 1381,
+"ja": "<div class=\"q\">ほかに、最初から買っておく機材や消耗品はありますか？{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{4}</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1382,
+"ja": "<div class=\"q\">ハウスの入口の脇に、売り場を作ります。{0}</div>\n    <div class=\"fact\">棚（横2m・3段）{1}とレジ台（50cm）{2}。採れた野菜を棚に並べ、来たお客さんにレジで渡します。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"shop\">作って</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1383,
+"ja": "<div class=\"q\">分離層（100L）は何台にしますか？{0}</div>{1}\n    <div class=\"fact\">1台 {2}。魚の糞と食べ残しを沈めてためる。つなぐ台数が多いほど多く取れ、底がいっぱいになるまでの日数も延びる。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"sep\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1384,
+"ja": "<div class=\"q\">バイオチップ槽（200Lのドラム缶）は何台にしますか？{0}</div>{1}\n    <div class=\"fact\">1台 {2}。中のプラスチックの粒に硝化菌が住み、アンモニアを亜硝酸・硝酸に変える。台数が多いほど菌の住める場所が増える。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"drum\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1385,
+"ja": "メディア",
+"file": "setup.js"
+},
+{
+"id": 1386,
+"ja": "メディアベッド：焼いた粘土の粒を敷く。粒が菌の住みかにもなる。",
+"file": "setup.js"
+},
+{
+"id": 1387,
+"ja": "NFT：塩ビの管に水を薄く流す。安くて軽い。停電で根がすぐ乾く。",
+"file": "setup.js"
+},
+{
+"id": 1388,
+"ja": "DWC：発泡の板に浮かべる。葉物が速い。エアが止まると根腐れ。",
+"file": "setup.js"
+},
+{
+"id": 1389,
+"ja": "<div class=\"q\">野菜を育てるベッドの方式と台数は？{0}</div>\n    <div class=\"row\">{1}{2}{3}</div>{4}\n    <div class=\"fact\">{5}1台 {6}（2.4m²）。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"bed\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1390,
+"ja": "ティラピア：暖かい水が好き。育つのが速い。",
+"file": "setup.js"
+},
+{
+"id": 1391,
+"ja": "ナマズ：丈夫で酸欠にやや強い。寒いと食べずに休むが、凍る手前まで生きる。亜硝酸には弱い。",
+"file": "setup.js"
+},
+{
+"id": 1392,
+"ja": "ニジマス：冷たい水が好き。暑いと弱る。",
+"file": "setup.js"
+},
+{
+"id": 1393,
+"ja": "<div class=\"q\">魚は何を何匹にしますか？{0}</div>\n    <div class=\"row\">{1}{2}{3}</div>{4}\n    <div class=\"fact\">{5}1匹 {6}・合計 {7}。タンク1台に{8}匹まで。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"fish\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1394,
+"ja": "ミズアブのコンポスト ",
+"file": "setup.js"
+},
+{
+"id": 1395,
+"ja": "顕微鏡 ",
+"file": "setup.js"
+},
+{
+"id": 1396,
+"ja": "<div class=\"q\">ほかに付けますか？{0}</div>\n    <div class=\"row\">{1}</div>\n    <div class=\"row\">{2}</div>\n    <div class=\"fact\">ミズアブ：野菜くずとヘドロを食べ、幼虫が魚の餌になります。顕微鏡：培地の粒の菌をのぞけます。</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"extra\">これで頼む</button></div>",
+"file": "setup.js"
+},
+{
+"id": 1397,
+"ja": "据え付けています。あと{0}つ。",
+"file": "setup.js"
+},
+{
+"id": 1398,
+"ja": "据え付けが終わりました。",
+"file": "setup.js"
+},
+{
+"id": 1399,
+"ja": "<div class=\"q\">{0}<div class=\"fact\">手持ち {1}。餌の時刻や植える物は、そのつど聞きます。</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"start\"{2}>世話を始めて</button></div>",
+"file": "setup.js"
+}
+]

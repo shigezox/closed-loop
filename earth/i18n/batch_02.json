@@ -1,0 +1,1347 @@
+[
+{
+"id": 798,
+"ja": "\n<section class=\"card c-date\" id=\"cd-date\"></section>\n<div class=\"c-hold\" id=\"cd-hold\" hidden></div>\n<section class=\"card c-vis\" id=\"cd-vis\"><div class=\"osd\"><span class=\"nm\"></span><span class=\"dots\"></span></div><button class=\"nav l\" aria-label=\"前\">‹</button><button class=\"nav r\" aria-label=\"次\">›</button><div class=\"empty\" id=\"cd-visempty\" hidden></div></section>\n<section class=\"card\"><div class=\"c-bars\" id=\"cd-graph\"></div></section>\n<section class=\"card two\" id=\"cd-more\"><button data-cd=\"rec\">記録</button><button data-cd=\"set\">設定</button></section>",
+"file": "cards.js"
+},
+{
+"id": 799,
+"ja": "顕微鏡はしまってある。「測る」の「顕微鏡を置く」でのぞける",
+"file": "cards.js"
+},
+{
+"id": 800,
+"ja": "顕微鏡はまだ無い。お店で買うと培地の粒の表面がのぞける",
+"file": "cards.js"
+},
+{
+"id": 801,
+"ja": "<div class=\"tb day\" id=\"cd-tb\"><em>1日</em><i class=\"now\"><u></u></i></div>",
+"file": "cards.js"
+},
+{
+"id": 802,
+"ja": "月火水木金土日",
+"file": "cards.js"
+},
+{
+"id": 803,
+"ja": "<div class=\"tb\" id=\"cd-tb\" title=\"タップで1日に\"><em>1週</em>{0}</div>",
+"file": "cards.js"
+},
+{
+"id": 804,
+"ja": "{0}{1}{2}日目",
+"file": "cards.js"
+},
+{
+"id": 805,
+"ja": "<button data-hold=\"1\" class=\"hold\">⏸ 止まっています・押すと再開</button>",
+"file": "cards.js"
+},
+{
+"id": 806,
+"ja": "<div class=\"d\">{0} {1}時・{2}</div><div class=\"e\">{3}　<span class=\"m {4}\">{5}</span></div><div class=\"sp sp5\">{6}</div>{7}",
+"file": "cards.js"
+},
+{
+"id": 807,
+"ja": "<div class=\"d\">{0} {1}時・{2}</div><div class=\"e\">{3}</div><div class=\"sp\">{4}</div><div class=\"m {5}\">{6}</div>{7}",
+"file": "cards.js"
+},
+{
+"id": 808,
+"ja": "空気と水",
+"file": "cards.js"
+},
+{
+"id": 810,
+"ja": "水量",
+"file": "cards.js"
+},
+{
+"id": 812,
+"ja": "窒素の流れ（餌→アンモニア→亜硝酸→硝酸）",
+"file": "cards.js"
+},
+{
+"id": 815,
+"ja": "塩化物",
+"file": "cards.js"
+},
+{
+"id": 817,
+"ja": "菌の処理力",
+"file": "cards.js"
+},
+{
+"id": 819,
+"ja": "魚の数",
+"file": "cards.js"
+},
+{
+"id": 822,
+"ja": "ミズアブ",
+"file": "cards.js"
+},
+{
+"id": 825,
+"ja": "カリウム",
+"file": "cards.js"
+},
+{
+"id": 827,
+"ja": "品質 {0}{1}",
+"file": "cards.js"
+},
+{
+"id": 828,
+"ja": "趣味の段階",
+"file": "result.js"
+},
+{
+"id": 829,
+"ja": "売上より毎日の掛かりが大きい。まず魚を死なせず、野菜を売るところから。",
+"file": "result.js"
+},
+{
+"id": 830,
+"ja": "元を取って、水も荒れなかった",
+"file": "result.js"
+},
+{
+"id": 831,
+"ja": "投資を全部回収し、魚もほとんど死なせていない。次の規模に進める手つき。",
+"file": "result.js"
+},
+{
+"id": 832,
+"ja": "元は取った",
+"file": "result.js"
+},
+{
+"id": 833,
+"ja": "投資は回収できた。魚は年に{0}匹、水が荒れた日は年に{1}日。ここを減らすと S。",
+"file": "result.js"
+},
+{
+"id": 834,
+"ja": "半分は取り戻した",
+"file": "result.js"
+},
+{
+"id": 835,
+"ja": "ふだんの収支は黒字。機材代の回収まではもう少し。",
+"file": "result.js"
+},
+{
+"id": 836,
+"ja": "黒字だが回収は遠い",
+"file": "result.js"
+},
+{
+"id": 837,
+"ja": "ふだんの収支は黒字。大きな買い物に対して売上が小さい。",
+"file": "result.js"
+},
+{
+"id": 838,
+"ja": "ティラピアは1匹の値が大きいが、冬の加温代と相談。",
+"file": "result.js"
+},
+{
+"id": 839,
+"ja": "金魚は安い。食べる魚（ティラピア）に替えると魚の売上が変わる。",
+"file": "result.js"
+},
+{
+"id": 840,
+"ja": "魚は <b>{0}匹</b> 出荷（うちティラピア {1}匹）、売上 {2}。{3}",
+"file": "result.js"
+},
+{
+"id": 841,
+"ja": "魚はまだ1匹も売っていない。金魚なら40g、ティラピアなら250gから売れる。",
+"file": "result.js"
+},
+{
+"id": 842,
+"ja": "餌を減らすか、菌が育つまで魚を増やさないのが近道。",
+"file": "result.js"
+},
+{
+"id": 843,
+"ja": "水はよく保てている。",
+"file": "result.js"
+},
+{
+"id": 844,
+"ja": "死なせた魚 <b>{0}匹</b>（年に{1}匹）。亜硝酸が0.5mg/L以上だった日が {2}日、アンモニアの毒が出た日が {3}日。{4}",
+"file": "result.js"
+},
+{
+"id": 845,
+"ja": "魚を1匹も死なせていない。餌の量と菌の育ちが合っている証拠。",
+"file": "result.js"
+},
+{
+"id": 846,
+"ja": "トマトは単価が高いが、受粉と鉄・カリウムの手間が要る。",
+"file": "result.js"
+},
+{
+"id": 847,
+"ja": "レタスは回転が速い。単価を上げるならトマトと販路。",
+"file": "result.js"
+},
+{
+"id": 848,
+"ja": "野菜は <b>レタス {0}株・トマト {1}個</b>（収穫 {2}回）、売上 {3}。{4}",
+"file": "result.js"
+},
+{
+"id": 849,
+"ja": "売上の半分以上が電気代に消えている。加温・冷却の設定を見直す余地。",
+"file": "result.js"
+},
+{
+"id": 850,
+"ja": "水温が30℃を超えた日 {0}日・12℃を切った日 {1}日。電気代は合計 {2}（年に{3}）。{4}",
+"file": "result.js"
+},
+{
+"id": 851,
+"ja": "ここまでの手つきなら、次は1トン水槽と10坪の温室を考えてもいい。",
+"file": "result.js"
+},
+{
+"id": 852,
+"ja": "この規模で元が取れてから次へ。",
+"file": "result.js"
+},
+{
+"id": 853,
+"ja": "いまの規模は 水槽 {0}L・栽培 {1}株。気候は「{2}」。{3}",
+"file": "result.js"
+},
+{
+"id": 854,
+"ja": "週1回のペースに届いていない。腐らせた分がアンモニアになって魚に回った。",
+"file": "result.js"
+},
+{
+"id": 855,
+"ja": "週1回のペースを守れている。",
+"file": "result.js"
+},
+{
+"id": 856,
+"ja": "分離層の排泥 <b>{0}回</b>（捨てたヘドロ 約{1}kg）。{2}",
+"file": "result.js"
+},
+{
+"id": 857,
+"ja": "黒字なので、本当は持ち出さなくても回っていた。",
+"file": "result.js"
+},
+{
+"id": 858,
+"ja": "持ち出しが無ければ続かなかった。",
+"file": "result.js"
+},
+{
+"id": 859,
+"ja": "小遣いからの持ち出しは合計 {0}。{1}",
+"file": "result.js"
+},
+{
+"id": 860,
+"ja": "{0}年のまとめ",
+"file": "result.js"
+},
+{
+"id": 861,
+"ja": "{0}年{1}ヶ月のまとめ",
+"file": "result.js"
+},
+{
+"id": 862,
+"ja": "アクアポニックス {0}　判定 {1}",
+"file": "result.js"
+},
+{
+"id": 863,
+"ja": "収穫 {0}回（レタス{1}・トマト{2}）／魚の出荷 {3}匹／死なせた魚 {4}匹",
+"file": "result.js"
+},
+{
+"id": 864,
+"ja": "売上 {0}／ふだんの収支 {1}／投資 {2}（回収 {3}）",
+"file": "result.js"
+},
+{
+"id": 865,
+"ja": "水槽 {0}L・{1}株 #ClosedLoop",
+"file": "result.js"
+},
+{
+"id": 866,
+"ja": "{0}年{1}月{2}日",
+"file": "result.js"
+},
+{
+"id": 867,
+"ja": "<small>（{0}日）</small>",
+"file": "result.js"
+},
+{
+"id": 868,
+"ja": "<tr class=\"{0}\"><td>{1}年目{2}</td><td>{3}</td><td>{4}</td><td class=\"{5}\">{6}{7}</td><td>{8}</td><td>{9}</td><td>{10}</td><td class=\"bar\"><i class=\"{11}\" style=\"width:{12}%\"></i></td></tr>",
+"file": "result.js"
+},
+{
+"id": 869,
+"ja": "ここまでのまとめ",
+"file": "result.js"
+},
+{
+"id": 870,
+"ja": "（{0}年でひと区切り）",
+"file": "result.js"
+},
+{
+"id": 871,
+"ja": "売上の合計",
+"file": "result.js"
+},
+{
+"id": 872,
+"ja": "野菜 {0}・魚 {1}",
+"file": "result.js"
+},
+{
+"id": 873,
+"ja": "ふだんの収支",
+"file": "result.js"
+},
+{
+"id": 874,
+"ja": "売上 − 電気・水道・苗・餌・人件費",
+"file": "result.js"
+},
+{
+"id": 875,
+"ja": "投資",
+"file": "result.js"
+},
+{
+"id": 876,
+"ja": "機材・拡張・生き物・販路",
+"file": "result.js"
+},
+{
+"id": 877,
+"ja": "投資の回収",
+"file": "result.js"
+},
+{
+"id": 878,
+"ja": "投資なし",
+"file": "result.js"
+},
+{
+"id": 879,
+"ja": "ふだんの収支が赤字のうちは戻らない",
+"file": "result.js"
+},
+{
+"id": 880,
+"ja": "年{0}%のペース",
+"file": "result.js"
+},
+{
+"id": 882,
+"ja": "{0}回",
+"file": "result.js"
+},
+{
+"id": 883,
+"ja": "レタス {0}株・トマト {1}個",
+"file": "result.js"
+},
+{
+"id": 884,
+"ja": "魚の出荷",
+"file": "result.js"
+},
+{
+"id": 885,
+"ja": "{0}匹",
+"file": "result.js"
+},
+{
+"id": 886,
+"ja": "ティラピア {0}匹・生まれた {1}匹",
+"file": "result.js"
+},
+{
+"id": 887,
+"ja": "死なせた魚",
+"file": "result.js"
+},
+{
+"id": 888,
+"ja": "水が荒れた日 {0}日",
+"file": "result.js"
+},
+{
+"id": 889,
+"ja": "いまの所持金",
+"file": "result.js"
+},
+{
+"id": 890,
+"ja": "小遣いの持ち出し {0}",
+"file": "result.js"
+},
+{
+"id": 891,
+"ja": "<table><thead><tr><th>年</th><th>売上</th><th>掛かり</th><th>収支</th><th>収穫</th><th>出荷</th><th>死</th><th></th></tr></thead><tbody>{0}</tbody></table>",
+"file": "result.js"
+},
+{
+"id": 892,
+"ja": "<div class=\"fine\">まだ1日目。</div>",
+"file": "result.js"
+},
+{
+"id": 893,
+"ja": "このまま続ける",
+"file": "result.js"
+},
+{
+"id": 895,
+"ja": "<button data-r=\"new\" class=\"pri wide\">新しく始める（この記録は消える）</button>",
+"file": "result.js"
+},
+{
+"id": 896,
+"ja": "<div class=\"fine\">続けても構わない。13年目からの記録も年ごとの表に足されていく。</div>",
+"file": "result.js"
+},
+{
+"id": 897,
+"ja": "<div class=\"in\">\n    <div><h1>{0}</h1><div class=\"per\">{1} 〜 {2}　{3}年{4}ヶ月{5}日目{6}</div></div>\n    <div class=\"rank\"><b>{7}</b><div>{8}<small>{9}</small></div></div>\n    <div class=\"tiles\">\n      {10}\n      {11}\n      {12}\n      {13}\n      {14}\n      {15}\n      {16}\n      {17}\n    </div>\n    <h2>年ごと</h2>\n    <div class=\"box\">{18}\n    <div class=\"fine\" style=\"margin-top:6px\">「掛かり」は電気・水道・苗・餌・人件費。機材などの一度きりの買い物は「投資」に分けてある。</div></div>\n    <h2>何が効いたか</h2>\n    <div class=\"box\"><ul>{19}</ul></div>\n    <h2>共有</h2>\n    <div class=\"box\"><pre id=\"resultShare\">{20}</pre></div>\n    <div class=\"btns\">\n      <button data-r=\"share\">この文を共有</button>\n      <button data-r=\"close\" class=\"{21}\">{22}</button>\n      {23}\n    </div>\n    {24}\n  </div>",
+"file": "result.js"
+},
+{
+"id": 898,
+"ja": "まとめ",
+"file": "result.js"
+},
+{
+"id": 899,
+"ja": "本当に新しく始めますか？今の記録は消えます。",
+"file": "result.js"
+},
+{
+"id": 900,
+"ja": "新しく始めました。",
+"file": "result.js"
+},
+{
+"id": 901,
+"ja": "まとめの文をコピーしました",
+"file": "result.js"
+},
+{
+"id": 902,
+"ja": "コピーできませんでした。長押しで選んでください",
+"file": "result.js"
+},
+{
+"id": 903,
+"ja": "エアポンプ 小",
+"file": "trim.js"
+},
+{
+"id": 904,
+"ja": "エア 1.5L/分。水槽1本ぶん",
+"file": "trim.js"
+},
+{
+"id": 905,
+"ja": "エアポンプ 中",
+"file": "trim.js"
+},
+{
+"id": 906,
+"ja": "エア 3.5L/分。90cmに十分",
+"file": "trim.js"
+},
+{
+"id": 907,
+"ja": "エアポンプ 大",
+"file": "trim.js"
+},
+{
+"id": 908,
+"ja": "エア 40L/分。屋外タンク用",
+"file": "trim.js"
+},
+{
+"id": 909,
+"ja": "エアストーン",
+"file": "trim.js"
+},
+{
+"id": 910,
+"ja": "泡の出口を1つ増やす（最大3）",
+"file": "trim.js"
+},
+{
+"id": 912,
+"ja": "水を温める。温度は −＋ で",
+"file": "trim.js"
+},
+{
+"id": 913,
+"ja": "水中ポンプ",
+"file": "trim.js"
+},
+{
+"id": 914,
+"ja": "壊れたら買い直す。出力は −＋ で",
+"file": "trim.js"
+},
+{
+"id": 915,
+"ja": "サーキュレーター",
+"file": "trim.js"
+},
+{
+"id": 916,
+"ja": "葉に風を当てて蒸れを防ぐ",
+"file": "trim.js"
+},
+{
+"id": 917,
+"ja": "冷却ファン",
+"file": "trim.js"
+},
+{
+"id": 918,
+"ja": "水面に風を当てて冷やす",
+"file": "trim.js"
+},
+{
+"id": 919,
+"ja": "底の掃除ホース",
+"file": "trim.js"
+},
+{
+"id": 920,
+"ja": "底のフンを水ごと吸い出す",
+"file": "trim.js"
+},
+{
+"id": 921,
+"ja": "LEDを決まった時間だけ点ける",
+"file": "trim.js"
+},
+{
+"id": 922,
+"ja": "日照不足を補う",
+"file": "trim.js"
+},
+{
+"id": 923,
+"ja": "牡蠣殻",
+"file": "trim.js"
+},
+{
+"id": 924,
+"ja": "入れておくとpHが下がりにくい",
+"file": "trim.js"
+},
+{
+"id": 925,
+"ja": "pHをいつでも読める",
+"file": "trim.js"
+},
+{
+"id": 926,
+"ja": "溶存酸素計",
+"file": "trim.js"
+},
+{
+"id": 927,
+"ja": "水の酸素をいつでも読める",
+"file": "trim.js"
+},
+{
+"id": 928,
+"ja": "ガラス水温計",
+"file": "trim.js"
+},
+{
+"id": 929,
+"ja": "安い。目盛りを読む",
+"file": "trim.js"
+},
+{
+"id": 930,
+"ja": "水温を数字で読む",
+"file": "trim.js"
+},
+{
+"id": 931,
+"ja": "培地の菌をのぞく（想像図）",
+"file": "trim.js"
+},
+{
+"id": 932,
+"ja": "自動給水バルブ",
+"file": "trim.js"
+},
+{
+"id": 933,
+"ja": "減った水を自動で足す",
+"file": "trim.js"
+},
+{
+"id": 934,
+"ja": "遮光シート",
+"file": "trim.js"
+},
+{
+"id": 935,
+"ja": "水槽の苔を減らす",
+"file": "trim.js"
+},
+{
+"id": 936,
+"ja": "UV殺菌灯",
+"file": "trim.js"
+},
+{
+"id": 937,
+"ja": "水草（細い葉）",
+"file": "trim.js"
+},
+{
+"id": 938,
+"ja": "魚の隠れ場所になる",
+"file": "trim.js"
+},
+{
+"id": 939,
+"ja": "水草（丸い葉）",
+"file": "trim.js"
+},
+{
+"id": 940,
+"ja": "流木",
+"file": "trim.js"
+},
+{
+"id": 941,
+"ja": "魚の隠れ家になる",
+"file": "trim.js"
+},
+{
+"id": 942,
+"ja": "電動受粉器",
+"file": "trim.js"
+},
+{
+"id": 943,
+"ja": "トマトの実つきを助ける",
+"file": "trim.js"
+},
+{
+"id": 944,
+"ja": "井戸水クーラー",
+"file": "trim.js"
+},
+{
+"id": 945,
+"ja": "地下水で冷やす。冷たさは土地しだい",
+"file": "trim.js"
+},
+{
+"id": 946,
+"ja": "保温カーテン",
+"file": "trim.js"
+},
+{
+"id": 947,
+"ja": "夜だけ閉じて暖房代を減らす",
+"file": "trim.js"
+},
+{
+"id": 948,
+"ja": "ヒートポンプ加温機",
+"file": "trim.js"
+},
+{
+"id": 949,
+"ja": "育成LED（ベッド1台）",
+"file": "trim.js"
+},
+{
+"id": 950,
+"ja": "150W・タイマー付き。冬の光を補う。付けたベッドだけ",
+"file": "trim.js"
+},
+{
+"id": 951,
+"ja": "浮く餌",
+"file": "trim.js"
+},
+{
+"id": 952,
+"ja": "鉄を少し足せる浮く餌",
+"file": "trim.js"
+},
+{
+"id": 953,
+"ja": "試験紙 25枚",
+"file": "trim.js"
+},
+{
+"id": 954,
+"ja": "pH・KH・亜硝酸・硝酸",
+"file": "trim.js"
+},
+{
+"id": 955,
+"ja": "約20回分",
+"file": "trim.js"
+},
+{
+"id": 956,
+"ja": "鉄の試薬",
+"file": "trim.js"
+},
+{
+"id": 957,
+"ja": "食塩 1kg",
+"file": "trim.js"
+},
+{
+"id": 958,
+"ja": "塩化物で亜硝酸の害を防ぐ。入れすぎると野菜が傷む",
+"file": "trim.js"
+},
+{
+"id": 959,
+"ja": "pHとKHを上げる",
+"file": "trim.js"
+},
+{
+"id": 960,
+"ja": "pHとKHを上げる・本編向け",
+"file": "trim.js"
+},
+{
+"id": 961,
+"ja": "KHとカルシウム。効きが強い",
+"file": "trim.js"
+},
+{
+"id": 962,
+"ja": "KHとカルシウム。本編向け",
+"file": "trim.js"
+},
+{
+"id": 963,
+"ja": "牡蠣殻 10kg",
+"file": "trim.js"
+},
+{
+"id": 964,
+"ja": "鉄キレート",
+"file": "trim.js"
+},
+{
+"id": 965,
+"ja": "水に溶かして鉄を足す",
+"file": "trim.js"
+},
+{
+"id": 966,
+"ja": "鉄の葉面散布液",
+"file": "trim.js"
+},
+{
+"id": 967,
+"ja": "葉に吹きかける。約20回",
+"file": "trim.js"
+},
+{
+"id": 968,
+"ja": "鉄釘",
+"file": "trim.js"
+},
+{
+"id": 969,
+"ja": "沈めると少しずつ鉄が出る",
+"file": "trim.js"
+},
+{
+"id": 970,
+"ja": "水換えに使う。30回分",
+"file": "trim.js"
+},
+{
+"id": 971,
+"ja": "立ち上げを早める",
+"file": "trim.js"
+},
+{
+"id": 972,
+"ja": "金魚 1匹",
+"file": "trim.js"
+},
+{
+"id": 973,
+"ja": "約5g",
+"file": "trim.js"
+},
+{
+"id": 974,
+"ja": "金魚 5匹",
+"file": "trim.js"
+},
+{
+"id": 975,
+"ja": "オスメス混合・約5g",
+"file": "trim.js"
+},
+{
+"id": 976,
+"ja": "ティラピア稚魚 5匹",
+"file": "trim.js"
+},
+{
+"id": 977,
+"ja": "オスメス混合・約3g",
+"file": "trim.js"
+},
+{
+"id": 978,
+"ja": "オスだけ・増えない",
+"file": "trim.js"
+},
+{
+"id": 979,
+"ja": "約3g。暖かい水が好き",
+"file": "trim.js"
+},
+{
+"id": 980,
+"ja": "約30g（中くらいまで育てたもの）。冷たい水が好き",
+"file": "trim.js"
+},
+{
+"id": 981,
+"ja": "約4g。丈夫",
+"file": "trim.js"
+},
+{
+"id": 982,
+"ja": "栽培ベッド増設",
+"file": "trim.js"
+},
+{
+"id": 983,
+"ja": "苗4株ぶん増える",
+"file": "trim.js"
+},
+{
+"id": 984,
+"ja": "120cm水槽",
+"file": "trim.js"
+},
+{
+"id": 985,
+"ja": "約240Lに引越し",
+"file": "trim.js"
+},
+{
+"id": 986,
+"ja": "魚が弱っています",
+"file": "trim.js"
+},
+{
+"id": 987,
+"ja": "ロボが聞いています",
+"file": "trim.js"
+},
+{
+"id": 988,
+"ja": "時間",
+"file": "trim.js"
+},
+{
+"id": 989,
+"ja": "。問題が出たので実時間にしました",
+"file": "trim.js"
+},
+{
+"id": 990,
+"ja": "留守のあいだ {0}{1}進んだ{2}",
+"file": "trim.js"
+},
+{
+"id": 991,
+"ja": "全景",
+"file": "zen.js"
+},
+{
+"id": 992,
+"ja": "　停電中",
+"file": "zen.js"
+},
+{
+"id": 993,
+"ja": "{0}　外 {1}℃{2}",
+"file": "zen.js"
+},
+{
+"id": 994,
+"ja": "菌が死んでいる",
+"file": "scopepx.js"
+},
+{
+"id": 995,
+"ja": "菌がまだ少ない",
+"file": "scopepx.js"
+},
+{
+"id": 996,
+"ja": "どちらの菌も足りない",
+"file": "scopepx.js"
+},
+{
+"id": 997,
+"ja": "アンモニアを食べる菌が足りない",
+"file": "scopepx.js"
+},
+{
+"id": 998,
+"ja": "亜硝酸を食べる菌が足りない",
+"file": "scopepx.js"
+},
+{
+"id": 999,
+"ja": "冷たすぎて止まっている",
+"file": "scopepx.js"
+},
+{
+"id": 1000,
+"ja": "水が冷たく動きが鈍い",
+"file": "scopepx.js"
+},
+{
+"id": 1001,
+"ja": "熱すぎて弱っている",
+"file": "scopepx.js"
+},
+{
+"id": 1002,
+"ja": "酸素が足りない",
+"file": "scopepx.js"
+},
+{
+"id": 1003,
+"ja": "水が流れていない",
+"file": "scopepx.js"
+},
+{
+"id": 1004,
+"ja": "エアが止まっている",
+"file": "scopepx.js"
+},
+{
+"id": 1005,
+"ja": "pHが低く働きにくい",
+"file": "scopepx.js"
+},
+{
+"id": 1006,
+"ja": "アンモニアが濃く青の菌が弱る",
+"file": "scopepx.js"
+},
+{
+"id": 1007,
+"ja": "菌は元気に食べている",
+"file": "scopepx.js"
+},
+{
+"id": 1008,
+"ja": "顕微鏡　黄＝アンモニアを食べる菌 {0}%・青＝亜硝酸を食べる菌 {1}%　{2}",
+"file": "scopepx.js"
+},
+{
+"id": 1009,
+"ja": "〜10g",
+"file": "robot.js"
+},
+{
+"id": 1010,
+"ja": "〜50g",
+"file": "robot.js"
+},
+{
+"id": 1011,
+"ja": "〜200g",
+"file": "robot.js"
+},
+{
+"id": 1012,
+"ja": "200g〜",
+"file": "robot.js"
+},
+{
+"id": 1013,
+"ja": "大きさ別（{0}／日・各{1}g）",
+"file": "robot.js"
+},
+{
+"id": 1014,
+"ja": "目安どおり（いま体重の{0}／日・各{1}g）",
+"file": "robot.js"
+},
+{
+"id": 1015,
+"ja": "体重の{0}／日（各{1}g）",
+"file": "robot.js"
+},
+{
+"id": 1016,
+"ja": "各{0}g",
+"file": "robot.js"
+},
+{
+"id": 1017,
+"ja": "底に食べ残しがたまっている",
+"file": "robot.js"
+},
+{
+"id": 1018,
+"ja": "・魚の食いが鈍い",
+"file": "robot.js"
+},
+{
+"id": 1019,
+"ja": "魚はやせてきている・餌はすぐ食べきる",
+"file": "robot.js"
+},
+{
+"id": 1020,
+"ja": "餌はすぐ食べきる",
+"file": "robot.js"
+},
+{
+"id": 1021,
+"ja": "餌が残ることがある",
+"file": "robot.js"
+},
+{
+"id": 1022,
+"ja": "ロボ：魚を量りました。{0}匹・総重量 {1}（7日前 {2}）。",
+"file": "robot.js"
+},
+{
+"id": 1023,
+"ja": "餌は各{0}g。",
+"file": "robot.js"
+},
+{
+"id": 1025,
+"ja": "やせ",
+"file": "robot.js"
+},
+{
+"id": 1026,
+"ja": "売ったのは{0}株・¥{1}。",
+"file": "robot.js"
+},
+{
+"id": 1027,
+"ja": "小さすぎて売れない{0}株は捨てました。",
+"file": "robot.js"
+},
+{
+"id": 1028,
+"ja": "ロボ：とう立ちした株を{0}株抜きました。{1}{2}",
+"file": "robot.js"
+},
+{
+"id": 1029,
+"ja": "ロボ：ベッド{0}ぶんの{1}の種を苗床にまきました（¥{2}）。{3}日ほどで植えられます（そこから育つまで約{4}日）。",
+"file": "robot.js"
+},
+{
+"id": 1031,
+"ja": "弱っていた",
+"file": "robot.js"
+},
+{
+"id": 1032,
+"ja": "寿命",
+"file": "robot.js"
+},
+{
+"id": 1033,
+"ja": "ロボ：ベッド{0}の{1}を抜いて、苗と入れ替えます（{2}）。",
+"file": "robot.js"
+},
+{
+"id": 1034,
+"ja": "ロボ：苗床で育った{0}を、ベッド{1}に植えました。",
+"file": "robot.js"
+},
+{
+"id": 1035,
+"ja": "ロボ：試験紙を買いました（25枚 ¥2,200）。",
+"file": "robot.js"
+},
+{
+"id": 1036,
+"ja": "消石灰{0}g",
+"file": "robot.js"
+},
+{
+"id": 1037,
+"ja": "炭酸カリウム{0}g",
+"file": "robot.js"
+},
+{
+"id": 1038,
+"ja": "消石灰と炭酸カリウムを交互に",
+"file": "robot.js"
+},
+{
+"id": 1039,
+"ja": "いまの粉は{0}、{1}日おき",
+"file": "robot.js"
+},
+{
+"id": 1040,
+"ja": "KHの粉は入れていません",
+"file": "robot.js"
+},
+{
+"id": 1041,
+"ja": "KHの粉はまだ決めていません",
+"file": "robot.js"
+},
+{
+"id": 1042,
+"ja": "（前回{0}）",
+"file": "robot.js"
+},
+{
+"id": 1043,
+"ja": "ロボ：試験紙のKHが{0}です{1}。pH {2}。{3}。",
+"file": "robot.js"
+},
+{
+"id": 1044,
+"ja": "{0}mg/L以上",
+"file": "robot.js"
+},
+{
+"id": 1045,
+"ja": "{0}は試験紙の目盛りのいちばん上なので、実際はもっと高いかもしれません。",
+"file": "robot.js"
+},
+{
+"id": 1046,
+"ja": "{0}日おき",
+"file": "robot.js"
+},
+{
+"id": 1047,
+"ja": "していません",
+"file": "robot.js"
+},
+{
+"id": 1048,
+"ja": "ロボ：試験紙の硝酸が{0}です{1}。{2}水換えは{3}。",
+"file": "robot.js"
+},
+{
+"id": 1049,
+"ja": "ロボ：鉄の試薬を買いました（約20回分 ¥1,800）。",
+"file": "robot.js"
+},
+{
+"id": 1050,
+"ja": "ロボ：死んだ魚を{0}匹回収しました。",
+"file": "robot.js"
+},
+{
+"id": 1051,
+"ja": "ロボ：稚魚を{0}匹買って入れました。",
+"file": "robot.js"
+},
+{
+"id": 1052,
+"ja": "ロボ：酸素が足りないので、予定を待たずに水を約{0}L換えました（酸素 {1}→{2}mg/L）。",
+"file": "robot.js"
+},
+{
+"id": 1053,
+"ja": "ロボ：酸素が足りません。カルキ抜きが無いので水を換えられません。",
+"file": "robot.js"
+},
+{
+"id": 1054,
+"ja": "ロボ：カルキ抜きが無いので、水換えを見送りました。",
+"file": "robot.js"
+},
+{
+"id": 1055,
+"ja": "ロボ：水を約{0}L換えました。",
+"file": "robot.js"
+},
+{
+"id": 1056,
+"ja": "ロボ：{0}を買いました（¥{1}）。",
+"file": "robot.js"
+},
+{
+"id": 1057,
+"ja": "<div class=\"row dd dd4\"><span style=\"align-self:center;font-size:11px;color:#9aa3a9\">種に残す</span>{0}</div>",
+"file": "robot.js"
+},
+{
+"id": 1058,
+"ja": "顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。",
+"file": "robot.js"
+},
+{
+"id": 1059,
+"ja": "<br>一般に、1日に食べる量は小さい魚ほど体重に対して多く、大きい魚ほど少ない。水が冷たいと食べる量は減る。食べ残しは水を汚す",
+"file": "robot.js"
+},
+{
+"id": 1060,
+"ja": "<span class=\"more\">ほか{0}件</span>",
+"file": "robot.js"
+},
+{
+"id": 1061,
+"ja": "<img class=\"face\" src=\"{0}\" alt=\"ロボ\">",
+"file": "robot.js"
+},
+{
+"id": 1062,
+"ja": "<div class=\"row\"><span style=\"min-width:5.5em\">{0}<small style=\"opacity:.7\">（{1}匹）</small></span> 体重の <button data-rbz=\"{2}:-1\">−</button><span class=\"num\">{3}</span><button data-rbz=\"{4}:1\">＋</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1063,
+"ja": "{0}<div class=\"row\">いまの魚なら1回{1}g・1日{2}g（毎週量るたびに合わせる）</div>",
+"file": "robot.js"
+},
+{
+"id": 1064,
+"ja": "<div class=\"row\">1日 体重の <button data-rbp=\"-1\">−</button><span class=\"num\">{0}</span><button data-rbp=\"1\">＋</button> ＝1回{1}g</div>",
+"file": "robot.js"
+},
+{
+"id": 1065,
+"ja": "<div class=\"row\">1回 <button data-rbg=\"-1\">−</button><span class=\"num\">{0}g</span><button data-rbg=\"1\">＋</button> 1日{1}g</div>",
+"file": "robot.js"
+},
+{
+"id": 1066,
+"ja": "<div><div class=\"hrs\">{0}<button disabled style=\"opacity:.5\">時</button></div>\n    <div class=\"row\">量は <button data-rbu=\"size\" aria-pressed=\"{1}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">大きさ別</button><button data-rbu=\"pct\" aria-pressed=\"{2}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">体重の%で</button><button data-rbu=\"g\" aria-pressed=\"{3}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">gで</button></div>\n    {4}</div>",
+"file": "robot.js"
+},
+{
+"id": 1067,
+"ja": "<div class=\"q\">魚の餌、何時にどれだけにしますか？{0}<div class=\"fact\">魚{1}匹・{2}／餌の在庫 {3}{4}</div></div>",
+"file": "robot.js"
+},
+{
+"id": 1068,
+"ja": "<div class=\"opts\"><button class=\"go\" data-rb=\"feedok\">これで頼む</button><button data-rb=\"later\">今はやらない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1069,
+"ja": "時",
+"file": "robot.js"
+},
+{
+"id": 1070,
+"ja": "<div class=\"q\">餌の時刻と量は？{0}<div class=\"fact\">{1}匹・{2}（7日前 {3}）{4}</div></div>",
+"file": "robot.js"
+},
+{
+"id": 1071,
+"ja": "<div class=\"opts\"><button class=\"go\" data-rb=\"feedok\">これで頼む</button><button data-rb=\"cancel\">やめる</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1072,
+"ja": "なし",
+"file": "robot.js"
+},
+{
+"id": 1073,
+"ja": "<button class=\"go\" data-rb=\"change\">変える</button><button data-rb=\"keep\">このまま</button>",
+"file": "robot.js"
+},
+{
+"id": 1074,
+"ja": "<button class=\"go\" data-rb=\"keep\">このまま</button><button data-rb=\"change\">変える</button>",
+"file": "robot.js"
+},
+{
+"id": 1075,
+"ja": "<div class=\"q\">魚を量りました。餌はこのままにしますか？{0}<div class=\"fact\">{1}匹・{2}（7日前 {3}）／餌 {4} {5}{6}{7}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbquiet\"> 次回から結果だけ知らせて</label>\n      <div class=\"opts\">{8}</div>",
+"file": "robot.js"
+},
+{
+"id": 1076,
+"ja": "<button data-rbsp=\"{0}\" aria-pressed=\"{1}\">{2}<small>{3}株 ¥{4}・{5}日</small></button>",
+"file": "robot.js"
+},
+{
+"id": 1077,
+"ja": "空けておく",
+"file": "robot.js"
+},
+{
+"id": 1078,
+"ja": "<button data-rbbed=\"{0}\" aria-pressed=\"{1}\">ベッド{2}<small>{3}</small></button>",
+"file": "robot.js"
+},
+{
+"id": 1079,
+"ja": "<div class=\"row\"><button data-rbbed=\"all\" style=\"width:auto;padding:0 12px\">空いているベッドを全部{0}に</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1080,
+"ja": "{0}台にまいて（¥{1}）",
+"file": "robot.js"
+},
+{
+"id": 1081,
+"ja": "ベッドを選んでください",
+"file": "robot.js"
+},
+{
+"id": 1082,
+"ja": "<div class=\"q\">ベッドが{0}台空いています。何を植えますか？{1}<div class=\"fact\">所持金 ¥{2}／種：苗床にまいて、育ったら植える（その間ベッドは空く）<br>作物を選んでから、ベッドを押す</div></div>\n      <div><div class=\"sps\">{3}</div>\n      <div class=\"sps bedsel\">{4}</div>\n      {5}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から空いたら、そのベッドに同じものを植えて</label></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"plantok\"{6}>{7}</button><button data-rb=\"later\">今は空けておく</button></div>",
+"file": "robot.js"
+}
+]

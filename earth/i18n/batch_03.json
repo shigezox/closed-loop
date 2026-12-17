@@ -1,0 +1,782 @@
+[
+{
+"id": 1083,
+"ja": "日おき",
+"file": "robot.js"
+},
+{
+"id": 1084,
+"ja": "<div class=\"q\">試験紙は何日おきに測りますか？{0}<div class=\"fact\">pH・KH・亜硝酸・硝酸が分かる（アンモニアは出ない）／残り{1}枚／測るのは9時</div></div>\n      {2}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"stripok\">これで頼む</button><button data-rb=\"later\">今はやらない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1085,
+"ja": "<div class=\"q\">試験紙がなくなりました。買いますか？{0}<div class=\"fact\">6項目試験紙（25枚）¥2,200／所持金 ¥{1}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から切れたら買って</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"buystripok\">買って</button><button data-rb=\"later\">今は買わない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1086,
+"ja": "<div class=\"q\">魚が{0}匹死んでいます。回収しますか？{1}<div class=\"fact\">生きている魚 {2}匹</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から見つけたらすぐ回収して</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"corpseok\">回収して</button><button data-rb=\"later\">そのまま</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1087,
+"ja": "<div class=\"q\">{0}gを超えた魚が{1}匹います。売りますか？{2}<div class=\"fact\">出荷すると ¥{3}／生きている魚 {4}匹{5}</div></div>{6}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から{7}gを超えたら売って</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"sellok\">売って</button><button data-rb=\"later\">今は売らない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1088,
+"ja": "稚魚",
+"file": "robot.js"
+},
+{
+"id": 1089,
+"ja": " 10匹",
+"file": "robot.js"
+},
+{
+"id": 1090,
+"ja": "<div class=\"q\">魚がいま{0}匹です。稚魚を買い足しますか？{1}<div class=\"fact\">{2}（{3}）10匹 ¥{4}／所持金 ¥{5}</div></div>\n      {6}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から{7}匹を切ったら、その数まで買い足して</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"restockok\">{8}匹 買って（¥{9}）</button><button data-rb=\"later\">今は買わない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1091,
+"ja": "{0}mg/L以上（目盛りのいちばん上）",
+"file": "robot.js"
+},
+{
+"id": 1092,
+"ja": "硝酸が{0}です。いまの水換えは{1}。",
+"file": "robot.js"
+},
+{
+"id": 1093,
+"ja": "<div class=\"q\">{0}水換えは何日おきにしますか？{1}<div class=\"fact\">1回に4分の1（約{2}L）を水道水に換える／11時<br>1回にカルキ抜き1回分を使う（残り{3}回）。水と一緒に、溶けているカリ・鉄・硝酸も4分の1減る</div></div>\n      {4}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"wcok\">これで頼む</button><button data-rb=\"wcno\">水換えはしない</button><button data-rb=\"later\">今は決めない</button><button data-rb=\"wcquiet\">もう聞かない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1094,
+"ja": "魚の体に白い点があります（白点病）。",
+"file": "robot.js"
+},
+{
+"id": 1095,
+"ja": "<br>{0}は{1}℃を切ると食べず、{2}〜{3}℃でよく食べる。{4}℃を超えると弱り、{5}℃で死ぬ",
+"file": "robot.js"
+},
+{
+"id": 1096,
+"ja": "<br><b style=\"color:#e07a6a\">{0}℃は{1}には熱すぎる</b>",
+"file": "robot.js"
+},
+{
+"id": 1097,
+"ja": "／先月の電気代 ¥{0}",
+"file": "robot.js"
+},
+{
+"id": 1098,
+"ja": "<div class=\"q\">{0}ヒーターは何℃にしますか？{1}<div class=\"fact\">いまの水温 {2}℃／ハウスの中 {3}℃／外 {4}℃{5}</div></div>\n      <div class=\"row\"><button data-rbh=\"-1\">−</button><span class=\"num\">{6}</span><button data-rbh=\"1\">＋</button></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"heatok\">これで頼む</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1099,
+"ja": "残り{0}",
+"file": "robot.js"
+},
+{
+"id": 1102,
+"ja": "<div class=\"q\">{0}が足りません。買いますか？{1}<div class=\"fact\">{2} ¥{3}／{4}／所持金 ¥{5}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から足りなくなったら買って</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"buyok\">買って</button><button data-rb=\"later\">今は買わない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1103,
+"ja": "前回の試験紙 KH {0}・pH {1}",
+"file": "robot.js"
+},
+{
+"id": 1104,
+"ja": "まだ試験紙で測っていません",
+"file": "robot.js"
+},
+{
+"id": 1105,
+"ja": "入れない",
+"file": "robot.js"
+},
+{
+"id": 1106,
+"ja": "消石灰",
+"file": "robot.js"
+},
+{
+"id": 1107,
+"ja": "炭酸カリウム",
+"file": "robot.js"
+},
+{
+"id": 1108,
+"ja": "交互に",
+"file": "robot.js"
+},
+{
+"id": 1109,
+"ja": "{0}g／{1}g",
+"file": "robot.js"
+},
+{
+"id": 1110,
+"ja": "<button data-rbpm=\"{0}\" aria-pressed=\"{1}\">{2}すくい<small style=\"display:block;font-size:11px;opacity:.75\">{3}</small></button>",
+"file": "robot.js"
+},
+{
+"id": 1111,
+"ja": "<div class=\"row dd dd4\">1回に {0}</div>",
+"file": "robot.js"
+},
+{
+"id": 1112,
+"ja": "<div class=\"q\">KHを支える粉は、何を何日おきに入れますか？{0}<div class=\"fact\">{1}／1すくい＝消石灰{2}g・炭酸カリウム{3}g（水{4}Lで KH 約1°dH 上がる量）</div></div>\n      <div class=\"row dd dd4\">{5}</div>\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"powderok\">これで頼む</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1113,
+"ja": "<div class=\"q\">鉄キレートは何日おきに入れますか？{0}<div class=\"fact\">1回{1}g／残り{2}g</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"ironok\">これで頼む</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1114,
+"ja": "{0}gは種として残す／集めるのは{1}g（乾かすと餌 約{2}g）",
+"file": "robot.js"
+},
+{
+"id": 1115,
+"ja": "{0}g残すなら、あと{1}g育ってから集める",
+"file": "robot.js"
+},
+{
+"id": 1116,
+"ja": "集めて",
+"file": "robot.js"
+},
+{
+"id": 1117,
+"ja": "これで頼む",
+"file": "robot.js"
+},
+{
+"id": 1118,
+"ja": "<div class=\"q\">ミズアブの幼虫が{0}gたまりました。集めて魚の餌にしますか？{1}<div class=\"fact\">{2}／多く残すほど食べる口が多く、餌がたまりにくい</div></div>\n      {3}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から、{4}gを残して、それより30g増えたら集めて</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"bsfok\">{5}</button><button data-rb=\"later\">今はそのまま</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1119,
+"ja": "<div class=\"q\">ミズアブの箱の底に糞砂（フンと食べかす）が{0}kgたまりました。ふるって取り出しますか？{1}<div class=\"fact\">取り出すのは{2}kg（敷き床に{3}gは残す）／肥料として ¥{4} で売れる／ためたままだと箱が浅くなって、あふれやすい</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次回から、たまったら取り出して</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"frassok\">取り出して</button><button data-rb=\"later\">今はそのまま</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1120,
+"ja": "℃から",
+"file": "robot.js"
+},
+{
+"id": 1121,
+"ja": "<div class=\"q\">冷却ファンは水温何℃から回しますか？{0}<div class=\"fact\">いまの水温 {1}℃</div></div>\n      {2}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"fanok\">これで頼む</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1122,
+"ja": "株",
+"file": "robot.js"
+},
+{
+"id": 1123,
+"ja": "／{0}株は小さくて売れない",
+"file": "robot.js"
+},
+{
+"id": 1124,
+"ja": "<div class=\"q\">ベッド{0}の{1}がとう立ちしています。抜きますか？{2}<div class=\"fact\">育ち 平均{3}％・品質 平均{4}{5}／明るい時間 1日{6}時間</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> 次からとう立ちしたらすぐ抜いて</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"boltok\">抜いて</button><button data-rb=\"boltwait\">育ちきるまで待つ</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1125,
+"ja": "℃を超えたら",
+"file": "robot.js"
+},
+{
+"id": 1126,
+"ja": "<div class=\"q\">井戸水クーラーは水温何℃を超えたら冷やしますか？{0}<div class=\"fact\">いまの水温 {1}℃／地下水 約{2}℃（これより冷たくはならない）／ポンプ150W</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"coolok\">これで頼む</button><button data-rb=\"later\">今は決めない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1127,
+"ja": "何時から何時までつけますか？",
+"file": "robot.js"
+},
+{
+"id": 1128,
+"ja": "つけますか？（タイマーが無いので、つけたらつけっぱなし）",
+"file": "robot.js"
+},
+{
+"id": 1129,
+"ja": "時（",
+"file": "robot.js"
+},
+{
+"id": 1130,
+"ja": "時間）",
+"file": "robot.js"
+},
+{
+"id": 1131,
+"ja": "<div class=\"row dd dd5\"><span>点灯</span></div>{0}<div class=\"row dd dd5\"><span>消灯</span></div>{1}",
+"file": "robot.js"
+},
+{
+"id": 1132,
+"ja": "<div class=\"fact\">LEDが付いているのはベッド{0}台だけです（全部で{1}台）。</div><div class=\"opts\"><button data-rb=\"ledmore\">残り{2}台にも付ける（¥{3}）</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1133,
+"ja": "つけて",
+"file": "robot.js"
+},
+{
+"id": 1134,
+"ja": "<div class=\"q\">ベッドのLEDは{0}{1}<div class=\"fact\">{2}台・{3}W／今日の日の長さ {4}時間</div></div>\n      {5}\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"ledok\">{7}</button><button data-rb=\"ledoff\">つけない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1135,
+"ja": "エアポンプ",
+"file": "robot.js"
+},
+{
+"id": 1136,
+"ja": "水の酸素 ",
+"file": "robot.js"
+},
+{
+"id": 1137,
+"ja": "水温 ",
+"file": "robot.js"
+},
+{
+"id": 1138,
+"ja": "いま {0}L/分／{1}",
+"file": "robot.js"
+},
+{
+"id": 1139,
+"ja": "いま {0}%・{1}",
+"file": "robot.js"
+},
+{
+"id": 1140,
+"ja": "<div class=\"q\">{0}の強さを何%にしますか？{1}<div class=\"fact\">{2}／弱めると電気代が減る</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"{4}ok\">これで頼む</button><button data-rb=\"later\">今は変えない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1141,
+"ja": "<div class=\"q\">水中ポンプが壊れて止まっています。買い直しますか？{0}<div class=\"fact\">{1} ¥{2}／所持金 ¥{3}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"pumpfixok\">買い直して</button><button data-rb=\"later\">今は買わない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1142,
+"ja": "台（空き",
+"file": "robot.js"
+},
+{
+"id": 1143,
+"ja": "台）",
+"file": "robot.js"
+},
+{
+"id": 1144,
+"ja": "<div class=\"row dd\"><span>育成LEDを付けるベッド</span></div>{0}",
+"file": "robot.js"
+},
+{
+"id": 1145,
+"ja": "買って付けて（¥{0}）",
+"file": "robot.js"
+},
+{
+"id": 1146,
+"ja": "選んでください",
+"file": "robot.js"
+},
+{
+"id": 1147,
+"ja": "<div class=\"q\">設備や消耗品を足しますか？{0}<div class=\"fact\">所持金 ¥{1}／{2}月</div></div>\n      <div class=\"eqs\">{3}</div>{4}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"equipok\"{5}>{6}</button><button data-rb=\"later\">今はいい</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1148,
+"ja": "／前回 {0}mg/L",
+"file": "robot.js"
+},
+{
+"id": 1149,
+"ja": "<div class=\"q\">試験紙で測るとき、アンモニア試薬でも測りますか？{0}<div class=\"fact\">残り{1}回（20回 ¥1,980）{2}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"nh3ok\">測って</button><button data-rb=\"nh3no\">測らない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1150,
+"ja": "mg/L（",
+"file": "robot.js"
+},
+{
+"id": 1151,
+"ja": "日前）",
+"file": "robot.js"
+},
+{
+"id": 1152,
+"ja": "測っていない",
+"file": "robot.js"
+},
+{
+"id": 1153,
+"ja": "<div class=\"q\">硝化菌スターターが{0}本あります。入れますか？{1}<div class=\"fact\">1回に1本／いまのアンモニア {2}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"starterok\">1本入れて</button><button data-rb=\"later\">今は入れない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1154,
+"ja": "日前に排泥",
+"file": "robot.js"
+},
+{
+"id": 1155,
+"ja": "日たったら",
+"file": "robot.js"
+},
+{
+"id": 1156,
+"ja": "日数では抜かない",
+"file": "robot.js"
+},
+{
+"id": 1157,
+"ja": "<div class=\"q\">分離層のヘドロが何%たまったら抜きますか？{0}<div class=\"fact\">いま {1}%（約{2}g）{3}／水が30Lほど一緒に出ます</div></div>\n      {4}\n      <div class=\"fact\">または、前の排泥から</div>{5}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"drainok\">これで頼む</button><button data-rb=\"later\">今はやらない</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1158,
+"ja": "<div class=\"row stp\"><button data-{0}=\"-1\">−</button><span class=\"num\">{1}</span><button data-{2}=\"1\">＋</button></div>",
+"file": "robot.js"
+},
+{
+"id": 1159,
+"ja": "先に作物を選んでください",
+"file": "robot.js"
+},
+{
+"id": 1160,
+"ja": "時刻を1つ以上選んでください",
+"file": "robot.js"
+},
+{
+"id": 1161,
+"ja": "ロボ：餌は {0} に{1}、ですね。",
+"file": "robot.js"
+},
+{
+"id": 1162,
+"ja": "ロボ：わかりました。{0}はしません。もう聞きません（決まりごとから戻せます）。",
+"file": "robot.js"
+},
+{
+"id": 1163,
+"ja": "ロボ：わかりました。{0}は買いません。もう聞きません（決まりごとから戻せます）。",
+"file": "robot.js"
+},
+{
+"id": 1164,
+"ja": "ロボ：わかりました。",
+"file": "robot.js"
+},
+{
+"id": 1165,
+"ja": "餌は出しません。",
+"file": "robot.js"
+},
+{
+"id": 1166,
+"ja": "空けておきます。",
+"file": "robot.js"
+},
+{
+"id": 1167,
+"ja": "排泥はしません。",
+"file": "robot.js"
+},
+{
+"id": 1168,
+"ja": "試験紙は使いません。",
+"file": "robot.js"
+},
+{
+"id": 1169,
+"ja": "買いません。",
+"file": "robot.js"
+},
+{
+"id": 1170,
+"ja": "そのままにします。",
+"file": "robot.js"
+},
+{
+"id": 1171,
+"ja": "売りません。1週間後に",
+"file": "robot.js"
+},
+{
+"id": 1172,
+"ja": "また聞きます。",
+"file": "robot.js"
+},
+{
+"id": 1173,
+"ja": "ロボ：お金が足りず、まけませんでした。",
+"file": "robot.js"
+},
+{
+"id": 1174,
+"ja": "植えるものを選んでください",
+"file": "robot.js"
+},
+{
+"id": 1175,
+"ja": "ロボ：ベッド{0}に{1}を植えました。",
+"file": "robot.js"
+},
+{
+"id": 1176,
+"ja": "ロボ：お金が足りず、植えられませんでした。",
+"file": "robot.js"
+},
+{
+"id": 1177,
+"ja": "ロボ：試験紙は{0}日おき、9時に測ります。",
+"file": "robot.js"
+},
+{
+"id": 1178,
+"ja": "お金が足りません",
+"file": "robot.js"
+},
+{
+"id": 1179,
+"ja": "ロボ：わかりました。水換えのことは、もう聞きません（いまのまま：{0}）。決まりごとから変えられます。",
+"file": "robot.js"
+},
+{
+"id": 1180,
+"ja": "ロボ：水換えはしません（減った分の足し水だけします）。",
+"file": "robot.js"
+},
+{
+"id": 1181,
+"ja": "ロボ：水換えは{0}日おき、11時にします。",
+"file": "robot.js"
+},
+{
+"id": 1182,
+"ja": "ロボ：水換えはしません。",
+"file": "robot.js"
+},
+{
+"id": 1183,
+"ja": "ロボ：ヒーターを{0}℃にしました。",
+"file": "robot.js"
+},
+{
+"id": 1184,
+"ja": "ロボ：ヒーターを切りました。",
+"file": "robot.js"
+},
+{
+"id": 1185,
+"ja": "ロボ：ミズアブは{0}g残して集めます。",
+"file": "robot.js"
+},
+{
+"id": 1186,
+"ja": "{0}{1}台",
+"file": "robot.js"
+},
+{
+"id": 1187,
+"ja": "{0}（{1}）",
+"file": "robot.js"
+},
+{
+"id": 1188,
+"ja": "ロボ：{0}を買って付けました。",
+"file": "robot.js"
+},
+{
+"id": 1189,
+"ja": "ロボ：{0}は買えませんでした。",
+"file": "robot.js"
+},
+{
+"id": 1190,
+"ja": "ロボ：とう立ちした株は、育ちきったら収穫します。",
+"file": "robot.js"
+},
+{
+"id": 1191,
+"ja": "ロボ：水温{0}℃を超えたら井戸水で冷やします。",
+"file": "robot.js"
+},
+{
+"id": 1192,
+"ja": "ロボ：冷却ファンは水温{0}℃から回します。",
+"file": "robot.js"
+},
+{
+"id": 1193,
+"ja": "ロボ：LEDは{0}時から{1}時までつけます。",
+"file": "robot.js"
+},
+{
+"id": 1194,
+"ja": "ロボ：LEDをつけました（つけっぱなし）。",
+"file": "robot.js"
+},
+{
+"id": 1195,
+"ja": "ロボ：育成LEDを{0}台買って、ベッドに吊るしました。",
+"file": "robot.js"
+},
+{
+"id": 1196,
+"ja": "ロボ：LEDは消しておきます。",
+"file": "robot.js"
+},
+{
+"id": 1197,
+"ja": "ロボ：エアポンプを{0}%にしました。",
+"file": "robot.js"
+},
+{
+"id": 1198,
+"ja": "ロボ：水中ポンプを{0}%にしました。",
+"file": "robot.js"
+},
+{
+"id": 1199,
+"ja": "ロボ：水中ポンプを買い直して付け替えました。",
+"file": "robot.js"
+},
+{
+"id": 1200,
+"ja": "ロボ：試験紙のときアンモニアも測ります。",
+"file": "robot.js"
+},
+{
+"id": 1201,
+"ja": "ロボ：アンモニアは測りません。",
+"file": "robot.js"
+},
+{
+"id": 1202,
+"ja": "ロボ：硝化菌スターターを1本入れました。",
+"file": "robot.js"
+},
+{
+"id": 1203,
+"ja": "か、前の排泥から{0}日たつ",
+"file": "robot.js"
+},
+{
+"id": 1204,
+"ja": "ロボ：ヘドロが{0}%になる{1}と抜きます。",
+"file": "robot.js"
+},
+{
+"id": 1205,
+"ja": "餌やり",
+"file": "robot.js"
+},
+{
+"id": 1206,
+"ja": "試験紙で測ること",
+"file": "robot.js"
+},
+{
+"id": 1207,
+"ja": "死んだ魚の回収",
+"file": "robot.js"
+},
+{
+"id": 1208,
+"ja": "魚をまとめて卸すこと",
+"file": "robot.js"
+},
+{
+"id": 1209,
+"ja": "ヒーターを使うこと",
+"file": "robot.js"
+},
+{
+"id": 1210,
+"ja": "KHを上げる粉（消石灰・炭酸カリウム）を足すこと",
+"file": "robot.js"
+},
+{
+"id": 1211,
+"ja": "鉄を足すこと",
+"file": "robot.js"
+},
+{
+"id": 1212,
+"ja": "ミズアブの幼虫集め",
+"file": "robot.js"
+},
+{
+"id": 1213,
+"ja": "ミズアブの糞砂の取り出し",
+"file": "robot.js"
+},
+{
+"id": 1214,
+"ja": "冷却ファンを使うこと",
+"file": "robot.js"
+},
+{
+"id": 1215,
+"ja": "井戸水クーラーを使うこと",
+"file": "robot.js"
+},
+{
+"id": 1216,
+"ja": "エアの調整",
+"file": "robot.js"
+},
+{
+"id": 1217,
+"ja": "水中ポンプの調整",
+"file": "robot.js"
+},
+{
+"id": 1218,
+"ja": "ポンプの買い直し",
+"file": "robot.js"
+},
+{
+"id": 1219,
+"ja": "設備の買い足し",
+"file": "robot.js"
+},
+{
+"id": 1221,
+"ja": "排泥",
+"file": "robot.js"
+},
+{
+"id": 1222,
+"ja": "植え付け",
+"file": "robot.js"
+},
+{
+"id": 1223,
+"ja": "$1<button data-rb=\"no\">しない・もう聞かない</button>$2",
+"file": "robot.js"
+},
+{
+"id": 1224,
+"ja": "ロボが聞いています。答えると進めます",
+"file": "robot.js"
+},
+{
+"id": 1225,
+"ja": "　（タップでベッドへ）",
+"file": "robot.js"
+},
+{
+"id": 1226,
+"ja": "　（タップで全景へ）",
+"file": "robot.js"
+},
+{
+"id": 1228,
+"ja": "まだ",
+"file": "robot.js"
+},
+{
+"id": 1229,
+"ja": "変える",
+"file": "robot.js"
+},
+{
+"id": 1230,
+"ja": "植える野菜",
+"file": "robot.js"
+},
+{
+"id": 1231,
+"ja": "まだ決めていない",
+"file": "robot.js"
+},
+{
+"id": 1232,
+"ja": "空いたベッド",
+"file": "robot.js"
+},
+{
+"id": 1233,
+"ja": "同じものを種から",
+"file": "robot.js"
+},
+{
+"id": 1234,
+"ja": "毎回聞く",
+"file": "robot.js"
+},
+{
+"id": 1235,
+"ja": "聞いて",
+"file": "robot.js"
+},
+{
+"id": 1236,
+"ja": "ベッドが空いたら植える",
+"file": "robot.js"
+},
+{
+"id": 1237,
+"ja": "あと",
+"file": "robot.js"
+},
+{
+"id": 1238,
+"ja": "苗床",
+"file": "robot.js"
+},
+{
+"id": 1239,
+"ja": "{0}{1}株（ベッド{2}用）{3}",
+"file": "robot.js"
+},
+{
+"id": 1240,
+"ja": "か{0}日ごと",
+"file": "robot.js"
+},
+{
+"id": 1241,
+"ja": "ヘドロ{0}%で{1}",
+"file": "robot.js"
+},
+{
+"id": 1242,
+"ja": "{0}日おき 9時",
+"file": "robot.js"
+}
+]

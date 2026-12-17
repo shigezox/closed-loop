@@ -1,0 +1,2398 @@
+[
+{
+"id": 0,
+"en": "Goldfish"
+},
+{
+"id": 1,
+"en": "Tilapia"
+},
+{
+"id": 4,
+"en": "Romaine lettuce"
+},
+{
+"id": 5,
+"en": "Lettuce"
+},
+{
+"id": 6,
+"en": "For cool seasons. Above 25°C it bolts and turns bitter. Harvest the whole plant."
+},
+{
+"id": 7,
+"en": "Cocktail tomato"
+},
+{
+"id": 8,
+"en": "Tomato"
+},
+{
+"id": 9,
+"en": "Uses a lot of light and nutrients (especially potassium). Needs pollinating indoors. Keeps fruiting for about six months."
+},
+{
+"id": 10,
+"en": "Sweet basil"
+},
+{
+"id": 11,
+"en": "Basil"
+},
+{
+"id": 12,
+"en": "Tolerates heat, not cold (damaged below 10°C). Regrows after picking. Water temperature suits tilapia."
+},
+{
+"id": 13,
+"en": "Swiss chard"
+},
+{
+"id": 14,
+"en": "Chard"
+},
+{
+"id": 15,
+"en": "Pretty red and yellow stems. Tolerates heat, cold and pH above 7; a leafy crop well suited to aquaponics. Pick outer leaves for repeated harvests."
+},
+{
+"id": 16,
+"en": "Watercress"
+},
+{
+"id": 17,
+"en": "A streamside plant that likes pH above 7. Grows in low light but dislikes heat. Water temperature suits sturgeon and trout."
+},
+{
+"id": 30,
+"en": "Vegetable sales"
+},
+{
+"id": 31,
+"en": "Fish sales"
+},
+{
+"id": 32,
+"en": "Monthly allowance"
+},
+{
+"id": 34,
+"en": "Other income"
+},
+{
+"id": 35,
+"en": "Electricity"
+},
+{
+"id": 36,
+"en": "Water bill"
+},
+{
+"id": 37,
+"en": "Labor"
+},
+{
+"id": 39,
+"en": "Seedlings"
+},
+{
+"id": 40,
+"en": "Feed & supplies"
+},
+{
+"id": 41,
+"en": "Equipment & upgrades"
+},
+{
+"id": 42,
+"en": "Fish & livestock"
+},
+{
+"id": 43,
+"en": "Sales channel registration"
+},
+{
+"id": 44,
+"en": "Adding more would only rust."
+},
+{
+"id": 45,
+"en": "No auto feeder."
+},
+{
+"id": 46,
+"en": "The feeder is full."
+},
+{
+"id": 47,
+"en": "No feed in stock."
+},
+{
+"id": 54,
+"en": "The pump ran dry and broke. Buy a new one at the shop."
+},
+{
+"id": 55,
+"en": "The oyster shell has fully dissolved. Add new oyster shell."
+},
+{
+"id": 56,
+"en": "One {0} died ({1} g). Cause: {2} Remove the carcass or the water will foul."
+},
+{
+"id": 58,
+"en": "The ich has cleared up."
+},
+{
+"id": 62,
+"en": "Pump failure"
+},
+{
+"id": 63,
+"en": "Power outage"
+},
+{
+"id": 64,
+"en": "Water level dropped; pump running dry"
+},
+{
+"id": 65,
+"en": "The pump stopped and the roots dried out ({0})."
+},
+{
+"id": 66,
+"en": "Aphids kept sucking the sap. Remove by hand, or prevent with predators or insect netting."
+},
+{
+"id": 67,
+"en": "Old age ({0} days since planting). The plant aged out."
+},
+{
+"id": 68,
+"en": "Too hot (room {0}°C · water {1}°C). {2} is damaged above {3}°C."
+},
+{
+"id": 69,
+"en": "Too cold (room {0}°C · water {1}°C). {2} is damaged below {3}°C."
+},
+{
+"id": 70,
+"en": "It was weakened."
+},
+{
+"id": 71,
+"en": "{0} died. Cause: {1}"
+},
+{
+"id": 72,
+"en": "The iron nails have fully dissolved."
+},
+{
+"id": 73,
+"en": "Power is back."
+},
+{
+"id": 76,
+"en": "The auto feeder is out of feed. Use \"Refill feeder\"."
+},
+{
+"id": 77,
+"en": "Ammonia poisoning (toxic fraction {0} mg/L). Too much feed, or the bacteria can't keep up. Higher pH and water temperature make it more toxic."
+},
+{
+"id": 78,
+"en": "Nitrite poisoning ({0} mg/L). Blood can no longer carry oxygen. Not enough nitrite-eating bacteria."
+},
+{
+"id": 79,
+"en": "Water too cold ({0}°C). {1} weakens below {2}°C. Add a heater."
+},
+{
+"id": 80,
+"en": "Water too hot ({0}°C). {1} weakens above {2}°C. Add a cooling fan."
+},
+{
+"id": 81,
+"en": "Low oxygen (dissolved oxygen {0} mg/L). Add an air pump, clear uneaten feed, reduce crowding."
+},
+{
+"id": 82,
+"en": "was too low"
+},
+{
+"id": 83,
+"en": "was too high"
+},
+{
+"id": 84,
+"en": "Restore KH with potassium carbonate."
+},
+{
+"id": 85,
+"en": "Careful not to add too much potassium carbonate."
+},
+{
+"id": 86,
+"en": "pH is {0} ({1}). {2}"
+},
+{
+"id": 87,
+"en": "Nitrate built up too much. Add crops or change water."
+},
+{
+"id": 88,
+"en": "Ich. Raising the water to around 28°C helps it clear."
+},
+{
+"id": 89,
+"en": "Weakened from being chased by a male tilapia. Make hiding places with willow moss, or keep them apart."
+},
+{
+"id": 91,
+"en": "Weakened from lack of feed. Feed an amount that matches the fish's size."
+},
+{
+"id": 95,
+"en": "Weakened little by little (several problems combined). Check the overall diagnosis."
+},
+{
+"id": 96,
+"en": "Larger fish ate {0} fry."
+},
+{
+"id": 97,
+"en": "The goldfish laid about {0} eggs! They are stuck to the bed roots and tank corners. Left alone, the parents will eat them."
+},
+{
+"id": 98,
+"en": "{0} goldfish fry hatched and joined the tank."
+},
+{
+"id": 99,
+"en": "({0} did not survive the crowding)"
+},
+{
+"id": 100,
+"en": "The parents ate all the eggs."
+},
+{
+"id": 101,
+"en": "A mother tilapia released {0} fry from her mouth."
+},
+{
+"id": 105,
+"en": "A female tilapia has started holding eggs in her mouth (about 2 weeks; she barely eats)."
+},
+{
+"id": 106,
+"en": "Overripe tomatoes dropped. Harvest often."
+},
+{
+"id": 107,
+"en": "(they seem to have come in on a window or clothing)"
+},
+{
+"id": 108,
+"en": "Aphids on {0}. {1}"
+},
+{
+"id": 109,
+"en": "Typhoon blackout! Pump and air will be out for about {0} hours."
+},
+{
+"id": 113,
+"en": "Month {0} allowance of ¥{1} deposited to the hobby account."
+},
+{
+"id": 114,
+"en": "Month {0} electricity bill was ¥{1}."
+},
+{
+"id": 139,
+"en": "Not enough feed. Available at the shop."
+},
+{
+"id": 140,
+"en": "No test strips."
+},
+{
+"id": 141,
+"en": "No ammonia test kit."
+},
+{
+"id": 142,
+"en": "No iron test."
+},
+{
+"id": 143,
+"en": "Tap water was added without dechlorinator; fish and bacteria were harmed."
+},
+{
+"id": 144,
+"en": "Water level is fine."
+},
+{
+"id": 145,
+"en": "No potassium carbonate."
+},
+{
+"id": 148,
+"en": "No iron chelate."
+},
+{
+"id": 149,
+"en": "No nitrifier starter."
+},
+{
+"id": 150,
+"en": "Still busy ({0} more hours)."
+},
+{
+"id": 151,
+"en": "No aphids found."
+},
+{
+"id": 152,
+"en": "No carcasses."
+},
+{
+"id": 153,
+"en": "Still too small."
+},
+{
+"id": 154,
+"en": "Picked {0} and sold it for ¥{1} (quality {2}). It will regrow."
+},
+{
+"id": 155,
+"en": "Harvested {0} and sold it for ¥{1} (quality {2})."
+},
+{
+"id": 156,
+"en": "No ripe fruit."
+},
+{
+"id": 157,
+"en": "Harvested {1} {0} and sold them for ¥{2}."
+},
+{
+"id": 158,
+"en": "Not enough money."
+},
+{
+"id": 159,
+"en": "The {0} seedlings you bought came with aphids. Always inspect before planting."
+},
+{
+"id": 160,
+"en": "Harvest {0}"
+},
+{
+"id": 161,
+"en": "Plant {0}"
+},
+{
+"id": 162,
+"en": "Aphid removal"
+},
+{
+"id": 163,
+"en": "Sato"
+},
+{
+"id": 164,
+"en": " · "
+},
+{
+"id": 165,
+"en": "Inspection only"
+},
+{
+"id": 166,
+"en": "Part-timer {0} came by: {1} ({2} h · ¥{3})"
+},
+{
+"id": 167,
+"en": "Neighbors & friends"
+},
+{
+"id": 168,
+"en": "Easy to sell. Cheap."
+},
+{
+"id": 169,
+"en": "Farmers' market"
+},
+{
+"id": 170,
+"en": "¥3,000 registration · 15% commission."
+},
+{
+"id": 171,
+"en": "Local restaurant"
+},
+{
+"id": 172,
+"en": "Buys only at reputation 60+ and quality 80+."
+},
+{
+"id": 173,
+"en": "That fish isn't here."
+},
+{
+"id": 174,
+"en": "A female holding eggs can't be sold."
+},
+{
+"id": 175,
+"en": "Sold {0} ({1} g · {2} cm) for ¥{3}."
+},
+{
+"id": 176,
+"en": "No fish of sellable size (goldfish 40 g, tilapia 250 g and up)."
+},
+{
+"id": 177,
+"en": "fish"
+},
+{
+"id": 178,
+"en": "Sold a grown fish ({0}) for ¥{1}."
+},
+{
+"id": 179,
+"en": "Equipment"
+},
+{
+"id": 180,
+"en": "Air pump (about 1.5 L/min · 3.5 W)"
+},
+{
+"id": 182,
+"en": "Air stone (with splitter and tubing)"
+},
+{
+"id": 183,
+"en": "Add 1 air stone (max 3)"
+},
+{
+"id": 184,
+"en": "Splits the same pump's air across several outlets. Finer bubbles spread out, oxygen transfer improves slightly, and water circulates to the tank corners."
+},
+{
+"id": 185,
+"en": "Air pump (about 3.5 L/min · 6 W)"
+},
+{
+"id": 188,
+"en": "Large air pump (about 40 L/min · 32 W)"
+},
+{
+"id": 189,
+"en": "For 120 cm tanks up to ponds and outdoor tanks. Louder and uses more power. Replaces your current air pump when bought."
+},
+{
+"id": 191,
+"en": "Adjustable heater (80 W)"
+},
+{
+"id": 192,
+"en": "Heats automatically when below the set temperature. For winter and ich treatment."
+},
+{
+"id": 194,
+"en": "Fan to move air over the leaves (approx. 18 W, low setting)"
+},
+{
+"id": 195,
+"en": "Standard kit in plant factories. Refreshes the air around the leaves, aiding photosynthesis and transpiration, strengthens stems, and reduces tip burn and disease. Aphids settle less. Evaporation rises slightly."
+},
+{
+"id": 197,
+"en": "Tank cooling fan (3 W)"
+},
+{
+"id": 198,
+"en": "Cools by evaporation when the set temperature is exceeded. Evaporation increases."
+},
+{
+"id": 200,
+"en": "Turns vegetable scraps into compost (red wigglers included)"
+},
+{
+"id": 201,
+"en": "Add outer leaves from harvests, pulled plants, and kitchen scraps; the worms eat them and make compost. Spread on the grow bed, it supplies potassium, iron, and trace elements, so you buy less iron chelate. Slow at low room temperatures."
+},
+{
+"id": 203,
+"en": "Gravel siphon hose (waste removal)"
+},
+{
+"id": 204,
+"en": "Siphons waste out of the gravel along with the water. Standard upkeep for an ordinary tank. In aquaponics too, coarse waste that never reaches the grow bed builds up, so siphon it now and then."
+},
+{
+"id": 206,
+"en": "Outlet timer"
+},
+{
+"id": 207,
+"en": "Lets you run the LED \"from X to Y o'clock.\" Without it you only have on/off, and on means 24 hours straight (double the power bill, and fruiting crops weaken without a dark period)."
+},
+{
+"id": 209,
+"en": "LED grow light (100 W)"
+},
+{
+"id": 210,
+"en": "Without a timer it is on/off only (on = 24 hours). Lettuce grows even in winter. Power costs about ¥1,300 a month."
+},
+{
+"id": 211,
+"en": "Consumables"
+},
+{
+"id": 212,
+"en": "Oyster shell (in mesh bag, 1 kg)"
+},
+{
+"id": 213,
+"en": "Leave it in to support pH"
+},
+{
+"id": 215,
+"en": "pH controller + dosing pump"
+},
+{
+"id": 216,
+"en": "Holds pH automatically"
+},
+{
+"id": 217,
+"en": "Measures pH continuously and, when it drops below the setpoint, doses potassium carbonate a little at a time (uses your stock). Doubles as a pH meter. 3 W."
+},
+{
+"id": 219,
+"en": "Digital pH meter"
+},
+{
+"id": 220,
+"en": "Shows pH at any time in 0.1 steps."
+},
+{
+"id": 234,
+"en": "Automatic feeder (approx. 100 mL drum)"
+},
+{
+"id": 235,
+"en": "Feeds daily at 8:00 and 17:00. Up to 2 g per feeding. Drum holds about 40 g; refill when empty."
+},
+{
+"id": 237,
+"en": "Large automatic feeder (approx. 3 kg)"
+},
+{
+"id": 238,
+"en": "For ponds and large tanks. Up to 30 g per feeding, holds about 3 kg. Price is a reference for the imported unit."
+},
+{
+"id": 239,
+"en": "Auto top-up (float valve + hose to the tap)"
+},
+{
+"id": 240,
+"en": "Automatic top-up water"
+},
+{
+"id": 241,
+"en": "When the water level drops, the float sinks, the valve opens, and tap water flows in. Water costs about ¥0.25 per liter."
+},
+{
+"id": 242,
+"en": "Tank blackout sheet (black)"
+},
+{
+"id": 243,
+"en": "Keep light off the tank"
+},
+{
+"id": 244,
+"en": "Stick it on the sides to block window light. The basic defense against green water (algae bloom)."
+},
+{
+"id": 245,
+"en": "UV sterilizer (aquarium, 9 W)"
+},
+{
+"id": 246,
+"en": "Reduces green water and cloudiness"
+},
+{
+"id": 247,
+"en": "Runs pump water past a UV lamp to cut down floating phytoplankton and bacteria. 9 W of power."
+},
+{
+"id": 257,
+"en": "Insect netting (0.6 mm mesh)"
+},
+{
+"id": 258,
+"en": "Pest barrier"
+},
+{
+"id": 259,
+"en": "Greatly lowers the chance of aphids."
+},
+{
+"id": 272,
+"en": "Electric pollinator (vibrating)"
+},
+{
+"id": 273,
+"en": "Tomato pollination"
+},
+{
+"id": 274,
+"en": "No insects indoors, so tomatoes are pollinated by vibration."
+},
+{
+"id": 276,
+"en": "Replacement submersible pump (7 W)"
+},
+{
+"id": 277,
+"en": "Spare for when the pump fails."
+},
+{
+"id": 279,
+"en": "Feed 200 g"
+},
+{
+"id": 283,
+"en": "Bulk goldfish feed 2 kg"
+},
+{
+"id": 284,
+"en": "Feed 2 kg"
+},
+{
+"id": 285,
+"en": "Less than half the price per gram."
+},
+{
+"id": 287,
+"en": "Test strips"
+},
+{
+"id": 288,
+"en": "Reads pH, KH, nitrite, and nitrate. Does not measure ammonia."
+},
+{
+"id": 290,
+"en": "Ammonia test kit (approx. 20 tests)"
+},
+{
+"id": 292,
+"en": "Iron test kit (approx. 20 tests)"
+},
+{
+"id": 293,
+"en": "Shows whether there is enough iron for the crops. Target 0.5-2 mg/L."
+},
+{
+"id": 302,
+"en": "Raises pH and KH"
+},
+{
+"id": 303,
+"en": "Potassium carbonate 500 g"
+},
+{
+"id": 304,
+"en": "1 g per dose gives KH +1. Also adds potassium, which helps tomatoes."
+},
+{
+"id": 305,
+"en": "Iron chelate Fe-DTPA 11% 100 g"
+},
+{
+"id": 306,
+"en": "Iron"
+},
+{
+"id": 307,
+"en": "For when leaves turn yellow. 0.4 g per dose."
+},
+{
+"id": 308,
+"en": "Iron and mineral fortified feed 500 g"
+},
+{
+"id": 309,
+"en": "Iron-fortified feed 500 g"
+},
+{
+"id": 310,
+"en": "Each time the fish eat, iron enters the water. Used mixed with regular feed. ¥4.4 per gram."
+},
+{
+"id": 311,
+"en": "Iron foliar spray (approx. 20 uses)"
+},
+{
+"id": 312,
+"en": "Spray directly on leaves"
+},
+{
+"id": 313,
+"en": "First aid for yellowed leaves. Works for about 3 days; water iron does not rise."
+},
+{
+"id": 314,
+"en": "Iron nails (a handful, approx. 50 g)"
+},
+{
+"id": 315,
+"en": "Drop into the tank"
+},
+{
+"id": 316,
+"en": "The old-fashioned way. Dissolves slowly in slightly acidic water. Barely works above pH 7 and turns the water rust-colored. Up to 3 handfuls."
+},
+{
+"id": 318,
+"en": "Dechlorinator (30 doses)"
+},
+{
+"id": 319,
+"en": "Nitrifier starter (bottle)"
+},
+{
+"id": 320,
+"en": "Bacteria starter"
+},
+{
+"id": 321,
+"en": "Speeds up cycling."
+},
+{
+"id": 323,
+"en": "Natural enemy of aphids"
+},
+{
+"id": 324,
+"en": "Keeps eating aphids for 30 days. Pesticides would kill the fish, so they are out."
+},
+{
+"id": 325,
+"en": "Livestock"
+},
+{
+"id": 326,
+"en": "Feeder goldfish"
+},
+{
+"id": 327,
+"en": "1 fish, approx. 5 g"
+},
+{
+"id": 328,
+"en": "Feeder goldfish x5"
+},
+{
+"id": 329,
+"en": "5 fish, approx. 5 g, mixed sex"
+},
+{
+"id": 338,
+"en": "Nile tilapia fry x5 (mixed)"
+},
+{
+"id": 339,
+"en": "5 fish, approx. 3 g, mixed sex"
+},
+{
+"id": 341,
+"en": "Nile tilapia fry x5 (males only)"
+},
+{
+"id": 342,
+"en": "5 fish, approx. 3 g, males only"
+},
+{
+"id": 343,
+"en": "No breeding. Males grow larger. The usual choice in aquaculture."
+},
+{
+"id": 344,
+"en": "Expansion"
+},
+{
+"id": 345,
+"en": "Extra grow bed (10 L clay pebbles + tray)"
+},
+{
+"id": 346,
+"en": "Room for 4 seedlings + bacteria habitat"
+},
+{
+"id": 348,
+"en": "120 cm standard tank set (120x45x45 cm, approx. 240 L, with stand)"
+},
+{
+"id": 349,
+"en": "Move to a 120 cm tank"
+},
+{
+"id": 350,
+"en": "About the limit for a home. Nearly 300 kg when full; mind the floor strength. Holds up to 5 grow beds."
+},
+{
+"id": 351,
+"en": "Outdoor tank (1-ton class)"
+},
+{
+"id": 352,
+"en": "Beyond this, go outdoors"
+},
+{
+"id": 353,
+"en": "To go bigger than 120 cm, use an outdoor tank in the garden or greenhouse. Planned for Stage 2."
+},
+{
+"id": 354,
+"en": "Labor"
+},
+{
+"id": 355,
+"en": "Harvest helper (local student)"
+},
+{
+"id": 356,
+"en": "Harvests and plants at 10:00, a set number of days a week"
+},
+{
+"id": 357,
+"en": "¥{0} per hour. When hiring, set how many days a week they come (up to 5). On days they come you pay at least 1 hour even with no work. Add feeding and it is 1 hour each morning and evening. Empty spots get lettuce (seedlings cost extra). Days off are set in Settings."
+},
+{
+"id": 359,
+"en": "Handles almost every task"
+},
+{
+"id": 361,
+"en": "Sales channels"
+},
+{
+"id": 362,
+"en": "Register at the farmers' market"
+},
+{
+"id": 363,
+"en": "1.8x sale price (15% commission)"
+},
+{
+"id": 364,
+"en": "Contract with a local restaurant"
+},
+{
+"id": 365,
+"en": "3.2x sale price (quality 80 or higher)"
+},
+{
+"id": 366,
+"en": "You already have this."
+},
+{
+"id": 367,
+"en": "You are using a bigger air pump already."
+},
+{
+"id": 368,
+"en": "The pump is running."
+},
+{
+"id": 369,
+"en": "Not ready yet (Stage 2)."
+},
+{
+"id": 370,
+"en": "You need an air pump first."
+},
+{
+"id": 371,
+"en": "Air stones are limited to 3 (the pump cannot supply more air)."
+},
+{
+"id": 376,
+"en": "No room for more grow beds. A bigger tank lets you add more."
+},
+{
+"id": 377,
+"en": "You have already moved."
+},
+{
+"id": 378,
+"en": "Needs reputation {0} or higher (now {1})."
+},
+{
+"id": 379,
+"en": "Bought {0} for ¥{1}."
+},
+{
+"id": 380,
+"en": "Bacteria established"
+},
+{
+"id": 381,
+"en": "First harvest"
+},
+{
+"id": 382,
+"en": "20 harvests"
+},
+{
+"id": 383,
+"en": "Grew a tomato"
+},
+{
+"id": 384,
+"en": "Fry were born"
+},
+{
+"id": 385,
+"en": "Sold tilapia"
+},
+{
+"id": 386,
+"en": "Survived winter (a fish lived through January)"
+},
+{
+"id": 387,
+"en": "Restaurant contract"
+},
+{
+"id": 388,
+"en": "Sales ¥30,000"
+},
+{
+"id": 389,
+"en": "¥50,000 saved for Stage 2 \"Greenhouse\""
+},
+{
+"id": 390,
+"en": "Achieved: {0}"
+},
+{
+"id": 391,
+"en": "How the water works"
+},
+{
+"id": 392,
+"en": "The nitrogen cycle (the heart of aquaponics)"
+},
+{
+"id": 393,
+"en": "Fish eat feed → ammonia comes out through waste and gills → bacteria convert it to nitrite → other bacteria convert that to nitrate → crops take up the nitrate as fertilizer → the cleaned water returns to the fish. Keeping this loop connected and turning is all of aquaponics."
+},
+{
+"id": 394,
+"en": "When the loop clogs somewhere, the substance just upstream builds up. If nitrite accumulates, the bacteria that convert nitrite to nitrate are short; if nitrate accumulates, there are too few crops. The numbers tell you where the clog is."
+},
+{
+"id": 395,
+"en": "Cycling (breaking in the tank)"
+},
+{
+"id": 396,
+"en": "A new tank has almost no bacteria. Ammonia rises first, then nitrite, and once both fall to 0 and only nitrate keeps rising, the tank is cycled. In real life this takes about 3 to 6 weeks. Fish dying during this period is called new tank syndrome."
+},
+{
+"id": 397,
+"en": "Feed lightly. A nitrifier starter speeds things up. Once the goal \"Bacteria established\" is reached, you are set. Low water temperature slows bacterial growth and drags out cycling."
+},
+{
+"id": 398,
+"en": "Nitrifying bacteria (two kinds)"
+},
+{
+"id": 399,
+"en": "There are two kinds: bacteria that convert ammonia to nitrite (ammonia oxidizers, typically Nitrosomonas) and bacteria that convert nitrite to nitrate (nitrite oxidizers, typically Nitrospira or Nitrobacter). Both live in a slimy film (biofilm) on the surface of rocks and expanded clay. Only a small fraction drifts in the water."
+},
+{
+"id": 400,
+"en": "They grow only as far as there is surface to live on. Adding beds adds habitat. They work best at 25-30 °C, pH around 7.5, with plenty of oxygen, and nearly stop below pH 6. If ammonia is too concentrated, the nitrite eaters are inhibited more, and nitrite becomes slow to fall."
+},
+{
+"id": 406,
+"en": "The number of dots tracks the actual concentration in the water, the number of bacteria tracks their actual amount, and their speed tracks how hard they are working (which depends on water temperature, pH and oxygen). When pH drops or the water cools, you can see the bacteria slow down."
+},
+{
+"id": 407,
+"en": "Ammonia (NH3 / NH4+)"
+},
+{
+"id": 408,
+"en": "Released from fish waste and gills, and from rotting uneaten feed and carcasses. In water it exists in two forms, ammonium ion (NH4+, nearly harmless) and ammonia (NH3, highly toxic), and the ratio is set by pH and water temperature."
+},
+{
+"id": 409,
+"en": "Test strips (6in1) cannot measure it; you need an ammonia reagent kit (same in real life). The reading is the sum of both forms. Safe up to 0.5 mg/L, dangerous above 1."
+},
+{
+"id": 410,
+"en": "Free ammonia (the toxic fraction)"
+},
+{
+"id": 411,
+"en": "At the same total ammonia, each 1-point rise in pH makes the toxic fraction roughly 10 times larger. Higher water temperature also increases it. For example, at 25 °C about 0.6% is toxic NH3 at pH 7, and about 5% at pH 8."
+},
+{
+"id": 412,
+"en": "The game uses the real formula. This is why raising pH too far with potassium carbonate makes the fish suddenly suffer even though ammonia has not changed. Conversely, a tank with slightly low pH is a little more tolerant of ammonia."
+},
+{
+"id": 413,
+"en": "Nitrite (NO2)"
+},
+{
+"id": 414,
+"en": "Enters the fish's blood and stops it carrying oxygen (the blood turns brown). A temporary rise partway through cycling is normal. In real life, a little salt (chloride) in the water is known to reduce its toxicity."
+},
+{
+"id": 415,
+"en": "Safe up to 0.5 mg/L; above 1 the fish weaken gradually. While it is present, hold back feed, and change water if it gets bad."
+},
+{
+"id": 416,
+"en": "Nitrate (NO3)"
+},
+{
+"id": 417,
+"en": "The end product of the nitrogen cycle. Fairly harmless to fish, and the main fertilizer for crops. With too few crops it only accumulates, so remove it with a water change or add crops."
+},
+{
+"id": 418,
+"en": "Lettuce grows well at 10-20 mg/L or more. If too low, add fish or feed more; if too high (over 250), add crops or change water."
+},
+{
+"id": 419,
+"en": "pH"
+},
+{
+"id": 420,
+"en": "How acidic or alkaline the water is. 7 is neutral; lower is more acidic. In aquaponics the fish (prefer 7 or above), crops (prefer around 6) and bacteria (prefer around 7.5) all want different things, so the standard compromise is around 6.8-7.0."
+},
+{
+"id": 422,
+"en": "KH (buffering · carbonate hardness)"
+},
+{
+"id": 423,
+"en": "The water's resistance to pH change. It works like a cushion that absorbs acid: while cushion remains, pH barely moves; once it is used up, pH drops sharply. Unit: °dH (German degrees)."
+},
+{
+"id": 424,
+"en": "3-6 is safe; below 1 is dangerous. 1 g of potassium carbonate adds +1. Tap water contains a little too (2.5 in this game). Watch KH before pH and you can head off a crash in advance."
+},
+{
+"id": 425,
+"en": "GH (general hardness)"
+},
+{
+"id": 426,
+"en": "The amount of dissolved calcium and magnesium. Tap water in Japan is mostly soft, so GH tends to be low. It relates to calcium deficiency in crops (such as blossom-end rot in tomatoes)."
+},
+{
+"id": 427,
+"en": "Not yet simulated in this version (planned for stage 2). Real 6in1 test strips also have a GH pad."
+},
+{
+"id": 428,
+"en": "Dissolved oxygen (DO)"
+},
+{
+"id": 429,
+"en": "The amount of oxygen dissolved in the water. The warmer the water, the less it can hold (about 8 mg/L at 25 °C, about 11 mg/L at 10 °C). Fish, bacteria and rotting uneaten feed all compete for it."
+},
+{
+"id": 430,
+"en": "There is no readout. Goldfish gasping at the surface is the sign of low oxygen. An air pump helps a lot. The three big causes: summer heat, power outages, and piles of uneaten feed."
+},
+{
+"id": 431,
+"en": "Cloudy water (bacterial bloom)"
+},
+{
+"id": 432,
+"en": "Water turning milky white, typically right after cycling starts or after overfeeding. Free-floating bacteria multiply rapidly, feeding on organic matter such as uneaten feed and waste. Once the bacteria living on the filter media (nitrifiers and others) grow in, they outcompete the floating ones for food, and the water clears on its own in a few days to a week. While cloudy, the bacteria consume oxygen, so aeration is reassuring. A water change clears it temporarily, but repeated large water changes can actually delay settling."
+},
+{
+"id": 433,
+"en": "The more organic matter and the less established the media bacteria, the whiter the water. Cutting feed clears it. A water change dilutes it by about 30%. Shown as \"Clarity\" in the full diagnosis."
+},
+{
+"id": 434,
+"en": "Algae (green water)"
+},
+{
+"id": 435,
+"en": "Water turning green. Phytoplankton multiply using light, nitrate and phosphate. They release oxygen by day through photosynthesis but consume it at night, so fish can run short of oxygen toward dawn. They also compete with crops for nitrate. In aquaponics the basic countermeasure is to keep light off the tank and pipes (cover or shade them)."
+},
+{
+"id": 436,
+"en": "The more window light hits the tank and the more nitrate there is, the greener it gets. Shown as \"Clarity\" in the full diagnosis. Countermeasures: a shade sheet (blocks nearly all light), a UV sterilizer (cuts green steadily, also works on cloudiness), water changes, and adding crops to lower nitrate. Tilapia filter-feed on phytoplankton, so having them makes green water easier to reduce."
+},
+{
+"id": 437,
+"en": "Chlorine and dechlorinator"
+},
+{
+"id": 438,
+"en": "Tap water contains chlorine for disinfection. It damages fish gills and bacteria, so neutralize it with a dechlorinator before adding it to the tank. Letting it stand in sunlight for a day also drives it off."
+},
+{
+"id": 439,
+"en": "Topping up or changing water while out of dechlorinator damages fish and bacteria."
+},
+{
+"id": 440,
+"en": "Evaporation and top-up"
+},
+{
+"id": 442,
+"en": "Warmer water and more cooling-fan use mean more evaporation. Below 70% of full, the pump stops, and it fails after 10 hours."
+},
+{
+"id": 443,
+"en": "Auto top-up (float valve)"
+},
+{
+"id": 444,
+"en": "Works like a toilet tank: a float on the surface opens the valve when it drops and closes it when it rises. Tap water trickles in to replace what evaporates, so no manual top-ups and no dry-running pump. Only a few percent of the volume enters per day, so the chlorine effect is considered small, but a large inflow after a big level drop is a concern. For aquariums there are also powered auto top-off units that pump from a reservoir."
+},
+{
+"id": 445,
+"en": "When the level falls below 97% of full, it refills to full automatically. Uses no power. Water costs about 0.25 yen per L. A little KH and potassium from the tap water comes in too."
+},
+{
+"id": 446,
+"en": "Water change"
+},
+{
+"id": 447,
+"en": "Discarding part of the water and adding fresh. The surest way to dilute everything that has built up at once. But in aquaponics nitrate is also fertilizer, so changing too much throws away the crops' nutrients."
+},
+{
+"id": 448,
+"en": "Each change replaces 1/4. Ammonia, nitrite, nitrate, iron and potassium all drop to 3/4. Half the uneaten feed is removed too."
+},
+{
+"id": 449,
+"en": "Oyster shell and pH automation"
+},
+{
+"id": 450,
+"en": "In aquaponics the nitrifiers keep producing acid, so adding an alkaline agent regularly is normal. The classic low-effort option is oyster shell or coral sand (calcium carbonate). Sunk in a mesh bag, it dissolves faster the more acidic the water gets, propping up pH. But it struggles to raise pH above 7 and acts slowly. Supplying calcium is a bonus. Large facilities connect a pH sensor to a dosing pump and add alkaline solution automatically."
+},
+{
+"id": 451,
+"en": "1 kg of oyster shell starts dissolving once pH drops below 7.05, faster the lower it goes. With few fish you can leave it in and pH settles around 7. With many fish it cannot keep up, so combine it with potassium carbonate or a pH controller. The pH controller adds 0.2 g of potassium carbonate at a time whenever pH falls below its setpoint (default 7.0)."
+},
+{
+"id": 452,
+"en": "Iron and iron chelate"
+},
+{
+"id": 453,
+"en": "Fish feed contains almost none of the iron crops need, so iron deficiency is a classic aquaponics problem. The newest leaves yellow first. Plain iron rusts and settles out in water, so use chelated iron (iron wrapped in a molecule that keeps it dissolved). Many types lose effectiveness above pH 7.5; Fe-DTPA is commonly used in aquaponics."
+},
+{
+"id": 454,
+"en": "0.4 g of iron chelate adds about +1 mg/L (40 L tank). It gradually settles out and stops working, faster at higher pH. Buy an iron test to see the number. Aim for 0.5-2 mg/L."
+},
+{
+"id": 455,
+"en": "Ways to supply iron (4 methods)"
+},
+{
+"id": 456,
+"en": "Iron starts rusting and settling the moment it dissolves, into a form crops cannot take up. So it needs help staying dissolved. 1. Iron chelate: a powder that wraps iron to keep it dissolved. Fast, reliable, the mainstream choice. 2. Iron-fortified feed: trickles in via fish waste. No effort, but may fall short. 3. Foliar spray: a dilute iron solution sprayed directly on the leaves. A quick fix that reverses yellowing in 2-3 days without fouling the water. 4. Iron nails: the old method of waiting for rust to leach out. Cheap but slow, nearly useless above pH 7, and turns the water rust-colored. Keeping pH around 6.8 is also an important part of making iron work."
+},
+{
+"id": 457,
+"en": "Iron-fortified feed mixes with regular feed, and iron enters the water in proportion to what is eaten. Foliar spray works on all plants for 3 days and does not change the iron test reading. Iron nails dissolve well below pH 6.5 and hardly at all above 7.5. About 30% of the dissolved iron becomes usable by crops; the rest turns to rust and reddens the water (diluted by water changes)."
+},
+{
+"id": 458,
+"en": "Potassium and potassium carbonate"
+},
+{
+"id": 459,
+"en": "One of the three major crop nutrients (nitrogen, phosphate, potassium); it is especially what fattens tomato fruit. Fish feed alone tends to run short. Potassium carbonate raises pH and supplies potassium at the same time, so it is the standard two-for-one in aquaponics. Some people use potassium hydroxide, or calcium carbonate (shell) to supply calcium."
+},
+{
+"id": 460,
+"en": "1 g of potassium carbonate adds KH +1 and supplies potassium. It affects how well tomatoes set fruit."
+},
+{
+"id": 461,
+"en": "Fish"
+},
+{
+"id": 462,
+"en": "Cold-hardy (overwinters even at a few °C) and fairly tolerant of ammonia and dirty water, so a good first fish. Goldfish are not eaten in Japan, so grown ones are rehomed as pets."
+},
+{
+"id": 463,
+"en": "Comfortable at 18-26 °C. Below 8 °C they barely eat; above 31 °C they weaken. Sellable at 40 g or more."
+},
+{
+"id": 464,
+"en": "Tilapia (stage 2 onward)"
+},
+{
+"id": 465,
+"en": "The most widely used food fish in aquaponics worldwide. Fast-growing and tolerant of poor water quality. But it is a tropical fish and dies when water temperature drops below about 12 °C. It cannot overwinter outdoors in Japan. In some regions keeping it requires registration or is regulated."
+},
+{
+"id": 466,
+"en": "Can be kept from a 60 cm tank (57 L). It is really a fish for 1-ton tanks, so the tank gets cramped as they grow. They stop eating below 16 °C and die below 12 °C. Sellable as food at 250 g or more (about 1,300 yen per kg)."
+},
+{
+"id": 467,
+"en": "Tilapia breeding (mouthbrooding)"
+},
+{
+"id": 468,
+"en": "The female holds the eggs in her mouth to protect them, and even after they become fry she lets them shelter there when in danger (mouthbrooding). As a result many survive, and above 24 °C they multiply every few weeks. Left alone, the tank overflows with small fish and none grow large. Farms normally raise all-male fry (also because males grow bigger and faster)."
+},
+{
+"id": 469,
+"en": "\"Mixed sex\" is cheap but breeds on its own. \"All male\" costs more but does not breed. A female holding eggs has a swollen jaw and barely eats for about 2 weeks. Large males take on a reddish tint (breeding color)."
+},
+{
+"id": 470,
+"en": "Goldfish breeding"
+},
+{
+"id": 471,
+"en": "In spring, when water temperature rises to about 15-20 °C, males chase females and they spawn. The eggs are adhesive and stick to plants and roots, hatching in 4-5 days. Only fish about a year old and reasonably grown will spawn. The parents eat their own eggs and fry, so to raise them, move the eggs to a separate container."
+},
+{
+"id": 472,
+"en": "In March-June at 15-23 °C, a male and a female of 25 g or more may spawn. \"Isolate eggs\" greatly increases how many hatch."
+},
+{
+"id": 473,
+"en": "Mixed stocking (keeping different fish together)"
+},
+{
+"id": 474,
+"en": "Tilapia are omnivores and almost never hunt adult goldfish. But they will eat any fry or eggs that fit in their mouths, and breeding males stake out territory, chase off any fish that comes near, and nip fins. A fish that keeps getting chased weakens from stress and gets sick more easily. Goldfish and tilapia also prefer different water temperatures, so they are not really a pair you want in one tank."
+},
+{
+"id": 475,
+"en": "With a male tilapia over 100 g in the tank, goldfish condition slowly declines and their tail fins get ragged. The more crowded, the worse. With any fish over 30 g present, fry under 2 g get eaten every day."
+},
+{
+"id": 478,
+"en": "Crops"
+},
+{
+"id": 482,
+"en": "Worm composting"
+},
+{
+"id": 483,
+"en": "A bin where red wigglers eat vegetable scraps and the outer leaves from harvests, and their castings become compost. Castings hold a balanced mix of potassium, iron, calcium, and trace elements that fish feed alone cannot supply, and since they dissolve slowly, spreading them on a bed releases no ammonia. In aquaponics this is the standard \"nutrient input other than feed.\" Worms work well at 15-25°C and stop eating in the cold. The liquid that collects under the bin (worm tea) can be diluted and used too."
+},
+{
+"id": 484,
+"en": "In the game, outer leaves, pulled plants, and kitchen scraps (150 g once a day) feed the worms, and about 10% a day turns into compost depending on room temperature. Spreading 50 g releases 320 mg potassium, 14 mg iron, and a little KH right away; the rest comes out slowly over a few weeks."
+},
+{
+"id": 485,
+"en": "Waste removal (gravel vacuuming)"
+},
+{
+"id": 488,
+"en": "Money"
+},
+{
+"id": 489,
+"en": "Home setups are a hobby. Where does the money come from?"
+},
+{
+"id": 492,
+"en": "Do pests get in indoors?"
+},
+{
+"id": 493,
+"en": "Indoor hydroponics gets far fewer pests than a field. Aphids arrive almost entirely by two routes: riding in on purchased seedlings, or coming in through windows opened in spring and fall or on clothing. Once inside, they multiply easily because there are no predators. What is actually common indoors is fungus gnats (small flies that breed in damp media) and spider mites in rooms dried out by heating. Move to a greenhouse and both the kinds and the numbers of pests jump."
+},
+{
+"id": 494,
+"en": "In the game, spontaneous outbreaks indoors are very rare (slightly higher in spring and fall), but a seedling has a 7% chance of arriving with aphids already on it. Tap the leaves right after planting to remove them before they spread. More kinds of pests appear at the greenhouse stage (Stage 2)."
+},
+{
+"id": 495,
+"en": "Do yellowed leaves turn green again?"
+},
+{
+"id": 496,
+"en": "Iron barely moves once it is inside a plant, so an old leaf that has yellowed badly will not return to its original green even if you later give iron to the roots. Iron taken up by the roots goes first to new leaves, and the plant looks recovered as new green leaves come in. A foliar spray, on the other hand, puts iron straight into the yellow leaf itself, so green returns within a few days. That is why the saying goes: foliar spray for first aid, iron in the water for the real fix."
+},
+{
+"id": 497,
+"en": "The same in the game: adding iron chelate to the water alone leaves 40-50% of the peak yellowing, which fades as new leaves grow. A foliar spray restores most of it in a few days. Quality lost while the plant was yellowing does not come back (cut-and-come-again crops recover a little with each picking). At sale, the price drops for quality and for any yellow leaves still on the plant (up to 35% off)."
+},
+{
+"id": 498,
+"en": "Plants need dark hours too (photoperiod)"
+},
+{
+"id": 499,
+"en": "Leafy greens like lettuce will grow under 24-hour light, but fruiting crops such as tomato, eggplant, and pepper handle continuous light poorly: their leaves yellow (continuous-light injury) and growth falls off. The rule is 4-8 hours of darkness a day. Even plant factories normally run 16-20 hours for leafy greens and 12-16 hours for fruiting crops, and 24-hour lighting is a loss on the electricity bill too."
+},
+{
+"id": 500,
+"en": "In the game, buying an outlet timer lets you set the lighting hours. Without one, the light is just on or off, and on means 24 hours (100 W, so 2.4 kWh a day)."
+},
+{
+"id": 501,
+"en": "Air movement over the leaves (circulation fan)"
+},
+{
+"id": 502,
+"en": "Plant factories and greenhouses keep a gentle breeze on the crop at all times. Without it, a layer of humid air (the boundary layer) sits stagnant on the leaf surface, CO2 has trouble getting in, and transpiration stalls. When air moves, photosynthesis picks up, calcium travels with the water to the leaf tips so tip burn drops, and stems grow thicker and sturdier. Dry leaves also mean less mold disease, and aphids have a harder time settling. Too much wind backfires; aim for just enough to stir the leaves (0.3-1 m/s)."
+},
+{
+"id": 503,
+"en": "In the game: growth +10%, tip burn halved, aphids settle less, evaporation up slightly. Draws about 18 W."
+},
+{
+"id": 504,
+"en": "Hiding places (aquatic plants, driftwood)"
+},
+{
+"id": 505,
+"en": "When fry and bullied fish have somewhere to hide, they get eaten or chased far less often. Willow moss is a moss relative that clings to driftwood and rock; it is hardy, easy to grow, and the classic fry shelter."
+},
+{
+"id": 506,
+"en": "Buying willow moss cuts the chance of fry being eaten to about 1/3 and reduces bullying damage to goldfish to 60%."
+},
+{
+"id": 507,
+"en": "Stocking density (how many fish can you keep)"
+},
+{
+"id": 508,
+"en": "Too many fish for the volume of water means more ammonia and more oxygen use, and one small mishap wipes out the lot. In a home aquarium, about 1 g of fish per liter of water is the safe range; even in aquaculture with solid filtration and aeration, around 30-50 g per liter is considered the ceiling."
+},
+{
+"id": 509,
+"en": "Above 8 g per liter the game shows \"overcrowded.\" Surplus fry can be taken off your hands with \"Cull small fish\" (¥5 per goldfish, ¥20 per tilapia)."
+},
+{
+"id": 510,
+"en": "Koi (Stage 2+)"
+},
+{
+"id": 511,
+"en": "Cold-hardy and long-lived. Valued more as ornamentals than as food, and the price swings widely with the pattern. They grow large, so they need a big tank."
+},
+{
+"id": 512,
+"en": "Coming soon."
+},
+{
+"id": 513,
+"en": "Sturgeon (Stage 2+)"
+},
+{
+"id": 514,
+"en": "Prefers cold water and suffers in heat (weakens readily above 25°C). Both the meat and the caviar are premium products, but caviar takes years. Getting through a Japanese summer is the real challenge."
+},
+{
+"id": 515,
+"en": "Coming soon. Will require a chiller (aquarium cooler)."
+},
+{
+"id": 516,
+"en": "Feed amount (feeding rate)"
+},
+{
+"id": 517,
+"en": "The daily guideline is 1-3% of the fish's body weight. Cut back when the water is cold, since they cannot digest it. Uneaten feed rots and feeds ammonia and low oxygen. The rule: a little at a time, only as much as they finish in a few minutes."
+},
+{
+"id": 518,
+"en": "A pinch = 0.2 g. For the first 4 goldfish (about 23 g total), 2-3 pinches a day is about right. Uneaten feed in the water shows in the \"feed stock\" field."
+},
+{
+"id": 519,
+"en": "Feed conversion ratio (FCR)"
+},
+{
+"id": 520,
+"en": "How many kg of feed it takes for a fish to gain 1 kg. Tilapia run 1.2-1.8; goldfish somewhat worse. Far more efficient than cattle (6-10) or pigs (around 3), which is one of fish's strengths."
+},
+{
+"id": 522,
+"en": "Balancing fish and crops"
+},
+{
+"id": 523,
+"en": "Too few fish for the crop means nutrient shortage; too many and the water fouls faster than the bacteria can keep up. In real systems the common guideline is, per square meter of growing area, 40-50 g of feed a day for leafy greens and 50-80 g for fruiting crops such as tomato."
+},
+{
+"id": 524,
+"en": "The nitrogen a crop takes up to full growth matches real-world content (about 600 mg per head of lettuce, about 90 mg per tomato fruit). Each gram of fish feed yields about 30-50 mg of nitrogen. So 4 goldfish (about 25 g) can properly support about 2 lettuce plants; even 371 g of fish supports only around 5. Too little and growth is slow; too much and nitrate builds up. The \"crops\" band in the feed strike zone is your guide."
+},
+{
+"id": 525,
+"en": "Gasping at the surface"
+},
+{
+"id": 526,
+"en": "Fish mouthing at the water surface. A sign there is not enough oxygen in the water. Most likely in early morning (oxygen falls overnight), in hot summer water, and during power outages."
+},
+{
+"id": 527,
+"en": "If the goldfish seem to be gathering at the surface, take notice. Add an air pump, cut uneaten feed, change water."
+},
+{
+"id": 528,
+"en": "Ich (white spot)"
+},
+{
+"id": 529,
+"en": "A disease where a parasite, the ich protozoan, attaches to the body and looks like white grains. It tends to appear when a sudden temperature change weakens the fish. In an ordinary aquarium it is treated with salt baths or medication, but in aquaponics those harm the crops and bacteria, so they are out. The standard approach is to raise the water to 28-30°C, which speeds up the parasite's life cycle and makes it drop off the fish."
+},
+{
+"id": 530,
+"en": "Setting the heater to 28°C advances treatment. During treatment, the weakest fish die first."
+},
+{
+"id": 531,
+"en": "Carcass"
+},
+{
+"id": 532,
+"en": "A dead fish starts rotting in the water right away, causing a surge of ammonia and low oxygen. One death cascading into a total wipeout is a common accident."
+},
+{
+"id": 533,
+"en": "Remove it right away with \"Collect carcass.\""
+},
+{
+"id": 534,
+"en": "The tall lettuce used in Caesar salad. It does not form a head, so it suits hydroponics and aquaponics. It likes cool conditions; 15-22°C is ideal. Above 25°C the leaf tips brown (tip burn) or a flower stalk shoots up and the leaves turn bitter (bolting)."
+},
+{
+"id": 535,
+"en": "About 40 days from planting under LED. You can harvest from 60% growth, but the longer you wait toward 100%, the higher the price. Past 125% it bolts and quality drops."
+},
+{
+"id": 536,
+"en": "Less prone to cracking than large tomatoes and easier to grow hydroponically. Wants plenty of light and nutrients (especially potassium). About 45-60 days from flowering to red fruit."
+},
+{
+"id": 537,
+"en": "Once the stem is fully grown it flowers and sets fruit. Ripe fruit drops after about 8 days, so harvest promptly. One plant keeps producing for about six months."
+},
+{
+"id": 538,
+"en": "The familiar herb of Italian cooking. It loves heat; below 10°C the leaves blacken and spoil. Pinch the top and side branches multiply into a bushy plant. One of the easiest crops in aquaponics, and a good match for tilapia, which also like warm water."
+},
+{
+"id": 539,
+"en": "Picking sets growth back to 45%, and it regrows. The plant ages out after about six months."
+},
+{
+"id": 540,
+"en": "Swiss chard"
+},
+{
+"id": 541,
+"en": "A spinach relative with striking red, yellow, orange, and pink stems. It tolerates both heat and cold, and you can keep harvesting for a long time by stripping the outer leaves. It grows well even above pH 7, which suits aquaponics."
+},
+{
+"id": 542,
+"en": "Stripping the outer leaves sets growth back to 50%, and it regrows. It prefers a higher pH (6.2-7.2), so it is an easy crop to balance with the fish and bacteria."
+},
+{
+"id": 546,
+"en": "Watercress"
+},
+{
+"id": 547,
+"en": "A plant of clear streams that likes flowing water and pH 7 or above. It grows in low light but suffers in heat and spoils easily in summer. It has a peppery bite and is served alongside meat dishes. Its temperature range matches cold-water fish like sturgeon and trout."
+},
+{
+"id": 548,
+"en": "Picking sets growth back to 40%. It grows in low light but spoils above 27°C."
+},
+{
+"id": 549,
+"en": "Tomatoes set fruit with their own pollen, but the pollen does not fall unless the flower is shaken. In a field, wind and insects (bumblebees) do the shaking; indoors or in a greenhouse, a person shakes them or applies a vibrating pollinator (something like an electric toothbrush)."
+},
+{
+"id": 550,
+"en": "\"Pollinate tomatoes\" lasts 2 days. Buy an electric pollinator and it lasts for good."
+},
+{
+"id": 551,
+"en": "Bolting and tip burn"
+},
+{
+"id": 552,
+"en": "Bolting: heat or overgrowth sends up a flower stalk, and the leaves turn bitter and tough. Tip burn: growth is so fast that calcium cannot reach the leaf tips, which brown and die. Both are lettuce's great enemies in summer."
+},
+{
+"id": 553,
+"en": "Quality declines once water temperature passes 25°C. Use a cooling fan in summer."
+},
+{
+"id": 554,
+"en": "Expanded clay pebbles (media)"
+},
+{
+"id": 555,
+"en": "Small balls of clay fired at high heat until they puff up. Porous inside, light, with good drainage and airflow. They do more than support the roots: bacteria live on their surface, so they double as filter media (a biofilter). Unlike soil they do not rot, and they can be washed and reused indefinitely."
+},
+{
+"id": 556,
+"en": "Each 10 L of bed sets the cap on how many bacteria can live in it."
+},
+{
+"id": 557,
+"en": "Light and temperature"
+},
+{
+"id": 558,
+"en": "PPFD (light intensity)"
+},
+{
+"id": 559,
+"en": "How many photons usable for photosynthesis reach one square meter per second (µmol/m²/s). Direct midsummer sun is about 2000. Through a window, glass and angle cut it sharply, to a few hundred. Light that looks bright to the eye is often not enough for plants."
+},
+{
+"id": 560,
+"en": "This is the \"Light (bed)\" field. Turning on the LED adds about 320."
+},
+{
+"id": 561,
+"en": "DLI (total light per day)"
+},
+{
+"id": 562,
+"en": "PPFD summed over one day (mol/m²/day). Lettuce wants about 12-17, tomatoes 20-30. In winter the days are short and weak, so a windowsill alone will not reach the DLI."
+},
+{
+"id": 563,
+"en": "On window light alone, winter lettuce grows very slowly. An LED (14 hours on) nearly covers it."
+},
+{
+"id": 564,
+"en": "Grow LED"
+},
+{
+"id": 565,
+"en": "Plants use red and blue light heavily and green very little (which is why leaves look green). Red-and-blue-only LEDs glow purple. Whitish \"full spectrum\" lights are now the norm, since people can work under them."
+},
+{
+"id": 567,
+"en": "Water"
+},
+{
+"id": 569,
+"en": "Comfort ranges: goldfish 18-26 °C, lettuce 15-22 °C, tomatoes 20-28 °C. Adjust with a heater in winter and a cooling fan in summer."
+},
+{
+"id": 570,
+"en": "Heater and thermostat"
+},
+{
+"id": 571,
+"en": "A thermostat switches the heater on below the set temperature and off above it. Some heaters have one built in; others sell it separately. The colder the outside air in winter, the higher the power bill."
+},
+{
+"id": 573,
+"en": "Cooling fan and chiller"
+},
+{
+"id": 574,
+"en": "A cooling fan blows air across the surface and drops the water 2-4 °C by evaporation. Cheap, but evaporation rises. To cool further you need a \"chiller\" (an aquarium cooler that works like a refrigerator), which is expensive and power-hungry."
+},
+{
+"id": 575,
+"en": "The cooling fan runs when the set temperature is exceeded. Chillers are planned for Stage 2 and later."
+},
+{
+"id": 579,
+"en": "Pests and disease"
+},
+{
+"id": 580,
+"en": "Aphids"
+},
+{
+"id": 581,
+"en": "Tiny insects that suck sap from leaves and stems. Females reproduce without males, so numbers explode. Most common in spring and fall. They can also carry viral diseases."
+},
+{
+"id": 582,
+"en": "Pick them off by hand as soon as you find them (possible every 6 hours). Left alone, they spread to neighboring plants."
+},
+{
+"id": 583,
+"en": "Why pesticides are off the table"
+},
+{
+"id": 584,
+"en": "Pesticide sprayed on the crops washes into the water and reaches the fish and bacteria directly. Many insecticides are highly toxic to fish. Aquaponic vegetables are \"pesticide-free\" less by principle than by necessity."
+},
+{
+"id": 585,
+"en": "Three countermeasures: hand-picking, insect netting, and natural enemies."
+},
+{
+"id": 586,
+"en": "Natural enemies (biological control)"
+},
+{
+"id": 589,
+"en": "Insect netting"
+},
+{
+"id": 590,
+"en": "Fine mesh that physically keeps insects out. For aphids, a mesh of 0.6 mm or finer is the rule of thumb. It also keeps out pollinating insects, though."
+},
+{
+"id": 591,
+"en": "Greatly lowers the chance of aphids."
+},
+{
+"id": 592,
+"en": "Equipment and design"
+},
+{
+"id": 593,
+"en": "Pump"
+},
+{
+"id": 594,
+"en": "Lifts tank water up to the beds; the heart of the system. If it stops, the crops dry out and the bacteria run out of oxygen. In real systems, keeping a spare on hand is standard practice."
+},
+{
+"id": 596,
+"en": "Aeration (bubbler)"
+},
+{
+"id": 597,
+"en": "An air pump pushes air through an air stone, releasing fine bubbles that dissolve oxygen into the water. The real effect comes less from the bubbles than from the stirred surface, which puts more water in contact with air. Carbon dioxide escapes too, so pH rises slightly."
+},
+{
+"id": 598,
+"en": "The Suisaku SSPP-3S draws 3.5 W. Adding it raises oxygen a lot and pH by about 0.15."
+},
+{
+"id": 599,
+"en": "Large tanks (the home limit)"
+},
+{
+"id": 600,
+"en": "More water means temperature and water quality change more slowly, so there is less room for failure. Standard home tanks come in 45, 60, 90, and 120 cm; a 90 cm holds about 157 L, a 120 cm about 240 L. Water weighs 1 kg per liter, so a 120 cm tank with gravel and stand approaches 300 kg, and floor strength (especially upstairs) matters. Anything bigger realistically means an outdoor tank in a yard or greenhouse."
+},
+{
+"id": 601,
+"en": "Fish look smaller in bigger tanks because the scale is fitted to tank width. Bigger tanks hold more grow beds (3 at 60 cm, 4 at 90 cm, 5 at 120 cm). More beds means more bacteria habitat and more crops, so you can keep more fish."
+},
+{
+"id": 602,
+"en": "Media bed method (current method)"
+},
+{
+"id": 603,
+"en": "Plants grow in a box filled with expanded clay or gravel, with water flowing through. The media doubles as filter medium, so the structure is simple and suits small home systems. Scaled up, it gets heavy and prone to clogging."
+},
+{
+"id": 604,
+"en": "Stage 1 uses this method."
+},
+{
+"id": 605,
+"en": "NFT method (perforated pipes)"
+},
+{
+"id": 606,
+"en": "Seedlings in pots sit in holes drilled along PVC pipes, with a thin film of water running along the bottom. Light and space-saving, good for leafy greens. Filtration needs a separate biofilter tank, and if a power outage stops the water, roots dry out fast."
+},
+{
+"id": 607,
+"en": "Planned for the Stage 2 greenhouse."
+},
+{
+"id": 608,
+"en": "DWC method (floating rafts)"
+},
+{
+"id": 609,
+"en": "A long shallow pool filled with water, with perforated foam boards floating on it and seedlings set in the holes. The large water volume keeps temperature and water quality stable; it is the mainstream method in large plant factories. Roots stay submerged, so aeration supplies oxygen."
+},
+{
+"id": 610,
+"en": "Planned for the Stage 3 factory."
+},
+{
+"id": 611,
+"en": "Tower method (vertical)"
+},
+{
+"id": 612,
+"en": "Plants grow in stacked tubes or panels, with water dripping from the top. Several times the plants per floor area, so it suits cities with high land costs. But harvesting and replanting up high takes labor, and light differs between top and bottom."
+},
+{
+"id": 613,
+"en": "Planned for Stage 3. It becomes a trade-off between land cost and labor cost."
+},
+{
+"id": 614,
+"en": "Biofilter tank and bio-media"
+},
+{
+"id": 615,
+"en": "At larger scale, grow media alone no longer offers enough bacteria habitat. So a separate tank is filled with \"bio-media\" (plastic pieces with a large surface area), kept tumbling by aeration as water passes through; this holds huge numbers of bacteria in a small space (the method known as MBBR)."
+},
+{
+"id": 617,
+"en": "Solids removal (settling tank)"
+},
+{
+"id": 618,
+"en": "Clumps of fish waste and uneaten feed must be removed separately from dissolved ammonia. Large systems use a settling tank that slows the flow so debris sinks, or a swirl filter that gathers it in a vortex. The removed sludge makes good fertilizer."
+},
+{
+"id": 619,
+"en": "Planned for Stage 2 and later."
+},
+{
+"id": 620,
+"en": "Money and sales"
+},
+{
+"id": 621,
+"en": "Home electricity runs about ¥30 per kWh. A 100 W LED on 14 hours a day uses 1.4 kWh, about ¥1,300 a month. Heaters run longer the colder it is outside in winter. In large facilities, power and fuel costs make or break the business."
+},
+{
+"id": 622,
+"en": "Calculated at ¥31/kWh and deducted from your money every hour. At the start of each month, the previous month's total appears in the Log."
+},
+{
+"id": 623,
+"en": "Buyers and reputation"
+},
+{
+"id": 624,
+"en": "The same lettuce sells for several times more or less depending on where you sell it. Farm stands charge a commission but fetch higher prices; restaurants pay a premium in exchange for quality and steady supply."
+},
+{
+"id": 625,
+"en": "Neighbors (1x) → farm stand (1.8x, 15% commission) → restaurant (3.2x, quality 80 or higher). Selling higher-quality produce raises your reputation, and with it your prices."
+},
+{
+"id": 626,
+"en": "Humanoid robots and farming"
+},
+{
+"id": 627,
+"en": "Harvesting means judging ripeness and picking without bruising, work for human eyes and hands, and it is the slowest task to mechanize. Strawberry and tomato harvesting robots are entering practical use, but most are expensive and work only in fields built to a fixed layout. General-purpose humanoid robots (Tesla's Optimus and others) can use facilities built for people as they are, and companies are now racing to develop them."
+},
+{
+"id": 628,
+"en": "Humanoid robots are not yet on sale, so the price is an estimate. It feeds at 8:00 and 17:00; at 9:00 it collects carcasses, picks pests, tops up water, runs test strips, and adjusts pH and iron; at 10:00 it harvests and plants. If there is an auto feeder, feeding is left to it."
+},
+{
+"id": 629,
+"en": "Labor costs (Stage 3 and later)"
+},
+{
+"id": 630,
+"en": "In large facilities, the human hours spent planting, harvesting, and packing make up most of the cost. Design ties directly to labor cost: towers, for example, save on space but take more work to harvest."
+},
+{
+"id": 631,
+"en": "For now you can hire a \"harvest part-timer\" (¥1,350/hour, minimum 1 hour on each day they come, even with no work) and a \"humanoid robot.\" In Stage 3, work hours will vary with scale and growing method."
+},
+{
+"id": 632,
+"en": "What comes next"
+},
+{
+"id": 633,
+"en": "Black soldier fly (making your own feed)"
+},
+{
+"id": 634,
+"en": "A fly whose larvae grow on food scraps, fish carcasses, and vegetable waste. Adults have vestigial mouthparts, so they do not bite and rarely carry disease. The larvae are rich in protein and fat and make good fish feed. Research worldwide is pursuing them as a feed that does not rely on fishmeal from ocean fish."
+},
+{
+"id": 635,
+"en": "Planned for Stage 3. Turns leftovers into feed to cut feed costs."
+},
+{
+"id": 636,
+"en": "Fishmeal and sustainability"
+},
+{
+"id": 637,
+"en": "Most farmed-fish feed is made from fishmeal, ground from sardines and other fish caught at sea. Insect- and plant-based feeds are the way out of the contradiction of depleting ocean fish to raise fish."
+},
+{
+"id": 638,
+"en": "This ties into one of the ending conditions: \"zero feed derived from ocean fish.\""
+},
+{
+"id": 645,
+"en": "Received a ¥10,000 startup grant and 5 ammonia tests."
+},
+{
+"id": 647,
+"en": "A freshly started tank has almost no bacteria to break down ammonia yet. Go light on feed."
+},
+{
+"id": 651,
+"en": "Started over from the beginning."
+},
+{
+"id": 652,
+"en": "Code selected. Now tap Copy."
+},
+{
+"id": 659,
+"en": "Transferred. Running in real time."
+},
+{
+"id": 661,
+"en": "Normal"
+},
+{
+"id": 662,
+"en": "high"
+},
+{
+"id": 668,
+"en": "Clear"
+},
+{
+"id": 669,
+"en": "Cloudy"
+},
+{
+"id": 670,
+"en": "Rain"
+},
+{
+"id": 671,
+"en": "Typhoon"
+},
+{
+"id": 672,
+"en": "Ledger"
+},
+{
+"id": 673,
+"en": "Sales · allowance · expenses"
+},
+{
+"id": 674,
+"en": "Events"
+},
+{
+"id": 675,
+"en": "Newest first"
+},
+{
+"id": 676,
+"en": "Goals and what's next"
+},
+{
+"id": 677,
+"en": "Notes"
+},
+{
+"id": 678,
+"en": "Terms and how it works"
+},
+{
+"id": 679,
+"en": "Transfer"
+},
+{
+"id": 680,
+"en": "Transfer code"
+},
+{
+"id": 681,
+"en": "Settings"
+},
+{
+"id": 682,
+"en": "Log"
+},
+{
+"id": 683,
+"en": "Check now and then"
+},
+{
+"id": 690,
+"en": "On"
+},
+{
+"id": 691,
+"en": "Off"
+},
+{
+"id": 692,
+"en": "Yes"
+},
+{
+"id": 693,
+"en": "No"
+},
+{
+"id": 695,
+"en": "<div class=\"xfer\"><p class=\"fine\">\"Copy code\" turns your current data into text. Open this page on another device, paste it in the field below and press \"Load\" to continue.</p>\n    <div class=\"row2\"><button class=\"btn\" data-a=\"xcopy\">Copy code</button><button class=\"btn\" data-a=\"xload\">Load</button></div>\n    <textarea id=\"xcode\" rows=\"3\" placeholder=\"Paste transfer code here\" aria-label=\"Transfer code\"></textarea></div>"
+},
+{
+"id": 696,
+"en": "<div class=\"set confirm\"><label>Really start over? Current data will be erased.</label><button class=\"btn\" data-a=\"reset\">Start over</button><button class=\"btn\" data-a=\"cancel\">Cancel</button></div>"
+},
+{
+"id": 699,
+"en": "<p class=\"fine\">Tapping a gauge name or \"Details\" also brings you here.</p>"
+},
+{
+"id": 700,
+"en": "<p class=\"gm\"><b>In the game</b>  {0}</p>"
+},
+{
+"id": 701,
+"en": "+"
+},
+{
+"id": 703,
+"en": "Running"
+},
+{
+"id": 704,
+"en": "Off"
+},
+{
+"id": 705,
+"en": "Broken"
+},
+{
+"id": 706,
+"en": "Strong"
+},
+{
+"id": 707,
+"en": "Weak"
+},
+{
+"id": 708,
+"en": "Barely effective"
+},
+{
+"id": 709,
+"en": "Weaker"
+},
+{
+"id": 710,
+"en": "Stronger"
+},
+{
+"id": 711,
+"en": "<div class=\"set\"><label>Air pump {0} ({1})<br><small class=\"fine\">{2} air stones · approx. {3} L/min air · oxygen effect at this volume: {4}</small></label>{5}<span class=\"num\">{6}%</span>{7}</div>"
+},
+{
+"id": 716,
+"en": "Lower"
+},
+{
+"id": 717,
+"en": "Raise"
+},
+{
+"id": 719,
+"en": "Add"
+},
+{
+"id": 721,
+"en": "(heating)"
+},
+{
+"id": 722,
+"en": "Heater setpoint {0}"
+},
+{
+"id": 723,
+"en": "Power out"
+},
+{
+"id": 724,
+"en": "Off"
+},
+{
+"id": 727,
+"en": "(running)"
+},
+{
+"id": 728,
+"en": "Cooling fan start temperature {0}"
+},
+{
+"id": 729,
+"en": "(timer {0}:00–{1}:00 · {2} h/day)"
+},
+{
+"id": 730,
+"en": "(no timer: On means 24 h a day)"
+},
+{
+"id": 731,
+"en": "<br><small class=\"fine\">A plug-in timer from the shop lets you set the hours</small>"
+},
+{
+"id": 732,
+"en": "On timer"
+},
+{
+"id": 733,
+"en": "On (always)"
+},
+{
+"id": 734,
+"en": "1 h earlier"
+},
+{
+"id": 735,
+"en": "1 h later"
+},
+{
+"id": 736,
+"en": "<div class=\"set\"><label>Lights on</label>{0}<span class=\"num\">{1}:00</span>{2}</div>"
+},
+{
+"id": 737,
+"en": "<div class=\"set\"><label>Lights off</label>{0}<span class=\"num\">{1}:00</span>{2}</div>"
+},
+{
+"id": 742,
+"en": " · {0} h"
+},
+{
+"id": 743,
+"en": "On leave"
+},
+{
+"id": 744,
+"en": "Robot is covering"
+},
+{
+"id": 745,
+"en": "Call back"
+},
+{
+"id": 746,
+"en": "Give leave"
+},
+{
+"id": 747,
+"en": "<div class=\"set\"><label>Harvest helper ({0}×/week, 10:00, ¥{1}/hour) so far {2}{3}</label><span class=\"num\">{4}</span><button class=\"btn\" data-a=\"helper\">{5}</button></div>"
+},
+{
+"id": 748,
+"en": "Less"
+},
+{
+"id": 749,
+"en": "More"
+},
+{
+"id": 750,
+"en": "<div class=\"set\"><label>Visits per week</label>{0}<span class=\"num\">{1}/week</span>{2}</div>"
+},
+{
+"id": 751,
+"en": "<div class=\"set\"><label>pH controller (doses potassium carbonate automatically when pH falls below this)<br><small class=\"fine\">Potassium carbonate left {0} g · used {1} g</small></label>{2}<span class=\"num\">pH {3}</span>{4}</div>"
+},
+{
+"id": 752,
+"en": " pH is high, so almost none dissolves"
+},
+{
+"id": 753,
+"en": " pH is 7 or above, so it works less well"
+},
+{
+"id": 754,
+"en": "<div class=\"set\"><label>Iron nails ({0} handfuls, approx. {1} g left){2}</label></div>"
+},
+{
+"id": 755,
+"en": "<div class=\"set\"><label>Oyster shell (dissolves below pH 7 to restore KH)</label><span class=\"num\">{0} g left</span></div>"
+},
+{
+"id": 756,
+"en": "Hired"
+},
+{
+"id": 757,
+"en": "Not hired"
+},
+{
+"id": 759,
+"en": "Stopped"
+},
+{
+"id": 760,
+"en": "Running"
+},
+{
+"id": 761,
+"en": "<div class=\"set\"><label>Humanoid robot (works at 8:00, 9:00, 10:00 and 17:00)</label><button class=\"btn\" data-a=\"robot\">{0}</button></div>"
+},
+{
+"id": 762,
+"en": "<div class=\"set\"><label>Crop to plant in empty holes</label>{0}</div>"
+},
+{
+"id": 763,
+"en": "Pond feeder"
+},
+{
+"id": 766,
+"en": "<div class=\"set\"><label>Buyer (harvested produce is sold here)</label>{0}</div>"
+},
+{
+"id": 767,
+"en": "<div class=\"set\"><label>This month's electricity (¥31/kWh)</label><span class=\"num\">{0}</span></div>"
+},
+{
+"id": 769,
+"en": "<div class=\"set\"><label>So far: sales {0} · harvests {1} · electricity {2} · fish lost {3}</label></div>"
+},
+{
+"id": 770,
+"en": "(so far {0})"
+},
+{
+"id": 771,
+"en": "<div class=\"set\"><label>Test: add money{0}</label><button class=\"btn\" data-a=\"cheat\">Get ¥100,000</button></div>"
+},
+{
+"id": 772,
+"en": "<div class=\"set\"><label>Start over</label><button class=\"btn\" data-a=\"reset\">Start over...</button></div>"
+},
+{
+"id": 773,
+"en": "Cash"
+},
+{
+"id": 774,
+"en": "Sales (last {0} days)"
+},
+{
+"id": 775,
+"en": "Allowance (1st of each month)"
+},
+{
+"id": 776,
+"en": "<small> from the next 1st</small>"
+},
+{
+"id": 777,
+"en": "Expenses (last {0} days)"
+},
+{
+"id": 778,
+"en": "Usual balance per day"
+},
+{
+"id": 779,
+"en": "Money runs out in about {0} days."
+},
+{
+"id": 780,
+"en": "At this rate: {0}"
+},
+{
+"id": 781,
+"en": "<div class=\"fine\" style=\"margin:-2px 0 0\">At the pace of your usual balance, excluding one-time purchases (equipment, expansions, livestock, sales channels) and test money, cash in 30 days will be <b>{0}</b>. {1}</div>"
+},
+{
+"id": 782,
+"en": "0k"
+},
+{
+"id": 783,
+"en": "1 yr"
+},
+{
+"id": 784,
+"en": "d"
+},
+{
+"id": 785,
+"en": "<div class=\"finbox\"><h3>Cash over time<span>per day</span><span class=\"finrange\">{0}</span></h3>\n    <svg viewBox=\"0 0 {1} {2}\" width=\"100%\" role=\"img\" aria-label=\"Cash over time\">{3}\n      {4}\n      <path d=\"{5}\" fill=\"var(--water)\" opacity=\".12\"/><path d=\"{6}\" fill=\"none\" stroke=\"var(--water)\" stroke-width=\"2\"/>\n      <circle cx=\"{7}\" cy=\"{8}\" r=\"3.5\" fill=\"var(--water)\"/>\n      <text x=\"{9}\" y=\"{10}\" font-size=\"10\" text-anchor=\"end\" fill=\"var(--ink)\">{11}</text>\n      <text x=\"{12}\" y=\"{13}\" font-size=\"9\" fill=\"var(--mute)\">{14} days ago</text><text x=\"{15}\" y=\"{16}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--mute)\">Today</text>\n    </svg></div>"
+},
+{
+"id": 786,
+"en": "<div class=\"finbox\"><h3>Daily income and expenses<span>last 30 days · income above, expenses below (large purchases run off the chart)</span></h3>\n    <svg viewBox=\"0 0 {0} {1}\" width=\"100%\" role=\"img\" aria-label=\"Daily income and expenses\">\n      <text x=\"30\" y=\"16\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--good)\">In</text><text x=\"30\" y=\"{2}\" font-size=\"9\" text-anchor=\"end\" fill=\"var(--bad)\">Out</text>\n      {3}<line x1=\"34\" x2=\"{4}\" y1=\"{5}\" y2=\"{6}\" stroke=\"var(--ink)\" stroke-width=\".8\"/></svg></div>"
+},
+{
+"id": 787,
+"en": "<tr><td colspan=\"3\" class=\"fine\">None yet</td></tr>"
+},
+{
+"id": 788,
+"en": "<div class=\"finbox\"><h3>Breakdown<span>total, last {0} days</span></h3>\n    <table class=\"fintable\"><tr><td colspan=\"3\"><b style=\"color:var(--good)\">Income</b></td></tr>{1}\n    <tr><td colspan=\"3\"><b style=\"color:var(--bad)\">Expenses</b></td></tr>{2}</table></div>"
+},
+{
+"id": 789,
+"en": "<p class=\"fine\">Records start from this update onward. The day closes at 0:00.</p></div>"
+},
+{
+"id": 790,
+"en": "Done"
+},
+{
+"id": 791,
+"en": "Not done"
+},
+{
+"id": 792,
+"en": "<div class=\"{0}\">{1} {2}</div>"
+},
+{
+"id": 793,
+"en": "<div class=\"ms\">{0}</div>\n  <h2>Stages ahead (in development)</h2>\n  <div class=\"road\">\n    <div><b>② Greenhouse (33 m²)</b><br>Two 1 t tanks, 30 tilapia. NFT with seedlings set in drilled pipe, biochips plus aeration in the settling tank. Thermostat and boiler to get through winter. Place equipment on a grid and connect it with piping.</div>\n    <div><b>③ Factory (330 m²+)</b><br>From a large pool to long, narrow raceways (DWC), seedlings on foam rafts. Red-blue LEDs. Tower farming: cheap on land, costly to harvest. Labor and fuel costs. Black soldier flies turn residue into feed. Robots automate the work.</div>\n    <div><b>④ Nation</b><br>Choose temperate, hot arid, or freezing cold land. Ending: 100% self-sufficiency in vegetables and fish, all food scraps turned into insect resources, zero ocean-fish-based feed.</div>\n    <div><b>⑤ Mars</b><br>Water and air brought along. Everything a closed loop.</div>\n  </div>"
+},
+{
+"id": 809,
+"en": "Room"
+},
+{
+"id": 811,
+"en": "Oxygen"
+},
+{
+"id": 813,
+"en": "Ammonia"
+},
+{
+"id": 814,
+"en": "Nitrite"
+},
+{
+"id": 816,
+"en": "Nitrate"
+},
+{
+"id": 818,
+"en": "enough"
+},
+{
+"id": 820,
+"en": "Total weight"
+},
+{
+"id": 821,
+"en": "Fish health"
+},
+{
+"id": 823,
+"en": "Vegetables"
+},
+{
+"id": 824,
+"en": "Light"
+},
+{
+"id": 826,
+"en": "Iron"
+},
+{
+"id": 881,
+"en": "Harvest"
+},
+{
+"id": 894,
+"en": "Back"
+},
+{
+"id": 911,
+"en": "Heater"
+},
+{
+"id": 1024,
+"en": "."
+},
+{
+"id": 1030,
+"en": "Bolting"
+},
+{
+"id": 1100,
+"en": "{0} tests left"
+},
+{
+"id": 1101,
+"en": "{0} g left"
+},
+{
+"id": 1220,
+"en": "Nitrifier starter"
+},
+{
+"id": 1227,
+"en": "Feed"
+},
+{
+"id": 1249,
+"en": "Buy"
+},
+{
+"id": 1286,
+"en": "Top up"
+},
+{
+"id": 1311,
+"en": "M"
+},
+{
+"id": 1564,
+"en": "idle"
+},
+{
+"id": 1568,
+"en": "empty"
+},
+{
+"id": 1659,
+"en": "{0}: {1}"
+},
+{
+"id": 1831,
+"en": "Feed stock"
+},
+{
+"id": 1944,
+"en": "Wed"
+}
+]
