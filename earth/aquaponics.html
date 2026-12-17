@@ -4751,7 +4751,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
 { let down = null;
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
-    if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
+    if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return; if (e.target.closest && e.target.closest('#lb-prev,#lb-next')) return;
     if (false) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
       if (y > 60 && y < 92) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'scope'; ROBOT.fromBed = true; S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } cardsCamTo('scope'); return; } }
     if (ROBOT.peek === 'scope' && ROBOT.fromBed) { e.stopPropagation(); e.preventDefault(); ROBOT.fromBed = false; S.scopeAt = null; ROBOT.peek = 'bedpx'; cardsCamTo('bedpx'); return; } // 顕微鏡→ベッドのアップへ戻る
@@ -6114,7 +6114,7 @@ CARD_CAMS.push({ id: 'ucam', name: '水中カメラ', px: true, hide: () => !(is
 // ドット絵からカメラへ：水の中をタップ。カメラからドット絵へ：どこでもタップ（ロボの「全景へ戻る」より先に受け取る）
 window.addEventListener('click', e => {
   if (typeof S !== 'object' || !S || !CARDS.on || typeof ROBOT !== 'object' || !isMain(S)) return;
-  const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
+  const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return; if (e.target.closest && e.target.closest('#lb-prev,#lb-next')) return; // 送りボタンは戻らない
   if (ROBOT.peek === 'ucam') { e.stopPropagation(); e.preventDefault(); if (typeof rbPeekEnd === 'function') rbPeekEnd(); else cardsCamTo('zen'); return; }
 }, true);
 // 本編の魚タンクは線画だけ（2026-12-11 繁田さん）：ドット絵の断面へ行くところを、水中カメラへ振り替える
@@ -7448,19 +7448,27 @@ setInterval(() => { try { lbBtnSync(); } catch (e) { } }, 300);
 function lbGo(d) { const NB = Math.max(1, S.slots || 1), nb = Math.max(0, Math.min(NB - 1, lbBi() + d)); if (nb === lbBi()) return false; BEDV.bi = nb; LB.plk = ''; return true; }
 function lbSlide(d, from) { const c = LB.cv, w = c.clientWidth || 300; c.style.transition = 'none'; c.style.transform = `translateX(${d * w * 0.35}px)`; c.style.opacity = '0.3'; void c.offsetWidth;
   c.style.transition = 'transform .22s ease-out, opacity .22s'; c.style.transform = ''; c.style.opacity = ''; }
-function lbArrSync() { const vis = document.getElementById('cd-vis'); if (!vis) return; const on = !!(LB.cv && !LB.cv.hidden), NB = Math.max(1, (typeof S === 'object' && S && S.slots) || 1), bi = on ? lbBi() : 0;
+// 2026-12-17 作者：アップを左右で送ってつなぐ。水槽（1台目→…）→ 栽培槽（1台目→…）→ コンポスト（ミズアブ。あれば）
+function upChain() { const L = [], NT = Math.max(1, S.tanks || 1), NB = Math.max(1, S.slots || 1);
+  for (let i = 0; i < NT; i++) L.push({ cam: 'ucam', ti: i }); for (let i = 0; i < NB; i++) L.push({ cam: 'lbed', bi: i }); if (S.bsf) L.push({ cam: 'lbsf' }); return L; }
+function upIdx(L) { const pk = typeof ROBOT === 'object' && ROBOT.peek; return L.findIndex(v => v.cam === pk && (v.ti == null || v.ti === (IBCV.ti || 0)) && (v.bi == null || v.bi === lbBi())); }
+function upGo(d) { const L = upChain(), i = upIdx(L), v = L[i + d]; if (i < 0 || !v) return false; const cur = L[i];
+  if (cur.cam === 'lbed' && v.cam === 'lbed') { if (lbGo(d)) lbSlide(d); return true; } // 栽培槽どうしは今までどおり滑らせる
+  if (v.ti != null) IBCV.ti = v.ti; if (v.bi != null) { BEDV.bi = v.bi; LB.plk = ''; }
+  ROBOT.peek = v.cam; if (typeof cardsCamTo === 'function') cardsCamTo(v.cam); if (typeof fit === 'function') fit(); return true; }
+function lbArrSync() { const vis = document.getElementById('cd-vis'); if (!vis) return; const L = (typeof S === 'object' && S && isMain(S)) ? upChain() : [], i = L.length ? upIdx(L) : -1, on = i >= 0 && CARDS.on;
   for (const [id, d, side] of [['lb-prev', -1, 'left'], ['lb-next', 1, 'right']]) { let b = document.getElementById(id);
     if (!b) { b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = d < 0 ? '‹' : '›'; b.style.cssText = `position:absolute;top:50%;${side}:6px;transform:translateY(-50%);z-index:5;font:400 26px/1 system-ui,sans-serif;width:34px;height:52px;border-radius:10px;border:1px solid rgba(200,215,220,.22);background:rgba(10,16,18,.5);color:#dfe7e9;padding:0`; vis.appendChild(b); }
-    b.hidden = !on || NB < 2 || bi + d < 0 || bi + d > NB - 1; } }
+    b.hidden = !on || i + d < 0 || i + d > L.length - 1; } }
 setInterval(() => { try { lbArrSync(); } catch (e) { } }, 300);
 { let dr = null, ate = 0;
-  window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-prev,#lb-next'); if (b) { e.stopPropagation(); e.preventDefault(); const d = b.id === 'lb-next' ? 1 : -1; if (lbGo(d)) lbSlide(d); lbArrSync(); return; }
+  window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lb-prev,#lb-next'); if (b) { e.stopPropagation(); e.preventDefault(); const d = b.id === 'lb-next' ? 1 : -1; upGo(d); lbArrSync(); return; }
     if (Date.now() - ate < 400 && LB.cv && (e.target === LB.cv || (e.target.closest && e.target.closest('#cd-vis')))) { e.stopPropagation(); e.preventDefault(); } }, true); // 引いて送った後のタップは全景へ戻らない
   document.addEventListener('pointerdown', e => { if (!LB.cv || LB.cv.hidden || e.target !== LB.cv) return; dr = { x: e.clientX, id: e.pointerId, dx: 0 }; LB.cv.style.transition = 'none'; }, true);
-  document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; dr.dx = e.clientX - dr.x; if (Math.abs(dr.dx) > 6) { const NB = Math.max(1, S.slots || 1), bi = lbBi(), end = (dr.dx > 0 && bi === 0) || (dr.dx < 0 && bi === NB - 1);
+  document.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; dr.dx = e.clientX - dr.x; if (Math.abs(dr.dx) > 6) { const L = upChain(), ii = upIdx(L), end = (dr.dx > 0 && ii <= 0) || (dr.dx < 0 && ii >= L.length - 1);
     LB.cv.style.transform = `translateX(${end ? dr.dx * 0.25 : dr.dx}px)`; } }); // 端では少しだけ動いて戻る
   const up = e => { if (!dr || e.pointerId !== dr.id) return; const dx = dr.dx, c = LB.cv; dr = null; if (Math.abs(dx) > 8) ate = Date.now();
-    const d = dx < 0 ? 1 : -1; if (Math.abs(dx) > (c.clientWidth || 300) * 0.15 && lbGo(d)) { lbSlide(d); lbArrSync(); return; }
+    const d = dx < 0 ? 1 : -1; if (Math.abs(dx) > (c.clientWidth || 300) * 0.15 && upGo(d)) { lbArrSync(); return; }
     c.style.transition = 'transform .18s ease-out'; c.style.transform = ''; };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
 // どのベッドを見ているか（robot.js が入れる）と、ベッドの状態のまとめ。昔はドット絵の bedpx.js にあった（2026-12-13 移す）

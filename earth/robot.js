@@ -812,7 +812,7 @@ function rbPeekEnd() { if (ROBOT.peek === 'scope') S.scopeAt = null; ROBOT.fromB
 { let down = null;
   document.addEventListener('pointerdown', e => { if (!ZEN.wrap || !ZEN.wrap.contains(e.target)) return; ROBOT.follow = Date.now() + 5000; down = { x: e.clientX, y: e.clientY }; }, true);
   document.addEventListener('click', e => {
-    if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
+    if (!S || !CARDS.on || !rbOn(S)) return; const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return; if (e.target.closest && e.target.closest('#lb-prev,#lb-next')) return;
     if (false) { const r = BEDV.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * BEDV.H; // 培地（株元より下）をタップ：粒を取って顕微鏡で
       if (y > 60 && y < 92) { e.stopPropagation(); e.preventDefault(); ROBOT.peek = 'scope'; ROBOT.fromBed = true; S.scopeAt = 0.5; if (!S.scopeSeen) { S.scopeSeen = true; addLog(S, '顕微鏡で培地の粒をのぞいた。ぬめり（バイオフィルム）の中で硝化菌が動いている（想像図）。', 'good'); } cardsCamTo('scope'); return; } }
     if (ROBOT.peek === 'scope' && ROBOT.fromBed) { e.stopPropagation(); e.preventDefault(); ROBOT.fromBed = false; S.scopeAt = null; ROBOT.peek = 'bedpx'; cardsCamTo('bedpx'); return; } // 顕微鏡→ベッドのアップへ戻る

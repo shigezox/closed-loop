@@ -29,7 +29,7 @@ CARD_CAMS.push({ id: 'ucam', name: '水中カメラ', px: true, hide: () => !(is
 // ドット絵からカメラへ：水の中をタップ。カメラからドット絵へ：どこでもタップ（ロボの「全景へ戻る」より先に受け取る）
 window.addEventListener('click', e => {
   if (typeof S !== 'object' || !S || !CARDS.on || typeof ROBOT !== 'object' || !isMain(S)) return;
-  const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return;
+  const vis = document.getElementById('cd-vis'); if (!vis || !vis.contains(e.target)) return; if (e.target.closest && e.target.closest('#lb-prev,#lb-next')) return; // 送りボタンは戻らない
   if (ROBOT.peek === 'ucam') { e.stopPropagation(); e.preventDefault(); if (typeof rbPeekEnd === 'function') rbPeekEnd(); else cardsCamTo('zen'); return; }
 }, true);
 // 本編の魚タンクは線画だけ（2026-12-11 繁田さん）：ドット絵の断面へ行くところを、水中カメラへ振り替える
