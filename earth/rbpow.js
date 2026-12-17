@@ -61,7 +61,7 @@ Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', 
 // ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
 const CUTOFF = (() => { try { return JSON.parse(localStorage.getItem('cl_cutoff') || '{}') || {}; } catch (e) { return {}; } })();
 function cutOffSave() { try { localStorage.setItem('cl_cutoff', JSON.stringify(CUTOFF)); } catch (e) { } }
-const CUT_NM = { feed: '餌やり', harvest: '収穫', plant: '植え付け', drain: '排泥' };
+const CUT_NM = { feed: '餌やり', harvest: '収穫', plant: '植え付け', drain: '排泥', strip: '試験紙', dose: '粉まき', wc: '水換え', corpse: '死んだ魚の回収', weigh: '魚を量る', bsf: '幼虫集め', sow: '種まき' };
 // 早送り以上でも、作業が起きたらアップを出す（同じ作業は実時間で40秒に1回まで）
 { const _t = rbTask; rbTask = function (kind, o) {
   try { if (typeof speed !== 'undefined' && speed > FF + 1e-6 && RB_CUTS.includes(kind) && !CUTOFF[kind] && typeof S === 'object' && S && rbOn(S) && !rbDead(S)) {

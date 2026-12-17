@@ -9,7 +9,7 @@ const CLEAR_REP = 80, CLEAR_DAYS = 30; // 2026-12-13 クリアは「評判80超�
 function clearOk(S2) { return S2.rep > CLEAR_REP && S2.money >= MAIN_FUND; }
 function clearHeld(S2) { return S2.clearT0 != null ? Math.floor((S2.t - S2.clearT0) / 24) : 0; }
 const TITLE_JA = '', TITLE_EN = 'Closed Loop'; // 日本語の題は保留（案：魚の畑・みずのわ・うおやさい…）。空なら英語だけ出す
-function stageGet() { try { const o = JSON.parse(localStorage.getItem('aq-stage')); if (o && o.cur >= 0) return o; } catch (e) {} return { cur: 0, best: 0 }; }
+function stageGet() { let o = null; try { o = JSON.parse(localStorage.getItem('aq-stage')); } catch (e) {} if (!(o && o.cur >= 0)) o = { cur: 0, best: 0 }; try { if (/[?&]stages=all/.test(location.search)) o.best = STAGES.length - 1; } catch (e) {} return o; } // ?stages=all で全ステージを選べる（試し遊び用。2026-12-17）
 function stageSet(o) { try { localStorage.setItem('aq-stage', JSON.stringify(o)); } catch (e) {} }
 function stageIdx() { return Math.min(STAGES.length - 1, typeof S === 'object' && S && S.stageN != null ? S.stageN : stageGet().cur); }
 function stageName(i) { i = i == null ? stageIdx() : i; return `ステージ${i + 1}　${STAGES[i].name}`; }

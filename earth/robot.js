@@ -37,7 +37,7 @@ function rbTick(S) {
   // 7日ごとに魚を量る（事実を報告し、餌をこのままにするか聞く）
   if (R.weighT == null) { R.weighT = S.t; R.weighBio = rbBio(S); const n0 = S.fish.filter(f => !f.dead).length; R.weighAvg = n0 ? R.weighBio / n0 : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; }
   if (h === 6) rbPctApply(S, R); // 割合で頼まれているときは、毎朝いまの匹数で量を出し直す
-  if (S.t - R.weighT >= 24 * 7 && h === 9) { const bio = rbBio(S), n = S.fish.filter(f => !f.dead).length; rbTask('weigh');
+  if (S.t - R.weighT >= 24 * 7 && h === 9) { const bio = rbBio(S), n = S.fish.filter(f => !f.dead).length; rbTask('weigh', { dur: 4.5 });
     if (R.quietWeigh) { R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); addLog(S, `ロボ：魚を量りました。${n}匹・総重量 ${rbKg(bio)}（7日前 ${rbKg(R.weighBio || 0)}）。` + (R.feedU === 'pct' || R.feedU === 'auto' || R.feedU === 'size' ? `餌は各${S.feederG}g。` : '') + (rbHunger(S) ? rbHunger(S) + '。' : ''), rbHunger(S).includes('やせ') ? 'warn' : 'info'); }
     else rbAsk(S, 'weigh', { bio, prev: R.weighBio || 0, n });
     R.weighT = S.t; R.weighBio = bio; R.weighAvg = n ? bio / n : 0; for (const f of S.fish) if (!f.dead) f.wW = f.w; rbPctApply(S, R); }
@@ -234,7 +234,10 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
   const hipY = F - 33 + cr * 12 + wa * 0.4 + Math.sin(t * 1.6) * 0.3 * (1 - wa); /* 2026-12-13 歩くときの腰の上下をなくした（丸めで1ドット跳ねてヒョコヒョコ見えた）。腰は同じ高さで滑るように進む */ // 1歩ごとの腰の上下はごく小さく（2026-12-13 1ドット跳ねてヒョコヒョコ見えた）
   shadow(x0 - 8, 16, 0.32);
   if (look.mode === 'front' && idle) return rbFront(Rc, x0, hipY, F, t, look);
-  if (pl > 0.4) return rbBackBend(Rc, x0, F, t, pl); // 植える・採る：ベッドに向かってかがむ（こちらに背中）
+  if (pl > 0.4) { rbBackBend(Rc, x0, F, t, pl); const bx = Math.round(x0) + 9; // 植える・採る：ベッドに向かってかがむ（こちらに背中）
+    if (job === 'plant') { Rc(bx - 3, F - 4, 8, 2, '#2b2f33'); for (let i = 0; i < 3; i++) { Rc(bx - 2 + i * 3, F - 6, 1, 2, '#6aa84f'); Rc(bx - 3 + i * 3, F - 6, 1, 1, '#8fcf6a'); } } // 植える：足もとに苗のトレー
+    if (job === 'harvest') { const col = { tomato: '#d0503c', lettuce: '#9fcf6a', basil: '#4f8f3a', chard: '#5f9a45', kangkong: '#6aa84f', cress: '#7ab85a' }[c0.sp] || '#6aa84f'; Rc(bx - 3, F - 6, 7, 4, '#9a7444'); Rc(bx - 3, F - 6, 7, 1, '#c49a5c'); Rc(bx - 2, F - 8, 2, 2, col); Rc(bx + 1, F - 8, 2, 2, col); } // 採る：足もとに収穫かご
+    return; }
   if (job === 'shelve' && c0.pose === 'shelf') return rbBackShelf(Rc, x0, F, t, jw); // 品出し：棚の前で奥を向き、中腰で並べる
   const hb = -ln * 3 - cr * 2; // 前かがみ・しゃがみでは腰を後ろへ引いて釣り合いをとる
   const sx = fx => x0 + d * fx;
@@ -274,9 +277,19 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     if (!far && job === 'fry') { ua = 1.1; fa = 1.45 + 0.22 * Math.sin(jw * 6); } // 揚げる：フライヤーのかごをゆする
     if (!far && job === 'dose') { ua = 1.35; fa = 1.55 + Math.max(0, Math.sin(jw * 7)) * 0.35; } // 粉まき：すくいを水面の上に出して、手首を返してパラパラ
     if (!far && job === 'wc') { ua = 1.3 + Math.sin(jw * 1.3) * 0.06; fa = 1.15; } // 水換え：ホースの先を水面へ向けて持つ
-    if (!far && (job === 'corpse' || job === 'net')) { const sm = v => v * v * (3 - 2 * v); // 網：柄を水へ差し入れてさらう → 持ち上げる → 見せて水を切る
+    if (!far && (job === 'corpse' || job === 'net' || job === 'sell' || (job === 'weigh' && jw < 2.2))) { const sm = v => v * v * (3 - 2 * v); // 網：柄を水へ差し入れてさらう → 持ち上げる → 見せて水を切る
       if (jw < 1.5) { ua = 1.15 + Math.sin(jw * 4) * 0.08; fa = 0.95; } else { const e = sm(Math.min(1, (jw - 1.5) / 0.8)); ua = 1.15 + 0.4 * e; fa = 0.95 + 0.95 * e; } }
     if (!far && job === 'strip') { if (jw < 1.6) { ua = 0.35; fa = 0.15 + Math.sin(jw * 6) * 0.08; } else { ua = 1.45; fa = 2.55; } } // 浸す：手を水へ下ろす／読む：紙を目の前に立てて持つ
+    // 2026-12-17 何をしているか分かる動きを足した：量る・種まき・汚泥抜き・幼虫集め・稚魚を放す・取り付け・案内
+    if (!far && job === 'weigh' && jw >= 2.2) { const e = Math.min(1, (jw - 2.2) / 0.6); ua = 1.15 + 0.4 * e; fa = 0.95 + 1.5 * e; } // 量る：網ですくったあと、ばねばかりに吊るして目の高さで読む
+    if (!far && job === 'sow') { ua = 1.2; fa = 1.55 + Math.max(0, Math.sin(jw * 7)) * 0.25; } // 種まき：苗のトレーの上で、つまんだ種を落とす
+    if (!far && job === 'drain') { const o = Math.min(1, jw / 0.8); ua = 0.75; fa = 1.2 + 0.5 * o; } // 汚泥抜き：分離槽の下のバルブをひねる
+    if (!far && job === 'bsf') { const u = (jw % 1.5) / 1.5, sm = v => v * v * (3 - 2 * v); // 幼虫集め：すくう → バケツの上で落とす
+      if (u < 0.45) { const e = sm(u / 0.45); ua = 1.45 - 0.2 * e; fa = 2.0 - 1.0 * e; } else { const e = sm(Math.min(1, (u - 0.45) / 0.25)); ua = 1.25 - 0.75 * e; fa = 1.0 + 0.6 * e + (u > 0.7 ? Math.sin(jw * 30) * 0.06 : 0); } }
+    if (!far && job === 'stock') { const e = Math.min(1, Math.max(0, (jw - 0.8) / 0.6)); ua = 1.4; fa = 2.5 - 0.9 * e; } // 稚魚を放す：袋を水面の上で傾ける
+    if (!far && (job === 'equip' || job === 'pump')) { if (c0.up) { ua = 2.45; fa = 2.85 + Math.sin(jw * 3) * 0.05; } else { ua = 0.95; fa = 1.45 + Math.sin(jw * 5) * 0.3; } } // 取り付け：スパナを回す（照明は頭の上へ吊るす）
+    if (!far && job === 'guide') { ua = 1.7 + Math.sin(jw * 2) * 0.05; fa = 1.85; } // 案内：指さす
+    if (far && job === 'equip' && c0.up) { ua = 2.35; fa = 2.8; }
     { const kk = far ? 'aF' : 'aN', o = ROBOT[kk]; if (o) { const r = Math.min(1, dt * 12); ua = o[0] + (ua - o[0]) * r; fa = o[1] + (fa - o[1]) * r; } ROBOT[kk] = [ua, fa]; } // 腕は目標の角度へなめらかに寄せる（作業の切り替わりで腕が跳んでバタバタ見えた。2026-12-13）
     const [ex, ey] = limb(sfx + Math.sin(ln) * -3, sY + Math.cos(ln) * 3, ua, 11), [hx, hy] = limb(ex, ey, fa, 10);
     seg(sfx - Math.sin(ln) * 3, sY + 3, ex, ey, 3, far ? P[0] : P[2]); seg(ex, ey, hx, hy, 3, far ? P[1] : P[3]);
@@ -318,12 +331,29 @@ function zenRobot(Rc, box, shadow, lights, m, F, t) {
     for (let k = 1; k <= 6; k++) Rc(Math.round(sx(hx2 - 1.5 * k)), Math.min(F - 2, hy + 2 + k * k), 2, 2, '#4a7a58'); // 背中側へ垂れるホース
     for (let i = 0; i < 8; i++) { const a = ((t * 2.4 + i / 8) % 1), py = hy + 2 + Math.round(a * 18); if (py < F - 43) Rc(hx + d, py, 1, 2, a < 0.5 ? '#cfe9ef' : '#9fd0dd'); } // 水の筋
     if ((t * 3) % 1 < 0.5) Rc(hx + d - 1, F - 44, 3, 1, '#e6f4f7'); } // 水面のしぶき
-  if (job === 'corpse' || job === 'net') { const hx = sx(hx2), hy = hy2, e = jw < 1.5 ? 0 : Math.min(1, (jw - 1.5) / 0.8), sw = jw < 1.5 ? Math.sin(jw * 4) * 2 : 0;
+  if (job === 'corpse' || job === 'net' || job === 'sell' || (job === 'weigh' && jw < 2.2)) { const hx = sx(hx2), hy = hy2, e = jw < 1.5 ? 0 : Math.min(1, (jw - 1.5) / 0.8), sw = jw < 1.5 ? Math.sin(jw * 4) * 2 : 0;
     const tx = hx + d * (9 + 4 * e) + d * sw, ty = hy + 17 - 22 * e; // 網の先（さらうときは水の中、上げると目の高さ）
     const n = Math.ceil(Math.hypot(tx - hx, ty - hy)); for (let i = 0; i <= n; i++) { const u = i / n; Rc(Math.round(hx + (tx - hx) * u), Math.round(hy + (ty - hy) * u), 1, 1, '#7a6a52'); } // 柄
     const rx = Math.round(tx), ry = Math.round(ty); Rc(rx - 3, ry, 7, 1, '#3b4a52'); Rc(rx - 3, ry, 1, 3, '#3b4a52'); Rc(rx + 3, ry, 1, 3, '#3b4a52'); Rc(rx - 2, ry + 3, 5, 1, '#5e6e76'); Rc(rx - 2, ry + 1, 5, 2, '#9fb0b8'); // 輪と網
     if (e > 0.5) { const dead = job === 'corpse'; Rc(rx - 2, ry + 1, 4, 1, dead ? '#c9cdc8' : '#d8dee2'); Rc(rx + (d > 0 ? 1 : -2), ry + 1, 1, 1, dead ? '#5a5f5c' : '#2b3034'); // 網の中の魚（死んだ魚は白っぽい）
       for (let i = 0; i < 3; i++) { const a = ((t * 2 + i / 3) % 1); Rc(rx - 1 + i, ry + 4 + Math.round(a * 10), 1, 1, '#bfe3ee'); } } } // しずく
+  if (job === 'sell') Rc(Math.round(x0 - d * 8) - 4, F - 7, 9, 5, '#3f7fb5'), Rc(Math.round(x0 - d * 8) - 4, F - 8, 9, 1, '#e8eef0'); // 売る：足もとに青いクーラーボックス
+  if (job === 'weigh' && jw >= 2.2) { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), bob = Math.round(Math.sin(jw * 9) * Math.max(0, 1 - (jw - 2.2)) * 1.5);
+    Rc(hx, hy + 1, 1, 2, '#3b3f42'); Rc(hx - 1, hy + 3, 3, 6, '#e0b83a'); Rc(hx, hy + 4 + Math.max(0, bob) + 1, 1, 1, '#c24a32'); Rc(hx, hy + 9, 1, 2 + bob, '#3b3f42'); // ばねばかり（黄色い筒、赤い目盛りが揺れる）
+    const fy = hy + 11 + bob; Rc(hx - 1, fy, 3, 6, '#c9d0d2'); Rc(hx - 1, fy, 1, 6, '#8d969a'); Rc(hx - 2, fy + 6, 5, 1, '#8d969a'); Rc(hx, fy + 1, 1, 1, '#2b3034'); } // 尾で吊られた魚
+  if (job === 'sow') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), tx = hx - 4, ty = hy + 5; Rc(tx, ty, 9, 2, '#2b2f33'); for (let i = 0; i < 4; i++) Rc(tx + 1 + i * 2, ty, 1, 1, '#6a4a2c'); // 苗のトレー
+    for (let i = 0; i < 2; i++) { const a = ((jw * 2.5 + i * 0.5) % 1); if (a < 0.7) Rc(hx + i, hy + 1 + Math.round(a * 5), 1, 1, '#efe6c8'); } } // 落ちる種
+  if (job === 'drain') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), o = Math.min(1, jw / 0.8), A = o * Math.PI / 2; for (let i = -2; i <= 2; i++) Rc(hx + Math.round(Math.cos(A) * i), hy - 1 + Math.round(Math.sin(A) * i), 1, 1, '#c24a32'); // 赤いバルブの取っ手が回る
+    const bx = Math.round(x0 + d * 10), lv = Math.min(4, Math.max(0, (jw - 0.8) * 1.5)); Rc(bx - 3, F - 8, 7, 6, '#5b6670'); Rc(bx - 3, F - 8, 7, 1, '#8d9297'); if (lv > 0) Rc(bx - 2, F - 3 - Math.round(lv), 5, Math.round(lv), '#5a4a2a'); // 足もとのバケツに汚泥がたまる
+    if (o >= 1) for (let i = 0; i < 6; i++) { const a = ((t * 2 + i / 6) % 1), px = Math.round(hx + (bx - hx) * a), py = Math.round(hy + 1 + (F - 8 - hy - 1) * a); Rc(px, py, 1, 2, a < 0.5 ? '#6b5530' : '#4a3a22'); } } // 茶色い汚泥の流れ
+  if (job === 'bsf') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), u = (jw % 1.5) / 1.5, bx = Math.round(x0 + d * 6); Rc(bx - 3, F - 8, 7, 6, '#4f7a3a'); Rc(bx - 3, F - 8, 7, 1, '#6f9a52'); Rc(bx - 2, F - 7, 5, 1, '#e8dcb0'); // 足もとの緑のバケツ（中に幼虫）
+    Rc(hx - 1, hy, 4, 2, '#8d9297'); if (u > 0.4 && u < 0.75) { Rc(hx, hy - 1, 2, 1, '#e8dcb0'); Rc(hx + 1, hy - 1, 1, 1, '#3b2f22'); } // スコップと幼虫
+    if (u >= 0.75) for (let i = 0; i < 3; i++) { const a = ((jw * 3 + i * 0.33) % 1); Rc(hx + i - 1, hy + 2 + Math.round(a * Math.max(1, F - 9 - hy - 2)), 2, 1, '#e8dcb0'); } } // バケツへ落ちる幼虫
+  if (job === 'stock') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2), e = Math.min(1, Math.max(0, (jw - 0.8) / 0.6)); Rc(hx - 2, hy - 5 + Math.round(e * 3), 5, 6, '#bfe0ea'); Rc(hx - 1, hy - 6 + Math.round(e * 3), 3, 1, '#8fb8c6'); Rc(hx - 1, hy - 3 + Math.round(e * 3), 1, 1, '#3b3f42'); Rc(hx + 1, hy - 2 + Math.round(e * 3), 1, 1, '#3b3f42'); // 水と稚魚の入った袋
+    if (e >= 1) for (let i = 0; i < 6; i++) { const a = ((t * 2.2 + i / 6) % 1), py = hy + 3 + Math.round(a * 16); if (py < F - 44) Rc(hx + d * 2, py, 1, 1, i % 3 === 0 ? '#3b3f42' : '#cfe9ef'); } } // 水といっしょに稚魚が落ちる
+  if (job === 'equip' || job === 'pump') { const hx = Math.round(sx(hx2)), hy = Math.round(hy2);
+    if (c0.up) { const lx = Math.round(sx((hx2 + hxF) / 2)); Rc(lx - 6, Math.round(Math.min(hy, hyF)) - 2, 13, 2, '#3d4247'); Rc(lx - 5, Math.round(Math.min(hy, hyF)), 11, 1, '#d9b8ff'); } // 照明の板を頭の上へ
+    else { Rc(hx - 1, hy - 3, 1, 5, '#9aa3a6'); Rc(hx - 2, hy - 4, 3, 1, '#9aa3a6'); const bx = Math.round(x0 - d * 8); Rc(bx - 3, F - 7, 7, 5, '#b58a52'); Rc(bx - 3, F - 5, 7, 1, '#d8c69a'); } } // スパナ、足もとに部品の箱
   if (job === 'strip') { if (jw < 1.6) dot(hx2, hy2, 1, 4, '#f4f2ea'); else { dot(hx2, hy2 - 7, 1, 7, '#f4f2ea'); dot(hx2, hy2 - 6, 1, 1, '#e3c94a'); dot(hx2, hy2 - 4, 1, 1, '#d77aa5'); dot(hx2, hy2 - 2, 1, 1, '#8a6fb8'); } } // 試験紙（読むときは色の付いたマス）
   // 全景はロボットを追って横に送る（指で動かしたら5秒は追わない）
   if (ZEN.wrap && Date.now() > ROBOT.follow && c0) { const c = ZEN.cv, sc = c.clientWidth / ZEN.W, want = x0 * sc - ZEN.wrap.clientWidth / 2; if (Math.abs(ZEN.wrap.scrollLeft - want) > 4) ZEN.wrap.scrollLeft += (want - ZEN.wrap.scrollLeft) * 0.15; }
@@ -395,14 +425,14 @@ function rbFace() { // 質問枠の顔：全景と同じ、平らな四角い頭
   RB_FACE = c.toDataURL(); return RB_FACE;
 }
 
-// ---- 作業のアップ：ロボットの肩越し（アナザーワールド風のべた塗りの多角形）。いまは給餌だけ ----
+// ---- 作業のアップ：ロボットの肩越し（アナザーワールド風のべた塗りの多角形） ----
 const CUT = { cv: null, g: null, off: null, og: null, W: 192, H: 108 };
 function cutEnsure() {
   if (CUT.cv) return; const vis = document.getElementById('cd-vis'); if (!vis) return;
   const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;right:0;margin:0 auto;z-index:3;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;transition:opacity .35s'; c.style.opacity = '0';
   vis.appendChild(c); CUT.cv = c; CUT.g = c.getContext('2d'); const o = document.createElement('canvas'); o.width = CUT.W; o.height = CUT.H; CUT.off = o; CUT.og = o.getContext('2d');
 }
-const RB_CUTS = ['feed', 'harvest', 'plant', 'drain'];
+const RB_CUTS = ['feed', 'harvest', 'plant', 'drain', 'strip', 'dose', 'wc', 'corpse', 'weigh', 'bsf', 'sow'];
 // 肩越しのロボ（後ろ姿）：全景と同じ白い板の人型。腕は上腕・前腕とも同じ長さで伸びない。手が遠いときは体ごと寄る
 // hands：[[x, y]] か [[x, y], [x2, y2]]（両手）。腕を先に描き、体と頭を手前にかぶせる
 function cutRobot(g, poly, hands) {
@@ -484,7 +514,80 @@ function cutScene(g, poly, kind, t, hand, sp) {
     const lv = Math.min(1, Math.max(0, (t - 0.8) / 2.6)); if (lv > 0) poly([69, 104 - lv * 14, 121, 104 - lv * 14, 120, 106, 70, 106], '#3d2b1f');
     if (open > 0.3) for (let i = 0; i < 14; i++) { const ph = (t * 2.6 + i / 14) % 1, y = 78 + ph * (24 - lv * 14); px(93 + Math.sin(i * 2 + t * 6) * 1.5, y, 3, 3, i % 3 ? '#5c4330' : '#3d2b1f'); }
     hand(95 + Math.cos(a) * 22, 64 + Math.sin(a) * 22);
-  }
+  } else cutScene2(g, poly, kind, t, hand, sp);
+}
+// 2026-12-17 作業のアップを増やした：試験紙・粉まき・水換え・死んだ魚・量る・幼虫集め・種まき
+function cutScene2(g, poly, kind, t, hand, sp) {
+  const H = scpxHash, cl = u => Math.max(0, Math.min(1, u)), E = (a, b, u) => a + (b - a) * cl(u), sm = u => { u = cl(u); return u * u * (3 - 2 * u); };
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, h); };
+  const tank = () => { poly([30, 46, 172, 40, 186, 96, 18, 104], '#9fadb3'); poly([36, 50, 166, 45, 178, 92, 26, 98], '#c3cecf'); poly([42, 54, 160, 50, 170, 88, 34, 93], '#123a49'); poly([42, 54, 160, 50, 163, 60, 40, 64], '#1b5262'); };
+  const bars = () => { for (let i = 0; i <= 6; i++) { const u = i / 6; poly([30 + u * 142, 46 - u * 6, 31 + u * 142, 46 - u * 6, 19 + u * 167, 104 - u * 8, 18 + u * 167, 104 - u * 8], '#65727c'); } };
+  const fish = (x, y, c) => poly([x - 7, y + 2, x, y - 2, x + 7, y + 1, x, y + 4], c || '#3f4e4a');
+  const ripple = (x, y, r, a) => { g.globalAlpha = a; g.strokeStyle = '#cfe9ef'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, r, r * 0.3, 0, 0, 7); g.stroke(); g.globalAlpha = 1; };
+  if (kind === 'strip') { // 試験紙：水に浸す → 引き上げる → 色が出る → 色見本と並べて読む
+    tank(); for (let i = 0; i < 5; i++) fish(60 + H(i + 400) * 90 + Math.sin(t * 1.2 + i) * 6, 70 + H(i + 401) * 14); bars();
+    const dip = sm((t - 0.3) / 0.6) - sm((t - 1.4) / 0.5), go = sm((t - 2.3) / 0.8), x = E(112, 82, go), y = E(30, 62, dip);
+    if (dip > 0.6) ripple(x, 66, 4 + (t * 8) % 6, 0.8);
+    // 色見本（もう片方の手）
+    poly([22, 22, 64, 20, 66, 46, 24, 48], '#eeeae0'); const ref = [['#f2e6a0', '#e8d070', '#d8b040', '#c89030', '#b06a20'], ['#f6dce8', '#eab0cc', '#d77aa5', '#c0507c', '#9a2c58'], ['#e6e0f0', '#c0b0dc', '#8a6fb8', '#6a4e98', '#4a3478']];
+    ref.forEach((row, r) => row.forEach((c, i) => px(26 + i * 7, 25 + r * 7, 5, 5, c)));
+    const rd = sm((t - 1.7) / 1.2), pads = ['#d8b040', '#d77aa5', '#8a6fb8'];
+    px(x - 1, y - 22, 3, 28, '#f4f2ea'); pads.forEach((c, i) => px(x - 1, y - 2 + i * 3 - 12, 3, 2, zenMix('#f4f2ea', c, rd)));
+    if (dip > 0.1 && t > 1.4) for (let i = 0; i < 2; i++) { const ph = (t * 2 + i / 2) % 1; px(x, y + 6 + ph * 14, 1, 2, '#9fd0dd'); } // しずく
+    hand(x + 1, y - 18, 44, 50); return; }
+  if (kind === 'dose') { // 粉まき：袋からすくって、水面の上で手首を返す。白い粉が水に広がる
+    tank(); for (let i = 0; i < 4; i++) fish(70 + H(i + 410) * 80 + Math.sin(t + i) * 5, 72 + H(i + 411) * 12); bars();
+    const cloud = cl((t - 2.3) / 1.6); if (cloud > 0) { g.globalAlpha = 0.45 * (1 - cloud * 0.4); g.fillStyle = '#dfe8e6'; g.beginPath(); g.ellipse(106, 70, 4 + cloud * 26, 2 + cloud * 7, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    poly([34, 26, 64, 24, 66, 60, 36, 62], '#e9e4d6'); poly([36, 40, 65, 38, 65, 46, 36, 48], '#7a9a6a'); poly([38, 24, 62, 22, 62, 28, 38, 30], '#3a3a32'); // 粉の袋
+    const a1 = sm(t / 0.8), a2 = sm((t - 1.1) / 0.9), x = E(E(118, 50, a1), 110, a2), y = E(E(36, 26, a1), 34, a2) + Math.sin(cl((t - 0.7) / 0.5) * Math.PI) * 8, pour = sm((t - 2.0) / 0.4) * (1 - sm((t - 3.5) / 0.3));
+    g.save(); g.translate(x, y); g.rotate(pour * 0.9); poly([-8, -2, 6, -4, 8, 4, -6, 6], '#aab3b9'); if (t > 1.0 && t < 3.4) poly([-7, 0, 5, -2, 5, 1, -6, 3], '#f4f3ee'); g.restore();
+    if (pour > 0.3) for (let i = 0; i < 18; i++) { const ph = (t * 2 + i / 18) % 1; px(x - 6 + Math.sin(i * 7) * 3, y + 4 + ph * (68 - y), 1, 2, ph < 0.5 ? '#ffffff' : '#d8dedc'); }
+    hand(x + 3, y + 4, 50, 58); return; }
+  if (kind === 'wc') { // 水換え：ホースで新しい水を入れる。水面に輪が広がり、魚は奥へよける
+    tank(); for (let i = 0; i < 5; i++) fish(50 + H(i + 420) * 40 - cl(t / 2) * 6, 70 + H(i + 421) * 14); bars();
+    const hx = 122 + Math.sin(t * 1.3) * 2, hy = 30 + Math.sin(t * 0.9) * 1.5;
+    g.strokeStyle = '#2f5a3c'; g.lineWidth = 5; g.beginPath(); g.moveTo(196, 112); g.quadraticCurveTo(186, 44, hx + 4, hy + 2); g.stroke(); g.strokeStyle = '#4a7a58'; g.lineWidth = 1; g.beginPath(); g.moveTo(194, 110); g.quadraticCurveTo(184, 44, hx + 4, hy); g.stroke();
+    px(hx - 4, hy - 2, 8, 6, '#3d6b4a'); px(hx - 4, hy - 2, 8, 1, '#6a9a78');
+    if (t > 0.4 && t < 3.8) { for (let i = 0; i < 16; i++) { const ph = (t * 2.6 + i / 16) % 1; px(hx - 2 - ph * 8 + Math.sin(i * 5) * 1.5, hy + 4 + ph * (64 - hy), 2, 2, ph < 0.5 ? '#cfe9ef' : '#9fd0dd'); }
+      for (let k = 0; k < 3; k++) ripple(hx - 10, 66, ((t * 10 + k * 6) % 18) + 2, 0.8 - ((t * 10 + k * 6) % 18) / 22); for (let i = 0; i < 5; i++) px(hx - 14 + H(i + Math.floor(t * 8) * 7) * 10, 62 + H(i + 3 + Math.floor(t * 8) * 7) * 5, 1, 1, '#ffffff'); }
+    hand(hx + 2, hy + 6); return; }
+  if (kind === 'corpse') { // 死んだ魚：網を入れてすくい、持ち上げて水を切る。生きている魚は離れていく
+    tank(); for (let i = 0; i < 5; i++) fish(54 + H(i + 430) * 30 - t * 4, 72 + H(i + 431) * 14); const caught = t > 1.7;
+    if (!caught) { poly([110, 62, 118, 59, 128, 61, 118, 65], '#c9cdc8'); px(124, 61, 1, 1, '#5a5f5c'); }
+    bars();
+    const a1 = sm(t / 1.0), a2 = sm((t - 1.0) / 0.7), a3 = sm((t - 1.8) / 1.0), rx = E(E(150, 120, a1), 118, a2) + a3 * 10, ry = E(E(30, 60, a1), 66, a2) - a3 * 38;
+    if (a2 > 0.3 && a3 < 0.2) ripple(rx, 64, 10 + (t * 9) % 6, 0.7);
+    g.strokeStyle = '#7a6a52'; g.lineWidth = 2; g.beginPath(); g.moveTo(rx + 10, ry + 2); g.lineTo(rx + 40, Math.min(96, ry + 30)); g.stroke(); // 柄
+    if (a3 > 0.1) { poly([rx - 12, ry, rx + 12, ry, rx + 6, ry + 14, rx - 6, ry + 14], '#9fb0b8'); for (let i = -9; i <= 9; i += 3) px(rx + i * 0.8, ry + 1, 1, 12, '#7d8e96'); }
+    if (caught) { poly([rx - 8, ry + 6, rx, ry + 3, rx + 9, ry + 5, rx, ry + 9], '#c9cdc8'); px(rx + 6, ry + 5, 1, 1, '#5a5f5c'); }
+    g.strokeStyle = '#3b4a52'; g.lineWidth = 2; g.beginPath(); g.ellipse(rx, ry, 12, 4, 0, 0, 7); g.stroke();
+    if (a3 > 0.6) for (let i = 0; i < 4; i++) { const ph = (t * 2 + i / 4) % 1; px(rx - 4 + i * 3, ry + 14 + ph * (62 - ry - 14), 1, 2, '#bfe3ee'); }
+    hand(rx + 40, Math.min(96, ry + 30)); return; }
+  if (kind === 'weigh') { // 量る：ばねばかりに尾を掛けた魚が暴れ、針が揺れて落ち着く
+    tank(); for (let i = 0; i < 5; i++) fish(60 + H(i + 440) * 90 + Math.sin(t + i) * 5, 72 + H(i + 441) * 12); bars();
+    const lift = sm(t / 0.8), hx = 100, hy = E(70, 20, lift), dk = Math.exp(-Math.max(0, t - 0.8) * 1.1), sw = Math.sin(t * 9) * dk;
+    px(hx - 5, hy, 10, 24, '#e0b83a'); px(hx - 5, hy, 10, 2, '#f2d870'); px(hx - 3, hy + 4, 6, 16, '#f6f2e2'); for (let i = 0; i < 6; i++) px(hx - 3, hy + 5 + i * 3, 2, 1, '#3b3f42');
+    px(hx - 3, hy + 13 + sw * 5, 6, 1, '#c24a32'); px(hx, hy + 24, 1, 6, '#3b3f42');
+    g.save(); g.translate(hx, hy + 30); g.rotate(sw * 0.35); g.scale(1.35, 1.35); poly([-1, 0, 1, 0, 5, 5, 6, 22, 3, 30, -3, 30, -6, 22, -5, 5], '#9aa8ae'); poly([-1, 0, 1, 0, 5, 5, 4, 22, 0, 30, -1, 22], '#c9d2d6'); poly([-5, 0, 5, 0, 1, 4, -1, 4], '#6c7a80'); px(-2, 25, 2, 2, '#1c2024'); g.restore();
+    if (t > 1) for (let i = 0; i < 3; i++) { const ph = (t * 1.6 + i / 3) % 1; px(hx - 1 + i, hy + 72 + ph * 10, 1, 2, '#bfe3ee'); }
+    px(hx, hy - 6, 22, 2, '#5b6670'); px(hx, hy - 6, 1, 6, '#5b6670'); // 吊り手の棒（手は横から持つ。腕で魚を隠さないように）
+    hand(hx + 24, hy - 5); return; }
+  if (kind === 'bsf') { // 幼虫集め：箱から幼虫をすくって、緑のバケツへ
+    poly([10, 50, 150, 46, 158, 108, 4, 108], '#22282b'); poly([16, 54, 144, 50, 150, 108, 10, 108], '#4a3524');
+    for (let i = 0; i < 70; i++) { const x = 18 + H(i + 500) * 124, y = 58 + H(i + 501) * 46, w = Math.sin(t * 4 + i) > 0 ? 1 : 0; px(x + w, y, 4, 2, '#e8dcb0'); px(x + w, y, 1, 2, '#3b2f22'); }
+    poly([152, 62, 188, 60, 186, 108, 156, 108], '#4f7a3a'); poly([152, 62, 188, 60, 188, 64, 152, 66], '#6f9a52'); const fill = cl(t / 4); px(156, 66 - fill * 3, 30, 3, '#e8dcb0');
+    const u = (t % 2) / 2, x = u < 0.35 ? E(70, 80, u / 0.35) : u < 0.7 ? E(80, 168, (u - 0.35) / 0.35) : 168, y = u < 0.2 ? E(48, 70, u / 0.2) : u < 0.35 ? 70 : u < 0.7 ? E(70, 46, (u - 0.35) / 0.35) : 46;
+    const tip = u > 0.7 ? sm((u - 0.7) / 0.1) : 0; g.save(); g.translate(x, y); g.rotate(tip * 1.1); poly([-10, -2, 8, -4, 10, 4, -8, 6], '#8d9297'); if (u > 0.3 && u < 0.8) for (let i = 0; i < 4; i++) px(-6 + i * 3, -3, 3, 2, '#e8dcb0'); g.restore();
+    if (u > 0.75) for (let i = 0; i < 4; i++) { const ph = ((u - 0.75) * 4 + i * 0.2) % 1; px(x - 4 + i * 2, y + 6 + ph * 14, 3, 2, '#e8dcb0'); }
+    hand(x + 8, y + 6); return; }
+  if (kind === 'sow') { // 種まき：苗のトレーの穴に、一粒ずつ落としていく
+    poly([20, 44, 178, 40, 188, 106, 8, 108], '#1c2024'); const cell = i => { const c = i % 8, r = Math.floor(i / 8); return [36 + c * 17 - r * 2, 52 + r * 13]; };
+    const n = Math.max(0, Math.min(32, Math.floor((t - 0.3) * 4)));
+    for (let i = 0; i < 32; i++) { const [x, y] = cell(i); px(x, y, 13, 10, '#2c3236'); px(x + 1, y + 1, 11, 8, '#4a3524'); px(x + 1, y + 1, 11, 1, '#5e4430'); if (i < n) px(x + 6, y + 4, 2, 2, '#efe6c8'); }
+    poly([2, 74, 26, 72, 30, 104, 6, 106], '#f2efe6'); poly([6, 80, 26, 78, 27, 92, 7, 94], '#7ab85a'); // 種の袋
+    const [cx, cy] = cell(Math.min(31, n)), bob = Math.abs(Math.sin(t * Math.PI * 4)) * 3, x = cx + 7, y = cy - 10 - bob;
+    if (bob < 1) px(x - 1, y + 4, 2, 2, '#efe6c8');
+    hand(x + 2, y + 2, 18, 88); return; }
 }
 function cutDraw(now) {
   cutEnsure(); const c = CUT.cv; if (!c) return; const k = ROBOT.cut;
@@ -754,7 +857,7 @@ document.addEventListener('click', e => {
   if (v === 'coolok') { R.cool = S.coolSet = ROBOT.de.d; addLog(S, `ロボ：水温${R.cool}℃を超えたら井戸水で冷やします。`, 'info'); return done(); }
   if (v === 'fanok') { R.fan = S.fanSet = ROBOT.de.d; addLog(S, `ロボ：冷却ファンは水温${R.fan}℃から回します。`, 'info'); return done(); }
   if (v === 'ledok') { R.led = 1; S.ledOn = true; if (S.eq.timer) { S.ledFrom = ROBOT.de.d; S.ledTo = ROBOT.de.d2; } addLog(S, S.eq.timer ? `ロボ：LEDは${S.ledFrom}時から${S.ledTo}時までつけます。` : 'ロボ：LEDをつけました（つけっぱなし）。', 'info'); return done(); }
-  if (v === 'ledmore') { const it = SHOP.find(x => x.bedled); let k = 0, r = null; while (bedLedN(S) < (S.slots || 1)) { r = buy(S, it.id); if (r) break; k++; } if (k) { addLog(S, `ロボ：育成LEDを${k}台買って、ベッドに吊るしました。`, 'info'); rbTask('equip', { tx: rbBedX(Math.max(0, bedLedN(S) - 1)), pose: 'lean', dir: 1, dur: 3 }); } if (r) toast(r); ROBOT.uiKey = null; rbRender(); return; }
+  if (v === 'ledmore') { const it = SHOP.find(x => x.bedled); let k = 0, r = null; while (bedLedN(S) < (S.slots || 1)) { r = buy(S, it.id); if (r) break; k++; } if (k) { addLog(S, `ロボ：育成LEDを${k}台買って、ベッドに吊るしました。`, 'info'); rbTask('equip', { tx: rbBedX(Math.max(0, bedLedN(S) - 1)), up: 1, dir: 1, dur: 3 }); } if (r) toast(r); ROBOT.uiKey = null; rbRender(); return; }
   if (v === 'ledoff') { R.led = 0; S.ledOn = false; addLog(S, 'ロボ：LEDは消しておきます。', 'info'); return done(); }
   if (v === 'airok') { S.airPower = ROBOT.de.d / 100; addLog(S, `ロボ：エアポンプを${ROBOT.de.d}%にしました。`, 'info'); return done(); }
   if (v === 'wpumpok') { S.pumpPower = ROBOT.de.d / 100; addLog(S, `ロボ：水中ポンプを${ROBOT.de.d}%にしました。`, 'info'); return done(); }
