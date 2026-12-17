@@ -6035,7 +6035,7 @@ async function cloudRestore() {
   let snap = null;
   for (let i = 0; i < 3; i++) { try { snap = await CLOUD.ref.get(); if (!snap.metadata || !snap.metadata.fromCache) break; } catch (e) { snap = null; } await new Promise(r => setTimeout(r, 1500)); }
   if (!snap) return false; // 読めなかった：預け先を上書きしない
-  if (snap.exists && !CLOUD_HAD_LOCAL) {
+  if (snap.exists && !CLOUD_HAD_LOCAL && !(typeof TITLE === 'object' && TITLE.done)) { // 2026-12-17 タイトルから始めたあとは戻さない（預け先の読み込みが数秒遅れて、始めたばかりの新しいゲームを古いデータで上書きしていた）
     try {
       const d = snap.data(); const o = await cloudUnpack(d.z);
       if (o && o.S && o.S.v === 1) {
