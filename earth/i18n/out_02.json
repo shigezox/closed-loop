@@ -1,0 +1,1078 @@
+[
+{
+"id": 798,
+"en": "\n<section class=\"card c-date\" id=\"cd-date\"></section>\n<div class=\"c-hold\" id=\"cd-hold\" hidden></div>\n<section class=\"card c-vis\" id=\"cd-vis\"><div class=\"osd\"><span class=\"nm\"></span><span class=\"dots\"></span></div><button class=\"nav l\" aria-label=\"Previous\">‹</button><button class=\"nav r\" aria-label=\"Next\">›</button><div class=\"empty\" id=\"cd-visempty\" hidden></div></section>\n<section class=\"card\"><div class=\"c-bars\" id=\"cd-graph\"></div></section>\n<section class=\"card two\" id=\"cd-more\"><button data-cd=\"rec\">Log</button><button data-cd=\"set\">Settings</button></section>"
+},
+{
+"id": 799,
+"en": "The microscope is put away. Use \"Place microscope\" under \"Measure\" to look"
+},
+{
+"id": 800,
+"en": "No microscope yet. Buy one at the shop to see the surface of the grow bed media"
+},
+{
+"id": 801,
+"en": "<div class=\"tb day\" id=\"cd-tb\"><em>1 day</em><i class=\"now\"><u></u></i></div>"
+},
+{
+"id": 802,
+"en": "MTWTFSS"
+},
+{
+"id": 803,
+"en": "<div class=\"tb\" id=\"cd-tb\" title=\"Tap for 1 day\"><em>1 week</em>{0}</div>"
+},
+{
+"id": 804,
+"en": "{0}{1}Day {2}"
+},
+{
+"id": 805,
+"en": "<button data-hold=\"1\" class=\"hold\">⏸ Paused · tap to resume</button>"
+},
+{
+"id": 806,
+"en": "<div class=\"d\">{0} {1}:00 · {2}</div><div class=\"e\">{3}  <span class=\"m {4}\">{5}</span></div><div class=\"sp sp5\">{6}</div>{7}"
+},
+{
+"id": 807,
+"en": "<div class=\"d\">{0} {1}:00 · {2}</div><div class=\"e\">{3}</div><div class=\"sp\">{4}</div><div class=\"m {5}\">{6}</div>{7}"
+},
+{
+"id": 808,
+"en": "Air and water"
+},
+{
+"id": 810,
+"en": "Water volume"
+},
+{
+"id": 812,
+"en": "Nitrogen flow (feed → ammonia → nitrite → nitrate)"
+},
+{
+"id": 815,
+"en": "Chloride"
+},
+{
+"id": 817,
+"en": "Bacteria capacity"
+},
+{
+"id": 819,
+"en": "Fish count"
+},
+{
+"id": 822,
+"en": "BSF"
+},
+{
+"id": 825,
+"en": "Potassium"
+},
+{
+"id": 827,
+"en": "Quality {0}{1}"
+},
+{
+"id": 828,
+"en": "Hobby stage"
+},
+{
+"id": 829,
+"en": "Daily costs exceed sales. Start by keeping the fish alive and selling produce."
+},
+{
+"id": 830,
+"en": "Paid off, and the water stayed stable"
+},
+{
+"id": 831,
+"en": "All investment recovered, and almost no fish lost. Ready for the next scale."
+},
+{
+"id": 832,
+"en": "Paid off"
+},
+{
+"id": 833,
+"en": "Investment recovered. Fish lost: {0} a year. Bad-water days: {1} a year. Cut these for an S."
+},
+{
+"id": 834,
+"en": "Half recovered"
+},
+{
+"id": 835,
+"en": "Day-to-day balance is in the black. A little more to pay off the equipment."
+},
+{
+"id": 836,
+"en": "In the black, but far from payback"
+},
+{
+"id": 837,
+"en": "Day-to-day balance is in the black. Sales are small next to the big purchases."
+},
+{
+"id": 838,
+"en": "Tilapia fetch more per fish, but weigh that against winter heating costs."
+},
+{
+"id": 839,
+"en": "Goldfish are cheap. Switching to a food fish (tilapia) changes fish sales."
+},
+{
+"id": 840,
+"en": "Fish shipped: <b>{0}</b> (tilapia {1}), sales {2}. {3}"
+},
+{
+"id": 841,
+"en": "No fish sold yet. Goldfish sell from 40 g, tilapia from 250 g."
+},
+{
+"id": 842,
+"en": "The short way is less feed, or no more fish until the bacteria grow."
+},
+{
+"id": 843,
+"en": "The water was kept well."
+},
+{
+"id": 844,
+"en": "Fish lost: <b>{0}</b> ({1} a year). Days with nitrite at 0.5 mg/L or more: {2}. Days with toxic ammonia: {3}. {4}"
+},
+{
+"id": 845,
+"en": "Not a single fish lost. Feed and bacteria growth are in step."
+},
+{
+"id": 846,
+"en": "Tomatoes sell high, but need pollination and iron and potassium care."
+},
+{
+"id": 847,
+"en": "Lettuce turns over fast. For higher prices: tomatoes and sales channels."
+},
+{
+"id": 848,
+"en": "Produce: <b>lettuce {0} plants, tomatoes {1}</b> ({2} harvests), sales {3}. {4}"
+},
+{
+"id": 849,
+"en": "More than half of sales goes to electricity. Room to revisit heating and cooling settings."
+},
+{
+"id": 850,
+"en": "Days water topped 30°C: {0}. Days below 12°C: {1}. Electricity total {2} ({3} a year). {4}"
+},
+{
+"id": 851,
+"en": "With this kind of hand, a 1-ton tank and a 10-tsubo greenhouse are worth considering."
+},
+{
+"id": 852,
+"en": "Pay off this scale before moving on."
+},
+{
+"id": 853,
+"en": "Current scale: tank {0} L, {1} plants. Climate: \"{2}\". {3}"
+},
+{
+"id": 854,
+"en": "Below the once-a-week pace. What rotted became ammonia and reached the fish."
+},
+{
+"id": 855,
+"en": "Keeping the once-a-week pace."
+},
+{
+"id": 856,
+"en": "Separator sludge drains: <b>{0}</b> (about {1} kg of sludge removed). {2}"
+},
+{
+"id": 857,
+"en": "In the black, so it would have run without the extra money."
+},
+{
+"id": 858,
+"en": "It would not have lasted without the extra money."
+},
+{
+"id": 859,
+"en": "Paid from pocket money: {0} total. {1}"
+},
+{
+"id": 860,
+"en": "{0}-year summary"
+},
+{
+"id": 861,
+"en": "Summary: {0} yr {1} mo"
+},
+{
+"id": 862,
+"en": "Aquaponics {0}  Grade {1}"
+},
+{
+"id": 863,
+"en": "Harvests {0} (lettuce {1}, tomato {2}) / fish shipped {3} / fish lost {4}"
+},
+{
+"id": 864,
+"en": "Sales {0} / day-to-day {1} / investment {2} (recovered {3})"
+},
+{
+"id": 865,
+"en": "Tank {0} L · {1} plants #ClosedLoop"
+},
+{
+"id": 866,
+"en": "{1}/{2}/{0}"
+},
+{
+"id": 867,
+"en": "<small>({0} days)</small>"
+},
+{
+"id": 868,
+"en": "<tr class=\"{0}\"><td>Year {1}{2}</td><td>{3}</td><td>{4}</td><td class=\"{5}\">{6}{7}</td><td>{8}</td><td>{9}</td><td>{10}</td><td class=\"bar\"><i class=\"{11}\" style=\"width:{12}%\"></i></td></tr>"
+},
+{
+"id": 869,
+"en": "Summary so far"
+},
+{
+"id": 870,
+"en": "(a milestone at {0} years)"
+},
+{
+"id": 871,
+"en": "Total sales"
+},
+{
+"id": 872,
+"en": "Produce {0} · fish {1}"
+},
+{
+"id": 873,
+"en": "Day-to-day balance"
+},
+{
+"id": 874,
+"en": "Sales − electricity, water, seedlings, feed, labor"
+},
+{
+"id": 875,
+"en": "Investment"
+},
+{
+"id": 876,
+"en": "Equipment, expansion, livestock, sales channels"
+},
+{
+"id": 877,
+"en": "Investment recovery"
+},
+{
+"id": 878,
+"en": "No investment"
+},
+{
+"id": 879,
+"en": "Nothing comes back while day-to-day is in the red"
+},
+{
+"id": 880,
+"en": "{0}% a year"
+},
+{
+"id": 882,
+"en": "{0} times"
+},
+{
+"id": 883,
+"en": "Lettuce {0} plants · tomato {1}"
+},
+{
+"id": 884,
+"en": "Fish shipped"
+},
+{
+"id": 885,
+"en": "{0} fish"
+},
+{
+"id": 886,
+"en": "Tilapia {0} · born {1}"
+},
+{
+"id": 887,
+"en": "Fish lost"
+},
+{
+"id": 888,
+"en": "Bad-water days: {0}"
+},
+{
+"id": 889,
+"en": "Cash now"
+},
+{
+"id": 890,
+"en": "Pocket money spent {0}"
+},
+{
+"id": 891,
+"en": "<table><thead><tr><th>Year</th><th>Sales</th><th>Costs</th><th>Balance</th><th>Harvest</th><th>Shipped</th><th>Lost</th><th></th></tr></thead><tbody>{0}</tbody></table>"
+},
+{
+"id": 892,
+"en": "<div class=\"fine\">Still Day 1.</div>"
+},
+{
+"id": 893,
+"en": "Keep going"
+},
+{
+"id": 895,
+"en": "<button data-r=\"new\" class=\"pri wide\">Start over (this record is erased)</button>"
+},
+{
+"id": 896,
+"en": "<div class=\"fine\">You may keep going. Records from Year 13 on are added to the yearly table.</div>"
+},
+{
+"id": 897,
+"en": "<div class=\"in\">\n    <div><h1>{0}</h1><div class=\"per\">{1} – {2}  {3} yr {4} mo, Day {5}{6}</div></div>\n    <div class=\"rank\"><b>{7}</b><div>{8}<small>{9}</small></div></div>\n    <div class=\"tiles\">\n      {10}\n      {11}\n      {12}\n      {13}\n      {14}\n      {15}\n      {16}\n      {17}\n    </div>\n    <h2>By year</h2>\n    <div class=\"box\">{18}\n    <div class=\"fine\" style=\"margin-top:6px\">\"Costs\" are electricity, water, seedlings, feed, and labor. One-time purchases like equipment are counted under \"Investment.\"</div></div>\n    <h2>What made the difference</h2>\n    <div class=\"box\"><ul>{19}</ul></div>\n    <h2>Share</h2>\n    <div class=\"box\"><pre id=\"resultShare\">{20}</pre></div>\n    <div class=\"btns\">\n      <button data-r=\"share\">Share this text</button>\n      <button data-r=\"close\" class=\"{21}\">{22}</button>\n      {23}\n    </div>\n    {24}\n  </div>"
+},
+{
+"id": 898,
+"en": "Summary"
+},
+{
+"id": 899,
+"en": "Really start over? The current record will be erased."
+},
+{
+"id": 900,
+"en": "Started over."
+},
+{
+"id": 901,
+"en": "Summary text copied"
+},
+{
+"id": 902,
+"en": "Could not copy. Long-press to select it"
+},
+{
+"id": 903,
+"en": "Air pump S"
+},
+{
+"id": 904,
+"en": "Air 1.5 L/min. Enough for one tank"
+},
+{
+"id": 905,
+"en": "Air pump M"
+},
+{
+"id": 906,
+"en": "Air 3.5 L/min. Plenty for 90 cm"
+},
+{
+"id": 907,
+"en": "Air pump L"
+},
+{
+"id": 908,
+"en": "Air 40 L/min. For outdoor tanks"
+},
+{
+"id": 909,
+"en": "Air stone"
+},
+{
+"id": 910,
+"en": "Adds one more bubble outlet (max 3)"
+},
+{
+"id": 912,
+"en": "Warms the water. Set temperature with −/+"
+},
+{
+"id": 913,
+"en": "Submersible pump"
+},
+{
+"id": 914,
+"en": "Buy again if it breaks. Set output with −/+"
+},
+{
+"id": 915,
+"en": "Circulation fan"
+},
+{
+"id": 916,
+"en": "Moves air over leaves to prevent mustiness"
+},
+{
+"id": 917,
+"en": "Cooling fan"
+},
+{
+"id": 918,
+"en": "Blows on the water surface to cool it"
+},
+{
+"id": 919,
+"en": "Gravel vacuum hose"
+},
+{
+"id": 920,
+"en": "Sucks waste off the bottom with the water"
+},
+{
+"id": 921,
+"en": "Turns the LED on for set hours"
+},
+{
+"id": 922,
+"en": "Makes up for short daylight"
+},
+{
+"id": 923,
+"en": "Oyster shell"
+},
+{
+"id": 924,
+"en": "Keeps pH from dropping"
+},
+{
+"id": 925,
+"en": "Read pH any time"
+},
+{
+"id": 926,
+"en": "DO meter"
+},
+{
+"id": 927,
+"en": "Read water oxygen any time"
+},
+{
+"id": 928,
+"en": "Glass thermometer"
+},
+{
+"id": 929,
+"en": "Cheap. Read the scale"
+},
+{
+"id": 930,
+"en": "Read water temperature as a number"
+},
+{
+"id": 931,
+"en": "Look at bacteria on the media (illustration)"
+},
+{
+"id": 932,
+"en": "Auto-fill valve"
+},
+{
+"id": 933,
+"en": "Tops up lost water automatically"
+},
+{
+"id": 934,
+"en": "Shade sheet"
+},
+{
+"id": 935,
+"en": "Reduces algae in the tank"
+},
+{
+"id": 936,
+"en": "UV sterilizer"
+},
+{
+"id": 937,
+"en": "Aquatic plant (fine leaf)"
+},
+{
+"id": 938,
+"en": "Gives fish a place to hide"
+},
+{
+"id": 939,
+"en": "Aquatic plant (round leaf)"
+},
+{
+"id": 940,
+"en": "Driftwood"
+},
+{
+"id": 941,
+"en": "Gives fish a hiding spot"
+},
+{
+"id": 942,
+"en": "Electric pollinator"
+},
+{
+"id": 943,
+"en": "Helps tomatoes set fruit"
+},
+{
+"id": 944,
+"en": "Well water cooler"
+},
+{
+"id": 945,
+"en": "Cools with groundwater. How cold depends on the land"
+},
+{
+"id": 946,
+"en": "Thermal curtain"
+},
+{
+"id": 947,
+"en": "Closed only at night to cut heating costs"
+},
+{
+"id": 948,
+"en": "Heat pump heater unit"
+},
+{
+"id": 949,
+"en": "Grow light (1 bed)"
+},
+{
+"id": 950,
+"en": "150 W with timer. Adds winter light. Only the bed it's on"
+},
+{
+"id": 951,
+"en": "Floating feed"
+},
+{
+"id": 952,
+"en": "Floating feed with a little iron"
+},
+{
+"id": 953,
+"en": "Test strips, 25"
+},
+{
+"id": 954,
+"en": "pH · KH · nitrite · nitrate"
+},
+{
+"id": 955,
+"en": "About 20 uses"
+},
+{
+"id": 956,
+"en": "Iron test kit"
+},
+{
+"id": 957,
+"en": "Salt 1 kg"
+},
+{
+"id": 958,
+"en": "Chloride blocks nitrite harm. Too much hurts the crops"
+},
+{
+"id": 959,
+"en": "Raises pH and KH"
+},
+{
+"id": 960,
+"en": "Raises pH and KH · for main game"
+},
+{
+"id": 961,
+"en": "KH and calcium. Strong effect"
+},
+{
+"id": 962,
+"en": "KH and calcium. For main game"
+},
+{
+"id": 963,
+"en": "Oyster shell 10 kg"
+},
+{
+"id": 964,
+"en": "Chelated iron"
+},
+{
+"id": 965,
+"en": "Dissolve in water to add iron"
+},
+{
+"id": 966,
+"en": "Iron foliar spray"
+},
+{
+"id": 967,
+"en": "Spray on leaves. About 20 uses"
+},
+{
+"id": 968,
+"en": "Iron nails"
+},
+{
+"id": 969,
+"en": "Sink them to release iron slowly"
+},
+{
+"id": 970,
+"en": "For water changes. 30 uses"
+},
+{
+"id": 971,
+"en": "Speeds up cycling"
+},
+{
+"id": 972,
+"en": "Goldfish, 1"
+},
+{
+"id": 973,
+"en": "About 5 g"
+},
+{
+"id": 974,
+"en": "Goldfish, 5"
+},
+{
+"id": 975,
+"en": "Mixed sexes · about 5 g"
+},
+{
+"id": 976,
+"en": "Tilapia fry, 5"
+},
+{
+"id": 977,
+"en": "Mixed sexes · about 3 g"
+},
+{
+"id": 978,
+"en": "Males only · won't breed"
+},
+{
+"id": 979,
+"en": "About 3 g. Likes warm water"
+},
+{
+"id": 980,
+"en": "About 30 g (raised to mid-size). Likes cold water"
+},
+{
+"id": 981,
+"en": "About 4 g. Hardy"
+},
+{
+"id": 982,
+"en": "Extra grow bed"
+},
+{
+"id": 983,
+"en": "Room for 4 more seedlings"
+},
+{
+"id": 984,
+"en": "120 cm tank"
+},
+{
+"id": 985,
+"en": "Move to about 240 L"
+},
+{
+"id": 986,
+"en": "Fish are weak"
+},
+{
+"id": 987,
+"en": "The robot is asking"
+},
+{
+"id": 988,
+"en": "h"
+},
+{
+"id": 989,
+"en": ". A problem came up, so I switched to real time"
+},
+{
+"id": 990,
+"en": "While away, {0}{1} passed{2}"
+},
+{
+"id": 991,
+"en": "Overview"
+},
+{
+"id": 992,
+"en": "  Power outage"
+},
+{
+"id": 993,
+"en": "{0}  Outside {1}°C{2}"
+},
+{
+"id": 994,
+"en": "Bacteria are dead"
+},
+{
+"id": 995,
+"en": "Bacteria still few"
+},
+{
+"id": 996,
+"en": "Both bacteria are short"
+},
+{
+"id": 997,
+"en": "Too few ammonia-eating bacteria"
+},
+{
+"id": 998,
+"en": "Too few nitrite-eating bacteria"
+},
+{
+"id": 999,
+"en": "Too cold, stopped"
+},
+{
+"id": 1000,
+"en": "Cold water, sluggish"
+},
+{
+"id": 1001,
+"en": "Too hot, weakened"
+},
+{
+"id": 1002,
+"en": "Not enough oxygen"
+},
+{
+"id": 1003,
+"en": "Water is not flowing"
+},
+{
+"id": 1004,
+"en": "Air is off"
+},
+{
+"id": 1005,
+"en": "Low pH, hard to work"
+},
+{
+"id": 1006,
+"en": "Ammonia is high, blue bacteria weaken"
+},
+{
+"id": 1007,
+"en": "Bacteria are feeding well"
+},
+{
+"id": 1008,
+"en": "Microscope  yellow = ammonia-eating bacteria {0}% · blue = nitrite-eating bacteria {1}%  {2}"
+},
+{
+"id": 1009,
+"en": "–10 g"
+},
+{
+"id": 1010,
+"en": "–50 g"
+},
+{
+"id": 1011,
+"en": "–200 g"
+},
+{
+"id": 1012,
+"en": "200 g+"
+},
+{
+"id": 1013,
+"en": "By size ({0}/day · {1} g each)"
+},
+{
+"id": 1014,
+"en": "Standard (now {0} of body weight/day · {1} g each)"
+},
+{
+"id": 1015,
+"en": "{0} of body weight/day ({1} g each)"
+},
+{
+"id": 1016,
+"en": "{0} g each"
+},
+{
+"id": 1017,
+"en": "Uneaten feed is piling up on the bottom"
+},
+{
+"id": 1018,
+"en": " · fish have poor appetite"
+},
+{
+"id": 1019,
+"en": "Fish are getting thin · they finish feed right away"
+},
+{
+"id": 1020,
+"en": "They finish feed right away"
+},
+{
+"id": 1021,
+"en": "Some feed is left over at times"
+},
+{
+"id": 1022,
+"en": "Robot: I weighed the fish. {0} fish, total {1} (7 days ago {2})."
+},
+{
+"id": 1023,
+"en": "Feed {0} g each."
+},
+{
+"id": 1025,
+"en": "thin"
+},
+{
+"id": 1026,
+"en": "Sold {0} plants · ¥{1}."
+},
+{
+"id": 1027,
+"en": "I discarded {0} plants too small to sell."
+},
+{
+"id": 1028,
+"en": "Robot: I pulled {0} bolted plants. {1}{2}"
+},
+{
+"id": 1029,
+"en": "Robot: I sowed {1} seeds for {0} beds in the nursery tray (¥{2}). Ready to plant in about {3} days (then about {4} days to grow)."
+},
+{
+"id": 1031,
+"en": "weak"
+},
+{
+"id": 1032,
+"en": "end of life"
+},
+{
+"id": 1033,
+"en": "Robot: I'll pull the {1} in bed {0} and replace it with seedlings ({2})."
+},
+{
+"id": 1034,
+"en": "Robot: I planted {0} from the nursery tray in bed {1}."
+},
+{
+"id": 1035,
+"en": "Robot: I bought test strips (25 for ¥2,200)."
+},
+{
+"id": 1036,
+"en": "Hydrated lime {0} g"
+},
+{
+"id": 1037,
+"en": "Potassium carbonate {0} g"
+},
+{
+"id": 1038,
+"en": "Alternating hydrated lime and potassium carbonate"
+},
+{
+"id": 1039,
+"en": "Current powder: {0}, every {1} days"
+},
+{
+"id": 1040,
+"en": "No KH powder added"
+},
+{
+"id": 1041,
+"en": "KH powder not decided yet"
+},
+{
+"id": 1042,
+"en": " (last {0})"
+},
+{
+"id": 1043,
+"en": "Robot: Test strip KH is {0}{1}. pH {2}. {3}."
+},
+{
+"id": 1044,
+"en": "{0} mg/L or more"
+},
+{
+"id": 1045,
+"en": "{0} is the top of the test strip scale, so the real value may be higher."
+},
+{
+"id": 1046,
+"en": "every {0} days"
+},
+{
+"id": 1047,
+"en": "not done"
+},
+{
+"id": 1048,
+"en": "Robot: Test strip nitrate is {0}{1}. {2}Water changes: {3}."
+},
+{
+"id": 1049,
+"en": "Robot: I bought an iron test kit (about 20 uses, ¥1,800)."
+},
+{
+"id": 1050,
+"en": "Robot: I removed {0} dead fish."
+},
+{
+"id": 1051,
+"en": "Robot: I bought and added {0} fry."
+},
+{
+"id": 1052,
+"en": "Robot: Oxygen was low, so I changed about {0} L of water without waiting (oxygen {1}→{2} mg/L)."
+},
+{
+"id": 1053,
+"en": "Robot: Oxygen is low. No dechlorinator, so I can't change the water."
+},
+{
+"id": 1054,
+"en": "Robot: No dechlorinator, so I skipped the water change."
+},
+{
+"id": 1055,
+"en": "Robot: I changed about {0} L of water."
+},
+{
+"id": 1056,
+"en": "Robot: I bought {0} (¥{1})."
+},
+{
+"id": 1057,
+"en": "<div class=\"row dd dd4\"><span style=\"align-self:center;font-size:11px;color:#9aa3a9\">Save for seed</span>{0}</div>"
+},
+{
+"id": 1058,
+"en": "Looked at a media pebble under the microscope. Nitrifying bacteria move in the slime (biofilm) (illustration)."
+},
+{
+"id": 1059,
+"en": "<br>In general, smaller fish eat more per day relative to body weight, larger fish less. Cold water lowers intake. Uneaten feed fouls the water"
+},
+{
+"id": 1060,
+"en": "<span class=\"more\">{0} more</span>"
+},
+{
+"id": 1061,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\">"
+},
+{
+"id": 1062,
+"en": "<div class=\"row\"><span style=\"min-width:5.5em\">{0}<small style=\"opacity:.7\">({1} fish)</small></span> body wt <button data-rbz=\"{2}:-1\">−</button><span class=\"num\">{3}</span><button data-rbz=\"{4}:1\">+</button></div>"
+},
+{
+"id": 1063,
+"en": "{0}<div class=\"row\">For the current fish: {1} g per feeding · {2} g a day (adjusted at each weekly weigh-in)</div>"
+},
+{
+"id": 1064,
+"en": "<div class=\"row\">Daily, body wt <button data-rbp=\"-1\">−</button><span class=\"num\">{0}</span><button data-rbp=\"1\">+</button> = {1} g per feeding</div>"
+},
+{
+"id": 1065,
+"en": "<div class=\"row\">Per feeding <button data-rbg=\"-1\">−</button><span class=\"num\">{0}g</span><button data-rbg=\"1\">+</button> {1} g a day</div>"
+},
+{
+"id": 1066,
+"en": "<div><div class=\"hrs\">{0}<button disabled style=\"opacity:.5\">:00</button></div>\n    <div class=\"row\">Amount <button data-rbu=\"size\" aria-pressed=\"{1}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">By size</button><button data-rbu=\"pct\" aria-pressed=\"{2}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">% of weight</button><button data-rbu=\"g\" aria-pressed=\"{3}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">In g</button></div>\n    {4}</div>"
+},
+{
+"id": 1067,
+"en": "<div class=\"q\">When and how much should I feed the fish?{0}<div class=\"fact\">{1} fish · {2} / feed in stock {3}{4}</div></div>"
+},
+{
+"id": 1068,
+"en": "<div class=\"opts\"><button class=\"go\" data-rb=\"feedok\">Do this</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1069,
+"en": ":00"
+},
+{
+"id": 1070,
+"en": "<div class=\"q\">Feeding times and amount?{0}<div class=\"fact\">{1} fish · {2} (7 days ago {3}){4}</div></div>"
+},
+{
+"id": 1071,
+"en": "<div class=\"opts\"><button class=\"go\" data-rb=\"feedok\">Do this</button><button data-rb=\"cancel\">Cancel</button></div>"
+},
+{
+"id": 1072,
+"en": "None"
+},
+{
+"id": 1073,
+"en": "<button class=\"go\" data-rb=\"change\">Change</button><button data-rb=\"keep\">Keep as is</button>"
+},
+{
+"id": 1074,
+"en": "<button class=\"go\" data-rb=\"keep\">Keep as is</button><button data-rb=\"change\">Change</button>"
+},
+{
+"id": 1075,
+"en": "<div class=\"q\">I weighed the fish. Keep the feed as is?{0}<div class=\"fact\">{1} fish · {2} (7 days ago {3}) / feed {4} {5}{6}{7}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbquiet\"> From now on, just tell me the result</label>\n      <div class=\"opts\">{8}</div>"
+},
+{
+"id": 1076,
+"en": "<button data-rbsp=\"{0}\" aria-pressed=\"{1}\">{2}<small>{3} plants ¥{4} · {5} days</small></button>"
+},
+{
+"id": 1077,
+"en": "Leave empty"
+},
+{
+"id": 1078,
+"en": "<button data-rbbed=\"{0}\" aria-pressed=\"{1}\">Bed {2}<small>{3}</small></button>"
+},
+{
+"id": 1079,
+"en": "<div class=\"row\"><button data-rbbed=\"all\" style=\"width:auto;padding:0 12px\">All empty beds to {0}</button></div>"
+},
+{
+"id": 1080,
+"en": "Sow {0} beds (¥{1})"
+},
+{
+"id": 1081,
+"en": "Choose a bed"
+},
+{
+"id": 1082,
+"en": "<div class=\"q\">{0} beds are empty. What should I plant?{1}<div class=\"fact\">Cash ¥{2} / Seeds: sown in the nursery tray, planted once grown (the bed stays empty meanwhile)<br>Choose a crop, then tap a bed</div></div>\n      <div><div class=\"sps\">{3}</div>\n      <div class=\"sps bedsel\">{4}</div>\n      {5}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, when a bed empties, plant the same thing there</label></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"plantok\"{6}>{7}</button><button data-rb=\"later\">Leave empty for now</button></div>"
+}
+]

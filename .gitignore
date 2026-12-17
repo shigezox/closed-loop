@@ -3,5 +3,3 @@ __pycache__/
 node_modules/
 mars/i18n/miss.json
 !earth/title.png
-# 英語版は訳がそろうまで公開しない（2026-12-17）
-earth/aquaponics-en.html

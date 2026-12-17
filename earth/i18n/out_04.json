@@ -1,0 +1,618 @@
+[
+{
+"id": 1243,
+"en": "Test with the strips"
+},
+{
+"id": 1244,
+"en": "Don't test"
+},
+{
+"id": 1245,
+"en": "Test with the strips (buy when out)"
+},
+{
+"id": 1246,
+"en": "Test while it lasts ({0} left)"
+},
+{
+"id": 1247,
+"en": "Test it"
+},
+{
+"id": 1248,
+"en": "Out of strips"
+},
+{
+"id": 1250,
+"en": "Ask"
+},
+{
+"id": 1251,
+"en": "Dead fish"
+},
+{
+"id": 1252,
+"en": "Remove at once"
+},
+{
+"id": 1253,
+"en": "Grown fish"
+},
+{
+"id": 1254,
+"en": "Sell"
+},
+{
+"id": 1255,
+"en": "When fish drop"
+},
+{
+"id": 1256,
+"en": "Restock to {0} fish"
+},
+{
+"id": 1257,
+"en": "KH powder"
+},
+{
+"id": 1258,
+"en": "Alternate hydrated lime and potassium carbonate"
+},
+{
+"id": 1259,
+"en": " {0} scoop(s)"
+},
+{
+"id": 1260,
+"en": "{0} every {1} days{2}, 12:00"
+},
+{
+"id": 1261,
+"en": "Every {0} days, 12:00"
+},
+{
+"id": 1262,
+"en": "Drain at once"
+},
+{
+"id": 1263,
+"en": "Keep {0} g, collect when 30 g more"
+},
+{
+"id": 1264,
+"en": "BSF seed stock"
+},
+{
+"id": 1265,
+"en": "Keep {0} g"
+},
+{
+"id": 1266,
+"en": "BSF frass"
+},
+{
+"id": 1267,
+"en": "Take out and sell at {0} kg"
+},
+{
+"id": 1268,
+"en": "Supplies running out"
+},
+{
+"id": 1269,
+"en": ": buy"
+},
+{
+"id": 1270,
+"en": "When water tops {0}°C"
+},
+{
+"id": 1271,
+"en": "From water {0}°C"
+},
+{
+"id": 1272,
+"en": "Bed grow lights"
+},
+{
+"id": 1273,
+"en": "Off"
+},
+{
+"id": 1274,
+"en": "{0}:00 to {1}:00"
+},
+{
+"id": 1275,
+"en": "Always on"
+},
+{
+"id": 1276,
+"en": "stopped"
+},
+{
+"id": 1277,
+"en": "running"
+},
+{
+"id": 1278,
+"en": "Run it"
+},
+{
+"id": 1279,
+"en": "Stop it"
+},
+{
+"id": 1280,
+"en": "off"
+},
+{
+"id": 1281,
+"en": "on"
+},
+{
+"id": 1282,
+"en": "Turn off"
+},
+{
+"id": 1283,
+"en": "Equipment and supplies"
+},
+{
+"id": 1284,
+"en": "Ask at season start"
+},
+{
+"id": 1285,
+"en": "Ask now"
+},
+{
+"id": 1287,
+"en": "Top up at 8:00 daily"
+},
+{
+"id": 1288,
+"en": "Every {0} days, 11:00"
+},
+{
+"id": 1289,
+"en": "Things not to do"
+},
+{
+"id": 1290,
+"en": "<details id=\"rbrules\"{0}><summary>Rules</summary>{1}{2}</details>"
+},
+{
+"id": 1291,
+"en": "Circulation fan "
+},
+{
+"id": 1292,
+"en": "stopped"
+},
+{
+"id": 1293,
+"en": "running"
+},
+{
+"id": 1294,
+"en": "UV sterilizer "
+},
+{
+"id": 1295,
+"en": "off"
+},
+{
+"id": 1296,
+"en": "on"
+},
+{
+"id": 1297,
+"en": "Robot: {0}."
+},
+{
+"id": 1298,
+"en": "Robot: Understood. I will ask again."
+},
+{
+"id": 1299,
+"en": "Robot: Understood. I will test iron on strip days. I will buy reagent when it runs out (about 20 tests, ¥1,800)."
+},
+{
+"id": 1300,
+"en": "Robot: Understood. I won't test iron."
+},
+{
+"id": 1301,
+"en": "Robot: Understood. I will ask from now on."
+},
+{
+"id": 1302,
+"en": "{0}Light hours: {1} per day."
+},
+{
+"id": 1303,
+"en": "<button class=\"rbtip\" data-a=\"tip\" data-id=\"{0}\">What is {1}?</button>"
+},
+{
+"id": 1304,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><span>{1}{2}</span>"
+},
+{
+"id": 1305,
+"en": "$1<button data-rb=\"never\">Don't buy, don't ask</button>"
+},
+{
+"id": 1306,
+"en": "Robot: In {0} beds, leaf edges are brown and scorched (a sign of low potassium)."
+},
+{
+"id": 1307,
+"en": "Current powder: {0} every {1} days ({2} g each)."
+},
+{
+"id": 1308,
+"en": "KH powder is not set yet."
+},
+{
+"id": 1309,
+"en": "–"
+},
+{
+"id": 1310,
+"en": "Low"
+},
+{
+"id": 1312,
+"en": "High"
+},
+{
+"id": 1313,
+"en": "Low"
+},
+{
+"id": 1314,
+"en": "High"
+},
+{
+"id": 1315,
+"en": "<tr{0}><th style=\"text-align:left;font-weight:600\">{1}</th><td>{2}–{3}°C {4}</td><td>{5}–{6} {7}</td><td>{8}</td><td>{9}</td><td>{10}</td></tr>"
+},
+{
+"id": 1316,
+"en": "Not tested"
+},
+{
+"id": 1317,
+"en": " · nitrate {0} mg/L"
+},
+{
+"id": 1318,
+"en": "<div style=\"overflow-x:auto;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap\" class=\"rbpt\">\n    <caption style=\"text-align:left;font-size:12px;opacity:.8;padding-bottom:2px\">Water now: around {0}°C · pH {1}{2}</caption>\n    <tr style=\"opacity:.7\"><th></th><td>Temp</td><td>pH</td><td>Nitrogen</td><td>Potassium</td><td>Light</td></tr>{3}</table><div style=\"font-size:11.5px;opacity:.75;margin-top:4px;white-space:normal\">Tomatoes need dark hours (with 20+ hours of sun and LED light a day, leaves yellow and fruiting drops). Lettuce and basil bolt more easily with long light hours.</div></div>"
+},
+{
+"id": 1319,
+"en": "<button data-rbpsp=\"{0}\" aria-pressed=\"{1}\">{2}<small>{3} plants ¥{4}<br>seedling {5} days → {6} days after planting</small></button>"
+},
+{
+"id": 1320,
+"en": "Not set"
+},
+{
+"id": 1321,
+"en": "<button data-rbpbed=\"{0}\" aria-pressed=\"{1}\">Bed {2}<small>{3}</small></button>"
+},
+{
+"id": 1322,
+"en": "<div class=\"row\"><button data-rbpbed=\"all\" style=\"width:auto;padding:0 12px\">All to {0}</button></div>"
+},
+{
+"id": 1323,
+"en": " ({0} units · ¥{1})"
+},
+{
+"id": 1324,
+"en": "<div class=\"q\">Choose a crop for each bed.{0}<div class=\"fact\">Pick a crop, then tap the beds<br>Switch when empty: current plants grow to end of life or harvest, then the new crop is sown from seed<br>Replant now: harvest what can be picked from the changed beds, pull them, and sow in the nursery tray (the bed stays empty until seedlings are ready)</div></div>\n    <div><div class=\"sps\">{1}</div>\n    <div class=\"sps bedsel\">{2}</div>\n    {3}</div>\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-rb=\"planok\">Switch when empty</button><button data-rb=\"plannow\"{5}>Replant now{6}</button><button data-rb=\"plancancel\">Cancel</button></div>"
+},
+{
+"id": 1325,
+"en": "Robot: Understood. When a bed empties, I will sow {0} from seed."
+},
+{
+"id": 1326,
+"en": "{1} (bed {0})"
+},
+{
+"id": 1327,
+"en": "Robot: I pulled bed {0} to replant."
+},
+{
+"id": 1328,
+"en": "Outskirts of a town that is hot all year. Has a rainy season"
+},
+{
+"id": 1329,
+"en": "Outskirts of a town with four seasons. Hot summers, cold winters"
+},
+{
+"id": 1330,
+"en": "Outskirts of a town with cool summers and long winters"
+},
+{
+"id": 1331,
+"en": "Stage {0}  {1}"
+},
+{
+"id": 1332,
+"en": "<button data-st=\"{0}\" aria-pressed=\"{1}\"{2}>{3}  {4}</button>"
+},
+{
+"id": 1333,
+"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and stay in the black (cash at or above the ¥3,000,000 starting funds) for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button></div>"
+},
+{
+"id": 1334,
+"en": "Reputation is above {0} and you are in the black. Hold it for {1} days to clear."
+},
+{
+"id": 1335,
+"en": "You fell out of the clear conditions (reputation above {0}, in the black). The count restarts."
+},
+{
+"id": 1336,
+"en": " months "
+},
+{
+"id": 1337,
+"en": "<p>All stages so far are cleared. More is in the works.</p>"
+},
+{
+"id": 1338,
+"en": "<button class=\"go\" data-c=\"next\">Next  {0}</button>"
+},
+{
+"id": 1339,
+"en": "<div class=\"in\">\n    <div class=\"stgl\">{0}</div><h1>Clear</h1>\n    <p>Kept reputation above {1} and in the black for {2} days. Time since start: {3}.</p>\n    <div class=\"nums\">\n      <span class=\"k\">Sales (to date)</span><span class=\"v big\">{4}</span>\n      <span class=\"k\">  Vegetables</span><span class=\"v\">{5}</span><span class=\"k\">  Fish</span><span class=\"v\">{6}</span>\n      <span class=\"k\">Expenses (power, water, feed, seeds, etc.)</span><span class=\"v\">{7}</span>\n      <span class=\"k\">Gross profit (sales − expenses)</span><span class=\"v {8}\">{9}</span>\n      <span class=\"k\">Initial equipment and fish</span><span class=\"v\">{10}</span>\n      <span class=\"k\">Equipment and fish bought later</span><span class=\"v\">{11}</span>\n      <span class=\"k\">Net profit (cash − ¥3M starting funds)</span><span class=\"v big {12}\">{13}</span>\n      <span class=\"k\">Harvests / fish sold / fish lost</span><span class=\"v\">{14} / {15} / {16}</span>\n    </div>\n    {17}\n    <button class=\"sub\" data-c=\"stay\">Keep playing</button></div>"
+},
+{
+"id": 1340,
+"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">\n    <div class=\"robo\"><span class=\"glow\"></span><i style=\"left:24px;top:0;width:24px;height:26px;border-radius:9px\"></i><i style=\"left:16px;top:30px;width:40px;height:52px\"></i><i style=\"left:8px;top:34px;width:7px;height:46px\"></i><i style=\"left:57px;top:34px;width:7px;height:46px\"></i><i style=\"left:20px;top:84px;width:12px;height:64px\"></i><i style=\"left:40px;top:84px;width:12px;height:64px\"></i></div>\n    <h1>GAME OVER</h1>\n    <p style=\"text-align:center\">{0}  Year {1}, month {2}: the money ran out.</p>\n    <button class=\"sub\" data-o=\"why\">Analyze the cause</button>\n    <button class=\"go\" data-o=\"again\">Try again  {3}</button></div>"
+},
+{
+"id": 1341,
+"en": "<li><small style=\"color:#8fa0a6\">{0}</small>  {1}</li>"
+},
+{
+"id": 1342,
+"en": "<div class=\"stgl\">Final events</div><ul>{0}</ul>"
+},
+{
+"id": 1343,
+"en": "<div class=\"in\">\n    <h1 style=\"font-size:22px;letter-spacing:.1em\">Cause</h1>\n    <div class=\"nums\">\n      <span class=\"k\">Sales</span><span class=\"v\">{0}</span>\n      <span class=\"k\">Expenses (power, water, feed, seeds, etc.)</span><span class=\"v\">{1}</span>\n      <span class=\"k\">  of which electricity</span><span class=\"v\">{2}</span>\n      <span class=\"k\">Initial equipment and fish</span><span class=\"v\">{3}</span>\n      <span class=\"k\">Equipment and fish bought later</span><span class=\"v\">{4}</span>\n      <span class=\"k\">Harvests / fish sold</span><span class=\"v\">{5} / {6}</span>\n      <span class=\"k\">Fish lost</span><span class=\"v\">{7}</span>\n      <span class=\"k\">Days with high nitrite / days with ammonia</span><span class=\"v\">{8} / {9}</span>\n      <span class=\"k\">Days water above 30°C / below 12°C</span><span class=\"v\">{10} / {11}</span>\n    </div>\n    {12}\n    <button class=\"go\" data-o=\"again\">Try again  {13}</button></div>"
+},
+{
+"id": 1344,
+"en": "Oyster shell 10 kg (free from the fishing port)"
+},
+{
+"id": 1345,
+"en": "Leave it in to support pH. Only costs truck gas"
+},
+{
+"id": 1346,
+"en": "{0} | {1}"
+},
+{
+"id": 1347,
+"en": "View the clear screen"
+},
+{
+"id": 1348,
+"en": "Next  {0}"
+},
+{
+"id": 1349,
+"en": "<div class=\"sh\">{0} cleared. <button class=\"stnext\" data-stnext=\"1\">{1}</button></div>"
+},
+{
+"id": 1350,
+"en": " (now {0})"
+},
+{
+"id": 1351,
+"en": " (cash ¥{0}0k / starting ¥3,000k)"
+},
+{
+"id": 1352,
+"en": " · {0}/{1} days"
+},
+{
+"id": 1353,
+"en": " · {0} days together"
+},
+{
+"id": 1354,
+"en": "<div class=\"sh\">To clear: reputation above {0}{1} · in the black{2}{3}</div>"
+},
+{
+"id": 1355,
+"en": "Development playtest build. Content changes almost daily."
+},
+{
+"id": 1356,
+"en": "The game has a new version. Saves from the old version may not work right."
+},
+{
+"id": 1357,
+"en": "Continue"
+},
+{
+"id": 1358,
+"en": "Start over"
+},
+{
+"id": 1359,
+"en": "Fish tanks"
+},
+{
+"id": 1360,
+"en": "Biochip tank"
+},
+{
+"id": 1361,
+"en": "Separator"
+},
+{
+"id": 1362,
+"en": "Sump"
+},
+{
+"id": 1363,
+"en": "Pumps and gauges"
+},
+{
+"id": 1364,
+"en": "Plumbing"
+},
+{
+"id": 1365,
+"en": "Grow beds"
+},
+{
+"id": 1366,
+"en": "BSF bin"
+},
+{
+"id": 1367,
+"en": "Stand shelves"
+},
+{
+"id": 1368,
+"en": "Register counter"
+},
+{
+"id": 1369,
+"en": "<div class=\"fact\">Cash {0} / land left {1} m ({2} m wide)</div>"
+},
+{
+"id": 1370,
+"en": "<div class=\"row\"><button data-su{0}=\"-1\">−</button><span class=\"num\">{1}</span><button data-su{2}=\"1\">+</button></div>"
+},
+{
+"id": 1371,
+"en": "<div class=\"q\">Hello. I am the robot who will work here from today.<div class=\"fact\">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is {0}. First I will build a pipe-frame greenhouse (33 m² · {1}).</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"hello\">Let's begin</button></div>"
+},
+{
+"id": 1372,
+"en": " units"
+},
+{
+"id": 1373,
+"en": "<div class=\"q\">How many fish tanks (1 ton)?{0}</div>{1}\n    <div class=\"fact\">{2} each. Heater, blower, sump (1 ton), pump, gauges and plumbing come with them.<br><b>{3} units, {4} total</b> (including the items ordered with the tanks)</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"tank\">Order these</button></div>"
+},
+{
+"id": 1374,
+"en": "Grow light "
+},
+{
+"id": 1375,
+"en": " units (beds: "
+},
+{
+"id": 1376,
+"en": "Portable battery "
+},
+{
+"id": 1377,
+"en": " units ("
+},
+{
+"id": 1378,
+"en": " kWh)"
+},
+{
+"id": 1379,
+"en": "Order these (¥{0})"
+},
+{
+"id": 1380,
+"en": "Not now"
+},
+{
+"id": 1381,
+"en": "<div class=\"q\">Any other equipment or supplies to buy from the start?{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{4}</button></div>"
+},
+{
+"id": 1382,
+"en": "<div class=\"q\">I will build a farm stand beside the greenhouse entrance.{0}</div>\n    <div class=\"fact\">Shelf (2 m wide, 3 tiers) {1} and register counter (50 cm) {2}. Harvested vegetables go on the shelf, and customers pay at the register.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"shop\">Build it</button></div>"
+},
+{
+"id": 1383,
+"en": "<div class=\"q\">How many separators (100 L)?{0}</div>{1}\n    <div class=\"fact\">{2} each. Fish waste and uneaten feed settle and collect here. More units catch more, and take longer for the bottom to fill.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"sep\">Order these</button></div>"
+},
+{
+"id": 1384,
+"en": "<div class=\"q\">How many biochip tanks (200 L drums)?{0}</div>{1}\n    <div class=\"fact\">{2} each. Nitrifying bacteria live on the plastic chips inside and turn ammonia into nitrite and nitrate. More units give the bacteria more room to live.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"drum\">Order these</button></div>"
+},
+{
+"id": 1385,
+"en": "Media"
+},
+{
+"id": 1386,
+"en": "Media bed: a layer of fired clay pebbles. The pebbles also house bacteria."
+},
+{
+"id": 1387,
+"en": "NFT: a thin film of water in PVC pipe. Cheap and light. Roots dry fast in a power outage."
+},
+{
+"id": 1388,
+"en": "DWC: plants float on foam boards. Leafy greens grow fast. Roots rot if the air stops."
+},
+{
+"id": 1389,
+"en": "<div class=\"q\">Which grow bed type, and how many?{0}</div>\n    <div class=\"row\">{1}{2}{3}</div>{4}\n    <div class=\"fact\">{5}{6} each (2.4 m²).</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"bed\">Order these</button></div>"
+},
+{
+"id": 1390,
+"en": "Tilapia: likes warm water. Grows fast."
+},
+{
+"id": 1391,
+"en": "Catfish: hardy, fairly tolerant of low oxygen. Stops eating and rests in the cold, but survives down to near freezing. Weak against nitrite."
+},
+{
+"id": 1392,
+"en": "Rainbow trout: likes cold water. Weakens in heat."
+},
+{
+"id": 1393,
+"en": "<div class=\"q\">Which fish, and how many?{0}</div>\n    <div class=\"row\">{1}{2}{3}</div>{4}\n    <div class=\"fact\">{5}{6} per fish · {7} total. Up to {8} fish per tank.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"fish\">Order these</button></div>"
+},
+{
+"id": 1394,
+"en": "BSF bin "
+},
+{
+"id": 1395,
+"en": "Microscope "
+},
+{
+"id": 1396,
+"en": "<div class=\"q\">Anything else to add?{0}</div>\n    <div class=\"row\">{1}</div>\n    <div class=\"row\">{2}</div>\n    <div class=\"fact\">BSF: eats vegetable scraps and sludge; the larvae become fish feed. Microscope: lets you look at the bacteria on the media.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"extra\">Order these</button></div>"
+},
+{
+"id": 1397,
+"en": "Setting up. {0} left."
+},
+{
+"id": 1398,
+"en": "Setup is done."
+},
+{
+"id": 1399,
+"en": "<div class=\"q\">{0}<div class=\"fact\">Cash {1}. I will ask about feeding times and what to plant as they come up.</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"start\"{2}>Start the care</button></div>"
+}
+]

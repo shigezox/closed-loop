@@ -1,0 +1,626 @@
+[
+{
+"id": 1083,
+"en": " days apart"
+},
+{
+"id": 1084,
+"en": "<div class=\"q\">How many days between test strip checks?{0}<div class=\"fact\">Shows pH, KH, nitrite, nitrate (not ammonia) / {1} left / tested at 9:00</div></div>\n      {2}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"stripok\">Do it this way</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1085,
+"en": "<div class=\"q\">Test strips are out. Buy more?{0}<div class=\"fact\">6-in-1 test strips (25) ¥2,200 / Cash ¥{1}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, buy when they run out</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"buystripok\">Buy them</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1086,
+"en": "<div class=\"q\">{0} dead fish. Remove them?{1}<div class=\"fact\">Live fish: {2}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, remove them right away</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"corpseok\">Remove them</button><button data-rb=\"later\">Leave them</button></div>"
+},
+{
+"id": 1087,
+"en": "<div class=\"q\">{1} fish are over {0} g. Sell them?{2}<div class=\"fact\">Selling brings ¥{3} / Live fish: {4}{5}</div></div>{6}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, sell fish over {7} g</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"sellok\">Sell them</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1088,
+"en": "Fry"
+},
+{
+"id": 1089,
+"en": " 10 fish"
+},
+{
+"id": 1090,
+"en": "<div class=\"q\">There are {0} fish now. Buy more fry?{1}<div class=\"fact\">{2} ({3}) 10 fish ¥{4} / Cash ¥{5}</div></div>\n      {6}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, when below {7} fish, buy back up to that number</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"restockok\">Buy {8} fish (¥{9})</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1091,
+"en": "{0} mg/L or more (top of the chart)"
+},
+{
+"id": 1092,
+"en": "Nitrate is {0}. Current water change: {1}."
+},
+{
+"id": 1093,
+"en": "<div class=\"q\">{0}How many days between water changes?{1}<div class=\"fact\">Each time, replace a quarter (about {2} L) with tap water / 11:00<br>Each time uses one dose of dechlorinator ({3} left). A quarter of the dissolved potassium, iron and nitrate goes out with the water</div></div>\n      {4}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"wcok\">Do it this way</button><button data-rb=\"wcno\">No water changes</button><button data-rb=\"later\">Decide later</button><button data-rb=\"wcquiet\">Don't ask again</button></div>"
+},
+{
+"id": 1094,
+"en": "There are white spots on the fish (ich)."
+},
+{
+"id": 1095,
+"en": "<br>{0} stop eating below {1}°C and eat well at {2}–{3}°C. Above {4}°C they weaken; at {5}°C they die"
+},
+{
+"id": 1096,
+"en": "<br><b style=\"color:#e07a6a\">{0}°C is too hot for {1}</b>"
+},
+{
+"id": 1097,
+"en": " / Electricity last month ¥{0}"
+},
+{
+"id": 1098,
+"en": "<div class=\"q\">{0}What temperature for the heater?{1}<div class=\"fact\">Water now {2}°C / Greenhouse {3}°C / Outside {4}°C{5}</div></div>\n      <div class=\"row\"><button data-rbh=\"-1\">−</button><span class=\"num\">{6}</span><button data-rbh=\"1\">+</button></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"heatok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1099,
+"en": "{0} left"
+},
+{
+"id": 1102,
+"en": "<div class=\"q\">Low on {0}. Buy more?{1}<div class=\"fact\">{2} ¥{3} / {4} / Cash ¥{5}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, buy when it runs low</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"buyok\">Buy it</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1103,
+"en": "Last test strip KH {0}, pH {1}"
+},
+{
+"id": 1104,
+"en": "Not tested with strips yet"
+},
+{
+"id": 1105,
+"en": "None"
+},
+{
+"id": 1106,
+"en": "Slaked lime"
+},
+{
+"id": 1107,
+"en": "Potassium carbonate"
+},
+{
+"id": 1108,
+"en": "Alternate"
+},
+{
+"id": 1109,
+"en": "{0} g / {1} g"
+},
+{
+"id": 1110,
+"en": "<button data-rbpm=\"{0}\" aria-pressed=\"{1}\">×{2} scoop<small style=\"display:block;font-size:11px;opacity:.75\">{3}</small></button>"
+},
+{
+"id": 1111,
+"en": "<div class=\"row dd dd4\">Per dose {0}</div>"
+},
+{
+"id": 1112,
+"en": "<div class=\"q\">Which KH powder, and how many days apart?{0}<div class=\"fact\">{1} / 1 scoop = slaked lime {2} g, potassium carbonate {3} g (raises KH about 1 °dH in {4} L of water)</div></div>\n      <div class=\"row dd dd4\">{5}</div>\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"powderok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1113,
+"en": "<div class=\"q\">How many days between iron chelate doses?{0}<div class=\"fact\">{1} g per dose / {2} g left</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"ironok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1114,
+"en": "Keep {0} g as breeding stock / collect {1} g (about {2} g of feed when dried)"
+},
+{
+"id": 1115,
+"en": "To keep {0} g, collect after {1} g more growth"
+},
+{
+"id": 1116,
+"en": "Collect"
+},
+{
+"id": 1117,
+"en": "Do it this way"
+},
+{
+"id": 1118,
+"en": "<div class=\"q\">{0} g of BSF larvae have built up. Collect them for fish feed?{1}<div class=\"fact\">{2} / The more you keep, the more mouths eating, and the slower larvae build up</div></div>\n      {3}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, keep {4} g and collect when it grows 30 g past that</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"bsfok\">{5}</button><button data-rb=\"later\">Leave for now</button></div>"
+},
+{
+"id": 1119,
+"en": "<div class=\"q\">{0} kg of frass (waste and leftovers) has built up at the bottom of the BSF bin. Sift it out?{1}<div class=\"fact\">Take out {2} kg (leave {3} g as bedding) / Sells as fertilizer for ¥{4} / Left in, the bin gets shallow and overflows more easily</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, take it out when it builds up</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"frassok\">Take it out</button><button data-rb=\"later\">Leave for now</button></div>"
+},
+{
+"id": 1120,
+"en": "°C and up"
+},
+{
+"id": 1121,
+"en": "<div class=\"q\">At what water temperature should the cooling fan run?{0}<div class=\"fact\">Water now {1}°C</div></div>\n      {2}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"fanok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1122,
+"en": " plants"
+},
+{
+"id": 1123,
+"en": " / {0} plants too small to sell"
+},
+{
+"id": 1124,
+"en": "<div class=\"q\">{1} in bed {0} are bolting. Pull them?{2}<div class=\"fact\">Growth avg {3}% · quality avg {4}{5} / Daylight {6} h a day</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, pull bolting plants right away</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"boltok\">Pull them</button><button data-rb=\"boltwait\">Wait until grown</button></div>"
+},
+{
+"id": 1125,
+"en": "°C and above"
+},
+{
+"id": 1126,
+"en": "<div class=\"q\">Above what water temperature should the well-water cooler run?{0}<div class=\"fact\">Water now {1}°C / Groundwater about {2}°C (cannot cool below this) / Pump 150 W</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"coolok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1127,
+"en": "on from what hour to what hour?"
+},
+{
+"id": 1128,
+"en": "on? (No timer, so once on, it stays on)"
+},
+{
+"id": 1129,
+"en": ":00 ("
+},
+{
+"id": 1130,
+"en": " h)"
+},
+{
+"id": 1131,
+"en": "<div class=\"row dd dd5\"><span>On</span></div>{0}<div class=\"row dd dd5\"><span>Off</span></div>{1}"
+},
+{
+"id": 1132,
+"en": "<div class=\"fact\">Only {0} beds have LEDs ({1} in all).</div><div class=\"opts\"><button data-rb=\"ledmore\">Add to the other {2} (¥{3})</button></div>"
+},
+{
+"id": 1133,
+"en": "Turn on"
+},
+{
+"id": 1134,
+"en": "<div class=\"q\">Bed LEDs: {0}{1}<div class=\"fact\">{2} units · {3} W / Day length today {4} h</div></div>\n      {5}\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"ledok\">{7}</button><button data-rb=\"ledoff\">Keep off</button></div>"
+},
+{
+"id": 1135,
+"en": "Air pump"
+},
+{
+"id": 1136,
+"en": "Oxygen "
+},
+{
+"id": 1137,
+"en": "Water temp "
+},
+{
+"id": 1138,
+"en": "Now {0} L/min / {1}"
+},
+{
+"id": 1139,
+"en": "Now {0}% · {1}"
+},
+{
+"id": 1140,
+"en": "<div class=\"q\">What power % for the {0}?{1}<div class=\"fact\">{2} / Lower power cuts electricity</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"{4}ok\">Do it this way</button><button data-rb=\"later\">No change</button></div>"
+},
+{
+"id": 1141,
+"en": "<div class=\"q\">The submersible pump broke and has stopped. Buy a new one?{0}<div class=\"fact\">{1} ¥{2} / Cash ¥{3}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"pumpfixok\">Replace it</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1142,
+"en": " beds ("
+},
+{
+"id": 1143,
+"en": " free)"
+},
+{
+"id": 1144,
+"en": "<div class=\"row dd\"><span>Beds to fit grow lights</span></div>{0}"
+},
+{
+"id": 1145,
+"en": "Buy and install (¥{0})"
+},
+{
+"id": 1146,
+"en": "Choose one"
+},
+{
+"id": 1147,
+"en": "<div class=\"q\">Add equipment or supplies?{0}<div class=\"fact\">Cash ¥{1} / Month {2}</div></div>\n      <div class=\"eqs\">{3}</div>{4}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"equipok\"{5}>{6}</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1148,
+"en": " / Last {0} mg/L"
+},
+{
+"id": 1149,
+"en": "<div class=\"q\">When testing with strips, also test with the ammonia kit?{0}<div class=\"fact\">{1} tests left (20 tests ¥1,980){2}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"nh3ok\">Test it</button><button data-rb=\"nh3no\">Don't test</button></div>"
+},
+{
+"id": 1150,
+"en": " mg/L ("
+},
+{
+"id": 1151,
+"en": " days ago)"
+},
+{
+"id": 1152,
+"en": "Not tested"
+},
+{
+"id": 1153,
+"en": "<div class=\"q\">You have {0} bottles of nitrifying bacteria starter. Add one?{1}<div class=\"fact\">One bottle per dose / Ammonia now {2}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"starterok\">Add 1 bottle</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1154,
+"en": " days since sludge drain"
+},
+{
+"id": 1155,
+"en": " days have passed"
+},
+{
+"id": 1156,
+"en": "Not by days"
+},
+{
+"id": 1157,
+"en": "<div class=\"q\">At what % of sludge in the separator should I drain it?{0}<div class=\"fact\">Now {1}% (about {2} g){3} / About 30 L of water goes out with it</div></div>\n      {4}\n      <div class=\"fact\">Or, since the last drain</div>{5}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"drainok\">Do it this way</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1158,
+"en": "<div class=\"row stp\"><button data-{0}=\"-1\">−</button><span class=\"num\">{1}</span><button data-{2}=\"1\">+</button></div>"
+},
+{
+"id": 1159,
+"en": "Choose a crop first"
+},
+{
+"id": 1160,
+"en": "Choose at least one time"
+},
+{
+"id": 1161,
+"en": "Robot: Feed at {0}, {1}."
+},
+{
+"id": 1162,
+"en": "Robot: Understood. No {0}. I won't ask again (you can undo this in Rules)."
+},
+{
+"id": 1163,
+"en": "Robot: Understood. I won't buy {0}. I won't ask again (you can undo this in Rules)."
+},
+{
+"id": 1164,
+"en": "Robot: Understood. "
+},
+{
+"id": 1165,
+"en": "No feeding. "
+},
+{
+"id": 1166,
+"en": "I'll leave it empty. "
+},
+{
+"id": 1167,
+"en": "No sludge drain. "
+},
+{
+"id": 1168,
+"en": "No test strips. "
+},
+{
+"id": 1169,
+"en": "I won't buy. "
+},
+{
+"id": 1170,
+"en": "I'll leave it. "
+},
+{
+"id": 1171,
+"en": "I won't sell. In a week, "
+},
+{
+"id": 1172,
+"en": "I'll ask again."
+},
+{
+"id": 1173,
+"en": "Robot: Not enough money. I couldn't sow."
+},
+{
+"id": 1174,
+"en": "Choose what to plant"
+},
+{
+"id": 1175,
+"en": "Robot: I planted {1} in bed {0}."
+},
+{
+"id": 1176,
+"en": "Robot: Not enough money. I couldn't plant."
+},
+{
+"id": 1177,
+"en": "Robot: I'll test with strips every {0} days at 9:00."
+},
+{
+"id": 1178,
+"en": "Not enough money"
+},
+{
+"id": 1179,
+"en": "Robot: Understood. I won't ask about water changes again (as is: {0}). You can change it in Rules."
+},
+{
+"id": 1180,
+"en": "Robot: No water changes (I'll only top up what is lost)."
+},
+{
+"id": 1181,
+"en": "Robot: Water change every {0} days at 11:00."
+},
+{
+"id": 1182,
+"en": "Robot: No water changes."
+},
+{
+"id": 1183,
+"en": "Robot: Heater set to {0}°C."
+},
+{
+"id": 1184,
+"en": "Robot: Heater turned off."
+},
+{
+"id": 1185,
+"en": "Robot: I'll collect BSF larvae, keeping {0} g."
+},
+{
+"id": 1186,
+"en": "{0} x{1}"
+},
+{
+"id": 1187,
+"en": "{0} ({1})"
+},
+{
+"id": 1188,
+"en": "Robot: I bought and installed {0}."
+},
+{
+"id": 1189,
+"en": "Robot: I couldn't buy {0}."
+},
+{
+"id": 1190,
+"en": "Robot: I'll harvest bolting plants once they finish growing."
+},
+{
+"id": 1191,
+"en": "Robot: I'll cool with well water above {0}°C."
+},
+{
+"id": 1192,
+"en": "Robot: The cooling fan runs from {0}°C water."
+},
+{
+"id": 1193,
+"en": "Robot: LEDs on from {0}:00 to {1}:00."
+},
+{
+"id": 1194,
+"en": "Robot: LEDs on (left on)."
+},
+{
+"id": 1195,
+"en": "Robot: I bought {0} grow lights and hung them over the beds."
+},
+{
+"id": 1196,
+"en": "Robot: I'll keep the LEDs off."
+},
+{
+"id": 1197,
+"en": "Robot: Air pump set to {0}%."
+},
+{
+"id": 1198,
+"en": "Robot: Submersible pump set to {0}%."
+},
+{
+"id": 1199,
+"en": "Robot: I bought a new submersible pump and swapped it in."
+},
+{
+"id": 1200,
+"en": "Robot: I'll test ammonia with the strips too."
+},
+{
+"id": 1201,
+"en": "Robot: I won't test ammonia."
+},
+{
+"id": 1202,
+"en": "Robot: I added 1 bottle of nitrifying bacteria starter."
+},
+{
+"id": 1203,
+"en": " or {0} days after the last drain"
+},
+{
+"id": 1204,
+"en": "Robot: I'll drain when sludge reaches {0}%{1}."
+},
+{
+"id": 1205,
+"en": "feeding"
+},
+{
+"id": 1206,
+"en": "test strip checks"
+},
+{
+"id": 1207,
+"en": "removing dead fish"
+},
+{
+"id": 1208,
+"en": "selling fish wholesale"
+},
+{
+"id": 1209,
+"en": "using the heater"
+},
+{
+"id": 1210,
+"en": "adding KH powder (slaked lime, potassium carbonate)"
+},
+{
+"id": 1211,
+"en": "adding iron"
+},
+{
+"id": 1212,
+"en": "collecting BSF larvae"
+},
+{
+"id": 1213,
+"en": "removing BSF frass"
+},
+{
+"id": 1214,
+"en": "using the cooling fan"
+},
+{
+"id": 1215,
+"en": "using the well-water cooler"
+},
+{
+"id": 1216,
+"en": "air adjustment"
+},
+{
+"id": 1217,
+"en": "pump adjustment"
+},
+{
+"id": 1218,
+"en": "replacing the pump"
+},
+{
+"id": 1219,
+"en": "buying equipment"
+},
+{
+"id": 1221,
+"en": "sludge drain"
+},
+{
+"id": 1222,
+"en": "planting"
+},
+{
+"id": 1223,
+"en": "$1<button data-rb=\"no\">Don't ask again</button>$2"
+},
+{
+"id": 1224,
+"en": "The robot is asking. Answer to continue"
+},
+{
+"id": 1225,
+"en": "  (tap for bed)"
+},
+{
+"id": 1226,
+"en": "  (tap for overview)"
+},
+{
+"id": 1228,
+"en": "Not yet"
+},
+{
+"id": 1229,
+"en": "Change"
+},
+{
+"id": 1230,
+"en": "Crops to plant"
+},
+{
+"id": 1231,
+"en": "Not decided"
+},
+{
+"id": 1232,
+"en": "Empty beds"
+},
+{
+"id": 1233,
+"en": "Same crop from seed"
+},
+{
+"id": 1234,
+"en": "Ask each time"
+},
+{
+"id": 1235,
+"en": "Ask me"
+},
+{
+"id": 1236,
+"en": "Plant when a bed frees up"
+},
+{
+"id": 1237,
+"en": "in "
+},
+{
+"id": 1238,
+"en": "Nursery tray"
+},
+{
+"id": 1239,
+"en": "{0} {1} plants (for bed {2}) {3}"
+},
+{
+"id": 1240,
+"en": " or every {0} days"
+},
+{
+"id": 1241,
+"en": "Sludge {0}%{1}"
+},
+{
+"id": 1242,
+"en": "Every {0} days, 9:00"
+}
+]

@@ -1,0 +1,826 @@
+[
+{
+"id": 2,
+"en": "Rainbow trout"
+},
+{
+"id": 3,
+"en": "Catfish"
+},
+{
+"id": 18,
+"en": "Water spinach (kangkong)"
+},
+{
+"id": 19,
+"en": "Water spinach"
+},
+{
+"id": 20,
+"en": "A waterside leafy green from tropical Asia. Hollow stems. Keeps growing fast above 30°C, and side shoots come right back when picked. Very weak to cold. Suits the same water temperature as tilapia."
+},
+{
+"id": 21,
+"en": "Cold climate (cool summers, long winters)"
+},
+{
+"id": 22,
+"en": "Cold climate"
+},
+{
+"id": 23,
+"en": "Temperate (four seasons, plenty of water)"
+},
+{
+"id": 24,
+"en": "Temperate"
+},
+{
+"id": 25,
+"en": "Tropical (hot all year, rainy season)"
+},
+{
+"id": 26,
+"en": "Tropical"
+},
+{
+"id": 27,
+"en": "Subtropical (warm winters, many typhoons)"
+},
+{
+"id": 28,
+"en": "Subtropical"
+},
+{
+"id": 29,
+"en": "Year {0} is over. Sales ¥{1} · {2} harvests."
+},
+{
+"id": 33,
+"en": "Opening funds"
+},
+{
+"id": 38,
+"en": "Land rent"
+},
+{
+"id": 48,
+"en": "Small air pump 1.5 L"
+},
+{
+"id": 49,
+"en": "Air pump 3.5 L"
+},
+{
+"id": 50,
+"en": "Blower 40 L"
+},
+{
+"id": 51,
+"en": "{0}/{1}/{2} {3}:00"
+},
+{
+"id": 52,
+"en": "The sump water is almost at the bottom. The pump is running dry. Top up now."
+},
+{
+"id": 53,
+"en": "The water is almost at the bottom. The pump is running dry. Top up now. The fish are at risk too."
+},
+{
+"id": 57,
+"en": "The fish are gulping at the surface (gasping). Not enough oxygen ({0} mg/L). It tends to drop after feeding and before dawn. Feed less, keep fewer fish, or run more air."
+},
+{
+"id": 59,
+"en": "The {0} has started bolting. With {1} hours of daylight a day, it took it as summer ({2} goes to flower above {3} hours). The leaves turn tough and bitter."
+},
+{
+"id": 60,
+"en": "Short of calcium, the {0} fruit has started to rot black at the bottom (blossom-end rot). Add slaked lime or oyster shell."
+},
+{
+"id": 61,
+"en": "Short of calcium, the {0} leaf tips are turning brown (tipburn). Add slaked lime or oyster shell."
+},
+{
+"id": 74,
+"en": "The robot's battery was dead, so it could not feed."
+},
+{
+"id": 75,
+"en": "Out of feed. Buy more at the shop."
+},
+{
+"id": 90,
+"en": "Tap water still carrying chlorine damaged the gills. Use dechlorinator when you top up or change water."
+},
+{
+"id": 92,
+"en": "No feed for days. The fish got thin and weak."
+},
+{
+"id": 93,
+"en": "Too little feed for days. The fish got thin and weak. Smaller fish eat more for their weight (fry about 10% of body weight a day, larger fish about 2%)."
+},
+{
+"id": 94,
+"en": "Uneaten feed rotted on the bottom and damaged gills and fins (fin rot). Feed only what they finish, and remove the rest."
+},
+{
+"id": 102,
+"en": "The fish were crowded, so the remaining {0} did not grow ({1} kg per 1000 L of water)."
+},
+{
+"id": 103,
+"en": "The remaining {0} did not grow."
+},
+{
+"id": 104,
+"en": "A tilapia mother released fry from her mouth, but there were too many fish and none survived (limit {0} fish)."
+},
+{
+"id": 110,
+"en": "{0} has white spots on its body (ich)."
+},
+{
+"id": 111,
+"en": "{0} has white spots on its body… ich. Trout can't be cured by raising the temperature. Hold the water steady at 10–16°C and wait for the fish to recover on their own (about 2 weeks)."
+},
+{
+"id": 112,
+"en": "{0} has white spots on its body… ich. Raising the water to around 28°C helps it clear (salt baths would hurt the crops, so they're out)."
+},
+{
+"id": 115,
+"en": "The bottom of the separator has started to rot (black sludge, bubbles). Without a sludge drain, ammonia rises and oxygen drops."
+},
+{
+"id": 116,
+"en": "There is no separator."
+},
+{
+"id": 117,
+"en": "The separator is still clean (I opened the valve to check)."
+},
+{
+"id": 118,
+"en": "The float valve is adding water."
+},
+{
+"id": 119,
+"en": "Replace lost water with a top-up."
+},
+{
+"id": 120,
+"en": "Drained sludge (about {0} g of sludge, {1} L of water). {2}"
+},
+{
+"id": 121,
+"en": "The BSF bin overflowed (about {0} kg of feed that didn't fit spilled over the edge). There is more in it than the larvae can eat."
+},
+{
+"id": 122,
+"en": "Sifted {0} kg of frass out of the BSF bin (the larvae went back into the bin). Sold as fertilizer for ¥{1}."
+},
+{
+"id": 123,
+"en": "There is no BSF bin."
+},
+{
+"id": 124,
+"en": "Not many larvae yet ({0} g stays as seed stock, so harvest starts at {1} g)."
+},
+{
+"id": 125,
+"en": "Collected {0} g of BSF larvae (worth {1} g of feed; left {2} g in the bin as seed stock)."
+},
+{
+"id": 126,
+"en": "Got through cycling"
+},
+{
+"id": 127,
+"en": "Got past the nitrite peak and grew bacteria"
+},
+{
+"id": 128,
+"en": "Harvested once"
+},
+{
+"id": 129,
+"en": "Ran it until the vegetables sold"
+},
+{
+"id": 130,
+"en": "{0} days of deciding the feed amount yourself"
+},
+{
+"id": 131,
+"en": "Days fed by hand {0}/{1}"
+},
+{
+"id": 132,
+"en": "This is already the main game."
+},
+{
+"id": 133,
+"en": "Gave the goldfish and small fish to the neighbors."
+},
+{
+"id": 134,
+"en": "Media bed"
+},
+{
+"id": 135,
+"en": " (inside a 33 m² hoop house)"
+},
+{
+"id": 136,
+"en": " (under the eaves)"
+},
+{
+"id": 137,
+"en": "Set up a 1-ton IBC fish tank{0}, a separator, a sump, and {2} {1} ({3} m²) in the yard{4}. Spent ¥{6} of your ¥{5} cash."
+},
+{
+"id": 138,
+"en": "Waste and uneaten feed collect in the separator. Open the bottom valve to drain sludge once a week. Left alone, it rots."
+},
+{
+"id": 146,
+"en": "No salt."
+},
+{
+"id": 147,
+"en": "No slaked lime."
+},
+{
+"id": 181,
+"en": "For 40–60 L (small for a 90 cm tank). Adds oxygen and drives off CO2, so pH rises a little."
+},
+{
+"id": 186,
+"en": "For 60–150 L. Included from the start."
+},
+{
+"id": 187,
+"en": "Blower 40 L (large air pump)"
+},
+{
+"id": 190,
+"en": "Adjustable heater 80 W"
+},
+{
+"id": 193,
+"en": "Small circulator fan (quiet)"
+},
+{
+"id": 196,
+"en": "Aquarium cooling fan"
+},
+{
+"id": 199,
+"en": "Worm bin (stacking trays)"
+},
+{
+"id": 202,
+"en": "Gravel vacuum hose"
+},
+{
+"id": 205,
+"en": "24-hour dial outlet timer"
+},
+{
+"id": 208,
+"en": "LED grow light 100 W (for 1 bed)"
+},
+{
+"id": 214,
+"en": "Dissolves slowly when pH falls below 7 and restores KH. Hard to push above 7. Also adds calcium. Lasts years. About 1 bag per 40 L of water (the number you can place depends on tank size)."
+},
+{
+"id": 218,
+"en": "Pocket pH checker"
+},
+{
+"id": 221,
+"en": "Dissolved oxygen meter (sensor stays in)"
+},
+{
+"id": 222,
+"en": "Shows water oxygen at all times"
+},
+{
+"id": 223,
+"en": "Lets you catch the oxygen dip at night. Aim for 5 mg/L or more for fish."
+},
+{
+"id": 224,
+"en": "Glass thermometer (with suction cup)"
+},
+{
+"id": 225,
+"en": "Glass thermometer"
+},
+{
+"id": 226,
+"en": "Goes inside the tank. Read the height of the red column by eye (about 0.5°C steps)."
+},
+{
+"id": 227,
+"en": "Digital thermometer (sensor type)"
+},
+{
+"id": 228,
+"en": "Digital thermometer"
+},
+{
+"id": 229,
+"en": "Display outside, sensor in the water. Shows digits to 0.1°C. Battery powered."
+},
+{
+"id": 230,
+"en": "Student microscope (40–400x, with LED)"
+},
+{
+"id": 231,
+"en": "Microscope"
+},
+{
+"id": 232,
+"en": "Adds \"Microscope\" to the sticky notes on the right. Take a grain of media and look: you can see nitrifying bacteria in the slime (biofilm) (an illustration)."
+},
+{
+"id": 233,
+"en": "Automatic feeder (drum type)"
+},
+{
+"id": 236,
+"en": "Pond automatic feeder (large capacity)"
+},
+{
+"id": 248,
+"en": "Vallisneria (1 bunch)"
+},
+{
+"id": 249,
+"en": "Long, narrow-leaf aquatic plant"
+},
+{
+"id": 250,
+"en": "Plant it in the gravel. Decorative, but gives the fish a little cover too. Press and drag to move it anywhere."
+},
+{
+"id": 251,
+"en": "Anubias nana (1 plant)"
+},
+{
+"id": 252,
+"en": "Round-leaf aquatic plant"
+},
+{
+"id": 253,
+"en": "A hardy aquatic plant that sits on driftwood or stones. Decorative, but gives the fish a little cover too."
+},
+{
+"id": 254,
+"en": "Driftwood with willow moss (1 piece)"
+},
+{
+"id": 255,
+"en": "Driftwood and plants for cover"
+},
+{
+"id": 256,
+"en": "Add one piece at a time (up to 3). Fry get eaten less, and chased goldfish get a place to escape. More pieces work better."
+},
+{
+"id": 260,
+"en": "Grow LED (for 1 bed, 150 W)"
+},
+{
+"id": 261,
+"en": "Extra light for 1 bed"
+},
+{
+"id": 262,
+"en": "Hang it over a bed. Makes up for weak winter sun (about 150 µmol). Only the bed it's on gets the light. At 12 hours a day, electricity is about ¥1,700 a month. Use a timer to set the hours."
+},
+{
+"id": 263,
+"en": "Heat pump heater unit (with heat exchanger)"
+},
+{
+"id": 264,
+"en": "Cuts water-heating electricity to about a third"
+},
+{
+"id": 265,
+"en": "Makes the same heat as a heater by drawing it from the outside air, with less electricity. The colder it is outside, the lower the efficiency (3x at 7°C, 2x at −10°C)."
+},
+{
+"id": 266,
+"en": "Thermal curtain (inner lining, auto open/close)"
+},
+{
+"id": 267,
+"en": "Closes at night only and holds in heat"
+},
+{
+"id": 268,
+"en": "Keeps the greenhouse 2–6°C warmer at night, and the water cools more slowly (works better the colder it is outside). Opens by day, so no light is lost."
+},
+{
+"id": 269,
+"en": "Driven well + heat exchange coil"
+},
+{
+"id": 270,
+"en": "Cools the water with well water (150 W pump)"
+},
+{
+"id": 271,
+"en": "Groundwater stays nearly constant all year (the local yearly mean air temperature +1–2°C). About 11°C in a cold climate, 17°C in a temperate one, 25°C in the subtropics. It runs through a coil and moves only heat, so the waters don't mix. It can't cool below the groundwater."
+},
+{
+"id": 275,
+"en": "Submersible pump 600 L/h"
+},
+{
+"id": 278,
+"en": "Floating feed 200 g"
+},
+{
+"id": 280,
+"en": "Sinking feed (sinking pellets) 500 g"
+},
+{
+"id": 281,
+"en": "Sinking feed 500 g"
+},
+{
+"id": 282,
+"en": "Doesn't float; drops to the bottom. The fish go down to eat it. Leftovers show up only as \"uneaten on the bottom,\" not as \"floating feed,\" so they're harder to watch for."
+},
+{
+"id": 286,
+"en": "6-in-1 test strips (25)"
+},
+{
+"id": 289,
+"en": "Ammonia reagent"
+},
+{
+"id": 291,
+"en": "Iron test (Fe)"
+},
+{
+"id": 294,
+"en": "Table salt (refined) 1 kg"
+},
+{
+"id": 295,
+"en": "Chloride (blocks nitrite harm)"
+},
+{
+"id": 296,
+"en": "Chloride keeps nitrite from entering the gills. Too much hurts the vegetables."
+},
+{
+"id": 297,
+"en": "Slaked lime 2 kg"
+},
+{
+"id": 298,
+"en": "pH, KH and calcium"
+},
+{
+"id": 299,
+"en": "Slaked lime 20 kg"
+},
+{
+"id": 300,
+"en": "Oyster shell 10 kg"
+},
+{
+"id": 301,
+"en": "Potassium carbonate 5 kg"
+},
+{
+"id": 317,
+"en": "Dechlorinator"
+},
+{
+"id": 322,
+"en": "Parasitic wasps (Aphidius colemani)"
+},
+{
+"id": 330,
+"en": "Feed 10 kg"
+},
+{
+"id": 331,
+"en": "Floating feed, commercial"
+},
+{
+"id": 332,
+"en": "Tilapia fry ×10"
+},
+{
+"id": 333,
+"en": "About 3 g"
+},
+{
+"id": 334,
+"en": "Rainbow trout fry ×10"
+},
+{
+"id": 335,
+"en": "About 30 g"
+},
+{
+"id": 336,
+"en": "Catfish fry ×10"
+},
+{
+"id": 337,
+"en": "About 4 g"
+},
+{
+"id": 340,
+"en": "Multiplies fast when warm. Dies below 12°C (heater required)."
+},
+{
+"id": 347,
+"en": "Up to 3 for a 90 cm tank (1 is included). Up to 4 for 120 cm."
+},
+{
+"id": 358,
+"en": "General-purpose humanoid robot (1.7 m tall, mass-produced)"
+},
+{
+"id": 360,
+"en": "Price assumes mass production. Harvesting, planting, feeding, pest picking, top-ups, test strips, pH and iron adjustment, removing dead fish. No wages; electricity about ¥11 a day."
+},
+{
+"id": 372,
+"en": "No more room to plant (up to 4)."
+},
+{
+"id": 373,
+"en": "There are already 3 pieces of driftwood. Any more takes away swimming room."
+},
+{
+"id": 374,
+"en": "There are already {0} bags of oyster shell in (the guide for this tank). Add more as they dissolve."
+},
+{
+"id": 375,
+"en": "Every bed already has an LED."
+},
+{
+"id": 401,
+"en": "Feed amount is set by the bacteria, not the fish"
+},
+{
+"id": 402,
+"en": "Feeding books say \"2–5% of body weight,\" but that's what the fish can eat. In aquaponics the real ceiling is how much ammonia from that feed the bacteria can process. Right after cycling, or after adding many fish at once, the bacteria haven't caught up, and feeding all they want makes ammonia, then nitrite, spike within days and kills everything. In practice you go by \"what they finish in 5 minutes\" and \"halve it if test strips show ammonia or nitrite.\" The other ceiling is the crop area (UVI guide: 60–100 g a day per m² of growing area). The trick is to match the smallest of fish, bacteria, and crops."
+},
+{
+"id": 403,
+"en": "The game won't tell you the answer in grams. When the robot asks about feed, it shows only the fish's total weight and how they're eating. You decide, then correct by the test strip results. The robot feeds exactly the amount you set."
+},
+{
+"id": 404,
+"en": "Using the microscope (bacteria at work)"
+},
+{
+"id": 405,
+"en": "Drag the microscope (it appears in the sticky notes on the right once bought) onto the grow bed to see a magnified view of a single clay pebble. Real nitrifying bacteria are 1–2 microns; even at 400x you only see \"something in the slime.\" Here it's an illustration, with colors and shapes so you can tell them apart. Blue dots = ammonia, pink dots = nitrite, green sparkles = nitrate. Short brown rods are Nitrosomonas (eat ammonia, give off nitrite); purple wiggly rods are Nitrospira (eat nitrite, give off nitrate). The bacteria move toward the dots and light up as they eat.\\nUnder a real microscope you can't identify nitrifying bacteria. In practice you measure bacteria strength by adding a set amount of ammonia and timing how many days it takes to disappear (ammonia dosing test)."
+},
+{
+"id": 421,
+"en": "Test strips read in 0.4 steps, a digital pH meter in 0.1 steps, any time. The more the bacteria work, the more pH drops, so bring it back with potassium carbonate."
+},
+{
+"id": 441,
+"en": "Water evaporates, but what's dissolved stays. Without top-ups, ammonia and nitrate slowly concentrate. If the level drops to the bottom, the pump sucks air and breaks from running dry (by then the fish are at risk too)."
+},
+{
+"id": 476,
+"en": "Supporting KH (slaked lime, potassium carbonate, oyster shell)"
+},
+{
+"id": 477,
+"en": "Each time nitrifying bacteria turn ammonia into nitrate, acid is released and KH keeps falling. When it runs out, pH drops, the bacteria stop, and the fish die. In real life too, alkaline powder is a consumable like feed. Alternating slaked lime (calcium) and potassium carbonate (potassium) supports KH while also supplying calcium and potassium the plants lack. Oyster shell stays in and works by dissolving when pH falls below 7. It takes no effort, but pH only rises to about 7, and it adds no potassium. Target KH 2–4, pH 6.8–7.2."
+},
+{
+"id": 479,
+"en": "Black soldier fly (BSF)"
+},
+{
+"id": 480,
+"en": "The larvae in the main game's bin. They grow on vegetable scraps and separator sludge, and once collected become fish feed (about 30% when dried). Larvae eat 2–3 times their weight in wet food a day, growing from small white larvae to cream, then grayish brown. When done eating they turn into black prepupae, crawl up a ramp (about 35°), and drop into a bucket on their own. Black, sand-like frass (waste and scraps) builds up at the bottom of the bin; sift it out and it becomes garden fertilizer. Overfeed and the food goes uneaten and rots, pooling liquid, with a sour smell that draws other flies. In winter below 15°C outside they stop eating, and above 35°C they crawl out. In the game these are made-up soldier flies that never emerge as adults. Real ones need a place where adults come to lay eggs (dark gaps, cardboard) to keep going."
+},
+{
+"id": 481,
+"en": "1 g of larvae eats about 2.5 g of feed a day; 15% of what they eat becomes larvae and 30% becomes frass. The more you keep as seed stock when collecting (100 g, 300 g, 500 g), the more mouths there are, and the less food piles up. Uneaten food rots at 3% a day and shrinks. When feed and frass fill the bin (about 8 kg), it spills. Frass can be taken out once 2 kg builds up, and sells as fertilizer at ¥100 per kg."
+},
+{
+"id": 486,
+"en": "Fish pass 20–30% of the feed they eat as waste. In an ordinary tank this collects in the gravel, so the standard upkeep is siphoning it out with water using a gravel vacuum. In aquaponics the pump carries the fine waste to the grow beds, where microbes break it down into fertilizer, so you clean less often, but coarse waste stays on the bottom. Let too much build up and it rots, causing ammonia and low oxygen. At greenhouse scale it's removed mechanically with settling tanks or drum filters."
+},
+{
+"id": 487,
+"en": "In the game, 25% of the feed eaten settles on the bottom as waste, and the pump carries about 10% a day to the beds. The gravel vacuum takes out 70% of the waste and 10% of the water, which is topped up with tap water."
+},
+{
+"id": 490,
+"en": "A home aquaponics setup with a 90 cm tank and a few lettuces is not, in real life either, \"a machine for making money selling vegetables.\" Electricity alone costs more than the lettuce brings in. People around the world still enjoy it for the fun of watching fish and vegetables turn in one loop every day, and the satisfaction of eating what they grew. In practice, the money comes from a day job into a hobby."
+},
+{
+"id": 491,
+"en": "This game also treats the home stage as a hobby: ¥15,000 of allowance arrives on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business."
+},
+{
+"id": 521,
+"en": "Tilapia are more efficient when small: about 1.1 at 100 g, 1.6 at 500 g, 2.2 at 1 kg. The bigger they get, the less weight they put on for their feed (one reason to stop at market size. Averaged from fry to market, 1.4–1.8 is about the same as real tank farming). Catfish are 1.3–2.0, trout 0.9–1.5, and stay good as they grow. Goldfish are calculated at 1.8."
+},
+{
+"id": 543,
+"en": "Water spinach (kangkong, ong choy)"
+},
+{
+"id": 544,
+"en": "A relative of morning glory that grows at the water's edge in Southeast Asia and southern China. The stem is hollow, hence the Japanese name \"empty-heart vegetable.\" It loves heat and humidity and keeps growing even in Japan's midsummer. It is very weak to cold, and stops around 10°C. Crisp stems stir-fried with garlic is the classic dish. It likes the same warm water as tilapia, so it's often paired with them in tropical aquaponics."
+},
+{
+"id": 545,
+"en": "Picking takes growth back to 55%, and it grows back quickly. Grows best at 25–33°C and tolerates up to 38°C."
+},
+{
+"id": 566,
+"en": "This grow light is 100 W. On a timer for 14 hours (6:00–20:00), electricity is about ¥1,300 a month. Without a timer, on 24 hours, ¥2,200 a month."
+},
+{
+"id": 568,
+"en": "The most important number, affecting fish, crops, and bacteria alike. Water is slow to warm and slow to cool, so the more water, the steadier the temperature. A home tank follows the room temperature quickly."
+},
+{
+"id": 572,
+"en": "This heater can be set from 18–30°C. It uses 80 W."
+},
+{
+"id": 576,
+"en": "Well-water cooler (cools with groundwater)"
+},
+{
+"id": 577,
+"en": "Groundwater stays at nearly the same temperature all year (about 1–2°C above the local yearly mean air temperature). About 11°C in a cold region, 17°C in a warm one, 25°C in the subtropics. Water pumped from a driven well runs through a heat exchange coil (a wound thin pipe) and takes only heat from the tank water, so well water and tank water never mix. It uses far less electricity than a chiller built like a refrigerator, but it can't cool below the groundwater."
+},
+{
+"id": 578,
+"en": "When the water goes above the set temperature, the well pump (150 W) runs to cool it. Groundwater temperature is set by the location. Used to keep cold-water fish like trout alive in summer."
+},
+{
+"id": 587,
+"en": "Controlling pests by releasing insects that eat or parasitize them. One such natural enemy is Aphidius colemani, a small wasp that lays its eggs inside aphids and kills them. It doesn't sting people. Widely used in greenhouse growing."
+},
+{
+"id": 588,
+"en": "Released wasps keep reducing aphids for 30 days."
+},
+{
+"id": 595,
+"en": "This submersible pump is 7 W. If the water level drops, it runs dry and breaks."
+},
+{
+"id": 616,
+"en": "In the main game, after the separator, each tank has one blue 200 L drum (holding 100 L of bio chips). The bacteria the system can hold is the beds plus the chip drum. NFT and DWC have almost no room on pipes and roots, so they rely on the chip drum. If the air stops, the chips sink and work drops to 30%. Tap the drum and the robot opens the lid to look."
+},
+{
+"id": 639,
+"en": "Paused (questions and Rules still work)"
+},
+{
+"id": 640,
+"en": "Real time (follows the clock)"
+},
+{
+"id": 641,
+"en": "1 day = 3 min"
+},
+{
+"id": 642,
+"en": "1 day = 20 sec"
+},
+{
+"id": 643,
+"en": "1 day = 6 sec"
+},
+{
+"id": 644,
+"en": "1 day = 1 sec"
+},
+{
+"id": 646,
+"en": "I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about ¥60,000 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it's a hobby, so ¥15,000 of allowance arrives on the 1st of each month."
+},
+{
+"id": 648,
+"en": "Real time"
+},
+{
+"id": 649,
+"en": "Fast"
+},
+{
+"id": 650,
+"en": "Fastest"
+},
+{
+"id": 653,
+"en": "Copied the transfer code ({0} characters)"
+},
+{
+"id": 654,
+"en": "Couldn't read the code (received {0} characters{1}). Paste all of it, start to finish."
+},
+{
+"id": 655,
+"en": "doesn't start with AQP"
+},
+{
+"id": 656,
+"en": "empty"
+},
+{
+"id": 657,
+"en": "may be cut off"
+},
+{
+"id": 658,
+"en": "wrong contents"
+},
+{
+"id": 660,
+"en": "low"
+},
+{
+"id": 663,
+"en": "low is fine"
+},
+{
+"id": 664,
+"en": "strong"
+},
+{
+"id": 665,
+"en": "to fruit"
+},
+{
+"id": 666,
+"en": "to harvest"
+},
+{
+"id": 667,
+"en": "<p class=\"gm\"><b>Prefers</b>  Water {0}–{1}°C (harmed at {2}°C or below, {3}°C or above) · pH {4}–{5} · Nitrogen {6} · Potassium {7} · Light {8} · {9} about {10} days</p>"
+},
+{
+"id": 684,
+"en": "Open. On to the outdoor 1-ton"
+},
+{
+"id": 685,
+"en": "/3 met · you can also skip to the main game"
+},
+{
+"id": 686,
+"en": "<button data-a=\"door\"><b>Door to the main game</b><span>{0}</span></button>"
+},
+{
+"id": 687,
+"en": "y "
+},
+{
+"id": 688,
+"en": "mo "
+},
+{
+"id": 689,
+"en": "{0}{1}{2}d in · milestone at {3} yr"
+},
+{
+"id": 694,
+"en": "<div class=\"rec\">\n    <button data-a=\"recview\" data-id=\"fin\"><b>Ledger</b><span>{0} · allowance ¥{1}/mo</span></button>\n    {2}\n    <button data-a=\"result\"><b>Summary (results)</b><span>{3}</span></button>\n    <button data-a=\"recview\" data-id=\"log\"><b>Events</b><span>{4}</span></button>\n    <button data-a=\"recview\" data-id=\"goal\"><b>Goals and next</b><span>{5}/{6} done</span></button>\n    <button data-a=\"recview\" data-id=\"tips\"><b>Notes</b><span>{7} terms and mechanics</span></button>\n    <button data-a=\"recview\" data-id=\"xfer\"><b>Other device</b><span>Transfer code</span></button>\n    <button data-a=\"recview\" data-id=\"set\"><b>Settings</b><span>Sound {8} · Pause clock {9}</span></button>\n  </div>"
+},
+{
+"id": 697,
+"en": "<div class=\"set\"><label>Start over (from practice)</label><button class=\"btn\" data-a=\"reset\">Start over…</button></div>"
+},
+{
+"id": 698,
+"en": "<div class=\"set\"><label>Sound effects</label><button class=\"btn\" data-a=\"snd\">{0}</button></div>\n    <div class=\"set\"><label>Pause the clock when something bad happens</label><button class=\"btn\" data-a=\"autop\">{1}</button></div>\n    {2}\n\n    <p class=\"fine\">Equipment names and prices are reference street prices as of 2026. The numeric model is based on real nitrogen-cycle and free-ammonia equations, simplified for the game.</p>"
+}
+]

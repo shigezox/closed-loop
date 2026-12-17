@@ -1,0 +1,86 @@
+[
+{
+"id": 702,
+"en": "Submersible pump (submersible pump 600 L/h)"
+},
+{
+"id": 712,
+"en": "Cooling"
+},
+{
+"id": 713,
+"en": "Heating"
+},
+{
+"id": 714,
+"en": " ({0} on · about {1}W · about ¥{2}/day)"
+},
+{
+"id": 715,
+"en": " (off)"
+},
+{
+"id": 718,
+"en": "Turn off"
+},
+{
+"id": 720,
+"en": "<div class=\"set\"><label>Room air conditioner {0}<br><small class=\"fine\">Brings the room toward the set temperature. Affects water temperature, crops and worms. The bigger the gap with outside, the higher the electricity bill</small></label>{1}<button class=\"btn\" data-a=\"actoggle\">{2}</button></div>"
+},
+{
+"id": 725,
+"en": "<div class=\"set\"><label>Circulation fan (air on the leaves · about 18W)</label><button class=\"btn\" data-a=\"circ\">{0}</button></div>"
+},
+{
+"id": 726,
+"en": "<div class=\"set\"><label>UV sterilizer (about 9W)</label><button class=\"btn\" data-a=\"uv\">{0}</button></div>"
+},
+{
+"id": 738,
+"en": "Looking at the grow bed media (move it from the sticky note on the right)"
+},
+{
+"id": 739,
+"en": "Drag the \"Microscope\" sticky note on the right onto the grow bed to look"
+},
+{
+"id": 740,
+"en": "Buy one at the shop and it appears in the sticky notes on the right"
+},
+{
+"id": 741,
+"en": "<div class=\"set\"><label>Microscope</label><span class=\"sub\">{0}</span></div>"
+},
+{
+"id": 758,
+"en": "<div class=\"set\"><label>Have the part-timer also feed morning and evening (the per-feeding amount you set · 1 hour each, morning and evening · ¥{0}/day)</label><button class=\"btn\" data-a=\"helperFeed\">{1}</button></div>"
+},
+{
+"id": 764,
+"en": "Auto feeder"
+},
+{
+"id": 765,
+"en": "<div class=\"set\"><label>{0} (8:00 and 17:00 · up to {1}g per feeding) left {2}/{3}g<br><small class=\"fine\">You set the amount. <button class=\"linkb\" data-a=\"feedcalc\">How to estimate it</button></small></label>\n      {4}<span class=\"num\">{5}g</span>{6}</div>"
+},
+{
+"id": 768,
+"en": "<div class=\"set\"><label>Stop the clock when something bad happens</label><button class=\"btn\" data-a=\"autop\">{0}</button></div>"
+},
+{
+"id": 794,
+"en": "Comes today at 10:00"
+},
+{
+"id": 795,
+"en": "Came today"
+},
+{
+"id": 796,
+"en": "Next in {0} days"
+},
+{
+"id": 797,
+"en": "\nbody.cards .scene { position: static; height: auto; background: none; }\nbody.cards #cards { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #0f1416; color: #e6e9ea; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; font-size: 15px; }\nbody.cards .card { flex: none; background: #171d20; border: 1px solid #252d31; border-radius: 14px; padding: 12px 14px; }\nbody.cards .card h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; color: #8a969c; font-weight: 700; }\nbody.cards .c-date { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 8px 12px; }\nbody.cards .c-date .d { font: 700 15px/1.2 var(--f-num, ui-monospace, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\nbody.cards .c-date .e { font: 600 12px var(--f-num, ui-monospace, monospace); color: #8a969c; text-align: right; }\nbody.cards .c-date .sp { display: flex; gap: 4px; } body.cards .c-date .sp button { background: #1f272b; border: 1px solid #2c363b; color: #c9d0d3; border-radius: 8px; padding: 4px 10px; font: 700 12px var(--f-num, ui-monospace, monospace); }\nbody.cards .c-date .sp button[aria-pressed=\"true\"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; } body.cards .c-date .sp button.hold { background: #4a2a24; border-color: #7a3a2e; color: #ffd9cf; }\nbody.cards .c-hold { position: sticky; top: 0; z-index: 15; flex: none; background: #3a2420; border: 1px solid #7a3a2e; color: #ffe3da; border-radius: 10px; padding: 7px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\nbody.cards .c-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 8px; }\nbody.cards .c-bars .v { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 2px; font-size: 10px; min-width: 0; }\nbody.cards .c-bars .v b { font-weight: 600; color: #8a969c; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .c-bars .v span { font: 700 11px var(--f-num, ui-monospace, monospace); color: #dfe5e7; white-space: nowrap; }\nbody.cards .c-bars .v i { grid-column: 1 / -1; display: block; height: 3px; margin-top: 3px; background: #262f33; border-radius: 2px; overflow: hidden; } body.cards .c-bars .v u { display: block; height: 100%; background: #5f9ea0; }\nbody.cards .c-bars .dh { grid-column: 1 / -1; font-size: 9.5px; font-weight: 700; color: #6c787d; letter-spacing: .12em; border-bottom: 1px solid #262f33; padding: 4px 0 2px; margin-top: 2px; } /* 2026-12-15 group bars under headings by category */\nbody.cards .c-bars .v span small { font-size: 8.5px; font-weight: 600; margin-left: 1px; color: #8a969c; } body.cards .c-bars .v.bad span { color: #ff8a7a; } body.cards .c-bars .v.bad u { background: #ff6b5a; }\nbody.cards .c-date .tb { grid-column: 1 / -1; display: flex; gap: 3px; align-items: center; height: 14px; cursor: pointer; }\nbody.cards .c-date .tb em { font: 700 9px var(--f-num, ui-monospace, monospace); color: #6f7b80; font-style: normal; width: 2.2em; flex: none; }\nbody.cards .c-date .tb i { flex: 1; height: 6px; background: #232b2f; border-radius: 2px; overflow: hidden; position: relative; } body.cards .c-date .tb i u { position: absolute; left: 0; top: 0; bottom: 0; background: #9fd3c7; } body.cards .c-date .tb i.now { background: #2c363b; }\nbody.cards .c-date .tb.day i { height: 6px; }\nbody.cards .plots.beds { grid-template-columns: repeat(3, 1fr); } body.cards .plots.beds button { min-height: 50px; font-size: 12.5px; }\nbody.cards .plots.p6 { grid-template-columns: repeat(6, 1fr); } body.cards .plots.p6 button { min-height: 42px; font-size: 11px; padding: 3px 4px; }\nbody.cards .hvall { width: 100%; margin-top: 6px; background: #1d3320; border: 1px solid #2f7a36; color: #dff5df; border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 700; } body.cards .hvall:disabled { opacity: .4; }\nbody.cards .eq .row { display: grid; grid-template-columns: auto 34px 1fr 34px; align-items: center; gap: 6px; background: #1f272b; border: 1px solid #2c363b; border-radius: 10px; padding: 3px 5px 3px 10px; font-size: 13px; }\nbody.cards .eq .row button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; min-height: 30px; padding: 0; justify-content: center; align-items: center; font-size: 17px; border-radius: 8px; background: #11171a; }\nbody.cards .eq .row b { white-space: nowrap; } body.cards .eq .row span { color: #9fd3c7; font: 700 11px var(--f-num, ui-monospace, monospace); text-align: center; }\nbody.cards .c-date .w { font-size: 13px; color: #8a969c; }\nbody.cards .c-date .m { font: 700 16px var(--f-num, ui-monospace, monospace); text-align: right; } body.cards .c-date .m.neg { color: #ff6b5a; }\nbody.cards .c-speed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }\nbody.cards .c-speed button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; padding: 11px 0; font: 700 14px var(--f-num, ui-monospace, monospace); }\nbody.cards .c-speed button[aria-pressed=\"true\"] { background: #e6e9ea; color: #111; border-color: #e6e9ea; }\nbody.cards.land #cards > * { display: none !important; } body.cards.land #cards > #cd-vis { display: block !important; position: fixed; inset: 0; z-index: 40; border-radius: 0; margin: 0; border: 0; height: 100vh !important; }\nbody.cards.land #cards > #cd-ask:not([hidden]) { display: grid !important; position: fixed; z-index: 60; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(560px, 94vw); max-height: 70vh; overflow: auto; box-shadow: 0 6px 24px #000a; }\nbody.cards .c-vis { padding: 0; overflow: hidden; position: relative; background: #000; touch-action: pan-y; }\nbody.cards .c-vis #stage { position: relative !important; left: auto !important; top: auto !important; margin: 0 auto; }\nbody.cards .c-vis .osd .nm { white-space: pre-line; } /* bed symptoms on line 2 (2026-12-13) */\nbody.cards .c-vis .osd { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font: 700 11px var(--f-num, ui-monospace, monospace); color: #d8dde0; text-shadow: 0 1px 2px #000; pointer-events: none; }\nbody.cards .c-vis .dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #5f656a; margin-left: 5px; } body.cards .c-vis .dots span.on { background: #9fd3c7; }\nbody.cards .c-vis .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 56px; border: 0; background: rgba(0,0,0,.35); color: #e6e8ea; font-size: 22px; border-radius: 8px; } body.cards .c-vis .nav.l { left: 4px; } body.cards .c-vis .nav.r { right: 4px; }\nbody.cards .c-vis .empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #8a969c; font-size: 14px; text-align: center; padding: 20px; }\nbody.cards .c-graph { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } body.cards .c-graph svg { display: block; }\nbody.cards .c-graph .g { background: #11171a; border-radius: 8px; padding: 4px 6px 2px; }\nbody.cards .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }\nbody.cards .acts button, body.cards .eq button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; padding: 6px 9px; text-align: left; font-size: 13px; font-weight: 700; min-height: 40px; display: flex; flex-direction: column; justify-content: center; gap: 1px; }\nbody.cards .acts button small, body.cards .eq button small { font-weight: 500; font-size: 10.5px; color: #8a969c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\nbody.cards .acts button { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.cards .acts button small { display: block; }\nbody.cards .acts button:disabled { opacity: .4; }\nbody.cards .acts button.no { opacity: .55; }\nbody.cards .eq { display: flex; flex-direction: column; gap: 5px; } body.cards .eq > button { min-height: 36px; padding: 5px 10px; } body.cards .eq button { flex-direction: row; justify-content: space-between; align-items: center; }\nbody.cards .eq button b { font-weight: 700; } body.cards .eq button span { color: #9fd3c7; font: 700 12px var(--f-num, ui-monospace, monospace); white-space: nowrap; margin-left: 8px; }\nbody.cards .task { background: #11171a; }\nbody.cards .plots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }\nbody.cards .plots button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 10px; min-height: 48px; padding: 5px 6px; text-align: left; position: relative; font-size: 12px; font-weight: 700; }\nbody.cards .plots button small { display: block; font-weight: 600; font-size: 10.5px; color: #8a969c; margin-top: 2px; }\nbody.cards .plots button.ready { border-color: #2f7a36; background: #142016; } body.cards .plots button.empty { color: #5f656a; font-size: 22px; text-align: center; }\nbody.cards .plots .bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; background: #262a2e; border-radius: 2px; overflow: hidden; } body.cards .plots .bar i { display: block; height: 100%; background: #7fb046; }\nbody.cards .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } body.cards .two button { background: #1f272b; border: 1px solid #2c363b; color: #e6e9ea; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; }\nbody.cards .sheet { z-index: 20; max-height: 88vh; } body.cards .sheet:not(.open) { visibility: hidden; } @media (min-width: 900px) { body.cards #cards { padding-left: max(10px, calc(50vw - 520px)); padding-right: max(10px, calc(50vw - 520px)); } } /* wide PC window: hide overflowing drawers, center the column */\nbody.cards #smenu { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }\nbody.cards .toast { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } /* battery bar and date are at the top, so show it at the bottom */\n"
+}
+]
