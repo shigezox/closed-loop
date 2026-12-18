@@ -1,0 +1,374 @@
+[
+{
+"id": 1459,
+"en": "Typhoon blackout"
+},
+{
+"id": 1572,
+"en": "Uneaten feed"
+},
+{
+"id": 804,
+"en": "{0}{1}{2}d"
+},
+{
+"id": 810,
+"en": "Volume"
+},
+{
+"id": 817,
+"en": "Bacteria"
+},
+{
+"id": 2052,
+"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and stay in the black (cash at or above the ¥3,000,000 starting funds) for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>"
+},
+{
+"id": 1573,
+"en": "eating poorly"
+},
+{
+"id": 1944,
+"en": "Water"
+},
+{
+"id": 1118,
+"en": "<div class=\"q\">{0} g of BSF larvae have built up. Collect them for fish feed?{1}<div class=\"fact\">{2} / The more you keep, the more mouths eating, and the less food piles up</div></div>\n      {3}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, keep {4} g and collect when it grows 30 g past that</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"bsfok\">{5}</button><button data-rb=\"later\">Leave for now</button></div>"
+},
+{
+"id": 1106,
+"en": "Hydrated lime"
+},
+{
+"id": 297,
+"en": "Hydrated lime 2 kg"
+},
+{
+"id": 1897,
+"en": "Hydrated lime adds calcium; potassium carbonate also adds potassium. Too much raises pH"
+},
+{
+"id": 934,
+"en": "Blackout sheet"
+},
+{
+"id": 624,
+"en": "The same lettuce sells for several times more or less depending on where you sell it. Farmers' markets charge a commission but fetch higher prices; restaurants pay a premium in exchange for quality and steady supply."
+},
+{
+"id": 625,
+"en": "Neighbors (1x) → farmers' market (1.8x, 15% commission) → restaurant (3.2x, quality 80 or higher). Selling higher-quality produce raises your reputation, and with it your prices."
+},
+{
+"id": 1850,
+"en": "Solids"
+},
+{
+"id": 1855,
+"en": "Media solids"
+},
+{
+"id": 1032,
+"en": "spent"
+},
+{
+"id": 1400,
+"en": "Robot: I built a hoop house (33 m²)."
+},
+{
+"id": 1645,
+"en": "leaves are leggy and loose"
+},
+{
+"id": 1646,
+"en": "stems are leggy and stretched"
+},
+{
+"id": 1643,
+"en": "aphids under leaves, some are gold mummies"
+},
+{
+"id": 1895,
+"en": "KH is the water's buffer against acid. Working bacteria make the water acidic. Once KH is used up, pH drops fast and both bacteria and fish weaken."
+},
+{
+"id": 423,
+"en": "The water's resistance to pH change. It works like a cushion that absorbs acid: while cushion remains, pH barely moves; once it is used up, pH drops sharply. Unit: °dKH (German degrees)."
+},
+{
+"id": 177,
+"en": " fish"
+},
+{
+"id": 1311,
+"en": "Med"
+},
+{
+"id": 1376,
+"en": "Portable power station "
+},
+{
+"id": 433,
+"en": "The more organic matter and the less established the media bacteria, the whiter the water. Cutting feed clears it. A water change dilutes it by about 30%. Shown as \"Turbidity\" on the gauges."
+},
+{
+"id": 436,
+"en": "The more window light hits the tank and the more nitrate there is, the greener it gets. Shown as \"Green water\" on the gauges. Countermeasures: a shade sheet (blocks nearly all light), a UV sterilizer (cuts green steadily, also works on cloudiness), water changes, and adding crops to lower nitrate. Tilapia filter-feed on phytoplankton, so having them makes green water easier to reduce."
+},
+{
+"id": 1861,
+"en": "Water bill"
+},
+{
+"id": 129,
+"en": "Sold your first produce"
+},
+{
+"id": 1289,
+"en": "Don'ts"
+},
+{
+"id": 1319,
+"en": "<button data-rbpsp=\"{0}\" aria-pressed=\"{1}\">{2}<small>{3} plants ¥{4}<br>{5} days in tray → {6} days in bed</small></button>"
+},
+{
+"id": 1353,
+"en": " · both met for {0} days"
+},
+{
+"id": 1952,
+"en": "KH powder"
+},
+{
+"id": 688,
+"en": "mo "
+},
+{
+"id": 738,
+"en": "Looking at the grow bed media (drag the sticky note on the right to move it)"
+},
+{
+"id": 1114,
+"en": "Keep {0} g as starter larvae / collect {1} g (about {2} g of feed when dried)"
+},
+{
+"id": 1264,
+"en": "BSF starter larvae"
+},
+{
+"id": 1057,
+"en": "<div class=\"row dd dd4\"><span style=\"align-self:center;font-size:11px;color:#9aa3a9\">Keep in bin</span>{0}</div>"
+},
+{
+"id": 1372,
+"en": " unit(s)"
+},
+{
+"id": 1072,
+"en": "none"
+},
+{
+"id": 409,
+"en": "Test strips (6-in-1) cannot measure it; you need an ammonia reagent kit (same in real life). The reading is the sum of both forms. Safe up to 0.5 mg/L, dangerous above 1."
+},
+{
+"id": 958,
+"en": "Chloride protects fish from nitrite. Too much hurts the crops"
+},
+{
+"id": 295,
+"en": "Chloride (protects vs. nitrite)"
+},
+{
+"id": 916,
+"en": "Moves air over leaves to stop stale, humid air"
+},
+{
+"id": 945,
+"en": "Cools with groundwater. How cold depends on location"
+},
+{
+"id": 851,
+"en": "With skills like these, a 1-ton tank and a 33 m² greenhouse are worth considering."
+},
+{
+"id": 490,
+"en": "A home aquaponics setup with a 90 cm tank and a few lettuces is not, in real life either, \"a machine for making money selling vegetables.\" Electricity alone costs more than the lettuce brings in. People around the world still enjoy it for the fun of watching fish and vegetables turn in one loop every day, and the satisfaction of eating what they grew. In reality, it's a hobby paid for by a day job."
+},
+{
+"id": 491,
+"en": "This game also treats the home stage as a hobby: you get a ¥15,000 allowance on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business."
+},
+{
+"id": 646,
+"en": "I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about ¥60,000 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it's a hobby, so you get a ¥15,000 allowance on the 1st of each month."
+},
+{
+"id": 616,
+"en": "In the main game, after the separator, each tank has one blue 200 L drum (holding 100 L of bio chips). Bacteria capacity is the beds plus the chip drum. NFT and DWC have almost no room on pipes and roots, so they rely on the chip drum. If the air stops, the chips sink and work drops to 30%. Tap the drum and the robot opens the lid to look."
+},
+{
+"id": 842,
+"en": "Quickest fix: feed less, or add no fish until the bacteria catch up."
+},
+{
+"id": 843,
+"en": "Water quality held up well."
+},
+{
+"id": 126,
+"en": "Finished cycling"
+},
+{
+"id": 127,
+"en": "Got past the nitrite spike; bacteria established"
+},
+{
+"id": 130,
+"en": "{0} days setting feed amounts yourself"
+},
+{
+"id": 1110,
+"en": "<button data-rbpm=\"{0}\" aria-pressed=\"{1}\">{2} scoop(s)<small style=\"display:block;font-size:11px;opacity:.75\">{3}</small></button>"
+},
+{
+"id": 1066,
+"en": "<div><div class=\"hrs\">{0}<button disabled style=\"opacity:.5\">:00</button></div>\n    <div class=\"row\">Amount <button data-rbu=\"size\" aria-pressed=\"{1}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">By size</button><button data-rbu=\"pct\" aria-pressed=\"{2}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">% of weight</button><button data-rbu=\"g\" aria-pressed=\"{3}\" style=\"width:auto;padding:0 12px;white-space:nowrap\">Grams</button></div>\n    {4}</div>"
+},
+{
+"id": 1127,
+"en": "on during which hours?"
+},
+{
+"id": 1192,
+"en": "Robot: I'll run the cooling fan at {0}°C and up."
+},
+{
+"id": 1255,
+"en": "When fish run low"
+},
+{
+"id": 1263,
+"en": "Keep {0} g, collect at +30 g"
+},
+{
+"id": 1481,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">Please set the fish rules.{1}<div class=\"fact\">Now {2} fish · {3} kg total · {4} kg per 1000 L</div></div>\n    <div class=\"crw\" style=\"grid-column:2/-1;min-width:0;display:flex;flex-direction:column;gap:6px\">{5}\n    {6}\n    {7}\n    <div class=\"opts\" style=\"margin-top:8px\"><button class=\"go\" data-rb=\"crowdok\" style=\"flex:1\">Set these</button></div>\n    <div class=\"row dd\"><button data-rb=\"crowdnow\">Set and ship now</button><button data-rb=\"later\">Not now</button><button data-rb=\"crowdquiet\">No, don't ask again</button></div></div>"
+},
+{
+"id": 1518,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">{1} Accept?{2}<div class=\"fact\">Day after tomorrow from {3}:00 for {4} hours / {5} ¥{6} per person (¥{7} total) / reputation now {8} / {9} so far</div></div>\n    <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> Accept future requests</label>\n    <div class=\"opts\"><button class=\"go\" data-rb=\"tourok\">Accept</button><button data-rb=\"later\">Decline this time</button><button data-rb=\"no\">No, don't ask again</button></div>"
+},
+{
+"id": 1537,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">{1}{2}<div class=\"fact\">Land left {3} m ({4} m wide) / cash ¥{5}</div></div>\n    {6}\n    <div class=\"opts\"><button class=\"go\" data-rb=\"xpok\"{7}>{8}</button><button data-rb=\"later\">Not now</button><button data-rb=\"no\">No, don't ask again</button></div>"
+},
+{
+"id": 1958,
+"en": "Equipment check-ins"
+},
+{
+"id": 1324,
+"en": "<div class=\"q\">Choose a crop for each bed.{0}<div class=\"fact\">Pick a crop, then tap the beds<br>Switch when empty: current plants finish out to harvest, then the new crop is sown from seed<br>Replant now: harvest what can be picked from the changed beds, pull them, and sow in the nursery tray (the bed stays empty until seedlings are ready)</div></div>\n    <div><div class=\"sps\">{1}</div>\n    <div class=\"sps bedsel\">{2}</div>\n    {3}</div>\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-rb=\"planok\">Switch when empty</button><button data-rb=\"plannow\"{5}>Replant now{6}</button><button data-rb=\"plancancel\">Cancel</button></div>"
+},
+{
+"id": 1399,
+"en": "<div class=\"q\">{0}<div class=\"fact\">Cash {1}. I will ask about feeding times and what to plant as they come up.</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"start\"{2}>Start running it</button></div>"
+},
+{
+"id": 137,
+"en": "Set up a 1-ton IBC fish tank{0}, a separator, a sump, and {1} ×{2} ({3} m²) in the yard{4}. Spent ¥{6} of your ¥{5} cash."
+},
+{
+"id": 1386,
+"en": "Media bed: a layer of fired clay pebbles. The pebbles also house bacteria. "
+},
+{
+"id": 1390,
+"en": "Tilapia: likes warm water. Grows fast. "
+},
+{
+"id": 1052,
+"en": "Robot: Oxygen was low, so I changed about {0} L of water ahead of schedule (oxygen {1}→{2} mg/L)."
+},
+{
+"id": 1613,
+"en": "tumbling in the bubbles"
+},
+{
+"id": 1775,
+"en": "The shelf sat empty a lot.{0} Stagger replanting by a few days and the harvests won't run out. Tomatoes ripen a little each day and keep well, so they keep the shelf stocked."
+},
+{
+"id": 1788,
+"en": "pH is {1} ({0}). {2}. For both fish and vegetables, about 6.8–7.0 is the compromise. {3}"
+},
+{
+"id": 1806,
+"en": "Robot: Bed {0} is {1}% clogged. Water around the roots isn't being exchanged, and the roots are starting to suffer."
+},
+{
+"id": 477,
+"en": "Each time nitrifying bacteria turn ammonia into nitrate, acid is released and KH keeps falling. When it runs out, pH drops, the bacteria stop, and the fish die. In real systems, buffer is a consumable, just like feed. Alternating slaked lime (calcium) and potassium carbonate (potassium) supports KH while also supplying calcium and potassium the plants lack. Oyster shell stays in and works by dissolving when pH falls below 7. It takes no effort, but pH only rises to about 7, and it adds no potassium. Target KH 2–4, pH 6.8–7.2."
+},
+{
+"id": 476,
+"en": "Keeping KH up (slaked lime, potassium carbonate, oyster shell)"
+},
+{
+"id": 1005,
+"en": "Low pH, slowed down"
+},
+{
+"id": 2036,
+"en": "This, for that price."
+},
+{
+"id": 2041,
+"en": "They've been wilted lately."
+},
+{
+"id": 1540,
+"en": "<button data-rr=\"xpask\">Ask now</button>"
+},
+{
+"id": 1681,
+"en": ". {0} frozen in the kitchen for fried baby fish"
+},
+{
+"id": 920,
+"en": "Siphons waste off the bottom"
+},
+{
+"id": 702,
+"en": "Submersible pump (600 L/h)"
+},
+{
+"id": 232,
+"en": "Adds \"Microscope\" to the sticky notes on the right. Look at a media grain to see nitrifying bacteria in the slime (biofilm). Illustrative only."
+},
+{
+"id": 1345,
+"en": "Leave it in to support pH. Just the gas for the pickup"
+},
+{
+"id": 1391,
+"en": "Catfish: hardy, fairly tolerant of low oxygen. Stops eating and rests in the cold, but survives down to near freezing. Sensitive to nitrite."
+},
+{
+"id": 1371,
+"en": "<div class=\"q\">Hello. I am the robot that will work here starting today.<div class=\"fact\">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is {0}. First I will build a pipe-frame greenhouse (33 m² · {1}).</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"hello\">Let's begin</button></div>"
+},
+{
+"id": 1018,
+"en": " · fish are eating poorly"
+},
+{
+"id": 1574,
+"en": "The fish are eating poorly."
+},
+{
+"id": 1517,
+"en": "{0} would-be farmers asked for training."
+}
+]

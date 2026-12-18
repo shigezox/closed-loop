@@ -1412,9 +1412,9 @@ const MAIN_FUND = 3000000; // ポケットマネー300万円（2026-12-10 ステ
 const DOOR_FEED_DAYS = 14;
 function doorConds(S) {
   return [
-    { id: 'cycle', t: 'Got through cycling', why: 'Got past the nitrite peak and grew bacteria', ok: !!S.milestones.cycle },
-    { id: 'first', t: 'Harvested once', why: 'Ran it until the vegetables sold', ok: S.stats.harvested >= 1 },
-    { id: 'feed', t: `${DOOR_FEED_DAYS} days of deciding the feed amount yourself`, why: `Days fed by hand ${Math.min(DOOR_FEED_DAYS, S.stats.feedDays || 0)}/${DOOR_FEED_DAYS}`, ok: (S.stats.feedDays || 0) >= DOOR_FEED_DAYS },
+    { id: 'cycle', t: 'Finished cycling', why: 'Got past the nitrite spike; bacteria established', ok: !!S.milestones.cycle },
+    { id: 'first', t: 'Harvested once', why: 'Sold your first produce', ok: S.stats.harvested >= 1 },
+    { id: 'feed', t: `${DOOR_FEED_DAYS} days setting feed amounts yourself`, why: `Days fed by hand ${Math.min(DOOR_FEED_DAYS, S.stats.feedDays || 0)}/${DOOR_FEED_DAYS}`, ok: (S.stats.feedDays || 0) >= DOOR_FEED_DAYS },
   ];
 }
 function doorReady(S) { return !isMain(S) && doorConds(S).every(c => c.ok); }
@@ -1467,7 +1467,7 @@ function startMain(S, o) {
   S.money -= n * price; ledger(S, 'life', -n * price);
   S.inv.feed += 10000; S.money -= 6000; S.mainFish = o.fish; ledger(S, 'supply', -6000); // 餌10kg袋
   S.inv.dechlor += 50;
-  addLog(S, `Set up a 1-ton IBC fish tank${NT > 1 ? '×' + NT : ''}, a separator, a sump, and ${NB} ${{ media: 'Media bed', nft: 'NFT', dwc: 'DWC' }[o.bed]} (${(NB * 2.4).toFixed(1)} m²) in the yard${o.house ? ' (inside a 33 m² hoop house)' : ' (under the eaves)'}. Spent ¥${(cost + n * price + 6000).toLocaleString()} of your ¥${MAIN_FUND.toLocaleString()} cash.`, 'good');
+  addLog(S, `Set up a 1-ton IBC fish tank${NT > 1 ? '×' + NT : ''}, a separator, a sump, and ${{ media: 'Media bed', nft: 'NFT', dwc: 'DWC' }[o.bed]} ×${NB} (${(NB * 2.4).toFixed(1)} m²) in the yard${o.house ? ' (inside a 33 m² hoop house)' : ' (under the eaves)'}. Spent ¥${(cost + n * price + 6000).toLocaleString()} of your ¥${MAIN_FUND.toLocaleString()} cash.`, 'good');
   addLog(S, 'Waste and uneaten feed collect in the separator. Open the bottom valve to drain sludge once a week. Left alone, it rots.', 'warn');
   return null;
 }
@@ -1700,7 +1700,7 @@ function sellBigFish(S) {
   S.fish = S.fish.filter(f => !big.includes(f));
   S.money += yen; S.stats.earned += yen; S.stats.fishSold += big.length; ledger(S, 'fish', yen);
   if (big.some(isFood)) S.stats.tilapiaSold = (S.stats.tilapiaSold || 0) + big.filter(isFood).length;
-  addLog(S, `Sold a grown fish (${Object.entries(cnt).map(([k, v]) => k + v + 'fish').join(' · ')}) for ¥${yen.toLocaleString()}.`, 'good');
+  addLog(S, `Sold a grown fish (${Object.entries(cnt).map(([k, v]) => k + v + ' fish').join(' · ')}) for ¥${yen.toLocaleString()}.`, 'good');
   return null;
 }
 
@@ -1723,7 +1723,7 @@ const SHOP = [
   { id: 'dometer', cat: 'Equipment', name: 'Dissolved oxygen meter (sensor stays in)', what: 'Shows water oxygen at all times', price: 32000, eq: 'dometer', note: 'Lets you catch the oxygen dip at night. Aim for 5 mg/L or more for fish.' },
   { id: 'thermo', cat: 'Equipment', name: 'Glass thermometer (with suction cup)', what: 'Glass thermometer', price: 380, eq: 'thermo', note: 'Goes inside the tank. Read the height of the red column by eye (about 0.5°C steps).' },
   { id: 'thermod', cat: 'Equipment', name: 'Digital thermometer (sensor type)', what: 'Digital thermometer', price: 1280, eq: 'thermod', note: 'Display outside, sensor in the water. Shows digits to 0.1°C. Battery powered.' },
-  { id: 'scope', cat: 'Equipment', name: 'Student microscope (40–400x, with LED)', what: 'Microscope', price: 9800, eq: 'scope', note: 'Adds "Microscope" to the sticky notes on the right. Take a grain of media and look: you can see nitrifying bacteria in the slime (biofilm) (an illustration).' },
+  { id: 'scope', cat: 'Equipment', name: 'Student microscope (40–400x, with LED)', what: 'Microscope', price: 9800, eq: 'scope', note: 'Adds "Microscope" to the sticky notes on the right. Look at a media grain to see nitrifying bacteria in the slime (biofilm). Illustrative only.' },
   { id: 'feeder', cat: 'Equipment', name: 'Automatic feeder (drum type)', what: 'Automatic feeder (approx. 100 mL drum)', price: 5980, eq: 'feeder', note: 'Feeds daily at 8:00 and 17:00. Up to 2 g per feeding. Drum holds about 40 g; refill when empty.' },
   { id: 'pondfeeder', cat: 'Equipment', name: 'Pond automatic feeder (large capacity)', what: 'Large automatic feeder (approx. 3 kg)', price: 12800, eq: 'pondfeeder', note: 'For ponds and large tanks. Up to 30 g per feeding, holds about 3 kg. Price is a reference for the imported unit.' },
   { id: 'ato', cat: 'Equipment', name: 'Auto top-up (float valve + hose to the tap)', what: 'Automatic top-up water', price: 2980, eq: 'ato', note: 'When the water level drops, the float sinks, the valve opens, and tap water flows in. Water costs about ¥0.25 per liter.' },
@@ -1745,8 +1745,8 @@ const SHOP = [
   { id: 'strip', cat: 'Consumables', name: '6-in-1 test strips (25)', what: 'Test strips', price: 2200, inv: ['strip', 25], note: 'Reads pH, KH, nitrite, and nitrate. Does not measure ammonia.' },
   { id: 'nh3', cat: 'Consumables', name: 'Ammonia reagent', what: 'Ammonia test kit (approx. 20 tests)', price: 1980, inv: ['nh3test', 20] },
   { id: 'fetest', cat: 'Consumables', name: 'Iron test (Fe)', what: 'Iron test kit (approx. 20 tests)', price: 1800, inv: ['fetest', 20], note: 'Shows whether there is enough iron for the crops. Target 0.5-2 mg/L.' },
-  { id: 'salt', cat: 'Consumables', name: 'Table salt (refined) 1 kg', what: 'Chloride (blocks nitrite harm)', price: 200, inv: ['salt', 1000], note: 'Chloride keeps nitrite from entering the gills. Too much hurts the vegetables.' },
-  { id: 'lime', cat: 'Consumables', name: 'Slaked lime 2 kg', what: 'pH, KH and calcium', price: 600, inv: ['lime', 2000] },
+  { id: 'salt', cat: 'Consumables', name: 'Table salt (refined) 1 kg', what: 'Chloride (protects vs. nitrite)', price: 200, inv: ['salt', 1000], note: 'Chloride keeps nitrite from entering the gills. Too much hurts the vegetables.' },
+  { id: 'lime', cat: 'Consumables', name: 'Hydrated lime 2 kg', what: 'pH, KH and calcium', price: 600, inv: ['lime', 2000] },
   { id: 'limebig', cat: 'Consumables', name: 'Slaked lime 20 kg', what: 'pH, KH and calcium', price: 1800, inv: ['lime', 20000] },
   { id: 'shellbig', cat: 'Consumables', name: 'Oyster shell 10 kg', what: 'Leave it in to support pH', price: 3000, shell: 10000 },
   { id: 'k2co3big', cat: 'Consumables', name: 'Potassium carbonate 5 kg', what: 'Raises pH and KH', price: 5000, inv: ['k2co3', 5000] },
@@ -1858,7 +1858,7 @@ const TIPS = [
     game: 'The number of dots tracks the actual concentration in the water, the number of bacteria tracks their actual amount, and their speed tracks how hard they are working (which depends on water temperature, pH and oxygen). When pH drops or the water cools, you can see the bacteria slow down.' },
   { id: 'nh3', cat: 'How the water works', t: 'Ammonia (NH3 / NH4+)',
     b: 'Released from fish waste and gills, and from rotting uneaten feed and carcasses. In water it exists in two forms, ammonium ion (NH4+, nearly harmless) and ammonia (NH3, highly toxic), and the ratio is set by pH and water temperature.',
-    game: 'Test strips (6in1) cannot measure it; you need an ammonia reagent kit (same in real life). The reading is the sum of both forms. Safe up to 0.5 mg/L, dangerous above 1.' },
+    game: 'Test strips (6-in-1) cannot measure it; you need an ammonia reagent kit (same in real life). The reading is the sum of both forms. Safe up to 0.5 mg/L, dangerous above 1.' },
   { id: 'freenh3', cat: 'How the water works', t: 'Free ammonia (the toxic fraction)',
     b: 'At the same total ammonia, each 1-point rise in pH makes the toxic fraction roughly 10 times larger. Higher water temperature also increases it. For example, at 25 °C about 0.6% is toxic NH3 at pH 7, and about 5% at pH 8.',
     game: 'The game uses the real formula. This is why raising pH too far with potassium carbonate makes the fish suddenly suffer even though ammonia has not changed. Conversely, a tank with slightly low pH is a little more tolerant of ammonia.' },
@@ -1872,7 +1872,7 @@ const TIPS = [
     b: 'How acidic or alkaline the water is. 7 is neutral; lower is more acidic. In aquaponics the fish (prefer 7 or above), crops (prefer around 6) and bacteria (prefer around 7.5) all want different things, so the standard compromise is around 6.8-7.0.',
     game: 'Test strips read in 0.4 steps, a digital pH meter in 0.1 steps, any time. The more the bacteria work, the more pH drops, so bring it back with potassium carbonate.' },
   { id: 'kh', cat: 'How the water works', t: 'KH (buffering · carbonate hardness)',
-    b: 'The water\'s resistance to pH change. It works like a cushion that absorbs acid: while cushion remains, pH barely moves; once it is used up, pH drops sharply. Unit: °dH (German degrees).',
+    b: 'The water\'s resistance to pH change. It works like a cushion that absorbs acid: while cushion remains, pH barely moves; once it is used up, pH drops sharply. Unit: °dKH (German degrees).',
     game: '3-6 is safe; below 1 is dangerous. 1 g of potassium carbonate adds +1. Tap water contains a little too (2.5 in this game). Watch KH before pH and you can head off a crash in advance.' },
   { id: 'gh', cat: 'How the water works', t: 'GH (general hardness)',
     b: 'The amount of dissolved calcium and magnesium. Tap water in Japan is mostly soft, so GH tends to be low. It relates to calcium deficiency in crops (such as blossom-end rot in tomatoes).',
@@ -1882,10 +1882,10 @@ const TIPS = [
     game: 'There is no readout. Goldfish gasping at the surface is the sign of low oxygen. An air pump helps a lot. The three big causes: summer heat, power outages, and piles of uneaten feed.' },
   { id: 'cloudy', cat: 'How the water works', t: 'Cloudy water (bacterial bloom)',
     b: 'Water turning milky white, typically right after cycling starts or after overfeeding. Free-floating bacteria multiply rapidly, feeding on organic matter such as uneaten feed and waste. Once the bacteria living on the filter media (nitrifiers and others) grow in, they outcompete the floating ones for food, and the water clears on its own in a few days to a week. While cloudy, the bacteria consume oxygen, so aeration is reassuring. A water change clears it temporarily, but repeated large water changes can actually delay settling.',
-    game: 'The more organic matter and the less established the media bacteria, the whiter the water. Cutting feed clears it. A water change dilutes it by about 30%. Shown as "Clarity" in the full diagnosis.' },
+    game: 'The more organic matter and the less established the media bacteria, the whiter the water. Cutting feed clears it. A water change dilutes it by about 30%. Shown as "Turbidity" on the gauges.' },
   { id: 'greenwater', cat: 'How the water works', t: 'Algae (green water)',
     b: 'Water turning green. Phytoplankton multiply using light, nitrate and phosphate. They release oxygen by day through photosynthesis but consume it at night, so fish can run short of oxygen toward dawn. They also compete with crops for nitrate. In aquaponics the basic countermeasure is to keep light off the tank and pipes (cover or shade them).',
-    game: 'The more window light hits the tank and the more nitrate there is, the greener it gets. Shown as "Clarity" in the full diagnosis. Countermeasures: a shade sheet (blocks nearly all light), a UV sterilizer (cuts green steadily, also works on cloudiness), water changes, and adding crops to lower nitrate. Tilapia filter-feed on phytoplankton, so having them makes green water easier to reduce.' },
+    game: 'The more window light hits the tank and the more nitrate there is, the greener it gets. Shown as "Green water" on the gauges. Countermeasures: a shade sheet (blocks nearly all light), a UV sterilizer (cuts green steadily, also works on cloudiness), water changes, and adding crops to lower nitrate. Tilapia filter-feed on phytoplankton, so having them makes green water easier to reduce.' },
   { id: 'chlorine', cat: 'How the water works', t: 'Chlorine and dechlorinator',
     b: 'Tap water contains chlorine for disinfection. It damages fish gills and bacteria, so neutralize it with a dechlorinator before adding it to the tank. Letting it stand in sunlight for a day also drives it off.',
     game: 'Topping up or changing water while out of dechlorinator damages fish and bacteria.' },
@@ -1926,8 +1926,8 @@ const TIPS = [
   { id: 'mixing', cat: 'Fish', t: 'Mixed stocking (keeping different fish together)',
     b: 'Tilapia are omnivores and almost never hunt adult goldfish. But they will eat any fry or eggs that fit in their mouths, and breeding males stake out territory, chase off any fish that comes near, and nip fins. A fish that keeps getting chased weakens from stress and gets sick more easily. Goldfish and tilapia also prefer different water temperatures, so they are not really a pair you want in one tank.',
     game: 'With a male tilapia over 100 g in the tank, goldfish condition slowly declines and their tail fins get ragged. The more crowded, the worse. With any fish over 30 g present, fry under 2 g get eaten every day.' },
-  { id: 'kh', cat: 'How the water works', t: 'Supporting KH (slaked lime, potassium carbonate, oyster shell)',
-    b: 'Each time nitrifying bacteria turn ammonia into nitrate, acid is released and KH keeps falling. When it runs out, pH drops, the bacteria stop, and the fish die. In real life too, alkaline powder is a consumable like feed. Alternating slaked lime (calcium) and potassium carbonate (potassium) supports KH while also supplying calcium and potassium the plants lack. Oyster shell stays in and works by dissolving when pH falls below 7. It takes no effort, but pH only rises to about 7, and it adds no potassium. Target KH 2–4, pH 6.8–7.2.'},
+  { id: 'kh', cat: 'How the water works', t: 'Keeping KH up (slaked lime, potassium carbonate, oyster shell)',
+    b: 'Each time nitrifying bacteria turn ammonia into nitrate, acid is released and KH keeps falling. When it runs out, pH drops, the bacteria stop, and the fish die. In real systems, buffer is a consumable, just like feed. Alternating slaked lime (calcium) and potassium carbonate (potassium) supports KH while also supplying calcium and potassium the plants lack. Oyster shell stays in and works by dissolving when pH falls below 7. It takes no effort, but pH only rises to about 7, and it adds no potassium. Target KH 2–4, pH 6.8–7.2.'},
   { id: 'bsf', cat: 'Crops', t: 'Black soldier fly (BSF)',
     b: 'The larvae in the main game\'s bin. They grow on vegetable scraps and separator sludge, and once collected become fish feed (about 30% when dried). Larvae eat 2–3 times their weight in wet food a day, growing from small white larvae to cream, then grayish brown. When done eating they turn into black prepupae, crawl up a ramp (about 35°), and drop into a bucket on their own. Black, sand-like frass (waste and scraps) builds up at the bottom of the bin; sift it out and it becomes garden fertilizer. Overfeed and the food goes uneaten and rots, pooling liquid, with a sour smell that draws other flies. In winter below 15°C outside they stop eating, and above 35°C they crawl out. In the game these are made-up soldier flies that never emerge as adults. Real ones need a place where adults come to lay eggs (dark gaps, cardboard) to keep going.',
     game: '1 g of larvae eats about 2.5 g of feed a day; 15% of what they eat becomes larvae and 30% becomes frass. The more you keep as seed stock when collecting (100 g, 300 g, 500 g), the more mouths there are, and the less food piles up. Uneaten food rots at 3% a day and shrinks. When feed and frass fill the bin (about 8 kg), it spills. Frass can be taken out once 2 kg builds up, and sells as fertilizer at ¥100 per kg.'},
@@ -1938,8 +1938,8 @@ const TIPS = [
     b: 'Fish pass 20–30% of the feed they eat as waste. In an ordinary tank this collects in the gravel, so the standard upkeep is siphoning it out with water using a gravel vacuum. In aquaponics the pump carries the fine waste to the grow beds, where microbes break it down into fertilizer, so you clean less often, but coarse waste stays on the bottom. Let too much build up and it rots, causing ammonia and low oxygen. At greenhouse scale it\'s removed mechanically with settling tanks or drum filters.',
     gm: 'In the game, 25% of the feed eaten settles on the bottom as waste, and the pump carries about 10% a day to the beds. The gravel vacuum takes out 70% of the waste and 10% of the water, which is topped up with tap water.' },
   { id: 'hobbymoney', cat: 'Money', t: 'Home setups are a hobby. Where does the money come from?',
-    b: 'A home aquaponics setup with a 90 cm tank and a few lettuces is not, in real life either, "a machine for making money selling vegetables." Electricity alone costs more than the lettuce brings in. People around the world still enjoy it for the fun of watching fish and vegetables turn in one loop every day, and the satisfaction of eating what they grew. In practice, the money comes from a day job into a hobby.',
-    gm: 'This game also treats the home stage as a hobby: ¥15,000 of allowance arrives on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business.' },
+    b: 'A home aquaponics setup with a 90 cm tank and a few lettuces is not, in real life either, "a machine for making money selling vegetables." Electricity alone costs more than the lettuce brings in. People around the world still enjoy it for the fun of watching fish and vegetables turn in one loop every day, and the satisfaction of eating what they grew. In reality, it\'s a hobby paid for by a day job.',
+    gm: 'This game also treats the home stage as a hobby: you get a ¥15,000 allowance on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business.' },
   { id: 'indoorpest', cat: 'Crops', t: 'Do pests get in indoors?',
     b: 'Indoor hydroponics gets far fewer pests than a field. Aphids arrive almost entirely by two routes: riding in on purchased seedlings, or coming in through windows opened in spring and fall or on clothing. Once inside, they multiply easily because there are no predators. What is actually common indoors is fungus gnats (small flies that breed in damp media) and spider mites in rooms dried out by heating. Move to a greenhouse and both the kinds and the numbers of pests jump.',
     gm: 'In the game, spontaneous outbreaks indoors are very rare (slightly higher in spring and fall), but a seedling has a 7% chance of arriving with aphids already on it. Tap the leaves right after planting to remove them before they spread. More kinds of pests appear at the greenhouse stage (Stage 2).' },
@@ -2069,7 +2069,7 @@ const TIPS = [
     game: 'Planned for Stage 3. It becomes a trade-off between land cost and labor cost.' },
   { id: 'biofilter', cat: 'Equipment and design', t: 'Biofilter tank and bio-media',
     b: 'At larger scale, grow media alone no longer offers enough bacteria habitat. So a separate tank is filled with "bio-media" (plastic pieces with a large surface area), kept tumbling by aeration as water passes through; this holds huge numbers of bacteria in a small space (the method known as MBBR).',
-    game: 'In the main game, after the separator, each tank has one blue 200 L drum (holding 100 L of bio chips). The bacteria the system can hold is the beds plus the chip drum. NFT and DWC have almost no room on pipes and roots, so they rely on the chip drum. If the air stops, the chips sink and work drops to 30%. Tap the drum and the robot opens the lid to look.' },
+    game: 'In the main game, after the separator, each tank has one blue 200 L drum (holding 100 L of bio chips). Bacteria capacity is the beds plus the chip drum. NFT and DWC have almost no room on pipes and roots, so they rely on the chip drum. If the air stops, the chips sink and work drops to 30%. Tap the drum and the robot opens the lid to look.' },
   { id: 'solids', cat: 'Equipment and design', t: 'Solids removal (settling tank)',
     b: 'Clumps of fish waste and uneaten feed must be removed separately from dissolved ammonia. Large systems use a settling tank that slows the flow so debris sinks, or a swirl filter that gathers it in a vortex. The removed sludge makes good fertilizer.',
     game: 'Planned for Stage 2 and later.' },
@@ -2078,8 +2078,8 @@ const TIPS = [
     b: 'Home electricity runs about ¥30 per kWh. A 100 W LED on 14 hours a day uses 1.4 kWh, about ¥1,300 a month. Heaters run longer the colder it is outside in winter. In large facilities, power and fuel costs make or break the business.',
     game: 'Calculated at ¥31/kWh and deducted from your money every hour. At the start of each month, the previous month\'s total appears in the Log.' },
   { id: 'channel', cat: 'Money and sales', t: 'Buyers and reputation',
-    b: 'The same lettuce sells for several times more or less depending on where you sell it. Farm stands charge a commission but fetch higher prices; restaurants pay a premium in exchange for quality and steady supply.',
-    game: 'Neighbors (1x) → farm stand (1.8x, 15% commission) → restaurant (3.2x, quality 80 or higher). Selling higher-quality produce raises your reputation, and with it your prices.' },
+    b: 'The same lettuce sells for several times more or less depending on where you sell it. Farmers\' markets charge a commission but fetch higher prices; restaurants pay a premium in exchange for quality and steady supply.',
+    game: 'Neighbors (1x) → farmers\' market (1.8x, 15% commission) → restaurant (3.2x, quality 80 or higher). Selling higher-quality produce raises your reputation, and with it your prices.' },
   { id: 'robot', cat: 'Money and sales', t: 'Humanoid robots and farming',
     b: 'Harvesting means judging ripeness and picking without bruising, work for human eyes and hands, and it is the slowest task to mechanize. Strawberry and tomato harvesting robots are entering practical use, but most are expensive and work only in fields built to a fixed layout. General-purpose humanoid robots (Tesla\'s Optimus and others) can use facilities built for people as they are, and companies are now racing to develop them.',
     game: 'Humanoid robots are not yet on sale, so the price is an estimate. It feeds at 8:00 and 17:00; at 9:00 it collects carcasses, picks pests, tops up water, runs test strips, and adjusts pH and iron; at 10:00 it harvests and plants. If there is an auto feeder, feeding is left to it.' },
@@ -2297,7 +2297,7 @@ function start(data) {
     addLog(S, 'Received a ¥10,000 startup grant and 5 ammonia tests.', 'good');
   }
   if (!S.log.length) {
-    addLog(S, 'I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about ¥60,000 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it\'s a hobby, so ¥15,000 of allowance arrives on the 1st of each month.', 'info');
+    addLog(S, 'I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about ¥60,000 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it\'s a hobby, so you get a ¥15,000 allowance on the 1st of each month.', 'info');
     addLog(S, 'A freshly started tank has almost no bacteria to break down ammonia yet. Go light on feed.', 'warn');
   }
   if (!S.touched) S.touched = {};
@@ -2448,7 +2448,7 @@ function recPane() {
   if (!recView) return `<div class="rec">
     <button data-a="recview" data-id="fin"><b>Ledger</b><span>${yen(S.money)} · allowance ¥${ALLOWANCE.toLocaleString()}/mo</span></button>
     ${isMain(S) ? '' : `<button data-a="door"><b>Door to the main game</b><span>${doorReady(S) ? 'Open. On to the outdoor 1-ton' : doorConds(S).filter(c => c.ok).length + '/3 met · you can also skip to the main game'}</span></button>`}
-    <button data-a="result"><b>Summary (results)</b><span>${(() => { const e = elapsedYMD(S); return `${e.y ? e.y + 'y ' : ''}${e.m ? e.m + 'm ' : ''}${e.d}d in · milestone at ${GOAL_YEARS} yr`; })()}</span></button>
+    <button data-a="result"><b>Summary (results)</b><span>${(() => { const e = elapsedYMD(S); return `${e.y ? e.y + 'y ' : ''}${e.m ? e.m + 'mo ' : ''}${e.d}d in · milestone at ${GOAL_YEARS} yr`; })()}</span></button>
     <button data-a="recview" data-id="log"><b>Events</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="goal"><b>Goals and next</b><span>${MILESTONES.filter(m => S.milestones[m.id]).length}/${MILESTONES.length} done</span></button>
     <button data-a="recview" data-id="tips"><b>Notes</b><span>${TIPS.length} terms and mechanics</span></button>
@@ -2503,7 +2503,7 @@ function equip() {
   const rows = [];
   const R = (label, mid, minus, plus) => rows.push(`<div class="set"><label>${label}</label>${minus || ''}<span class="num">${mid}</span>${plus || ''}</div>`);
   const pb = (a, i, t) => `<button class="btn" data-a="${a}" data-i="${i}" aria-label="${t}">${i > 0 ? '+' : '−'}</button>`;
-  R('Submersible pump (submersible pump 600 L/h)', S.pumpOk ? (pumpRunning(S) ? 'Running' : 'Off') : 'Broken');
+  R('Submersible pump (600 L/h)', S.pumpOk ? (pumpRunning(S) ? 'Running' : 'Off') : 'Broken');
   if (S.eq.air) rows.push(`<div class="set"><label>Air pump ${airModel(S).name} (${airRunning(S) ? 'Running' : 'Off'})<br><small class="fine">${airStones(S)} air stones · approx. ${airLpm(S).toFixed(1)} L/min air · oxygen effect at this volume: ${airKla(S) >= 1 ? 'Strong' : airKla(S) >= 0.45 ? 'Normal' : airKla(S) >= 0.2 ? 'Weak' : 'Barely effective'}</small></label>${pb('airpow', -1, 'Weaker')}<span class="num">${Math.round((S.airPower || 1) * 100)}%</span>${pb('airpow', 1, 'Stronger')}</div>`);
   { const ac = S.ac || { on: false, set: 24 }; rows.push(`<div class="set"><label>Room air conditioner ${ac.on ? ` (${roomRaw(S) > ac.set ? 'Cooling' : 'Heating'} on · about ${Math.round(acWatts(S))}W · about ¥${Math.round(acWatts(S) * 24 / 1000 * ELEC_YEN_PER_KWH).toLocaleString()}/day)` : ' (off)'}<br><small class="fine">Brings the room toward the set temperature. Affects water temperature, crops and worms. The bigger the gap with outside, the higher the electricity bill</small></label>${ac.on ? `${pb('acset', -1, 'Lower')}<span class="num">${ac.set}℃</span>${pb('acset', 1, 'Raise')}` : ''}<button class="btn" data-a="actoggle">${ac.on ? 'Turn off' : 'Add'}</button></div>`); }
   if (S.eq.heater) R(`Heater setpoint ${S.heaterOn ? '(heating)' : ''}`, S.heaterSet + '℃', pb('heat', -1, 'Lower'), pb('heat', 1, 'Raise'));
@@ -2518,7 +2518,7 @@ function equip() {
       rows.push(`<div class="set"><label>Lights off</label>${pb('ledto', -1, '1 h earlier')}<span class="num">${b}:00</span>${pb('ledto', 1, '1 h later')}</div>`);
     }
   }
-  rows.push(`<div class="set"><label>Microscope</label><span class="sub">${S.eq.scope ? (S.scopeAt != null ? 'Looking at the grow bed media (move it from the sticky note on the right)' : 'Drag the "Microscope" sticky note on the right onto the grow bed to look') : 'Buy one at the shop and it appears in the sticky notes on the right'}</span></div>`);
+  rows.push(`<div class="set"><label>Microscope</label><span class="sub">${S.eq.scope ? (S.scopeAt != null ? 'Looking at the grow bed media (drag the sticky note on the right to move it)' : 'Drag the "Microscope" sticky note on the right onto the grow bed to look') : 'Buy one at the shop and it appears in the sticky notes on the right'}</span></div>`);
   if (S.eq.helper) rows.push(`<div class="set"><label>Harvest helper (${helperDays(S)}×/week, 10:00, ¥${WAGE.toLocaleString()}/hour) so far ${yen(S.stats.wages || 0)}${S.stats.wageHours ? ` · ${S.stats.wageHours} h` : ''}</label><span class="num">${S.helperOff ? 'On leave' : (S.eq.robot ? 'Robot is covering' : helperNext(S))}</span><button class="btn" data-a="helper">${S.helperOff ? 'Call back' : 'Give leave'}</button></div>`);
   if (S.eq.helper) rows.push(`<div class="set"><label>Visits per week</label>${pb('helperdaysPlus', -1, 'Less')}<span class="num">${helperDays(S)}/week</span>${pb('helperdaysPlus', 1, 'More')}</div>`);
   if (S.eq.phctl) rows.push(`<div class="set"><label>pH controller (doses potassium carbonate automatically when pH falls below this)<br><small class="fine">Potassium carbonate left ${S.inv.k2co3.toFixed(0)} g · used ${(S.phDosed || 0).toFixed(1)} g</small></label>${pb('phset', -1, 'Lower')}<span class="num">pH ${(S.phSet || 7.0).toFixed(1)}</span>${pb('phset', 1, 'Raise')}</div>`);
@@ -3079,7 +3079,7 @@ function cardsRender(force) {
   if (!CARDS.on || !S) return; if (force) CARDS.html = {};
   // 日付：1行目に暦と何日目、2行目に時刻・天気とお金。下に速さの帯（実時間／早送り）
   { const D = realDate(S), E = elapsedYMD(S), wx = { sunny: 'Clear', cloudy: 'Cloudy', rain: 'Rain', typhoon: 'Typhoon' }[S.weather] || '';
-    const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + 'y ' : ''}${E.m ? E.m + 'm ' : ''}${E.d}d`;
+    const ymd = `${D.getFullYear()}/${D.getMonth() + 1}/${D.getDate()}`, el = `${E.y ? E.y + 'y ' : ''}${E.m ? E.m + 'mo ' : ''}${E.d}d`;
     const sp = S.hold ? `<button data-hold="1" class="hold">⏸ Paused · tap to resume</button>` : (isMain(S) ? MAIN_SPEEDS.map(x => x[1]) : SPEEDS).map(v => `<button data-sp="${spKey(v)}" aria-pressed="${speed === v}">${speedLabel(v)}</button>`).join('');
     cardsPut('cd-date', isMain(S) ? `<div class="d">${ymd} ${hourOf(S)}:00 · ${wx}</div><div class="e">${el}  <span class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</span></div><div class="sp sp5">${sp}</div>${cardsTbHtml()}` : `<div class="d">${ymd} ${hourOf(S)}:00 · ${wx}</div><div class="e">${el}</div><div class="sp">${sp}</div><div class="m ${S.money < 0 ? 'neg' : ''}">${yen(S.money)}</div>${cardsTbHtml()}`); }
   // いまの値：最後に測った値を横棒で（7日より前の測定は —）。危ないときは赤
@@ -3106,7 +3106,7 @@ function cardsRender(force) {
       ['Nitrate', days(fromL(tl, 'no3')), [0, 500], v => v > 150, v => Math.round(v) + 'mg/L'],
       ['Bacteria', [need < 1 ? null : bact], [0, 1.5], v => v < 0.7, v => v >= 2 ? 'enough' : Math.round(v * 100) + '%'], // 2026-12-15 200%を超えたら「十分」（餌が少ないと1000%などになり、意味が分からなかった） // 菌が1日に処理できる量÷餌から出る量。110%以上で十分
       'Fish',
-      ['Fish count', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + 'fish'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
+      ['Fish count', [alive.length], [0, Math.max(1, S.fishPeak || 0)], () => false, v => v + ' fish'], // 棒は今までで一番多かったときに対して（売ると減るので赤にはしない）
       ['Total weight', fw, [0, fwMax], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g'],
       ['Fish health', [alive.length ? alive.reduce((p, f) => p + f.hp, 0) / alive.length : null], [0, 100], v => v < 60, v => Math.round(v) + ''],
       ...(isMain(S) && S.bsf ? [['BSF', [S.bsf.larvae || 0], [0, 600], () => false, v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : Math.round(v) + 'g']] : []), // 幼虫の重さ（100gは種として残し、130gから集められる）
@@ -3195,7 +3195,7 @@ function resultLessons(T, ys) {
   // 魚
   if (T.fishSold) L.push(`Fish shipped: <b>${T.fishSold}</b> (tilapia ${T.tilapiaSold}), sales ${RY(T.fishYen)}. ${T.tilapiaSold ? 'Tilapia fetch more per fish, but weigh that against winter heating costs.' : 'Goldfish are cheap. Switching to a food fish (tilapia) changes fish sales.'}`);
   else L.push('No fish sold yet. Goldfish sell from 40 g, tilapia from 250 g.');
-  if (T.deaths) L.push(`Fish lost: <b>${T.deaths}</b> (${(T.deaths / yrs).toFixed(1)} a year). Days with nitrite at 0.5 mg/L or more: ${T.no2Days}. Days with toxic ammonia: ${T.nh3Days}. ${T.badDays > 20 * yrs ? 'The short way is less feed, or no more fish until the bacteria grow.' : 'The water was kept well.'}`);
+  if (T.deaths) L.push(`Fish lost: <b>${T.deaths}</b> (${(T.deaths / yrs).toFixed(1)} a year). Days with nitrite at 0.5 mg/L or more: ${T.no2Days}. Days with toxic ammonia: ${T.nh3Days}. ${T.badDays > 20 * yrs ? 'Quickest fix: feed less, or add no fish until the bacteria catch up.' : 'Water quality held up well.'}`);
   else L.push('Not a single fish lost. Feed and bacteria growth are in step.');
   // 野菜
   L.push(`Produce: <b>lettuce ${T.lettuce} plants, tomatoes ${T.tomato}</b> (${T.harvested} harvests), sales ${RY(T.veg)}. ${T.tomato > T.lettuce ? 'Tomatoes sell high, but need pollination and iron and potassium care.' : 'Lettuce turns over fast. For higher prices: tomatoes and sales channels.'}`);
@@ -3203,7 +3203,7 @@ function resultLessons(T, ys) {
   L.push(`Days water topped 30°C: ${T.hotDays}. Days below 12°C: ${T.coldDays}. Electricity total ${RY(T.elec)} (${RY(T.elec / yrs)} a year). ${T.elec > T.sales * 0.5 ? 'More than half of sales goes to electricity. Room to revisit heating and cooling settings.' : ''}`);
   // 規模
   const last = ys[ys.length - 1] || {};
-  L.push(`Current scale: tank ${last.cap || S.cap} L, ${last.slots || S.slots} plants. Climate: "${(typeof CLIMATE === 'object' && CLIMATE[S.climate] || {}).name || S.climate}". ${T.recov >= 1 ? 'With this kind of hand, a 1-ton tank and a 10-tsubo greenhouse are worth considering.' : 'Pay off this scale before moving on.'}`);
+  L.push(`Current scale: tank ${last.cap || S.cap} L, ${last.slots || S.slots} plants. Climate: "${(typeof CLIMATE === 'object' && CLIMATE[S.climate] || {}).name || S.climate}". ${T.recov >= 1 ? 'With skills like these, a 1-ton tank and a 33 m² greenhouse are worth considering.' : 'Pay off this scale before moving on.'}`);
   if (S.sep && (S.stats.drains || 0) >= 0) L.push(`Separator sludge drains: <b>${S.stats.drains || 0}</b> (about ${((S.stats.sludge || 0) / 1000).toFixed(1)} kg of sludge removed). ${(S.stats.drains || 0) < T.years * 40 ? 'Below the once-a-week pace. What rotted became ammonia and reached the fish.' : 'Keeping the once-a-week pace.'}`);
   // 小遣い
   if (T.allow) L.push(`Paid from pocket money: ${RY(T.allow)} total. ${T.net > 0 ? 'In the black, so it would have run without the extra money.' : 'It would not have lasted without the extra money.'}`);
@@ -3280,18 +3280,18 @@ setInterval(() => { if (typeof S === 'object' && S && S.resultShow && !RESULT.op
 // ---- お店：おすすめ廃止・一般名・1行説明・本編/練習で品ぞろえを変える ----
 const SHOP_NM = {
   air: ['Air pump S', 'Air 1.5 L/min. Enough for one tank'], air7: ['Air pump M', 'Air 3.5 L/min. Plenty for 90 cm'], lp40: ['Air pump L', 'Air 40 L/min. For outdoor tanks'],
-  airstone: ['Air stone', 'Adds one more bubble outlet (max 3)'], heater: ['Heater', 'Warms the water. Set temperature with −/+'], pump: ['Submersible pump', 'Buy again if it breaks. Set output with −/+'], circ: ['Circulation fan', 'Moves air over leaves to prevent mustiness'],
-  fan: ['Cooling fan', 'Blows on the water surface to cool it'], siphon: ['Gravel vacuum hose', 'Sucks waste off the bottom with the water'], timer: ['Outlet timer', 'Turns the LED on for set hours'],
+  airstone: ['Air stone', 'Adds one more bubble outlet (max 3)'], heater: ['Heater', 'Warms the water. Set temperature with −/+'], pump: ['Submersible pump', 'Buy again if it breaks. Set output with −/+'], circ: ['Circulation fan', 'Moves air over leaves to stop stale, humid air'],
+  fan: ['Cooling fan', 'Blows on the water surface to cool it'], siphon: ['Gravel vacuum hose', 'Siphons waste off the bottom'], timer: ['Outlet timer', 'Turns the LED on for set hours'],
   led: ['Grow LED', 'Makes up for short daylight'], shell: ['Oyster shell', 'Keeps pH from dropping'], phmeter: ['Digital pH meter', 'Read pH any time'], dometer: ['DO meter', 'Read water oxygen any time'],
   thermo: ['Glass thermometer', 'Cheap. Read the scale'], thermod: ['Digital thermometer', 'Read water temperature as a number'], scope: ['Microscope', 'Look at bacteria on the media (illustration)'],
-  ato: ['Auto-fill valve', 'Tops up lost water automatically'], shade: ['Shade sheet', 'Reduces algae in the tank'], uv: ['UV sterilizer', 'Reduces green water and cloudiness'],
+  ato: ['Auto-fill valve', 'Tops up lost water automatically'], shade: ['Blackout sheet', 'Reduces algae in the tank'], uv: ['UV sterilizer', 'Reduces green water and cloudiness'],
   vallis: ['Aquatic plant (fine leaf)', 'Gives fish a place to hide'], anubias: ['Aquatic plant (round leaf)', 'Gives fish a place to hide'], cover: ['Driftwood', 'Gives fish a hiding spot'],
   pollinator: ['Electric pollinator', 'Helps tomatoes set fruit'],
-  wellcool: ['Well water cooler', 'Cools with groundwater. How cold depends on the land'], curtain: ['Thermal curtain', 'Closed only at night to cut heating costs'], heatpump: ['Heat pump heater unit', 'Cuts water-heating electricity to about a third'],
+  wellcool: ['Well water cooler', 'Cools with groundwater. How cold depends on location'], curtain: ['Thermal curtain', 'Closed only at night to cut heating costs'], heatpump: ['Heat pump heater unit', 'Cuts water-heating electricity to about a third'],
   bedled: ['Grow light (1 bed)', '150 W with timer. Adds winter light. Only the bed it\'s on'],
   feed: ['Feed 200 g', 'Floating feed'], feed2: ['Feed 2 kg', 'Floating feed'], feed10k: ['Feed 10 kg', 'Floating feed, commercial'], feedfe: ['Iron-fortified feed 500 g', 'Floating feed with a little iron'],
   strip: ['Test strips, 25', 'pH · KH · nitrite · nitrate'], nh3: ['Ammonia reagent', 'About 20 uses'], fetest: ['Iron test kit', 'About 20 uses'],
-  salt: ['Salt 1 kg', 'Chloride blocks nitrite harm. Too much hurts the crops'], k2co3: ['Potassium carbonate 500 g', 'Raises pH and KH'], k2co3big: ['Potassium carbonate 5 kg', 'Raises pH and KH · for main game'], lime: ['Slaked lime 2 kg', 'KH and calcium. Strong effect'], limebig: ['Slaked lime 20 kg', 'KH and calcium. For main game'], shellbig: ['Oyster shell 10 kg', 'Keeps pH from dropping'], fe: ['Chelated iron', 'Dissolve in water to add iron'], spray: ['Iron foliar spray', 'Spray on leaves. About 20 uses'],
+  salt: ['Salt 1 kg', 'Chloride protects fish from nitrite. Too much hurts the crops'], k2co3: ['Potassium carbonate 500 g', 'Raises pH and KH'], k2co3big: ['Potassium carbonate 5 kg', 'Raises pH and KH · for main game'], lime: ['Hydrated lime 2 kg', 'KH and calcium. Strong effect'], limebig: ['Slaked lime 20 kg', 'KH and calcium. For main game'], shellbig: ['Oyster shell 10 kg', 'Keeps pH from dropping'], fe: ['Chelated iron', 'Dissolve in water to add iron'], spray: ['Iron foliar spray', 'Spray on leaves. About 20 uses'],
   nails: ['Iron nails', 'Sink them to release iron slowly'], dechlor: ['Dechlorinator', 'For water changes. 30 uses'], starter: ['Bacteria starter', 'Speeds up cycling'],
   goldfish: ['Goldfish, 1', 'About 5 g'], goldfish5: ['Goldfish, 5', 'Mixed sexes · about 5 g'], tilapia5: ['Tilapia fry, 5', 'Mixed sexes · about 3 g'], tilapiaM: ['Tilapia fry, 5', 'Males only · won\'t breed'],
   tilapia10: ['Tilapia fry ×10', 'About 3 g. Likes warm water'], trout10: ['Rainbow trout fry ×10', 'About 30 g (raised to mid-size). Likes cold water'], catfish10: ['Catfish fry ×10', 'About 4 g. Hardy'],
@@ -3933,7 +3933,7 @@ function scpxDraw(time) {
     if (E.fDO < 0.6) cause.push('Not enough oxygen');
     if (!E.pump) cause.push('Water is not flowing');
     if (!E.air && (S.chipL ?? 1) > 0 && isMain(S)) cause.push('Air is off');
-    if (E.fpH < 0.7) cause.push('Low pH, hard to work');
+    if (E.fpH < 0.7) cause.push('Low pH, slowed down');
     if (E.inhib < 0.6) cause.push('Ammonia is high, blue bacteria weaken');
     if (cause.length) why.push(cause[0]);
     const nm = document.querySelector('#cd-vis .nm');
@@ -3960,7 +3960,7 @@ function rbPctApply(S, R) { if (R.feedU === 'auto') { R.feedU = 'size'; R.feedTa
   if (!R.feedT || !R.feedT.length) return; if (R.feedU === 'size') S.feederG = rbTabG(S, R.feedTab || [], R.feedT.length); else if (R.feedU === 'pct') S.feederG = rbPctG(S, R, R.feedPct, R.feedT.length); }
 function rbFeedTxt(S, R) { return R.feedU === 'size' ? `By size (${FEED_BANDS.map((b, i) => b[1] + ' ' + rbPctStr((R.feedTab || [])[i] || 0)).join(' · ')}/day · ${S.feederG} g each)` : R.feedU === 'auto' ? `Standard (now ${rbPctStr(R.feedPct)} of body weight/day · ${S.feederG} g each)` : R.feedU === 'pct' ? `${rbPctStr(R.feedPct)} of body weight/day (${S.feederG} g each)` : `${Math.round(S.feederG)} g each`; }
 function rbHunger(S) { const al = S.fish.filter(f => !f.dead); if (!al.length) return ''; const v = al.reduce((a, f) => a + (f.satAvg == null ? 1 : f.satAvg), 0) / al.length;
-  if ((S.wFood || 0) / Math.max(1, S.vol) > 0.002) return 'Uneaten feed is piling up on the bottom' + (v < 0.7 ? ' · fish have poor appetite' : ''); // 2026-12-13 前は底に残っていても「すぐ食べきる」と言っていた（寒くて食いが落ちたとき）
+  if ((S.wFood || 0) / Math.max(1, S.vol) > 0.002) return 'Uneaten feed is piling up on the bottom' + (v < 0.7 ? ' · fish are eating poorly' : ''); // 2026-12-13 前は底に残っていても「すぐ食べきる」と言っていた（寒くて食いが落ちたとき）
   return v < FISH_MAINT ? 'Fish are getting thin · they finish feed right away' : v < 0.7 ? 'They finish feed right away' : v > 1.3 ? 'Some feed is left over at times' : ''; } // ロボが見た事実だけ
 function rbKg(g) { return g >= 1000 ? (g / 1000).toFixed(1) + 'kg' : Math.round(g) + 'g'; }
 function rbAsk(S, id, data) { const R = rbOf(S); if (R.asks.some(a => a.id === id)) return; R.asks.push(Object.assign({ id, t: S.t }, data || {}));
@@ -4023,7 +4023,7 @@ function rbBeds(S, R, h) {
     if (bl.length) { if (R.autoBolt) rbPullBolted(S, bl); else rbAsk(S, 'bolt'); } }
   if (h === 9) { const N = rbNurs(S), moved = {}; // 苗床で育った苗を、空いたベッドへ
     for (const x of N.slice()) { if (x.at > S.t) continue; const o = S.plants[x.bed];
-      if (o && R.replant && rbDone(o)) { const sp0 = PLANT[o.sp].short; if (harvest(S, x.bed) || S.plants[x.bed]) uproot(S, x.bed); addLog(S, `Robot: I'll pull the ${sp0} in bed ${x.bed + 1} and replace it with seedlings (${o.bolted ? 'Bolting' : o.hp < 35 ? 'weak' : 'end of life'}).`, 'info'); }
+      if (o && R.replant && rbDone(o)) { const sp0 = PLANT[o.sp].short; if (harvest(S, x.bed) || S.plants[x.bed]) uproot(S, x.bed); addLog(S, `Robot: I'll pull the ${sp0} in bed ${x.bed + 1} and replace it with seedlings (${o.bolted ? 'Bolting' : o.hp < 35 ? 'weak' : 'spent'}).`, 'info'); }
       if (S.plants[x.bed]) continue; S.plants[x.bed] = mkPlant(x.sp); if (x.n > 1) S.plants[x.bed].n = x.n; N.splice(N.indexOf(x), 1); (moved[x.sp] = moved[x.sp] || []).push(x.bed); rbTask('plant', { sp: x.sp, tx: rbBedX(x.bed), pose: 'plant', dir: 1, dur: 3 }); }
     for (const sp in moved) addLog(S, `Robot: I planted ${PLANT[sp].short} from the nursery tray in bed ${moved[sp].map(i => i + 1).join(' · ')}.`, 'info');
     if (R.replant) { // 決まり「同じものを・種から」：ベッドが空く少し前に苗床へまいておく（ベッドを空けない）
@@ -4087,7 +4087,7 @@ function rbWc(S, R, h) {
   if (R.t0 == null) R.t0 = S.t;
   // 酸欠の非常時：エアもポンプも止まって酸素が尽きかけたら、予定を待たずに換える（水換えを「しない」にしていたらしない）
   if (R.wcD !== 0 && rbAlive(S) > 0 && !airRunning(S) && !pumpRunning(S) && S.DO < 1.5 && S.t - (R.wcEmT ?? -99) >= 3) {
-    if (S.inv.dechlor > 0) { const d0 = S.DO, L = Math.round(S.vol * 0.25); waterChange(S); R.wcEmT = S.t; R.wcT = S.t; addLog(S, `Robot: Oxygen was low, so I changed about ${L} L of water without waiting (oxygen ${d0.toFixed(1)}→${S.DO.toFixed(1)} mg/L).`, 'warn'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); return; }
+    if (S.inv.dechlor > 0) { const d0 = S.DO, L = Math.round(S.vol * 0.25); waterChange(S); R.wcEmT = S.t; R.wcT = S.t; addLog(S, `Robot: Oxygen was low, so I changed about ${L} L of water ahead of schedule (oxygen ${d0.toFixed(1)}→${S.DO.toFixed(1)} mg/L).`, 'warn'); rbTask('wc', { tx: rbTankX(), pose: 'lean', dir: -1, dur: 5 }); return; }
     else if (S.t - (R.wcEmNoT ?? -99) >= 24) { R.wcEmNoT = S.t; addLog(S, 'Robot: Oxygen is low. No dechlorinator, so I can\'t change the water.', 'bad'); }
   }
   if (R.wcD == null) { if (S.t - R.t0 >= 72) rbAsk(S, 'wc'); return; }
@@ -4116,7 +4116,7 @@ function rbBsf(S, R, h) {
   if (!bsfReady(S) || h !== 13) return;
   if (R.autoBsf) { if (!bsfCollect(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else rbAsk(S, 'bsf'); }
 // 種として残す量を選ぶボタン（ミズアブの問いの中）
-function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><span style="align-self:center;font-size:11px;color:#9aa3a9">Save for seed</span>${BSF_KEEPS.map(g => `<button data-rbbsfk="${g}" aria-pressed="${k === g}">${g}g</button>`).join('')}</div>`; }
+function rbKeepRow(S) { const k = bsfKeep(S); return `<div class="row dd dd4"><span style="align-self:center;font-size:11px;color:#9aa3a9">Keep in bin</span>${BSF_KEEPS.map(g => `<button data-rbbsfk="${g}" aria-pressed="${k === g}">${g}g</button>`).join('')}</div>`; }
 // 餌の在庫：1週間ぶんを切ったら買うか聞く
 function rbFeedStock(S, R, h) { if (h !== 7 || !R.feedT) return; const day = S.feederG * R.feedT.length, st = (S.inv.feed || 0) + (S.feederStock || 0); if (day > 0 && st < day * 7) rbHave(S, R, 'feed', day * 7 - (S.feederStock || 0)); }
 // 給餌の時刻：ロボットが居れば決めた時刻（決まるまでは出さない）、居なければ従来どおり8時と17時
@@ -4605,14 +4605,14 @@ function rbHtml(S) {
   const n = S.fish.filter(f => !f.dead).length, bio = rbBio(S), more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">${R.asks.length - 1} more</span>` : '');
   const head = `<img class="face" src="${rbFace()}" alt="Robot">`;
   const editor = () => { const E = ROBOT.edit; return `<div><div class="hrs">${RB_TIMES.map(h => `<button data-rbt="${h}" aria-pressed="${E.times.includes(h)}">${h}</button>`).join('')}<button disabled style="opacity:.5">:00</button></div>
-    <div class="row">Amount <button data-rbu="size" aria-pressed="${E.u === 'size'}" style="width:auto;padding:0 12px;white-space:nowrap">By size</button><button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">% of weight</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">In g</button></div>
+    <div class="row">Amount <button data-rbu="size" aria-pressed="${E.u === 'size'}" style="width:auto;padding:0 12px;white-space:nowrap">By size</button><button data-rbu="pct" aria-pressed="${E.u === 'pct'}" style="width:auto;padding:0 12px;white-space:nowrap">% of weight</button><button data-rbu="g" aria-pressed="${E.u === 'g'}" style="width:auto;padding:0 12px;white-space:nowrap">Grams</button></div>
     ${E.u === 'size' ? `${FEED_BANDS.map((b, i) => `<div class="row"><span style="min-width:5.5em">${b[1]}<small style="opacity:.7">(${S.fish.filter(f => !f.dead && feedBand(f.wW ?? f.w) === i).length} fish)</small></span> body wt <button data-rbz="${i}:-1">−</button><span class="num">${rbPctStr(E.tab[i])}</span><button data-rbz="${i}:1">+</button></div>`).join('')}<div class="row">For the current fish: ${rbTabG(S, E.tab, E.times.length)} g per feeding · ${(v => v < 10 ? v.toFixed(1) : Math.round(v))(rbTabG(S, E.tab, 1))} g a day (adjusted at each weekly weigh-in)</div>` : E.u === 'pct' ? `<div class="row">Daily, body wt <button data-rbp="-1">−</button><span class="num">${rbPctStr(E.p)}</span><button data-rbp="1">+</button> = ${rbPctG(S, rbOf(S), E.p, E.times.length)} g per feeding</div>` : `<div class="row">Per feeding <button data-rbg="-1">−</button><span class="num">${E.g}g</span><button data-rbg="1">+</button> ${E.g * E.times.length} g a day</div>`}</div>`; };
   if (a.id === 'feed') { if (!ROBOT.edit) rbEditInit(S);
     return head + `<div class="q">When and how much should I feed the fish?${more}<div class="fact">${n} fish · ${rbKg(bio)} / feed in stock ${rbKg((S.inv.feed || 0) + (S.feederStock || 0))}${guide()}</div></div>` + editor() +
       `<div class="opts"><button class="go" data-rb="feedok">Do this</button><button data-rb="later">Not now</button></div>`; }
   if (a.id === 'weigh') { const tm = (R.feedT || []).map(h => h + ':00').join(' · ');
     if (ROBOT.edit) return head + `<div class="q">Feeding times and amount?${more}<div class="fact">${n} fish · ${rbKg(a.bio)} (7 days ago ${rbKg(a.prev)})${guide()}</div></div>` + editor() + `<div class="opts"><button class="go" data-rb="feedok">Do this</button><button data-rb="cancel">Cancel</button></div>`;
-    return head + `<div class="q">I weighed the fish. Keep the feed as is?${more}<div class="fact">${a.n} fish · ${rbKg(a.bio)} (7 days ago ${rbKg(a.prev)}) / feed ${tm || 'None'} ${rbFeedTxt(S, R)}${rbHunger(S) ? '<br>' + rbHunger(S) : ''}${guide()}</div></div>
+    return head + `<div class="q">I weighed the fish. Keep the feed as is?${more}<div class="fact">${a.n} fish · ${rbKg(a.bio)} (7 days ago ${rbKg(a.prev)}) / feed ${tm || 'none'} ${rbFeedTxt(S, R)}${rbHunger(S) ? '<br>' + rbHunger(S) : ''}${guide()}</div></div>
       <label class="q2"><input type="checkbox" id="rbquiet"> From now on, just tell me the result</label>
       <div class="opts">${/やせて/.test(rbHunger(S)) ? '<button class="go" data-rb="change">Change</button><button data-rb="keep">Keep as is</button>' : '<button class="go" data-rb="keep">Keep as is</button><button data-rb="change">Change</button>'}</div>`; }
   if (a.id === 'plant') { const empt = rbEmpty(S); if (!empt.length) { R.asks.shift(); return ''; }
@@ -4643,11 +4643,11 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="sellok">Sell them</button><button data-rb="later">Not now</button></div>`; }
   if (a.id === 'restock') { if (!ROBOT.de) ROBOT.de = { d: 10 }; const it = SHOP.find(x => x.id === rbFryId(S)) || { price: 0, name: 'Fry', what: '' };
     return head + `<div class="q">There are ${rbAlive(S)} fish now. Buy more fry?${more}<div class="fact">${it.name.replace(' 10 fish', '')} (${it.what}) 10 fish ¥${it.price.toLocaleString()} / Cash ¥${Math.round(S.money).toLocaleString()}</div></div>
-      ${rbStepper('rbs', ROBOT.de.d + 'fish')}
+      ${rbStepper('rbs', ROBOT.de.d + ' fish')}
       <label class="q2"><input type="checkbox" id="rbsame"> From now on, when below ${rbAlive(S) + ROBOT.de.d} fish, buy back up to that number</label>
       <div class="opts"><button class="go" data-rb="restockok">Buy ${ROBOT.de.d} fish (¥${(it.price * ROBOT.de.d / 10).toLocaleString()})</button><button data-rb="later">Not now</button></div>`; }
   if (a.id === 'wc') { if (!ROBOT.de) ROBOT.de = { d: R.wcD || a.sug || 30 }; /* 2026-12-15 初めは月1回（アクアポニックスは栄養が抜けるので、ふだんはほとんど換えない。前は1日おき） */ /* いまの設定から始める（勧めた数字に引っぱられないように） */
-    return head + `<div class="q">${a.no3 ? `Nitrate is ${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3} mg/L or more (top of the chart)` : a.no3 + 'mg/L'}. Current water change: ${R.wcD ? `every ${R.wcD} days` : 'None'}.` : ''}How many days between water changes?${more}<div class="fact">Each time, replace a quarter (about ${Math.round(S.vol * 0.25)} L) with tap water / 11:00<br>Each time uses one dose of dechlorinator (${S.inv.dechlor || 0} left). A quarter of the dissolved potassium, iron and nitrate goes out with the water</div></div>
+    return head + `<div class="q">${a.no3 ? `Nitrate is ${a.no3 >= STRIP_STEPS.no3[STRIP_STEPS.no3.length - 1] ? `${a.no3} mg/L or more (top of the chart)` : a.no3 + 'mg/L'}. Current water change: ${R.wcD ? `every ${R.wcD} days` : 'none'}.` : ''}How many days between water changes?${more}<div class="fact">Each time, replace a quarter (about ${Math.round(S.vol * 0.25)} L) with tap water / 11:00<br>Each time uses one dose of dechlorinator (${S.inv.dechlor || 0} left). A quarter of the dissolved potassium, iron and nitrate goes out with the water</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + ' days apart' : 'No')}
       <div class="opts"><button class="go" data-rb="wcok">Do it this way</button><button data-rb="wcno">No water changes</button><button data-rb="later">Decide later</button><button data-rb="wcquiet">Don't ask again</button></div>`; }
   if (a.id === 'heat') { if (!ROBOT.de) { const F0 = S.fish.find(f => !f.dead), sp0 = F0 && fishSp(F0), top = sp0 && sp0.aT ? sp0.aT[2] : 24; ROBOT.de = { d: Math.min(R.heat != null ? R.heat : Math.min(24, Math.round(S.heaterSet)), top) }; } /* 2026-12-13 魚がよく食べる上限より上を勧めない（前のステージの25℃のままニジマスを入れて全滅した） */ /* ヒーターも例外：はじめは24℃（26℃のままだと温帯は電気代で破産した） */
@@ -4661,15 +4661,15 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="buyok">Buy it</button><button data-rb="later">Not now</button></div>`; }
   if (a.id === 'powder') { if (!ROBOT.pe) ROBOT.pe = R.pw && R.pw.kind ? { kind: R.pw.kind, d: R.pw.d, m: R.pw.m || 1 } : { kind: 'lime', d: 1, m: 1 }; const pe = ROBOT.pe, T = S.test;
     return head + `<div class="q">Which KH powder, and how many days apart?${more}<div class="fact">${T ? `Last test strip KH ${T.kh}, pH ${T.ph}` : 'Not tested with strips yet'} / 1 scoop = slaked lime ${limeG(S)} g, potassium carbonate ${potashG(S)} g (raises KH about 1 °dH in ${Math.round(S.cap)} L of water)</div></div>
-      <div class="row dd dd4">${[['', 'None'], ['lime', 'Slaked lime'], ['k2co3', 'Potassium carbonate'], ['alt', 'Alternate']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
-      ${pe.kind ? rbStepper('rbps', pe.d + ' days apart') + `<div class="row dd dd4">Per dose ${[1, 2, 3].map(m => { const g = k => Math.round((k === 'lime' ? limeG(S) : potashG(S)) * m), gt = pe.kind === 'alt' ? `${g('lime')} g / ${g('k2co3')} g` : `${g(pe.kind)}g`; return `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">×${m} scoop<small style="display:block;font-size:11px;opacity:.75">${gt}</small></button>`; }).join('')}</div>` : ''}
+      <div class="row dd dd4">${[['', 'None'], ['lime', 'Hydrated lime'], ['k2co3', 'Potassium carbonate'], ['alt', 'Alternate']].map(([k, t]) => `<button data-rbk="${k}" aria-pressed="${pe.kind === k}">${t}</button>`).join('')}</div>
+      ${pe.kind ? rbStepper('rbps', pe.d + ' days apart') + `<div class="row dd dd4">Per dose ${[1, 2, 3].map(m => { const g = k => Math.round((k === 'lime' ? limeG(S) : potashG(S)) * m), gt = pe.kind === 'alt' ? `${g('lime')} g / ${g('k2co3')} g` : `${g(pe.kind)}g`; return `<button data-rbpm="${m}" aria-pressed="${(pe.m || 1) === m}">${m} scoop(s)<small style="display:block;font-size:11px;opacity:.75">${gt}</small></button>`; }).join('')}</div>` : ''}
       <div class="opts"><button class="go" data-rb="powderok">Do it this way</button><button data-rb="later">Decide later</button></div>`; }
   if (a.id === 'iron') { if (!ROBOT.de) ROBOT.de = { d: R.feD || 1 };
     return head + `<div class="q">How many days between iron chelate doses?${more}<div class="fact">${ironG(S)} g per dose / ${(S.inv.fe || 0).toFixed(1)} g left</div></div>
       ${rbStepper('rbs', ROBOT.de.d ? ROBOT.de.d + ' days apart' : 'None')}
       <div class="opts"><button class="go" data-rb="ironok">Do it this way</button><button data-rb="later">Decide later</button></div>`; }
   if (a.id === 'bsf') { const ok = bsfReady(S), k = bsfKeep(S); if (!ok && !(ROBOT.de && ROBOT.de.bk)) { R.asks.shift(); return ''; }
-    return head + `<div class="q">${Math.round(S.bsf.larvae)} g of BSF larvae have built up. Collect them for fish feed?${more}<div class="fact">${ok ? `Keep ${k} g as breeding stock / collect ${Math.round(S.bsf.larvae - k)} g (about ${Math.round((S.bsf.larvae - k) * 0.35)} g of feed when dried)` : `To keep ${k} g, collect after ${Math.ceil(k + 30 - S.bsf.larvae)} g more growth`} / The more you keep, the more mouths eating, and the slower larvae build up</div></div>
+    return head + `<div class="q">${Math.round(S.bsf.larvae)} g of BSF larvae have built up. Collect them for fish feed?${more}<div class="fact">${ok ? `Keep ${k} g as starter larvae / collect ${Math.round(S.bsf.larvae - k)} g (about ${Math.round((S.bsf.larvae - k) * 0.35)} g of feed when dried)` : `To keep ${k} g, collect after ${Math.ceil(k + 30 - S.bsf.larvae)} g more growth`} / The more you keep, the more mouths eating, and the less food piles up</div></div>
       ${rbKeepRow(S)}
       <label class="q2"><input type="checkbox" id="rbsame"> From now on, keep ${k} g and collect when it grows 30 g past that</label>
       <div class="opts"><button class="go" data-rb="bsfok">${ok ? 'Collect' : 'Do it this way'}</button><button data-rb="later">Leave for now</button></div>`; }
@@ -4693,7 +4693,7 @@ function rbHtml(S) {
       <div class="opts"><button class="go" data-rb="coolok">Do it this way</button><button data-rb="later">Decide later</button></div>`; }
   if (a.id === 'led') { if (!ROBOT.de) ROBOT.de = { d: S.ledOn ? (S.ledFrom ?? 0) : 0, d2: S.ledOn ? (S.ledTo ?? 0) : 0, on: S.ledOn !== false }; /* タイマーの既定は0時〜0時＝つけっぱなし */
     const D = ROBOT.de, hrs = D.d === D.d2 ? 24 : (D.d2 - D.d + 24) % 24;
-    return head + `<div class="q">Bed LEDs: ${S.eq.timer ? 'on from what hour to what hour?' : 'on? (No timer, so once on, it stays on)'}${more}<div class="fact">${bedLedN(S)} units · ${BED_LED_W * bedLedN(S)} W / Day length today ${dayLength(S).toFixed(1)} h</div></div>
+    return head + `<div class="q">Bed LEDs: ${S.eq.timer ? 'on during which hours?' : 'on? (No timer, so once on, it stays on)'}${more}<div class="fact">${bedLedN(S)} units · ${BED_LED_W * bedLedN(S)} W / Day length today ${dayLength(S).toFixed(1)} h</div></div>
       ${S.eq.timer ? `<div class="row dd dd5"><span>On</span></div>${rbStepper('rbs', D.d + ':00')}<div class="row dd dd5"><span>Off</span></div>${rbStepper('rbs2', D.d2 + ':00 (' + hrs + ' h)')}` : ''}
       ${bedLedN(S) < (S.slots || 1) ? `<div class="fact">Only ${bedLedN(S)} beds have LEDs (${S.slots} in all).</div><div class="opts"><button data-rb="ledmore">Add to the other ${S.slots - bedLedN(S)} (¥${(SHOP.find(x => x.bedled).price * (S.slots - bedLedN(S))).toLocaleString()})</button></div>` : ''}
       <div class="opts"><button class="go" data-rb="ledok">${S.eq.timer ? 'Do it this way' : 'Turn on'}</button><button data-rb="ledoff">Keep off</button></div>`; }
@@ -4798,7 +4798,7 @@ document.addEventListener('click', e => {
   if (v === 'boltok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBolt = true; rbPullBolted(S, rbBolted(S)); return done(); }
   if (v === 'boltwait') { rbBolted(S).forEach(i => { S.plants[i].rbBoltSeen = true; }); addLog(S, 'Robot: I\'ll harvest bolting plants once they finish growing.', 'info'); return done(); }
   if (v === 'coolok') { R.cool = S.coolSet = ROBOT.de.d; addLog(S, `Robot: I'll cool with well water above ${R.cool}°C.`, 'info'); return done(); }
-  if (v === 'fanok') { R.fan = S.fanSet = ROBOT.de.d; addLog(S, `Robot: The cooling fan runs from ${R.fan}°C water.`, 'info'); return done(); }
+  if (v === 'fanok') { R.fan = S.fanSet = ROBOT.de.d; addLog(S, `Robot: I'll run the cooling fan at ${R.fan}°C and up.`, 'info'); return done(); }
   if (v === 'ledok') { R.led = 1; S.ledOn = true; if (S.eq.timer) { S.ledFrom = ROBOT.de.d; S.ledTo = ROBOT.de.d2; } addLog(S, S.eq.timer ? `Robot: LEDs on from ${S.ledFrom}:00 to ${S.ledTo}:00.` : 'Robot: LEDs on (left on).', 'info'); return done(); }
   if (v === 'ledmore') { const it = SHOP.find(x => x.bedled); let k = 0, r = null; while (bedLedN(S) < (S.slots || 1)) { r = buy(S, it.id); if (r) break; k++; } if (k) { addLog(S, `Robot: I bought ${k} grow lights and hung them over the beds.`, 'info'); rbTask('equip', { tx: rbBedX(Math.max(0, bedLedN(S) - 1)), up: 1, dir: 1, dur: 3 }); } if (r) toast(r); ROBOT.uiKey = null; rbRender(); return; }
   if (v === 'ledoff') { R.led = 0; S.ledOn = false; addLog(S, 'Robot: I\'ll keep the LEDs off.', 'info'); return done(); }
@@ -4897,13 +4897,13 @@ function rbRulesHtml(S) {
   row('buystrip', 'Out of strips', R.autoStrip ? 'Buy' : 'Ask', R.autoStrip ? 'Ask me' : '', 'autoStrip');
   row('corpse', 'Dead fish', R.autoCorpse ? 'Remove at once' : 'Ask', R.autoCorpse ? 'Ask me' : '', 'autoCorpse');
   row('sell', 'Grown fish', R.autoSell ? 'Sell' : 'Ask', R.autoSell ? 'Ask me' : '', 'autoSell');
-  row('restock', 'When fish drop', R.fishTarget ? `Restock to ${R.fishTarget} fish` : 'Ask', R.fishTarget ? 'Ask me' : '', 'fishTarget');
-  row('powder', 'KH powder', R.pw == null ? 'Not yet' : R.pw.kind ? `${{ lime: 'Slaked lime', k2co3: 'Potassium carbonate', alt: 'Alternate hydrated lime and potassium carbonate' }[R.pw.kind]} every ${R.pw.d} days${(R.pw.m || 1) > 1 ? ` ${R.pw.m} scoop(s)` : ''}, 12:00` : 'None', R.pw != null ? 'Change' : '', 'powder');
+  row('restock', 'When fish run low', R.fishTarget ? `Restock to ${R.fishTarget} fish` : 'Ask', R.fishTarget ? 'Ask me' : '', 'fishTarget');
+  row('powder', 'KH powder', R.pw == null ? 'Not yet' : R.pw.kind ? `${{ lime: 'Hydrated lime', k2co3: 'Potassium carbonate', alt: 'Alternate hydrated lime and potassium carbonate' }[R.pw.kind]} every ${R.pw.d} days${(R.pw.m || 1) > 1 ? ` ${R.pw.m} scoop(s)` : ''}, 12:00` : 'None', R.pw != null ? 'Change' : '', 'powder');
   row('iron', 'Chelated iron', R.feD == null ? 'Not yet' : R.feD ? `Every ${R.feD} days, 12:00` : 'None', R.feD != null ? 'Change' : '', 'iron');
   row('bolt', 'Bolting', R.autoBolt ? 'Drain at once' : 'Ask', R.autoBolt ? 'Ask me' : '', 'autoBolt');
-  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'BSF', R.autoBsf ? `Keep ${k} g, collect when 30 g more` : 'Ask', R.autoBsf ? 'Ask me' : '', 'autoBsf'); row('bsfkeep', 'BSF seed stock', `Keep ${k} g`, 'Change', 'bsfKeep');
+  if (S.bsf) { const k = bsfKeep(S); row('bsf', 'BSF', R.autoBsf ? `Keep ${k} g, collect at +30 g` : 'Ask', R.autoBsf ? 'Ask me' : '', 'autoBsf'); row('bsfkeep', 'BSF starter larvae', `Keep ${k} g`, 'Change', 'bsfKeep');
     row('frass', 'BSF frass', R.autoFrass ? `Take out and sell at ${(BSF_FRASS_SIFT / 1000).toFixed(0)} kg` : 'Ask', R.autoFrass ? 'Ask me' : '', 'autoFrass'); }
-  row('buy', 'Supplies running out', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: 'Slaked lime', k2co3: 'Potassium carbonate', fe: 'Iron', feed: 'Feed', nh3test: 'Ammonia reagent', dechlor: 'Dechlorinator' })[k]).join(' · ') + ': buy' : 'Ask', Object.keys(R.autoBuy || {}).length ? 'Ask me' : '', 'autoBuy');
+  row('buy', 'Supplies running out', Object.keys(R.autoBuy || {}).length ? Object.keys(R.autoBuy).map(k => ({ lime: 'Hydrated lime', k2co3: 'Potassium carbonate', fe: 'Iron', feed: 'Feed', nh3test: 'Ammonia reagent', dechlor: 'Dechlorinator' })[k]).join(' · ') + ': buy' : 'Ask', Object.keys(R.autoBuy || {}).length ? 'Ask me' : '', 'autoBuy');
   if (S.eq.air) row('air', 'Air pump', Math.round((S.airPower || 1) * 100) + '%', 'Change', 'air');
   if (S.eq.pump) row('wpump', 'Submersible pump', S.pumpOk ? Math.round((S.pumpPower || 1) * 100) + '%' : 'Broken', S.pumpOk ? 'Change' : '', 'wpump');
   if (S.eq.wellcool) row('cool', 'Well water cooler', R.cool == null ? 'Not yet' : `When water tops ${S.coolSet}°C`, R.cool != null ? 'Change' : '', 'cool');
@@ -4914,7 +4914,7 @@ function rbRulesHtml(S) {
   row('equip', 'Equipment and supplies', 'Ask at season start', 'Ask now', 'equip');
   row('top', 'Top up', 'Top up at 8:00 daily', '', '');
   row('wc', 'Water change', R.wcD == null ? 'Not yet' : R.wcD ? `Every ${R.wcD} days, 11:00` : 'No', R.wcD != null ? 'Change' : '', 'wc');
-  { const nv = Object.keys(R.never || {}); if (nv.length) row('never', 'Things not to do', nv.map(rbNoName).join(' · '), 'Ask me', 'never'); }
+  { const nv = Object.keys(R.never || {}); if (nv.length) row('never', 'Don\'ts', nv.map(rbNoName).join(' · '), 'Ask me', 'never'); }
   return `<details id="rbrules"${ROBOT.rulesOpen ? ' open' : ''}><summary>Rules</summary>${rows.join('')}${RULE_ROWS.map(f => { try { return f(S) || ''; } catch (e) { console.warn(e); return ''; } }).join('')}</details>`;
 }
 function rbRulesRender() {
@@ -4987,7 +4987,7 @@ function rbNeverName(id) { if (id === 'buystrip') return 'Test strips'; if (id =
 // カリ不足の跡を見つけたら知らせる（事実だけ。7日に1回まで）。カリは試験紙で測れないので、葉で気づくしかない（2026-12-11）
 { const _r = rbTick; rbTick = function (S2) { _r(S2); try { if (!rbOn(S2) || hourOf(S2) !== 12) return; const R = rbOf(S2); if (S2.t - (R.kSeenT ?? -1e9) < 24 * 7) return;
   const ps = S2.plants.filter(p => p && p.qc && (p.qc.k || 0) > 8); if (!ps.length) return; R.kSeenT = S2.t;
-  addLog(S2, `Robot: In ${ps.length} beds, leaf edges are brown and scorched (a sign of low potassium).` + (R.pw && R.pw.kind ? `Current powder: ${{ lime: 'Slaked lime', k2co3: 'Potassium carbonate', alt: 'Alternate hydrated lime and potassium carbonate' }[R.pw.kind]} every ${R.pw.d} days (${potashG(S2)} g each).` : 'KH powder is not set yet.'), 'warn'); } catch (e) { console.warn(e); } }; }
+  addLog(S2, `Robot: In ${ps.length} beds, leaf edges are brown and scorched (a sign of low potassium).` + (R.pw && R.pw.kind ? `Current powder: ${{ lime: 'Hydrated lime', k2co3: 'Potassium carbonate', alt: 'Alternate hydrated lime and potassium carbonate' }[R.pw.kind]} every ${R.pw.d} days (${potashG(S2)} g each).` : 'KH powder is not set yet.'), 'warn'); } catch (e) { console.warn(e); } }; }
 
 // ---- 植える野菜の予定（2026-12-12）：聞かれるのを待たずに、決まりごとから全部のベッドの作物を決め直す ----
 // 「空いたら替える」＝いまの株は育てきり、次から新しい作物。「いま植え替える」＝いまの株を採れる分だけ採って抜き、苗床にまく
@@ -4998,10 +4998,10 @@ function rbPlanSum(S, R) { const n = Math.max(1, S.slots || 1), L = []; let a = 
   return L.join(' · '); }
 // 植える野菜を選ぶときの比べ表（2026-12-13）：合う水温・pH・肥料の食べ方と、いまの水に合うか（○ 合う・△ 育つが本調子でない・× 合わない）
 function rbPlantTable(S2, pick) {
-  const T = S2.test, ph = T && T.ph, wt = cropT(S2), lv = (v, a, b) => v <= a ? 'Low' : v <= b ? 'M' : 'High';
+  const T = S2.test, ph = T && T.ph, wt = cropT(S2), lv = (v, a, b) => v <= a ? 'Low' : v <= b ? 'Med' : 'High';
   const fit = (v, lo, hi, lo2, hi2) => v == null ? '' : v >= lo && v <= hi ? '○' : v >= lo2 && v <= hi2 ? '△' : '×';
   const rows = Object.keys(PLANT).map(sp => { const P = PLANT[sp];
-    return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}–${P.tOpt[1]}°C ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}–${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? 'Low' : P.dli <= 16 ? 'M' : 'High'}</td></tr>`; }).join('');
+    return `<tr${sp === pick ? ' style="background:rgba(159,216,198,.16)"' : ''}><th style="text-align:left;font-weight:600">${P.short}</th><td>${P.tOpt[0]}–${P.tOpt[1]}°C ${fit(wt, P.tOpt[0], P.tOpt[1], P.tMin, P.tMax)}</td><td>${P.ph[1].toFixed(1)}–${P.ph[2].toFixed(1)} ${fit(ph, P.ph[1], P.ph[2], P.ph[0], P.ph[3])}</td><td>${lv(P.nNeed, 400, 650)}</td><td>${lv(P.kNeed, 220, 350)}</td><td>${P.dli <= 12 ? 'Low' : P.dli <= 16 ? 'Med' : 'High'}</td></tr>`; }).join('');
   return `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;white-space:nowrap" class="rbpt">
     <caption style="text-align:left;font-size:12px;opacity:.8;padding-bottom:2px">Water now: around ${wt.toFixed(0)}°C · pH ${ph != null ? ph : 'Not tested'}${T && T.no3 != null ? ` · nitrate ${T.no3} mg/L` : ''}</caption>
     <tr style="opacity:.7"><th></th><td>Temp</td><td>pH</td><td>Nitrogen</td><td>Potassium</td><td>Light</td></tr>${rows}</table><div style="font-size:11.5px;opacity:.75;margin-top:4px;white-space:normal">Tomatoes need dark hours (with 20+ hours of sun and LED light a day, leaves yellow and fruiting drops). Lettuce and basil bolt more easily with long light hours.</div></div>`;
@@ -5010,8 +5010,8 @@ rbAskHtml(['plan'], S2 => { const R = rbOf(S2), a = R.asks[0];
   const n = Math.max(1, S2.slots || 1), more = R.asks.length > 1 ? `<span class="more">${R.asks.length - 1} more</span>` : '', face = `<img class="face" src="${rbFace()}" alt="Robot">`;
   if (!ROBOT.pe || !ROBOT.pe.plan) { const map = {}; for (let i = 0; i < n; i++) { const sp = rbPlanOf(S2, R, i); if (sp && PLANT[sp]) map[i] = sp; } ROBOT.pe = { plan: true, map, sp: null }; }
   const pe = ROBOT.pe, sps = Object.keys(PLANT), ch = [...Array(n).keys()].filter(i => pe.map[i] && pe.map[i] !== rbNowOf(S2, i)), tot = ch.reduce((t, i) => t + rbSowCost(S2, pe.map[i]), 0);
-  return face + `<div class="q">Choose a crop for each bed.${more}<div class="fact">Pick a crop, then tap the beds<br>Switch when empty: current plants grow to end of life or harvest, then the new crop is sown from seed<br>Replant now: harvest what can be picked from the changed beds, pull them, and sow in the nursery tray (the bed stays empty until seedlings are ready)</div></div>
-    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)} plants ¥${rbSowCost(S2, sp).toLocaleString()}<br>seedling ${rbSowOf(sp)[1]} days → ${PLANT[sp].days} days after planting</small></button>`).join('')}</div>
+  return face + `<div class="q">Choose a crop for each bed.${more}<div class="fact">Pick a crop, then tap the beds<br>Switch when empty: current plants finish out to harvest, then the new crop is sown from seed<br>Replant now: harvest what can be picked from the changed beds, pull them, and sow in the nursery tray (the bed stays empty until seedlings are ready)</div></div>
+    <div><div class="sps">${sps.map(sp => `<button data-rbpsp="${sp}" aria-pressed="${pe.sp === sp}">${PLANT[sp].short}<small>${plantNOf(S2, sp)} plants ¥${rbSowCost(S2, sp).toLocaleString()}<br>${rbSowOf(sp)[1]} days in tray → ${PLANT[sp].days} days in bed</small></button>`).join('')}</div>
     <div class="sps bedsel">${[...Array(n).keys()].map(i => { const now = rbNowOf(S2, i), to = pe.map[i]; return `<button data-rbpbed="${i}" aria-pressed="${to && to !== now ? 'true' : 'false'}">Bed ${i + 1}<small>${to ? (now && now !== to ? `${PLANT[now].short}→${PLANT[to].short}` : PLANT[to].short) : 'Not set'}</small></button>`; }).join('')}</div>
     ${pe.sp ? `<div class="row"><button data-rbpbed="all" style="width:auto;padding:0 12px">All to ${PLANT[pe.sp].short}</button></div>` : ''}</div>
     ${rbPlantTable(S2, pe.sp)}
@@ -5182,13 +5182,13 @@ document.addEventListener('click', e => {
 });
 
 // ---- 種だけ（苗は売らない）・カキ殻は漁港のもらい物で安く ----
-{ const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'Oyster shell 10 kg (free from the fishing port)'; it.price = 300; it.what = 'Leave it in to support pH. Only costs truck gas'; } }
+{ const it = SHOP.find(x => x.id === 'shellbig'); if (it) { it.name = 'Oyster shell 10 kg (free from the fishing port)'; it.price = 300; it.what = 'Leave it in to support pH. Just the gas for the pickup'; } }
 document.title = TITLE_JA ? `${TITLE_JA} | ${TITLE_EN}` : TITLE_EN;
 // 売り場の欄に、クリアまでの道のり（2026-12-13）
 URI_LINES.unshift(S2 => { if (!isMain(S2) || S2.stageN == null) return ''; // いちばん上に：クリアの道のり／クリアしたあと続けているときは、次のステージへの入口
   if (S2.cleared) { const last = S2.stageN >= STAGES.length - 1; return `<div class="sh">${stageName(S2.stageN)} cleared. <button class="stnext" data-stnext="1">${last ? 'View the clear screen' : `Next  ${stageName(S2.stageN + 1)}`}</button></div>`; }
   const rep = S2.rep > CLEAR_REP, black = S2.money >= MAIN_FUND, d = clearHeld(S2);
-  return `<div class="sh">To clear: reputation above ${CLEAR_REP}${rep ? '✓' : ` (now ${Math.floor(S2.rep)})`} · in the black${black ? '✓' : ` (cash ¥${Math.round(S2.money / 10000)}0k / starting ¥3,000k)`}${rep && black ? ` · ${d}/${CLEAR_DAYS} days` : ` · ${CLEAR_DAYS} days together`}</div>`; });
+  return `<div class="sh">To clear: reputation above ${CLEAR_REP}${rep ? '✓' : ` (now ${Math.floor(S2.rep)})`} · in the black${black ? '✓' : ` (cash ¥${Math.round(S2.money / 10000)}0k / starting ¥3,000k)`}${rep && black ? ` · ${d}/${CLEAR_DAYS} days` : ` · both met for ${CLEAR_DAYS} days`}</div>`; });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-stnext]'); if (!b || !S || !S.cleared) return; stageClear(); });
 { const css = document.createElement('style'); css.textContent = `body.cards .c-uri .stnext { margin-left: 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid #6aa58a; background: #1f3a30; color: #cdeee0; font-size: 12px; }`; document.head.appendChild(css); }
 
@@ -5254,10 +5254,10 @@ function suHtml() {
   const step = (k, txt) => `<div class="row"><button data-su${k}="-1">−</button><span class="num">${txt}</span><button data-su${k}="1">+</button></div>`;
   const tog = (k, txt) => `<button data-sup="${k}" data-v="${!o[k]}" aria-pressed="${!!o[k]}">${txt}</button>`; // 付ける物：押すと色が変わる（選んだ状態）
   const pick = (k, v, txt) => `<button data-sup="${k}" data-v="${v}" aria-pressed="${String(o[k]) === String(v)}">${txt}</button>`;
-  if (su.q === 'hello') return head + `<div class="q">Hello. I am the robot who will work here from today.<div class="fact">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is ${Y(MAIN_FUND)}. First I will build a pipe-frame greenhouse (33 m² · ${Y(MAIN_KIT.house)}).</div></div>
+  if (su.q === 'hello') return head + `<div class="q">Hello. I am the robot that will work here starting today.<div class="fact">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is ${Y(MAIN_FUND)}. First I will build a pipe-frame greenhouse (33 m² · ${Y(MAIN_KIT.house)}).</div></div>
     <div class="opts"><button class="go" data-su="hello">Let's begin</button></div>`;
   if (su.q === 'tank') { if (!o.tanks) o.tanks = 1; o.tanks = Math.min(o.tanks, suMaxTanks(o));
-    return head + `<div class="q">How many fish tanks (1 ton)?${left}</div>${step('t', o.tanks + ' units')}
+    return head + `<div class="q">How many fish tanks (1 ton)?${left}</div>${step('t', o.tanks + ' unit(s)')}
     <div class="fact">${Y(MAIN_KIT.tank)} each. Heater, blower, sump (1 ton), pump, gauges and plumbing come with them.<br><b>${o.tanks} units, ${Y(suTankCost(o))} total</b> (including the items ordered with the tanks)</div>
     <div class="opts"><button class="go" data-su="tank">Order these</button></div>`; }
   if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
@@ -5265,28 +5265,28 @@ function suHtml() {
     return head + `<div class="q">Any other equipment or supplies to buy from the start?${left}</div>
     <div class="eqs">${Ls.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-sueq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>
     ${sel.includes('bedled') && free > 1 ? `${step('l', 'Grow light ' + o.ledN + ' units (beds: ' + free + ' free)')}` : ''}
-    ${sel.includes('batt') ? `${step('bt', 'Portable battery ' + o.batN + ' units (' + o.batN + ' kWh)')}` : ''}
+    ${sel.includes('batt') ? `${step('bt', 'Portable power station ' + o.batN + ' units (' + o.batN + ' kWh)')}` : ''}
     <div class="opts"><button class="go" data-su="equip">${sel.length ? `Order these (¥${tot.toLocaleString()})` : 'Not now'}</button></div>`; }
   if (su.q === 'shop') return head + `<div class="q">I will build a farm stand beside the greenhouse entrance.${left}</div>
     <div class="fact">Shelf (2 m wide, 3 tiers) ${Y(SU_SHOP.shelf)} and register counter (50 cm) ${Y(SU_SHOP.reg)}. Harvested vegetables go on the shelf, and customers pay at the register.</div>
     <div class="opts"><button class="go" data-su="shop">Build it</button></div>`;
   if (su.q === 'sep') { if (!o.seps) o.seps = 1; o.seps = Math.min(o.seps, suMax(o, 'seps', 20));
-    return head + `<div class="q">How many separators (100 L)?${left}</div>${step('s', o.seps + ' units')}
+    return head + `<div class="q">How many separators (100 L)?${left}</div>${step('s', o.seps + ' unit(s)')}
     <div class="fact">${Y(MAIN_KIT.sep)} each. Fish waste and uneaten feed settle and collect here. More units catch more, and take longer for the bottom to fill.</div>
     <div class="opts"><button class="go" data-su="sep">Order these</button></div>`; }
   if (su.q === 'drum') { if (!o.drums) o.drums = 1; o.drums = Math.min(o.drums, suMax(o, 'drums', 40));
-    return head + `<div class="q">How many biochip tanks (200 L drums)?${left}</div>${step('d', o.drums + ' units')}
+    return head + `<div class="q">How many biochip tanks (200 L drums)?${left}</div>${step('d', o.drums + ' unit(s)')}
     <div class="fact">${Y(MAIN_KIT.chips)} each. Nitrifying bacteria live on the plastic chips inside and turn ammonia into nitrite and nitrate. More units give the bacteria more room to live.</div>
     <div class="opts"><button class="go" data-su="drum">Order these</button></div>`; }
   if (su.q === 'bed') { if (!o.beds) o.beds = 1; o.beds = Math.min(o.beds, suMaxBeds(o));
     return head + `<div class="q">Which grow bed type, and how many?${left}</div>
-    <div class="row">${pick('bed', 'media', 'Media')}${pick('bed', 'nft', 'NFT')}${pick('bed', 'dwc', 'DWC')}</div>${step('b', o.beds + ' units')}
-    <div class="fact">${{ media: 'Media bed: a layer of fired clay pebbles. The pebbles also house bacteria.', nft: 'NFT: a thin film of water in PVC pipe. Cheap and light. Roots dry fast in a power outage.', dwc: 'DWC: plants float on foam boards. Leafy greens grow fast. Roots rot if the air stops.' }[o.bed || 'media']}${Y(MAIN_KIT.bed[o.bed || 'media'])} each (2.4 m²).</div>
+    <div class="row">${pick('bed', 'media', 'Media')}${pick('bed', 'nft', 'NFT')}${pick('bed', 'dwc', 'DWC')}</div>${step('b', o.beds + ' unit(s)')}
+    <div class="fact">${{ media: 'Media bed: a layer of fired clay pebbles. The pebbles also house bacteria. ', nft: 'NFT: a thin film of water in PVC pipe. Cheap and light. Roots dry fast in a power outage.', dwc: 'DWC: plants float on foam boards. Leafy greens grow fast. Roots rot if the air stops.' }[o.bed || 'media']}${Y(MAIN_KIT.bed[o.bed || 'media'])} each (2.4 m²).</div>
     <div class="opts"><button class="go" data-su="bed">Order these</button></div>`; }
   if (su.q === 'fish') { const F = MAIN_FISH[o.fish || 'tilapia'], mx = SU_PER_TANK * (o.tanks || 1); if (!o.n) o.n = 10; o.n = Math.min(o.n, mx);
     return head + `<div class="q">Which fish, and how many?${left}</div>
-    <div class="row">${pick('fish', 'tilapia', 'Tilapia')}${pick('fish', 'catfish', 'Catfish')}${pick('fish', 'trout', 'Rainbow trout')}</div>${step('n', o.n + 'fish')}
-    <div class="fact">${{ tilapia: 'Tilapia: likes warm water. Grows fast.', catfish: 'Catfish: hardy, fairly tolerant of low oxygen. Stops eating and rests in the cold, but survives down to near freezing. Weak against nitrite.', trout: 'Rainbow trout: likes cold water. Weakens in heat.' }[o.fish || 'tilapia']}${Y(F.price)} per fish · ${Y(F.price * o.n)} total. Up to ${SU_PER_TANK} fish per tank.</div>
+    <div class="row">${pick('fish', 'tilapia', 'Tilapia')}${pick('fish', 'catfish', 'Catfish')}${pick('fish', 'trout', 'Rainbow trout')}</div>${step('n', o.n + ' fish')}
+    <div class="fact">${{ tilapia: 'Tilapia: likes warm water. Grows fast. ', catfish: 'Catfish: hardy, fairly tolerant of low oxygen. Stops eating and rests in the cold, but survives down to near freezing. Sensitive to nitrite.', trout: 'Rainbow trout: likes cold water. Weakens in heat.' }[o.fish || 'tilapia']}${Y(F.price)} per fish · ${Y(F.price * o.n)} total. Up to ${SU_PER_TANK} fish per tank.</div>
     <div class="opts"><button class="go" data-su="fish">Order these</button></div>`; }
   if (su.q === 'extra') return head + `<div class="q">Anything else to add?${left}</div>
     <div class="row">${tog('bsf', 'BSF bin ' + Y(MAIN_KIT.bsf))}</div>
@@ -5295,7 +5295,7 @@ function suHtml() {
     <div class="opts"><button class="go" data-su="extra">Order these</button></div>`;
   if (su.q === 'wait' || su.q === 'go') { const rest = suRest();
     return head + `<div class="q">${rest ? `Setting up. ${rest} left.` : 'Setup is done.'}<div class="fact">Cash ${Y(S.money)}. I will ask about feeding times and what to plant as they come up.</div></div>
-    <div class="opts"><button class="go" data-su="start"${rest ? ' disabled' : ''}>Start the care</button></div>`; }
+    <div class="opts"><button class="go" data-su="start"${rest ? ' disabled' : ''}>Start running it</button></div>`; }
   return '';
 }
 function suRest() { const su = S.setup; let n = su.orders.reduce((a, l) => a + l.reduce((b, x) => b + x.n, 0), 0); for (const k of SU_KINDS) n += Math.max(0, (su.box[k] || 0) - (su.set[k] || 0)); return n; }
@@ -5313,7 +5313,7 @@ document.addEventListener('click', e => {
   if (d.sub) { o.beds = Math.max(1, Math.min(suMaxBeds(o), (o.beds || 1) + +d.sub)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sun) { o.n = Math.max(10, Math.min(SU_PER_TANK * (o.tanks || 1), (o.n || 10) + 10 * +d.sun)); ROBOT.uiKey = null; rbRender(); return; }
   const v = d.su; if (!v) return;
-  if (v === 'hello') { su.ans.house = true; o.house = true; suApply(); addLog(S, 'Robot: I built a pipe greenhouse (33 m²).', 'info'); return suNext('tank'); } // ハウスは建てるだけ（露地は無し。2026-12-10）
+  if (v === 'hello') { su.ans.house = true; o.house = true; suApply(); addLog(S, 'Robot: I built a hoop house (33 m²).', 'info'); return suNext('tank'); } // ハウスは建てるだけ（露地は無し。2026-12-10）
   if (v === 'tank') { su.ans.tank = true; suApply(); suOrder([{ k: 'tank', n: o.tanks }, { k: 'sump', n: 1 }, { k: 'mach', n: 1 }, { k: 'pipe', n: 1 }]); return suNext('sep'); }
   if (v === 'sep') { su.ans.sep = true; suApply(); suOrder([{ k: 'sep', n: o.seps }]); return suNext('drum'); }
   if (v === 'drum') { su.ans.drum = true; suApply(); suOrder([{ k: 'drum', n: o.drums }]); return suNext('bed'); }
@@ -5671,7 +5671,7 @@ rbAskHtml(['crowd'], S2 => {
     ${sec('2. Stocking limit', `<div class="row dd"><button data-crcap="0" aria-pressed="${!E.cap}">No limit</button><button data-crcap="1" aria-pressed="${E.cap}">Set a limit</button></div>${E.cap ? rbStepper('crpt', `up to ${E.perT} kg per 1000 L of water`) + `<div class="row dd"><button data-crcw="small" aria-pressed="${E.cw === 'small'}">Small fish first</button><button data-crcw="big" aria-pressed="${E.cw === 'big'}">Large fish first</button></div>` : ''}<div class="fact">The excess is shipped every morning at 9:00. More fish means more feed and waste, and oxygen runs short more easily. Now ${perT(S2).toFixed(1)} kg per 1000 L</div>`)}
     ${canBreed(S2) ? sec('3. Keep as broodfish', rbStepper('crkf', `${E.kf} female`) + rbStepper('crkm', `${E.km} male`) + `<div class="fact">Young fish that just reached adulthood are kept and not shipped. Females brood eggs in their mouths, so more females means more fry</div>`) : ''}
     <div class="opts" style="margin-top:8px"><button class="go" data-rb="crowdok" style="flex:1">Set these</button></div>
-    <div class="row dd"><button data-rb="crowdnow">Set and ship now</button><button data-rb="later">Not now</button><button data-rb="crowdquiet">Don't · Don't ask again</button></div></div>`;
+    <div class="row dd"><button data-rb="crowdnow">Set and ship now</button><button data-rb="later">Not now</button><button data-rb="crowdquiet">No, don't ask again</button></div></div>`;
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
@@ -5783,10 +5783,10 @@ rbAskHtml(Object.keys(TOUR_K), S2 => {
   const R = rbOf(S2), a = R.asks[0];  const K = TOUR_K[a.id];
   if (tourOf(S2).next || tourOf(S2).cur) { R.asks.shift(); return rbHtml(S2); }
   const more = rbTipLink(a.id) + (R.asks.length > 1 ? `<span class="more">${R.asks.length - 1} more</span>` : '');
-  const who = K.kid ? `A nearby elementary school asked for a field trip (${a.n} children, 2 teachers).` : `${a.n} people thinking about farming asked for training.`;
+  const who = K.kid ? `A nearby elementary school asked for a field trip (${a.n} children, 2 teachers).` : `${a.n} would-be farmers asked for training.`;
   return `<img class="face" src="${rbFace()}" alt="Robot"><div class="q">${who} Accept?${more}<div class="fact">Day after tomorrow from ${K.h}:00 for ${K.dur} hours / ${K.kid ? 'Tour fee' : 'Training fee'} ¥${K.fee.toLocaleString()} per person (¥${(K.fee * a.n).toLocaleString()} total) / reputation now ${Math.round(S2.rep)} / ${tourOf(S2).n[a.id]} so far</div></div>
     <label class="q2"><input type="checkbox" id="rbsame"> Accept future requests</label>
-    <div class="opts"><button class="go" data-rb="tourok">Accept</button><button data-rb="later">Decline this time</button><button data-rb="no">Don't · Don't ask again</button></div>`;
+    <div class="opts"><button class="go" data-rb="tourok">Accept</button><button data-rb="later">Decline this time</button><button data-rb="no">No, don't ask again</button></div>`;
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
@@ -5894,7 +5894,7 @@ rbAskHtml(['expand'], S2 => {
     return `<div class="row"><button data-rbx="${K.k}" data-v="-1"${n ? '' : ' disabled'}>−</button><span class="num">${K.short} +${n} (now ${now} · ${xpMan(K.price(S2))})</span><button data-rbx="${K.k}" data-v="1"${can ? '' : ' disabled'}>+</button></div>`; }).join('');
   return `<img class="face" src="${rbFace()}" alt="Robot"><div class="q">${a.manual ? 'What should I add?' : 'The season changed. Add any equipment?'}${more}<div class="fact">Land left ${Math.max(0, suLandLeft(o)).toFixed(1)} m (${LAND_M} m wide) / cash ¥${Math.round(S2.money).toLocaleString()}</div></div>
     ${rows}
-    <div class="opts"><button class="go" data-rb="xpok"${any && S2.money >= yen ? '' : ' disabled'}>${any ? `Order these (¥${yen.toLocaleString()})` : 'Choose what to add'}</button><button data-rb="later">Not now</button><button data-rb="no">Don't · Don't ask again</button></div>`;
+    <div class="opts"><button class="go" data-rb="xpok"${any && S2.money >= yen ? '' : ' disabled'}>${any ? `Order these (¥${yen.toLocaleString()})` : 'Choose what to add'}</button><button data-rb="later">Not now</button><button data-rb="no">No, don't ask again</button></div>`;
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('#cd-ask button'); if (!b || !S || !S.rb) return; const R = S.rb, a = R.asks[0];
@@ -5909,7 +5909,7 @@ document.addEventListener('click', e => {
 }, true);
 // 決まりごと：いつでも「増設を頼む」
 RULE_ROWS.push(S2 => {  if (!isMain(S2)) return ''; const room = xpRoom(S2); /* 置けないときも行は出す（どこにあるか探さなくていいように） */
-  return (`<div class="rr"><span class="k">Expansion</span><span class="v">Land left ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)} m${room ? '' : ' (no room left)'}</span>${room ? '<button data-rr="xpask">Request</button>' : ''}</div>`); });
+  return (`<div class="rr"><span class="k">Expansion</span><span class="v">Land left ${Math.max(0, suLandLeft(xpNow(S2))).toFixed(1)} m${room ? '' : ' (no room left)'}</span>${room ? '<button data-rr="xpask">Ask now</button>' : ''}</div>`); });
 document.addEventListener('click', e => { const b = e.target.closest('#cd-rules button[data-rr="xpask"]'); if (!b || !S) return; e.stopImmediatePropagation();
   const R = rbOf(S); R.asks = R.asks.filter(a => a.id !== 'expand'); if (R.never) delete R.never.expand; if (R.later) delete R.later.expand; R.asks.unshift({ id: 'expand', t: S.t, manual: true }); ROBOT.xp = null; ROBOT.uiKey = null; rbRender(); }, true);
 
@@ -6032,8 +6032,8 @@ RULE_ROWS.push(S2 => {  if (!rbOn(S2)) return '';
   return (`<div class="fact" style="margin-top:6px">Robot battery: 2–18% per task, ${RBE_IDLE}% per hour just waiting. The charging dock adds ${RBE_DOCK}% per hour (electricity). While charging or dead, it does no work and asks nothing (it still goes out to feed at feeding times).</div>`); });
 // 魚がやせてきたら、ロボが見たことを言う（3日に1回まで。電池が切れていても目には入る）
 TICK_AFTER.push(S2 => { if (!rbOn(S2) || S2.over || (S2.setup && !S2.setup.done) || hourOf(S2) !== 9) return; const h = rbHunger(S2), R = rbOf(S2);
-  if (h.includes('thin') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `Robot: The fish are getting thin. They finish the feed right away (now ${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'None'} per day).`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'None' }); }
-  if (h.includes('Uneaten feed') && S2.t - (R.leftT || -1e9) >= 72) { R.leftT = S2.t; const g = Math.round(S2.wFood || 0); addLog(S2, `Robot: Uneaten feed is piling up on the bottom (about ${g} g). ${h.includes('poor appetite') ? 'The fish have a poor appetite.' : ''}`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'left', { g, slow: h.includes('poor appetite') }); } }); // 2026-12-13 打つ手を選ぶ質問も
+  if (h.includes('thin') && S2.t - (R.thinT || -1e9) >= 72) { R.thinT = S2.t; const day = (R.feedT || []).length * S2.feederG; addLog(S2, `Robot: The fish are getting thin. They finish the feed right away (now ${day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'none'} per day).`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'thin', { day: day > 0 ? (day < 1 ? day.toFixed(2) : Math.round(day * 10) / 10) + 'g' : 'none' }); }
+  if (h.includes('Uneaten feed') && S2.t - (R.leftT || -1e9) >= 72) { R.leftT = S2.t; const g = Math.round(S2.wFood || 0); addLog(S2, `Robot: Uneaten feed is piling up on the bottom (about ${g} g). ${h.includes('eating poorly') ? 'The fish are eating poorly.' : ''}`, 'warn'); if (typeof rbTrouble === 'function') rbTrouble(S2, 'left', { g, slow: h.includes('eating poorly') }); } }); // 2026-12-13 打つ手を選ぶ質問も
 // 判断を聞く質問には、豆知識へのリンクを付ける（2026-12-11）
 Object.assign(RB_TIP, { buy_k2co3: 'potassium', buy_fe: 'iron', buy_lime: 'kh', buy_feed: 'feedbudget', buy_nh3test: 'nh3', buy_dechlor: 'chlorine', buystrip: 'ph', sell: 'channel', crowd: 'stocking', expand: 'stocking', kengaku: 'channel', kenshu: 'channel' });
 // ===== 作業のアップ：速さに関係なく出す。種類ごとに「次から出さない」を選べる（2026-12-11）=====
@@ -7275,7 +7275,7 @@ function l2Chips(g, t, dt, sc) {
   // 内側のつや（樹脂の内壁に沿ったうすい光）
   g.fillStyle = lnLin(g, X0, 0, X0 + 6, 0, [[0, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(X0, Y0, 6, H0);
   const st = [film < 0.15 ? 'chips are still white' : film < 0.6 ? 'a bacterial film is forming on the chips' : 'chips are brown with bacterial film'];
-  st.push(S.outage ? 'air stopped by outage; chips have sunk' : !air ? 'air stopped; chips have sunk' : ap < 0.6 ? 'air is weak; some chips lie on the bottom' : 'tumbling in the air');
+  st.push(S.outage ? 'air stopped by outage; chips have sunk' : !air ? 'air stopped; chips have sunk' : ap < 0.6 ? 'air is weak; some chips lie on the bottom' : 'tumbling in the bubbles');
   if (dirt > 0.35) st.push('dirt is building up'); if (ax > 0.5 && !air) st.push('the bottom is darkening'); if (foam > 0.3) st.push('the surface is foaming'); if (cloud > 0.3) st.push('the water is milky');
   return `Bio-chip tank  ${st.join(' · ')}`;
 }
@@ -7611,8 +7611,8 @@ function bedSymptoms(p) { if (!p || !PLANT[p.sp]) return []; const st = bedpxSta
   if (on(st.nY)) o.push('lower old leaves are yellow'); if (on(st.feY)) o.push('new leaves are yellow between the veins');
   if (on(st.k)) o.push('old leaf edges are brown and damaged'); if (on(st.tip)) o.push('leaf tips look burned brown'); if (on(st.ph)) o.push('leaves have mottled spots');
   if (on(st.ber)) o.push('fruit bottoms are black'); if (on(st.cold)) o.push('leaves are purplish'); if (on(st.hot)) o.push('leaf color is faded');
-  if (st.pest > 0.05) o.push(st.mummy ? 'insects under the leaves, some swollen and golden' : 'small insects under the leaves');
-  if (on(st.over)) o.push(P.type === 'head' ? 'leaves are overgrown and loose' : 'stems and leaves are overgrown'); if (on(st.old)) o.push('the plant is aging; lower leaves are dying'); if (on(st.root)) o.push('roots are brown');
+  if (st.pest > 0.05) o.push(st.mummy ? 'aphids under leaves, some are gold mummies' : 'small insects under the leaves');
+  if (on(st.over)) o.push(P.type === 'head' ? 'leaves are leggy and loose' : 'stems are leggy and stretched'); if (on(st.old)) o.push('the plant is aging; lower leaves are dying'); if (on(st.root)) o.push('roots are brown');
   return o; }
 // 本編の栽培槽は線画だけ：ドット絵のベッドへ行くところを振り替える（どのベッドかは robot.js が BEDV.bi に入れる）
 { const _c = cardsCamTo; cardsCamTo = function (id) { if (id === 'bedpx' && typeof S === 'object' && S && isMain(S) && typeof ROBOT === 'object') { ROBOT.peek = 'lbed'; id = 'lbed'; } return _c(id); }; }
@@ -8222,7 +8222,7 @@ RULE_ROWS.push(S2 => {  if (!rbOn(S2) || !isMain(S2)) return ''; const R = rbOf(
   let rest = wn, kk = 0; if (kitFirst) { kk = kitSmallAdd(S2, rest); rest -= kk; }
   const wk = Math.min(rest, Math.max(0, FRY_WHOLE_MON - (F.wMon || 0))), wy = wk * FRY_WHOLE; rest -= wk; if (wk) { frySell(S2, wk, wy); F.whole += wk; F.wMon = (F.wMon || 0) + wk; }
   if (!kitFirst && rest && typeof kitSmallAdd === 'function') { kk = kitSmallAdd(S2, rest); rest -= kk; }
-  let cp = kk ? `. ${kk} frozen in the kitchen for fried small fish` : ''; if (rest > 0) { const gr = rest * 3, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, gr, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; F.comp = (F.comp || 0) + rest; cp += `. ${rest} with no taker went into ${put ? 'the BSF bin (compost)' : 'the outdoor compost'}`; }
+  let cp = kk ? `. ${kk} frozen in the kitchen for fried baby fish` : ''; if (rest > 0) { const gr = rest * 3, put = S2.bsf && typeof bsfAdd === 'function' ? bsfAdd(S2, gr, true) : 0; if (!put) S2.stats.scrapOut = (S2.stats.scrapOut || 0) + gr; F.comp = (F.comp || 0) + rest; cp += `. ${rest} with no taker went into ${put ? 'the BSF bin (compost)' : 'the outdoor compost'}`; }
   if (F.day || wn) addLog(S2, `Fry at the stand: ${F.day ? `${F.day} sold today (¥${F.dayYen.toLocaleString()})` : 'none sold today'}${wk ? `. ${wk} unsold after ${FRY_LIFE / 24} days went to the aquarium shop (¥${wy.toLocaleString()}; ${F.wMon}/${FRY_WHOLE_MON} this month)` : ''}${cp}.`, 'info');
   F.day = 0; F.dayYen = 0; }; }
 // ---- カード：棚の行の下に稚魚の水槽 ----
@@ -8610,7 +8610,7 @@ function advLines(S2) {
   L.push(`Last month you had ${c} customers${c ? `, ${mp}% of whom left without buying anything` : ''}. Reputation: ${r0 != null ? `${Math.round(r0)} to ${r1}` : `now ${r1}`}. Sales: ¥${Math.round(M.yen || 0).toLocaleString()}.`);
   const ps = S2.plants.filter(Boolean), T = S2.T, t = S2.test && S2.t - S2.test.t < 24 * 30 ? S2.test : null;
   // 1. 棚が空く
-  if (c >= 20 && mp >= 30) { const sp = [...new Set(ps.map(p => p.sp))]; tips.push(`The shelf sat empty a lot.${sp.length <= 1 && ps.length > 1 ? `With every bed in ${PLANT[sp[0]] ? PLANT[sp[0]].short : 'the same crop'}, harvests tend to land on the same days.` : ''} Stagger replanting by a few days and the harvests won't run out. Tomatoes ripen a little each day and keep well, so they hold up the shelf.`); }
+  if (c >= 20 && mp >= 30) { const sp = [...new Set(ps.map(p => p.sp))]; tips.push(`The shelf sat empty a lot.${sp.length <= 1 && ps.length > 1 ? `With every bed in ${PLANT[sp[0]] ? PLANT[sp[0]].short : 'the same crop'}, harvests tend to land on the same days.` : ''} Stagger replanting by a few days and the harvests won't run out. Tomatoes ripen a little each day and keep well, so they keep the shelf stocked.`); }
   // 2. 気候と作物
   { const hot = [], cold = []; for (const sp of new Set(ps.map(p => p.sp))) { const P = PLANT[sp]; if (T > P.tOpt[1] + 1) hot.push(P); else if (T < P.tOpt[0] - 1) cold.push(P); }
     const alt = (f) => Object.keys(PLANT).map(k => PLANT[k]).filter(f).map(P => `${P.short} (${P.tOpt[0]}–${P.tOpt[1]}°C)`).slice(0, 2).join(' or ');
@@ -8620,7 +8620,7 @@ function advLines(S2) {
   // 2026-12-15 pH計があれば今の値で話す（前回の試験紙と計器が食い違って見えた）。高いときは「控える」、低いときだけ「増やす」（前は7.2でも増やすと言っていた）
   { const meter = hasPhMeter(S), ph = meter ? Math.round(pH(S) * 10) / 10 : t && t.ph;
     if (ph != null) { const off = [...new Set(ps.map(p => p.sp))].map(k => PLANT[k]).filter(P => ph > P.ph[2] + 0.1 || ph < P.ph[1] - 0.1), hi = off.some(P => ph > P.ph[2] + 0.1);
-      if (off.length) tips.push(`pH by the ${meter ? 'pH meter' : 'last test strip'} is ${ph}. ${off.map(P => `${P.short} likes ${P.ph[1]}–${P.ph[2]}`).join(', ')}. For both fish and vegetables, about 6.8–7.0 is the compromise. ${hi ? 'Try easing off the KH powder and let the bacteria bring it down naturally.' : 'Add a little more KH powder, or back it up with oyster shell.'}`); } }
+      if (off.length) tips.push(`pH is ${ph} (${meter ? 'pH meter' : 'last test strip'}). ${off.map(P => `${P.short} likes ${P.ph[1]}–${P.ph[2]}`).join(', ')}. For both fish and vegetables, about 6.8–7.0 is the compromise. ${hi ? 'Try easing off the KH powder and let the bacteria bring it down naturally.' : 'Add a little more KH powder, or back it up with oyster shell.'}`); } }
   // 4. 品質を落としたわけ（いちばん多いもの）
   { const sum = {}; for (const p of ps) for (const [k, v] of Object.entries(p.qc || {})) sum[k] = (sum[k] || 0) + v; const top = Object.keys(sum).filter(k => URI_QWHY[k] && k !== 'ph' && k !== 'hot' && k !== 'cold').sort((a, b) => sum[b] - sum[a])[0];
     if (top && sum[top] / Math.max(1, ps.length) >= 5) tips.push(`What's mostly pulling down vegetable quality is "${URI_QWHY[top]}". ${{ fe: 'Look again at how often you add iron.', k: 'Potassium comes from potassium carbonate powder.', n: 'Less feed means less fertilizer for the vegetables too.', ca: 'Calcium comes from slaked lime or oyster shell.', pest: 'Treat pests early.' }[top] || ''}`); }
@@ -8660,7 +8660,7 @@ TICK_AFTER.push(S2 => {
   const feed = (typeof fishBiomass === 'function' ? fishBiomass(S2) : 0) * 0.03 / n, sol = (S2.bedSolids || 0) / n;
   for (let i = 0; i < n; i++) { const before = C[i]; C[i] = Math.min(100, C[i] + (feed * CLOG.FEED + sol * CLOG.SOLID) * w * (0.85 + 0.3 * ((i * 37) % 10) / 10));
     if (before < 20 && C[i] >= 20) addLog(S2, `Robot: Bed ${i + 1} is draining slowly (clogging ${Math.round(C[i])}%). Dirt is building up between the pebbles.`, 'warn');
-    if (before < 50 && C[i] >= 50) addLog(S2, `Robot: Bed ${i + 1} is ${Math.round(C[i])}% clogged. Water around the roots isn't changing, and the roots are starting to suffer.`, 'bad'); }
+    if (before < 50 && C[i] >= 50) addLog(S2, `Robot: Bed ${i + 1} is ${Math.round(C[i])}% clogged. Water around the roots isn't being exchanged, and the roots are starting to suffer.`, 'bad'); }
   { const th = washTh(S2.rb); if (th > 0 && rbOn(S2) && !(S2.setup && !S2.setup.done)) for (let i = 0; i < n; i++) if (C[i] >= th && (typeof rbE !== 'function' || rbE(S2) >= CLOG_E)) { const P = S2.plants[i]; if (P) { addLog(S2, `Robot: Bed ${i + 1} is ${Math.round(C[i])}% clogged, so I will pull the ${(PLANT[P.sp] || {}).short || ' plants'} and wash the pebbles.`, 'info'); uproot(S2, i); } if (C[i] > 0) clogWash(S2, i, `since it reached ${th}%`); } }
   if (typeof rbTrouble === 'function' && rbOn(S2) && washTh(S2.rb) === 0) { const M = C.map((v, i) => [v, i]).filter(([v, i]) => v >= 50 && S2.plants[i]).sort((a, b) => b[0] - a[0])[0]; if (M) { const P = PLANT[S2.plants[M[1]].sp]; rbTrouble(S2, 'clog', { b: M[1] + 1, c: Math.round(M[0]), nm: P.short || P.name }); } } // 50%を超えた植わっているベッド：抜いて洗うか聞く（7日に1回まで）
 });
@@ -8700,7 +8700,7 @@ if (typeof advLines === 'function') { const _a = advLines; advLines = function (
 // 水の成分（pH・アンモニアなど）は測らないと分からないので、ここには出さない。ここに出すのは、見れば分かる・数えれば分かる・帳簿に残るもの
 function dataRows(S) {
   const alive = S.fish.filter(f => !f.dead), bio = alive.reduce((a, f) => a + f.w, 0), sp = (alive[0] && alive[0].sp) || S.mainFish || 'tilapia', F = FISH[sp] || {}, mw = F.matureW || 100;
-  const g = v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : v >= 10 ? Math.round(v) + 'g' : v.toFixed(1) + 'g', n = v => Math.round(v) + 'fish', pc = v => Math.round(v) + '%', yenS = v => '¥' + Math.round(v).toLocaleString();
+  const g = v => v >= 1000 ? (v / 1000).toFixed(1) + 'kg' : v >= 10 ? Math.round(v) + 'g' : v.toFixed(1) + 'g', n = v => Math.round(v) + ' fish', pc = v => Math.round(v) + '%', yenS = v => '¥' + Math.round(v).toLocaleString();
   const fry = alive.filter(f => f.w < 10).length, juv = alive.filter(f => f.w >= 10 && f.w < mw).length, adult = alive.length - fry - juv;
   const ws = alive.map(f => f.w), st = S.stats || {}, fedY = S.fedYesterday || 0, ratio = bio > 0 ? fedY / bio * 100 : 0;
   const stock = (S.inv.feed || 0) + (S.feederStock || 0), perDay = Math.max(fedY, 1), sep = S.sep || {}, cap = typeof sepCap === 'function' ? sepCap(S) : 1;
@@ -8734,18 +8734,18 @@ function dataRows(S) {
       ['Oyster shell', S.shell || 0, [0, Math.max(10000, S.shell || 0)], v => v < 2000, g],
       ['Shell loss/day', S._shD || 0, [0, Math.max(20, (S._shD || 0) * 2)], () => false, v => v.toFixed(0) + 'g'], // pHが7を切ると溶けてKHを補う
       ['Shell lasts', S._shD > 0.5 ? (S.shell || 0) / S._shD : null, [0, 365], v => v < 30, v => v > 999 ? '999+ days' : Math.floor(v) + 'd']] : []),
-    ['Dirt'],
+    ['Solids'],
     ['Turbidity', (S.cloud || 0) * 100, [0, 60], v => v > 30, pc],
     ['Green water', (S.green || 0) * 100, [0, 60], v => v > 30, pc],
     ...(isMain(S) ? [['Separator sludge', sep.solids || 0, [0, cap], v => v > cap * 0.8, g], ['Sludge rot', (sep.rot || 0) * 100, [0, 100], v => v > 30, pc]] : []),
-    ['Media dirt', S.bedSolids || 0, [0, 2000], v => v > 1500, g],
+    ['Media solids', S.bedSolids || 0, [0, 2000], v => v > 1500, g],
     ['Plants'],
     ['Plant count', pn, [0, Math.max(1, pn)], () => false, v => Math.round(v) + ' plants'],
     ['Avg quality', pq, [0, 100], v => v < 50, v => Math.round(v) + ''],
     ['Total harvest', st.harvested || 0, [0, Math.max(1, st.harvested || 0)], () => false, v => Math.round(v).toLocaleString() + ' plants'],
     ['Money'],
     ['Power/month', st.elecMonth || 0, [0, 40000], () => false, yenS],
-    ['Water meter', st.waterBill || 0, [0, Math.max(1, st.waterBill || 0)], () => false, yenS],
+    ['Water bill', st.waterBill || 0, [0, Math.max(1, st.waterBill || 0)], () => false, yenS],
     ['Fish sold', st.fishSold || 0, [0, Math.max(1, st.fishSold || 0)], () => false, n],
     ...(S.rbE != null ? [['Robot battery', S.rbE, [0, 100], v => v < 25, pc]] : []),
   ];
@@ -8762,9 +8762,9 @@ function dataHtml(S) {
 function gaugeMerge(S, rows) {
   const G = {}, order = [], put = (h, r) => { if (!G[h]) { G[h] = []; order.push(h); } if (r) G[h].push(r); };
   let h = null; for (const r of rows) { if (typeof r === 'string') { h = r; put(h); } else put(h, r); }
-  const to = { '餌': 'Feed', '魚': 'Fish', 'タンク': 'Fish', 'カキ殻': 'Air and water', '汚れ': 'Dirt', '植物': 'Vegetables', 'お金': 'Money' }, extra = {};
+  const to = { '餌': 'Feed', '魚': 'Fish', 'タンク': 'Fish', 'カキ殻': 'Air and water', '汚れ': 'Solids', '植物': 'Vegetables', 'お金': 'Money' }, extra = {};
   let dh = null; for (const r of dataRows(S)) { if (r.length === 1) { dh = to[r[0]] || r[0]; continue; } if (r[0] === 'Robot battery') continue; const [nm, v, ...rest] = r; (extra[dh] = extra[dh] || []).push([nm, [v], ...rest]); }
-  const want = [...order.filter(k => k !== 'Vegetables'), 'Feed', 'Dirt', 'Vegetables', 'Money'].filter((k, i, a) => a.indexOf(k) === i), out = [];
+  const want = [...order.filter(k => k !== 'Vegetables'), 'Feed', 'Solids', 'Vegetables', 'Money'].filter((k, i, a) => a.indexOf(k) === i), out = [];
   for (const k of want) { const L = [...(G[k] || []), ...(extra[k] || [])]; if (L.length) out.push(k, ...L); }
   return out; }
 { const old = document.getElementById('cd-data'); if (old) old.closest('section').remove(); }
@@ -9033,7 +9033,7 @@ let REC_DIRECT = false; // 設定を下から直接開いたとき（‹ は出�
     <button data-a="recview" data-id="fin"><b>Ledger</b><span>${yen(S.money)}</span></button>
     <button data-a="recview" data-id="log"><b>Events</b><span>${S.log[0] ? S.log[0].msg.slice(0, 22) : ''}</span></button>
     <button data-a="recview" data-id="tips"><b>Notes</b><span>Terms and how things work, ${TIPS.length} entries</span></button>
-    <button data-a="result" data-from="rec"><b>Summary (Results)</b><span>${(() => { const e = elapsedYMD(S); return `${e.y ? e.y + 'y ' : ''}${e.m ? e.m + 'm ' : ''}${e.d}d in · milestone at ${GOAL_YEARS} yr`; })()}</span></button>
+    <button data-a="result" data-from="rec"><b>Summary (Results)</b><span>${(() => { const e = elapsedYMD(S); return `${e.y ? e.y + 'y ' : ''}${e.m ? e.m + 'mo ' : ''}${e.d}d in · milestone at ${GOAL_YEARS} yr`; })()}</span></button>
   </div>`;
   if (recView === 'set') return `<div class="set"><label>Sound effects</label><button class="btn" data-a="snd">${SFX.on ? 'On' : 'Off'}</button></div>
     <div class="set"><label>Music</label><button class="btn" data-a="mus">${typeof MUS === 'object' && MUS.on ? 'On' : 'Off'}</button></div>
@@ -9080,8 +9080,8 @@ const TROUBLE = {
       ['air', 'Change air pump strength', 'Bacteria need oxygen to work. Stronger means more electricity'],
       ['crowd', 'Rethink fish numbers', 'Fewer fish means less ammonia source. Fewer fish to sell and raise', S2 => rbAlive(S2) >= 2]] },
   phlo: { name: 'When KH drops', q: a => `KH is ${a.v}, pH is ${a.ph}.`,
-    fact: 'KH is the water\'s ability to absorb acid. Working bacteria make the water acidic. Once KH is used up, pH drops fast and both bacteria and fish weaken.',
-    acts: [['powder', 'Choose KH powder', 'Slaked lime adds calcium; potassium carbonate also adds potassium. Too much raises pH'],
+    fact: 'KH is the water\'s buffer against acid. Working bacteria make the water acidic. Once KH is used up, pH drops fast and both bacteria and fish weaken.',
+    acts: [['powder', 'Choose KH powder', 'Hydrated lime adds calcium; potassium carbonate also adds potassium. Too much raises pH'],
       ['shell', 'Refill oyster shell when low', 'Dissolves faster as pH drops. Works slowly'],
       ['wc', 'Set water change interval', 'Tap water\'s KH brings it back a little. Uses water and dechlorinator']] },
   phhi: { name: 'When pH is high', q: a => `pH is ${a.v}.`,
@@ -9094,7 +9094,7 @@ const TROUBLE = {
     acts: [['feed', 'Rethink the feeding table', 'They eat more. Uneaten feed fouls the water'],
       ['crowd', 'Rethink fish numbers', 'More feed and space per fish. Fewer fish to sell and raise', S2 => rbAlive(S2) >= 2],
       ['heat', 'Rethink heater temperature', 'Fish eat well in warm water. Electricity goes up', S2 => !!S2.eq.heater]] },
-  left: { name: 'When uneaten feed builds up', q: a => `Uneaten feed is building up on the bottom (about ${a.g} g${a.slow ? ' · fish have poor appetite' : ''}).`, // 2026-12-13 これが続くと、気づかないうちに魚が一斉に弱って死んでいた
+  left: { name: 'When uneaten feed builds up', q: a => `Uneaten feed is building up on the bottom (about ${a.g} g${a.slow ? ' · fish are eating poorly' : ''}).`, // 2026-12-13 これが続くと、気づかないうちに魚が一斉に弱って死んでいた
     fact: 'Uneaten feed rots on the bottom and damages gills and fins. The harm progresses slowly and unseen. In cold water fish eat less (tilapia lose appetite below 24°C).',
     acts: [['feed', 'Rethink the feeding table', 'Feeding only what gets eaten keeps the water clean. Cut too much and they get thin'],
       ['heat', 'Rethink heater temperature', 'Fish eat well in warm water. Electricity goes up', S2 => !!S2.eq.heater]] },
@@ -9145,14 +9145,14 @@ document.addEventListener('click', e => { const b = e.target.closest('#cd-ask bu
 // ・試験紙の結果から、見直したほうがいい決まりに「!」（事実だけ。いくつだったか）
 // 決まりごとの分類（2026-12-13 data.js から移した）。タブの中の並びも、この順（前の見た目の順に合わせてある）
 const RR_GROUPS = [
-  ['Fish', ['Feed', 'Fish rules', 'Dead fish', 'Grown fish', 'When fish drop', 'BSF', 'BSF seed stock', 'BSF frass', 'Sort by size', 'Fry for sale', 'Fish for sale', 'Kitchen']],
-  ['Wed', ['sludge drain', 'Test strips', 'Ammonia reagent', 'Iron test kit', 'Out of strips', 'KH powder', 'Chelated iron', 'Top up', 'Water change', 'Oyster shell']],
+  ['Fish', ['Feed', 'Fish rules', 'Dead fish', 'Grown fish', 'When fish run low', 'BSF', 'BSF starter larvae', 'BSF frass', 'Sort by size', 'Fry for sale', 'Fish for sale', 'Kitchen']],
+  ['Water', ['sludge drain', 'Test strips', 'Ammonia reagent', 'Iron test kit', 'Out of strips', 'KH powder', 'Chelated iron', 'Top up', 'Water change', 'Oyster shell']],
   ['Vegetables', ['Crops to plant', 'Empty beds', 'Nursery tray', 'Bolting', 'Bed grow lights', 'Media washing']],
   ['Machines', ['Heater', 'Air pump', 'Submersible pump', 'Well water cooler', 'Cooling fan', 'Circulation fan', 'Solar power', 'Panel cleaning', 'UV sterilizer']],
-  ['Shopping, other', ['Supplies running out', 'Equipment and supplies', 'Expansion', 'Tours & training', 'Things not to do']],
+  ['Shopping, other', ['Supplies running out', 'Equipment and supplies', 'Expansion', 'Tours & training', 'Don\'ts']],
 ];
 const RULES2 = { tab: null, sheet: null };
-const RR_NAME = { '排泥': 'Sludge drain', 'KHの粉': 'pH powder (KH)', '試験紙': 'Water testing', '試験紙切れ': 'Out of test strips', '鉄キレート': 'Iron fertilizer', 'ミズアブの糞砂': 'BSF frass', '重さの上限': 'Fish stocking limit', '設備・消耗品': 'Equipment talks' };
+const RR_NAME = { '排泥': 'Sludge drain', 'KHの粉': 'KH powder', '試験紙': 'Water testing', '試験紙切れ': 'Out of test strips', '鉄キレート': 'Iron fertilizer', 'ミズアブの糞砂': 'BSF frass', '重さの上限': 'Fish stocking limit', '設備・消耗品': 'Equipment check-ins' };
 const RR_HELP = {
   '餌': 'How many times a day, and how much, to feed. Too much raises ammonia and nitrite; too little and fish don\'t grow and crops get less fertilizer.',
   '死んだ魚': 'What to do when a dead fish is found. Left alone, it fouls the water.',
@@ -9337,9 +9337,9 @@ body.cards #cd-date .sp5 button { font-size: 13px; }`; document.head.appendChild
 const VOICE = {
   hi: ['{v}, heavy.', '{v}, nice and firm.', 'The leaves are deep green.', '{v}, still has its aroma.', 'The ones here are different.', 'I\'ll be back.'],
   ok: ['{v}, one please.', 'The usual {v}.', '{v}, please.', 'Fine. Good, even.'],
-  lo: ['{v}, a little limp.', '{v}, looks tired.', 'This, at this price.', '…well, all right.'],
+  lo: ['{v}, a little limp.', '{v}, looks tired.', 'This, for that price.', '…well, all right.'],
   up: ['{v}, better than before.', 'Heavier than last week\'s.'],
-  down: ['{v}, it was better before.', 'Wilted lately.'],
+  down: ['{v}, it was better before.', 'They\'ve been wilted lately.'],
   fruit: { hi: ['{v}, sweet.', '{v}, good color.'], lo: ['{v}, watery.'] },
   fish: ['Big one.', 'Looks firm.', 'One fish, please.'],
   empty: ['None today.', '…I\'ll come back.', 'Shelves are empty.'],
