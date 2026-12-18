@@ -107,6 +107,10 @@ def usd_apply(html):
             if not isinstance(v, (dict, list)): b = b.replace('{' + k + '}', repr(v))
         if a in html: html = html.replace(a, b)
         else: print('USD MISS', a[:60])
+    B = U.get('balance', {}); mul = B.get('setup_mul', 1)  # 難しさを日本版にそろえる（作者の判断B）
+    if B.get('MAIN_FUND'): html = html.replace(f"const MAIN_FUND = {U['MAIN_FUND']!r};", f"const MAIN_FUND = {B['MAIN_FUND']!r};")
+    scale = lambda v: {k: scale(x) for k, x in v.items()} if isinstance(v, dict) else round(v * mul)
+    U['MAIN_KIT'] = scale(U['MAIN_KIT']); U['SU_SHOP'] = scale(U['SU_SHOP'])
     data = {'shop': {k: v['usd'] for k, v in U['shop'].items()},
             'plants': {k: [v['usd_per_harvest'], v['seed_usd']] for k, v in U['plants'].items()},
             'fish': {k: [v['usd_per_lb_live'], v.get('usd_base_each', 0), v['fry_usd_each']] for k, v in U['fish'].items()},

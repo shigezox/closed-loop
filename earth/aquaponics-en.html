@@ -1410,7 +1410,7 @@ function bsfCollect(S) { // 幼虫を集めて餌の在庫へ（乾燥換算で3
 // ---- 本編の開始：屋外1トンタンク・分離層・サンプ。12年の時計はここから ----
 const MAIN_KIT = { tank: 60000, sep: 30000, sump: 45000, bed: { media: 90000, nft: 50000, dwc: 45000 }, pump: 12000, blower: 21800, heater: 16000, pipes: 30000, base: 100000, meters: 25000, feeder: 15000, bsf: 8000, backup: 10000, house: 500000, chips: 40000 }; // house：ベッド6台が入る10坪ハウス（2026-12-13 door.js から移す） // chips: 青いドラム缶200L＋バイオチップ100L（タンク1台に1本）
 const MAIN_FISH = { tilapia: { n: 30, price: 300, w0: 3, heat: 26 }, trout: { n: 30, price: 250, w0: 30, heat: 4 }, catfish: { n: 30, price: 200, w0: 4, heat: 20 } };
-const MAIN_FUND = 25000; // ポケットマネー300万円（2026-12-10 ステージ制）。借り入れなし
+const MAIN_FUND = 100000; // ポケットマネー300万円（2026-12-10 ステージ制）。借り入れなし
  // はじめから IBC2台・ベッド6台（10坪ハウスなら約40万円、軒下なら約90万円が手元に残る）
 // 序章→本編の扉。3つそろったら開く
 const DOOR_FEED_DAYS = 14;
@@ -5105,7 +5105,7 @@ function titleOpen() {
   el.innerHTML = `<div class="in" style="min-height:100%;justify-content:center">${pic}
     <h1 class="ttl">${TITLE_JA || TITLE_EN}</h1>${TITLE_JA ? `<div class="en">${TITLE_EN}</div>` : ''}
     <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>
-    <p>Keep reputation above ${CLEAR_REP} and stay in the black (cash at or above the $25,000 starting funds) for ${CLEAR_DAYS} days in a row to clear. If the money runs out, it's over.</p>
+    <p>Keep reputation above ${CLEAR_REP} and stay in the black (cash at or above the $100,000 starting funds) for ${CLEAR_DAYS} days in a row to clear. If the money runs out, it's over.</p>
     <div class="stgl">${stageName(TITLE.pick)}  ${STAGES[TITLE.pick].place}</div>${chips}
     <button class="go" data-t="go">Start</button>
     <a class="lang" href="https://shigezox.github.io/closed-loop/earth/aquaponics.html" hreflang="ja" lang="ja">日本語</a></div>`; // 言語の切り替えは別のページへ（2026-12-18 英語版）
@@ -5142,7 +5142,7 @@ function stageClear() {
       <span class="k">Gross profit (sales − expenses)</span><span class="v ${T.net >= 0 ? 'pos' : 'neg'}">${SY(T.net)}</span>
       <span class="k">Initial equipment and fish</span><span class="v">${SY(-T.kit)}</span>
       <span class="k">Equipment and fish bought later</span><span class="v">${SY(-T.invest)}</span>
-      <span class="k">Net profit (cash − $25k starting funds)</span><span class="v big ${T.profit >= 0 ? 'pos' : 'neg'}">${SY(T.profit)}</span>
+      <span class="k">Net profit (cash − $100k starting funds)</span><span class="v big ${T.profit >= 0 ? 'pos' : 'neg'}">${SY(T.profit)}</span>
       <span class="k">Harvests / fish sold / fish lost</span><span class="v">${T.harvested} / ${T.fishSold} / ${T.deaths}</span>
     </div>
     ${last ? '<p>All stages so far are cleared. More is in the works.</p>' : `<button class="go" data-c="next">Next  ${stageName(i + 1)}</button>`}
@@ -9379,7 +9379,7 @@ function voiceSay(S2, U, msg) { U.voiceT = S2.t; addLog(S2, `Customer: "${msg}"`
 
 
 // ---- 英語版：アメリカの値段に差し替える（en_patch.py が作る） ----
-(function () { const U = {"shop": {"air": 18, "airstone": 5, "air7": 35, "lp40": 175, "heater": 25, "batt": 500, "circ": 30, "fan": 20, "wormbin": 110, "siphon": 12, "timer": 10, "led": 100, "shell": 6, "phctl": 250, "phmeter": 40, "dometer": 350, "thermo": 4, "thermod": 12, "scope": 90, "feeder": 30, "pondfeeder": 120, "ato": 30, "shade": 8, "uv": 60, "vallis": 8, "anubias": 12, "cover": 20, "net": 15, "bedled": 250, "heatpump": 3000, "curtain": 1200, "wellcool": 2000, "pollinator": 20, "pump": 25, "feed": 8, "feedsink": 15, "feed2": 25, "strip": 13, "nh3": 20, "fetest": 18, "salt": 1.5, "lime": 6, "limebig": 15, "shellbig": 3, "k2co3big": 45, "k2co3": 12, "fe": 12, "feedfe": 20, "spray": 12, "nails": 1, "dechlor": 6, "starter": 12, "predator": 40, "goldfish": 0.3, "goldfish5": 1.25, "feed10k": 35, "tilapia10": 18, "trout10": 20, "catfish10": 8, "tilapia5": 9, "tilapiaM": 15, "bed": 35, "tank120": 450, "robot": 20000, "market": 50, "kitchen": 5000, "worms": 30}, "plants": {"lettuce": [3.5, 0.75], "tomato": [0.45, 5.0], "basil": [2.5, 0.75], "chard": [1.75, 0.6], "cress": [3.0, 0.5], "kangkong": [2.5, 0.4]}, "fish": {"goldfish": [15, 1.5, 0.15], "tilapia": [5.0, 0, 1.5], "trout": [8.0, 0, 0.75], "catfish": [3.5, 0, 0.5]}, "kit": {"tank": 450, "sep": 250, "sump": 350, "bed": {"media": 800, "nft": 350, "dwc": 300}, "pump": 150, "blower": 175, "heater": 150, "pipes": 300, "base": 700, "meters": 250, "feeder": 120, "bsf": 100, "backup": 70, "house": 4000, "chips": 300}, "mainFish": {"tilapia": 1.5, "trout": 2.0, "catfish": 0.75}, "suShop": {"shelf": 150, "reg": 150}, "sol": [14000, 25700, 38000], "kitFry": 9.0, "kitSmall": 6.0};
+(function () { const U = {"shop": {"air": 18, "airstone": 5, "air7": 35, "lp40": 175, "heater": 25, "batt": 500, "circ": 30, "fan": 20, "wormbin": 110, "siphon": 12, "timer": 10, "led": 100, "shell": 6, "phctl": 250, "phmeter": 40, "dometer": 350, "thermo": 4, "thermod": 12, "scope": 90, "feeder": 30, "pondfeeder": 120, "ato": 30, "shade": 8, "uv": 60, "vallis": 8, "anubias": 12, "cover": 20, "net": 15, "bedled": 250, "heatpump": 3000, "curtain": 1200, "wellcool": 2000, "pollinator": 20, "pump": 25, "feed": 8, "feedsink": 15, "feed2": 25, "strip": 13, "nh3": 20, "fetest": 18, "salt": 1.5, "lime": 6, "limebig": 15, "shellbig": 3, "k2co3big": 45, "k2co3": 12, "fe": 12, "feedfe": 20, "spray": 12, "nails": 1, "dechlor": 6, "starter": 12, "predator": 40, "goldfish": 0.3, "goldfish5": 1.25, "feed10k": 35, "tilapia10": 18, "trout10": 20, "catfish10": 8, "tilapia5": 9, "tilapiaM": 15, "bed": 35, "tank120": 450, "robot": 20000, "market": 50, "kitchen": 5000, "worms": 30}, "plants": {"lettuce": [3.5, 0.75], "tomato": [0.45, 5.0], "basil": [2.5, 0.75], "chard": [1.75, 0.6], "cress": [3.0, 0.5], "kangkong": [2.5, 0.4]}, "fish": {"goldfish": [15, 1.5, 0.15], "tilapia": [5.0, 0, 1.5], "trout": [8.0, 0, 0.75], "catfish": [3.5, 0, 0.5]}, "kit": {"tank": 1440, "sep": 800, "sump": 1120, "bed": {"media": 2560, "nft": 1120, "dwc": 960}, "pump": 480, "blower": 560, "heater": 480, "pipes": 960, "base": 2240, "meters": 800, "feeder": 384, "bsf": 320, "backup": 224, "house": 12800, "chips": 960}, "mainFish": {"tilapia": 1.5, "trout": 2.0, "catfish": 0.75}, "suShop": {"shelf": 480, "reg": 480}, "sol": [14000, 25700, 38000], "kitFry": 9.0, "kitSmall": 6.0};
   const miss = []; for (const it of SHOP) { if (!(it.price > 0)) continue; if (U.shop[it.id] != null) it.price = U.shop[it.id]; else miss.push(it.id); } if (miss.length) console.warn("USD price missing", miss);
   for (const k in U.plants) if (PLANT[k]) { PLANT[k].price = U.plants[k][0]; PLANT[k].seed = U.plants[k][1]; }
   for (const k in U.fish) if (FISH[k]) { const [lb, base, fry] = U.fish[k]; FISH[k].sell = w => Math.round((base + w / 453.6 * lb) * 100) / 100; FISH[k].fryPrice = fry; }

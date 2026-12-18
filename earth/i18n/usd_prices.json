@@ -494,5 +494,10 @@
   "https://www.petsmart.com/fish/food-and-care/water-quality-testers/api-5-in-1-aquarium-test-strips-5113015.html",
   "https://www.chewy.com/tetra-whisper-ul-air-pump-aquariums/dp/133147",
   "https://greenmethods.com/products/aphidius-colemani-parasitoid-mummies"
- ]
+ ],
+ "balance": {
+  "setup_mul": 3.2,
+  "MAIN_FUND": 100000,
+  "why": "2026-12-18 作者の判断B：アメリカの野菜は日本の2〜4倍で売れるので、据え付け費（MAIN_KIT・売り場）を業務用の機材・工事・許可込みの値段（調べた小売値の3.2倍）にして、元手も$100,000に。据え付けで使ったお金を利益で取り戻すまでの月数を日本版（約26か月）にそろえる"
+ }
 }
