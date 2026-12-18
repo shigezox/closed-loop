@@ -761,10 +761,10 @@ function rbHtml(S) {
   if (a.id === 'pumpfix') { if (S.pumpOk) { R.asks.shift(); return ''; } const it = SHOP.find(x => x.id === 'pump');
     return head + `<div class="q">水中ポンプが壊れて止まっています。買い直しますか？${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()}／所持金 ¥${Math.round(S.money).toLocaleString()}</div></div>
       <div class="opts"><button class="go" data-rb="pumpfixok">買い直して</button><button data-rb="later">今は買わない</button></div>`; }
-  if (a.id === 'equip') { if (!ROBOT.pe || !ROBOT.pe.eq) ROBOT.pe = { eq: [] }; const L = rbEquipList(S), sel = ROBOT.pe.eq, free = (S.slots || 1) - bedLedN(S); if (ROBOT.pe.ledN == null) ROBOT.pe.ledN = 1; ROBOT.pe.ledN = Math.max(1, Math.min(free, ROBOT.pe.ledN)); const qty = it => it.bedled ? ROBOT.pe.ledN : 1, tot = L.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
+  if (a.id === 'equip') { if (!ROBOT.pe || !ROBOT.pe.eq) ROBOT.pe = { eq: [] }; const L = rbEquipList(S), sel = ROBOT.pe.eq, free = (S.slots || 1) - bedLedN(S), freeC = (S.slots || 1) - bedCircN(S); if (ROBOT.pe.ledN == null) ROBOT.pe.ledN = 1; ROBOT.pe.ledN = Math.max(1, Math.min(free, ROBOT.pe.ledN)); ROBOT.pe.circN = Math.max(1, Math.min(freeC, ROBOT.pe.circN || freeC)); const qty = it => it.bedled ? ROBOT.pe.ledN : it.eq === 'circ' ? ROBOT.pe.circN : 1, tot = L.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
     if (!L.length) { R.asks.shift(); return ''; }
     return head + `<div class="q">設備や消耗品を足しますか？${more}<div class="fact">所持金 ¥${Math.round(S.money).toLocaleString()}／${dateOf(S).m}月</div></div>
-      <div class="eqs">${L.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-rbeq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>${sel.includes('bedled') && free > 1 ? `<div class="row dd"><span>育成LEDを付けるベッド</span></div>${rbStepper('rbledn', ROBOT.pe.ledN + '台（空き' + free + '台）')}` : ''}
+      <div class="eqs">${L.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-rbeq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>${sel.includes('bedled') && free > 1 ? `<div class="row dd"><span>育成LEDを付けるベッド</span></div>${rbStepper('rbledn', ROBOT.pe.ledN + '台（空き' + free + '台）')}` : ''}${sel.includes('circ') && freeC > 1 ? `<div class="row dd"><span>サーキュレーターを付けるベッド</span></div>${rbStepper('rbcircn', ROBOT.pe.circN + '台（空き' + freeC + '台）')}` : ''}
       <div class="opts"><button class="go" data-rb="equipok"${sel.length ? '' : ' disabled'}>${sel.length ? `買って付けて（¥${tot.toLocaleString()}）` : '選んでください'}</button><button data-rb="later">今はいい</button></div>`; }
   if (a.id === 'nh3') { const nh = S.nh3Test;
     return head + `<div class="q">試験紙で測るとき、アンモニア試薬でも測りますか？${more}<div class="fact">残り${S.inv.nh3test || 0}回（20回 ¥1,980）${nh ? `／前回 ${nh.v}mg/L` : ''}</div></div>
@@ -786,7 +786,7 @@ const RB_DRAIN_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]; // 0＝日数で
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
 function rbStepper(key, txt) { return `<div class="row stp"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">＋</button></div>`; } // 2026-12-15 −と＋は両端に固定（文字の幅で＋が動いて空振りしていた）
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
-function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
+function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq] && !(it.eq === 'circ' && isMain(S) && bedCircN(S) < (S.slots || 1))) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
   if (!CARDS.on || !S) return; if (ROBOT.resume && S.rb && !S.rb.asks.length) setTimeout(rbResume, 0); rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
   let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; ROBOT.uiKey = null; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
@@ -809,6 +809,7 @@ document.addEventListener('click', e => {
     ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
+  if (b.dataset.rbcircn && ROBOT.pe) { ROBOT.pe.circN = (ROBOT.pe.circN || 1) + +b.dataset.rbcircn; ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbledn && ROBOT.pe) { ROBOT.pe.ledN = (ROBOT.pe.ledN || 1) + +b.dataset.rbledn; ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbeq && ROBOT.pe && ROBOT.pe.eq) { const id = b.dataset.rbeq, k = ROBOT.pe.eq.indexOf(id); if (k >= 0) ROBOT.pe.eq.splice(k, 1); else ROBOT.pe.eq.push(id); rbRender(); return; }
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
@@ -849,7 +850,7 @@ document.addEventListener('click', e => {
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
   if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `ロボ：ミズアブは${bsfKeep(S)}g残して集めます。`, 'info'); return done(); }
   if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
-  if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n}${ok}台` : n); if (r) ng.push(`${n}（${r}）`); }
+  if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : it && it.eq === 'circ' && isMain(S) ? ROBOT.pe.circN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n}${ok}台` : n); if (r) ng.push(`${n}（${r}）`); }
     if (got.length) { addLog(S, `ロボ：${got.join('・')}を買って付けました。`, 'info'); rbTask('equip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3 }); } if (ng.length) addLog(S, `ロボ：${ng.join('・')}は買えませんでした。`, 'warn');
     if (typeof renderAll === 'function') renderAll(true); return done(); }
   if (v === 'boltok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBolt = true; rbPullBolted(S, rbBolted(S)); return done(); }

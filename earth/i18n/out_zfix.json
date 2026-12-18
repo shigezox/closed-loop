@@ -370,5 +370,29 @@
 {
 "id": 1517,
 "en": "{0} would-be farmers asked for training."
+},
+{
+"id": 2053,
+"en": "Every bed already has a circulator."
+},
+{
+"id": 2054,
+"en": "Blows air over the leaves to prevent stuffiness. In the main game, only the beds it is on (18 W each)"
+},
+{
+"id": 2055,
+"en": "<div class=\"row dd\"><span>Beds to fit circulators</span></div>{0}"
+},
+{
+"id": 2056,
+"en": "<div class=\"q\">Add equipment or supplies?{0}<div class=\"fact\">Cash ¥{1} / Month {2}</div></div>\n      <div class=\"eqs\">{3}</div>{4}{5}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"equipok\"{6}>{7}</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 2057,
+"en": "Circulators "
+},
+{
+"id": 2058,
+"en": "<div class=\"q\">Any other equipment or supplies to buy from the start?{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{5}</button></div>"
 }
 ]

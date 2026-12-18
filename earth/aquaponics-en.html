@@ -723,6 +723,9 @@ function sumpLevel(S) { return isMain(S) && S.sump ? S.vol - S.tankL : null; } /
 function pumpDry(S) { const sl = sumpLevel(S); return sl != null ? sl < S.sump.cap * PUMP_DRY : S.vol < S.cap * PUMP_DRY; }
 function airRunning(S) { return S.eq.air && !S.outage; }
 function circRun(S) { return S.eq.circ && !S.outage && !S.circOff; } // サーキュレーター（本体を触って切れる）
+// 本編はベッドごと（育成LEDと同じ。2026-12-18）：風が当たるのは付けたベッドだけ
+function bedCircN(S) { return (S.bedCirc || []).filter(Boolean).length; }
+function bedCircOn(S, i) { return circRun(S) && (!isMain(S) || !!(S.bedCirc && S.bedCirc[i])); }
 function uvRun(S) { return S.eq.uv && !S.outage && !S.uvOff; }       // UV殺菌灯（同上）
 // エアポンプの機種：吐出量(L/分)と消費電力(W)。数字は目安
 const AIR_MODELS = { sspp3: { name: 'Small air pump 1.5 L', lpm: 1.5, w: 3.5 }, sspp7: { name: 'Air pump 3.5 L', lpm: 3.5, w: 6 }, lp40: { name: 'Blower 40 L', lpm: 40, w: 32 } };
@@ -793,7 +796,7 @@ function tick(S) {
   S.coolOn = false;
   if (isMain(S) && S.eq.wellcool && !S.outage && T > (S.coolSet || 16)) { const gw = gwT(S); if (gw < T) dT += (gw - T) * 0.1; watts += 150 * (S.tanks || 1); S.coolOn = true; }
   if (fanOn) { dT -= 0.45; watts += 3; }
-  if (circRun(S)) watts += 18;
+  if (circRun(S)) watts += 18 * (isMain(S) ? bedCircN(S) : 1);
   watts += acWatts(S);
   if (ledActive(S)) dT += 0.03;
   if (pump) dT += 0.01;
@@ -1005,7 +1008,7 @@ function tick(S) {
     p.dryH = pump ? 0 : (p.dryH || 0) + 1;
     if (!pump && p.dryH > 6) { p.hp -= 0.25; qHit(p, 'dry', 0.2); p.cause.dry = (p.cause.dry || 0) + 0.25; }
     const fFeP = p.foliar > 0 ? Math.max(fFe, 0.95) : fFe; if (p.foliar > 0) p.foliar--;
-    const wind = circRun(S) ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
+    const wind = bedCircOn(S, i) ? 1 : 0;                     // 葉に風：境界層の空気が入れ替わりCO2が届く・蒸散が進む
     let rate = effMol / (P.dli * P.days) * Math.min(tf, fN) * (0.35 + 0.65 * fFeP) * plantPhF(P, ph) * (1 - p.pest * 0.7) * (p.hp / 100) * water * (1 + 0.1 * wind);
     const pH_ = photoH(S, i); p.photo = pH_;
     if (P.type === 'fruit' && pH_ >= 20) { rate *= 0.7; p.q -= 0.02; p.yellow = Math.min(1, p.yellow + 0.004); p.cause.light24 = (p.cause.light24 || 0) + 0.02; } // トマトは暗い時間が無いと葉が黄ばみ育ちが落ちる（連続光障害）
@@ -1048,7 +1051,7 @@ function tick(S) {
       if (p.yellowPeak) p.yellowPeak = Math.max(0, p.yellowPeak - rate * 1.5 - (p.foliar > 0 ? 0.004 : 0)); // 新しい葉に入れ替わると薄れる
     }
     if (P.bolt) {
-      if (Tc > P.bolt && p.g > 0.5) qHit(p, 'heat', 0.06 * (Tc - P.bolt) * (circRun(S) ? 0.5 : 1)); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
+      if (Tc > P.bolt && p.g > 0.5) qHit(p, 'heat', 0.06 * (Tc - P.bolt) * (bedCircOn(S, i) ? 0.5 : 1)); // チップバーン・とう立ち（風があるとカルシウムが葉先まで届き半減）
       if (p.g > 1.25) { p.q -= 0.08; p.over = true; } // 採り遅れて育ちすぎ（硬く苦い）
     }
     { const clC = C.cl(S); if (clC > 800) qHit(p, 'salt', 0.04 * Math.min(2, (clC - 800) / 800)); } // 塩化物が多すぎる（レタスは2000mg/Lで明らかに傷む）
@@ -1253,14 +1256,14 @@ function pests(S, p, i) {
     // 屋内（段階①）は外から飛んで来る機会が少ない：窓を開ける春・秋に服や風に乗ってたまに入る程度。
     // 持ち込みは「買ってきた苗」が主な経路なので、植え付け直後の苗に小さな確率で最初から付いている（plant() 側）
     const indoor = !S.outdoor;
-    const pr = (indoor ? 0.00004 : 0.0002) * (T > 13 && T < 30 ? 1 : 0.15) * (S.eq.net ? 0.15 : 1) * (circRun(S) ? 0.6 : 1) * (PLANT[p.sp].type === 'fruit' ? 1.3 : 1) * season;
+    const pr = (indoor ? 0.00004 : 0.0002) * (T > 13 && T < 30 ? 1 : 0.15) * (S.eq.net ? 0.15 : 1) * (bedCircOn(S, i) ? 0.6 : 1) * (PLANT[p.sp].type === 'fruit' ? 1.3 : 1) * season;
     if (rnd(S) < pr) { p.pest = 0.04; addLog(S, `Aphids on ${PLANT[p.sp].short}. ${indoor ? '(they seem to have come in on a window or clothing)' : ''}`, 'warn'); }
     // 隣から移る
     const nb = [S.plants[i - 1], S.plants[i + 1]].filter(Boolean);
     if (nb.some(n => n.pest > 0.4) && rnd(S) < 0.01) p.pest = 0.04;
     return;
   }
-  p.pest += p.pest * 0.011 * (1 - p.pest) * (T > 12 ? 1 : 0.2) * (circRun(S) ? 0.75 : 1); // 風があると増えにくい
+  p.pest += p.pest * 0.011 * (1 - p.pest) * (T > 12 ? 1 : 0.2) * (bedCircOn(S, i) ? 0.75 : 1); // 風があると増えにくい
   if (S.predator > 0) p.pest -= 0.035;
   if (p.pest < 0.01) p.pest = 0;
   p.pest = Math.min(1, Math.max(0, p.pest));
@@ -1451,7 +1454,7 @@ function startMain(S, o) {
   const add = S.cap - oldVol; S.ca = caOf(S) + add * 12; S.cl = clOf(S) + add * 15; S.vol = S.cap; S.kh += add * 2.5; S.k += add * 1.5; S.no3 += add / N_TO_NO3; S.fe += add * 0.05; S.T = 15 + (S.T - 15) * oldVol / S.cap;
   S.aob *= 1.0; S.nob *= 1.0; // 菌はベッドごと持ち越す（ハイドロトンを移す）。水量が増えるぶん濃度は薄まる
   // ベッド 2m²
-  S.bedLed = Array(NB).fill(false); S.eq.led = false;
+  S.bedLed = Array(NB).fill(false); S.eq.led = false; S.bedCirc = Array(NB).fill(false);
   S.bedType = o.bed; S.chipL = 100 * (o.drums || NT); S.drumN = o.drums || NT; S.sepN = o.seps || 1; S.bedL = 720 * NB; S.bedExp = 0; S.slots = NB; S.plants = Array(NB).fill(null); // ベッド1台（2.4m²×深さ0.3m＝培地720L）＝1単位。練習の株は持ち越さない
   // 機材
   Object.assign(S.eq, { pump: true, air: true, heater: F.heat > 0, thermo: false, thermod: true, ato: true, net: false, siphon: false, pondfeeder: false, feeder: false, /* 2026-12-16 自動給餌器はなくした。餌はロボが撒く */ wormbin: false, phctl: false, helper: false, robot: false, cover: false });
@@ -1777,7 +1780,7 @@ const SHOP = [
 function buy(S, id) {
   const it = SHOP.find(x => x.id === id);
   if (!it) return;
-  if (it.eq && S.eq[it.eq]) return 'You already have this.';
+  if (it.eq && S.eq[it.eq] && !(it.eq === 'circ' && isMain(S))) return 'You already have this.'; // 本編のサーキュレーターはベッドの数まで買える
   if (it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) return 'You are using a bigger air pump already.';
   if (it.repair && S.pumpOk) return 'The pump is running.';
   if (it.soon) return 'Not ready yet (Stage 2).';
@@ -1788,6 +1791,7 @@ function buy(S, id) {
   if (it.cover && coverN(S) >= 3) return 'There are already 3 pieces of driftwood. Any more takes away swimming room.';
   if (it.shell && (S.shell || 0) + it.shell > shellMax(S) * 1000 + 999) return `There are already ${shellMax(S)} bags of oyster shell in (the guide for this tank). Add more as they dissolve.`;
   if (it.bedled && bedLedN(S) >= (S.slots || 1)) return 'Every bed already has an LED.';
+  if (it.eq === 'circ' && isMain(S) && bedCircN(S) >= (S.slots || 1)) return 'Every bed already has a circulator.';
   if (it.bed && S.bedExp >= maxBedExp(S)) return 'No room for more grow beds. A bigger tank lets you add more.';
   if (it.tank && S.cap >= it.tank) return 'You have already moved.';
   if (it.channel && S.channels[it.channel]) { S.channel = it.channel; return null; }
@@ -1809,6 +1813,7 @@ function buy(S, id) {
   if (it.plant) plantN(S)[it.plant]++;
   if (it.fish) for (let i = 0; i < it.fish; i++) S.fish.push(it.sp && it.sp !== 'goldfish' ? mkFish((it.w0 || 3) * (0.8 + 0.4 * rnd(S)), it.sp, it.sex) : mkFish(4.5 + rnd(S) * 1.5));
   if (it.bedled) { S.bedLed = S.bedLed || Array(S.slots).fill(false); const k = S.bedLed.findIndex(v => !v); S.bedLed[k < 0 ? S.bedLed.length : k] = true; S.eq.led = true; S.eq.timer = true; } // タイマーはLEDとセット
+  if (it.eq === 'circ' && isMain(S)) { S.bedCirc = S.bedCirc || Array(S.slots).fill(false); const k = S.bedCirc.findIndex(v => !v); S.bedCirc[k < 0 ? S.bedCirc.length : k] = true; }
   if (it.bed) { S.bedExp++; S.bedL += 10; S.slots += 4; S.plants.push(null, null, null, null); }
   if (it.tank) { S.cap = it.tank; tapWater(S, S.cap - S.vol); S.tank = it.id; }
   if (it.channel) { S.channels[it.channel] = true; S.channel = it.channel; }
@@ -3280,7 +3285,7 @@ setInterval(() => { if (typeof S === 'object' && S && S.resultShow && !RESULT.op
 // ---- お店：おすすめ廃止・一般名・1行説明・本編/練習で品ぞろえを変える ----
 const SHOP_NM = {
   air: ['Air pump S', 'Air 1.5 L/min. Enough for one tank'], air7: ['Air pump M', 'Air 3.5 L/min. Plenty for 90 cm'], lp40: ['Air pump L', 'Air 40 L/min. For outdoor tanks'],
-  airstone: ['Air stone', 'Adds one more bubble outlet (max 3)'], heater: ['Heater', 'Warms the water. Set temperature with −/+'], pump: ['Submersible pump', 'Buy again if it breaks. Set output with −/+'], circ: ['Circulation fan', 'Moves air over leaves to stop stale, humid air'],
+  airstone: ['Air stone', 'Adds one more bubble outlet (max 3)'], heater: ['Heater', 'Warms the water. Set temperature with −/+'], pump: ['Submersible pump', 'Buy again if it breaks. Set output with −/+'], circ: ['Circulation fan', 'Blows air over the leaves to prevent stuffiness. In the main game, only the beds it is on (18 W each)'],
   fan: ['Cooling fan', 'Blows on the water surface to cool it'], siphon: ['Gravel vacuum hose', 'Siphons waste off the bottom'], timer: ['Outlet timer', 'Turns the LED on for set hours'],
   led: ['Grow LED', 'Makes up for short daylight'], shell: ['Oyster shell', 'Keeps pH from dropping'], phmeter: ['Digital pH meter', 'Read pH any time'], dometer: ['DO meter', 'Read water oxygen any time'],
   thermo: ['Glass thermometer', 'Cheap. Read the scale'], thermod: ['Digital thermometer', 'Read water temperature as a number'], scope: ['Microscope', 'Look at bacteria on the media (illustration)'],
@@ -3305,7 +3310,8 @@ function shopAvail(it) { if (it.soon || SHOP_OFF.has(it.id) || !SHOP_NM[it.id]) 
 // 古いセーブの片付け（アルバイト・ロボット・自動pH・虫よけを外す。エアの強さは100%に）
 function trimMigrate() { if (!S) return; delete S.omakase; if (S.setup) { delete S.setup.auto; delete S.setup.autoOn; } // 外した「おまかせ」の印（2026-12-13） if (S.hold) { S.hold = null; S.spd = 'rt'; } // 前の版の「止まっています」は実時間に直す
   for (const k of ['helper', 'robot', 'phctl', 'net', 'feeder', 'pondfeeder']) if (S.eq[k]) S.eq[k] = false; if (S.feederStock > 0) { S.inv.feed = (S.inv.feed || 0) + S.feederStock; S.inv.feedFe = (S.inv.feedFe || 0) + (S.feederFe || 0); S.feederStock = 0; S.feederFe = 0; } // 2026-12-16 自動給餌器はなくした（中の餌は在庫へ） if (S.eq.wormbin && isMain(S)) S.eq.wormbin = false; if (isMain(S) && !S.bsf && !S.setup) S.bsf = { food: 0, larvae: 0, act: 0 }; /* 据え付けで買わなかった人には作らない（2026-12-15） */
-  if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
+  if (isMain(S) && !S.bedLed) { S.bedLed = Array(S.slots || 1).fill(false); if (S.eq.led) S.bedLed[0] = true; } // 前の版で本編に練習用LEDを買っていたら、ベッド1台ぶんに直す
+  if (isMain(S) && !S.bedCirc) { S.bedCirc = Array(S.slots || 1).fill(false); if (S.eq.circ) S.bedCirc[0] = true; } } // 2026-12-18 サーキュレーターもベッドごとに。前に買った1台はベッド1台ぶん
 // ---- 問題が起きたら実時間に落とす（止めはしない。時間はゆっくり流れ続け、決めるのは自分）2026-12-08 ----
 function holdOn(msg) {
   setSpeed(RT); save();
@@ -4704,10 +4710,10 @@ function rbHtml(S) {
   if (a.id === 'pumpfix') { if (S.pumpOk) { R.asks.shift(); return ''; } const it = SHOP.find(x => x.id === 'pump');
     return head + `<div class="q">The submersible pump broke and has stopped. Buy a new one?${more}<div class="fact">${it.name} ¥${it.price.toLocaleString()} / Cash ¥${Math.round(S.money).toLocaleString()}</div></div>
       <div class="opts"><button class="go" data-rb="pumpfixok">Replace it</button><button data-rb="later">Not now</button></div>`; }
-  if (a.id === 'equip') { if (!ROBOT.pe || !ROBOT.pe.eq) ROBOT.pe = { eq: [] }; const L = rbEquipList(S), sel = ROBOT.pe.eq, free = (S.slots || 1) - bedLedN(S); if (ROBOT.pe.ledN == null) ROBOT.pe.ledN = 1; ROBOT.pe.ledN = Math.max(1, Math.min(free, ROBOT.pe.ledN)); const qty = it => it.bedled ? ROBOT.pe.ledN : 1, tot = L.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
+  if (a.id === 'equip') { if (!ROBOT.pe || !ROBOT.pe.eq) ROBOT.pe = { eq: [] }; const L = rbEquipList(S), sel = ROBOT.pe.eq, free = (S.slots || 1) - bedLedN(S), freeC = (S.slots || 1) - bedCircN(S); if (ROBOT.pe.ledN == null) ROBOT.pe.ledN = 1; ROBOT.pe.ledN = Math.max(1, Math.min(free, ROBOT.pe.ledN)); ROBOT.pe.circN = Math.max(1, Math.min(freeC, ROBOT.pe.circN || freeC)); const qty = it => it.bedled ? ROBOT.pe.ledN : it.eq === 'circ' ? ROBOT.pe.circN : 1, tot = L.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
     if (!L.length) { R.asks.shift(); return ''; }
     return head + `<div class="q">Add equipment or supplies?${more}<div class="fact">Cash ¥${Math.round(S.money).toLocaleString()} / Month ${dateOf(S).m}</div></div>
-      <div class="eqs">${L.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-rbeq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>${sel.includes('bedled') && free > 1 ? `<div class="row dd"><span>Beds to fit grow lights</span></div>${rbStepper('rbledn', ROBOT.pe.ledN + ' beds (' + free + ' free)')}` : ''}
+      <div class="eqs">${L.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-rbeq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>${sel.includes('bedled') && free > 1 ? `<div class="row dd"><span>Beds to fit grow lights</span></div>${rbStepper('rbledn', ROBOT.pe.ledN + ' beds (' + free + ' free)')}` : ''}${sel.includes('circ') && freeC > 1 ? `<div class="row dd"><span>Beds to fit circulators</span></div>${rbStepper('rbcircn', ROBOT.pe.circN + ' beds (' + freeC + ' free)')}` : ''}
       <div class="opts"><button class="go" data-rb="equipok"${sel.length ? '' : ' disabled'}>${sel.length ? `Buy and install (¥${tot.toLocaleString()})` : 'Choose one'}</button><button data-rb="later">Not now</button></div>`; }
   if (a.id === 'nh3') { const nh = S.nh3Test;
     return head + `<div class="q">When testing with strips, also test with the ammonia kit?${more}<div class="fact">${S.inv.nh3test || 0} tests left (20 tests ¥1,980)${nh ? ` / Last ${nh.v} mg/L` : ''}</div></div>
@@ -4729,7 +4735,7 @@ const RB_DRAIN_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]; // 0＝日数で
 function rbStepMove(list, cur, dir) { let i = list.indexOf(cur); if (i < 0) i = list.findIndex(x => x >= cur); if (i < 0) i = list.length - 1; return list[Math.max(0, Math.min(list.length - 1, i + dir))]; }
 function rbStepper(key, txt) { return `<div class="row stp"><button data-${key}="-1">−</button><span class="num">${txt}</span><button data-${key}="1">+</button></div>`; } // 2026-12-15 −と＋は両端に固定（文字の幅で＋が動いて空振りしていた）
 // お店の残り（機材と消耗品）：ロボが季節ごとに「足しますか」と聞く。持っている物は出さない
-function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq]) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
+function rbEquipList(S) { return SHOP.filter(it => shopAvail(it) && !(it.eq && S.eq[it.eq] && !(it.eq === 'circ' && isMain(S) && bedCircN(S) < (S.slots || 1))) && !(it.air && S.eq.air && AIR_MODELS[it.air].lpm <= airModel(S).lpm) && !(it.bedled && bedLedN(S) >= (S.slots || 1))); }
 function rbRender() {
   if (!CARDS.on || !S) return; if (ROBOT.resume && S.rb && !S.rb.asks.length) setTimeout(rbResume, 0); rbCss(); const cd = document.getElementById('cards'); if (!cd) return;
   let el = document.getElementById('cd-ask'); if (!el) { el = document.createElement('section'); el.className = 'card c-ask'; el.id = 'cd-ask'; el.hidden = true; ROBOT.uiKey = null; const d = document.getElementById('cd-vis') || document.getElementById('cd-date'); d.after(el); }
@@ -4752,6 +4758,7 @@ document.addEventListener('click', e => {
     ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbbed && ROBOT.pe) { const i = +b.dataset.rbbed, k = ROBOT.pe.beds.indexOf(i); if (k >= 0) ROBOT.pe.beds.splice(k, 1); else ROBOT.pe.beds.push(i); rbRender(); return; }
   if (b.dataset.rbsp && ROBOT.pe) { ROBOT.pe.sp = b.dataset.rbsp; rbRender(); return; }
+  if (b.dataset.rbcircn && ROBOT.pe) { ROBOT.pe.circN = (ROBOT.pe.circN || 1) + +b.dataset.rbcircn; ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbledn && ROBOT.pe) { ROBOT.pe.ledN = (ROBOT.pe.ledN || 1) + +b.dataset.rbledn; ROBOT.uiKey = null; rbRender(); return; }
   if (b.dataset.rbeq && ROBOT.pe && ROBOT.pe.eq) { const id = b.dataset.rbeq, k = ROBOT.pe.eq.indexOf(id); if (k >= 0) ROBOT.pe.eq.splice(k, 1); else ROBOT.pe.eq.push(id); rbRender(); return; }
   if (b.dataset.rbk != null && ROBOT.pe) { ROBOT.pe.kind = b.dataset.rbk; rbRender(); return; }
@@ -4792,7 +4799,7 @@ document.addEventListener('click', e => {
   if (v === 'ironok') { R.feD = ROBOT.de.d; R.feT = S.t; return done(); }
   if (v === 'bsfok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBsf = true; if (bsfReady(S)) { bsfCollect(S); rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 3 }); } else addLog(S, `Robot: I'll collect BSF larvae, keeping ${bsfKeep(S)} g.`, 'info'); return done(); }
   if (v === 'frassok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoFrass = true; if (bsfSift(S)) rbTask('bsf', { tx: (ZEN.L || zenLayout()).mach - 0.2, pose: 'crouch', dir: 1, dur: 4 }); return done(); }
-  if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n} x${ok}` : n); if (r) ng.push(`${n} (${r})`); }
+  if (v === 'equipok') { const got = [], ng = []; for (const id of ROBOT.pe.eq) { const it = SHOP.find(x => x.id === id), k = it && it.bedled ? ROBOT.pe.ledN || 1 : it && it.eq === 'circ' && isMain(S) ? ROBOT.pe.circN || 1 : 1, n = (SHOP_NM[id] || [id])[0]; let ok = 0, r = null; for (let j = 0; j < k; j++) { r = buy(S, id); if (r) break; ok++; } if (ok) got.push(k > 1 ? `${n} x${ok}` : n); if (r) ng.push(`${n} (${r})`); }
     if (got.length) { addLog(S, `Robot: I bought and installed ${got.join(' · ')}.`, 'info'); rbTask('equip', { tx: rbTankX(), pose: 'crouch', dir: -1, dur: 3 }); } if (ng.length) addLog(S, `Robot: I couldn't buy ${ng.join(' · ')}.`, 'warn');
     if (typeof renderAll === 'function') renderAll(true); return done(); }
   if (v === 'boltok') { const q = document.getElementById('rbsame'); if (q && q.checked) R.autoBolt = true; rbPullBolted(S, rbBolted(S)); return done(); }
@@ -5240,7 +5247,7 @@ function suApply() {
   part.tank = full - part.sep - part.drum - part.house - part.bed - part.fish - part.bsf - part.scope;
   S2.money = MAIN_FUND - (A.house ? part.house : 0) - (A.tank ? part.tank : 0) - (A.shop ? part.shop : 0) - (A.sep ? part.sep : 0) - (A.drum ? part.drum : 0) - (A.bed ? part.bed : 0) - (A.fish ? part.fish : 0) - (A.extra ? (o.bsf ? part.bsf : 0) + (o.scope ? part.scope : 0) : 0);
   S2.fishAll = S2.fish; if (!(su.set.fish > 0)) S2.fish = [];
-  if (A.equip) for (const id of o.eq || []) { const it = SHOP.find(x => x.id === id); const k = it && it.bedled ? Math.min(o.ledN || 1, S2.slots || 1) : it && it.batt ? o.batN || 1 : 1; for (let j = 0; j < k; j++) if (buy(S2, id)) break; } // 選んだ機材・消耗品（店で買うのと同じ）
+  if (A.equip) for (const id of o.eq || []) { const it = SHOP.find(x => x.id === id); const k = it && it.bedled ? Math.min(o.ledN || 1, S2.slots || 1) : it && it.eq === 'circ' ? Math.min(o.circN || S2.slots || 1, S2.slots || 1) : it && it.batt ? o.batN || 1 : 1; for (let j = 0; j < k; j++) if (buy(S2, id)) break; } // 選んだ機材・消耗品（店で買うのと同じ）
   Object.assign(S2, keep); S2.rb = S2.rb || {}; S = S2; S.rb.asks = []; save();
 }
 // 答えたら注文する（ロボが端末をいじる→箱が届く）
@@ -5260,11 +5267,12 @@ function suHtml() {
     return head + `<div class="q">How many fish tanks (1 ton)?${left}</div>${step('t', o.tanks + ' unit(s)')}
     <div class="fact">${Y(MAIN_KIT.tank)} each. Heater, blower, sump (1 ton), pump, gauges and plumbing come with them.<br><b>${o.tanks} units, ${Y(suTankCost(o))} total</b> (including the items ordered with the tanks)</div>
     <div class="opts"><button class="go" data-su="tank">Order these</button></div>`; }
-  if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
-    const qty = it => it.bedled ? o.ledN : it.batt ? o.batN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
+  if (su.q === 'equip') { const Ls = rbEquipList(S), sel = o.eq || (o.eq = []), free = S.slots || 1; o.ledN = Math.max(1, Math.min(free, o.ledN || 1)); o.circN = Math.max(1, Math.min(free, o.circN || free)); o.batN = Math.max(1, Math.min(10, o.batN || 1));
+    const qty = it => it.bedled ? o.ledN : it.eq === 'circ' ? o.circN : it.batt ? o.batN : 1, tot = Ls.filter(it => sel.includes(it.id)).reduce((t, it) => t + it.price * qty(it), 0);
     return head + `<div class="q">Any other equipment or supplies to buy from the start?${left}</div>
     <div class="eqs">${Ls.map(it => { const n = SHOP_NM[it.id] || [it.name, it.what]; return `<button data-sueq="${it.id}" aria-pressed="${sel.includes(it.id)}"><b>${n[0]}</b><small>${n[1]}</small><i>¥${it.price.toLocaleString()}</i></button>`; }).join('')}</div>
     ${sel.includes('bedled') && free > 1 ? `${step('l', 'Grow light ' + o.ledN + ' units (beds: ' + free + ' free)')}` : ''}
+    ${sel.includes('circ') && free > 1 ? `${step('c', 'Circulators ' + o.circN + ' units (beds: ' + free + ' free)')}` : ''}
     ${sel.includes('batt') ? `${step('bt', 'Portable power station ' + o.batN + ' units (' + o.batN + ' kWh)')}` : ''}
     <div class="opts"><button class="go" data-su="equip">${sel.length ? `Order these (¥${tot.toLocaleString()})` : 'Not now'}</button></div>`; }
   if (su.q === 'shop') return head + `<div class="q">I will build a farm stand beside the greenhouse entrance.${left}</div>
@@ -5307,6 +5315,7 @@ document.addEventListener('click', e => {
   if (d.sut) { o.tanks = Math.max(1, Math.min(suMaxTanks(o), (o.tanks || 1) + +d.sut)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sueq) { const sel = o.eq || (o.eq = []), k = sel.indexOf(d.sueq); if (k >= 0) sel.splice(k, 1); else sel.push(d.sueq); ROBOT.uiKey = null; rbRender(); return; }
   if (d.subt) { o.batN = Math.max(1, Math.min(10, (o.batN || 1) + +d.subt)); ROBOT.uiKey = null; rbRender(); return; }
+  if (d.suc) { o.circN = (o.circN || 1) + +d.suc; ROBOT.uiKey = null; rbRender(); return; }
   if (d.sul) { o.ledN = (o.ledN || 1) + +d.sul; ROBOT.uiKey = null; rbRender(); return; }
   if (d.sus) { o.seps = Math.max(1, Math.min(suMax(o, 'seps', 20), (o.seps || 1) + +d.sus)); ROBOT.uiKey = null; rbRender(); return; }
   if (d.sud) { o.drums = Math.max(1, Math.min(suMax(o, 'drums', 40), (o.drums || 1) + +d.sud)); ROBOT.uiKey = null; rbRender(); return; }
@@ -5873,7 +5882,7 @@ function xpRoom(S2) { return XP_KINDS.some(K => xpCanAdd(S2, {}, K)); }
 function xpApply(S2, A) {
   const got = [];
   for (let i = 0; i < (A.t || 0); i++) { S2.tanks = (S2.tanks || 1) + 1; S2.tankL += 1000; S2.cap += 1000; tapWater(S2, 1000); }
-  for (let i = 0; i < (A.b || 0); i++) { S2.slots++; S2.plants.push(null); S2.bedL += 720; if (S2.bedLed) S2.bedLed.push(false); }
+  for (let i = 0; i < (A.b || 0); i++) { S2.slots++; S2.plants.push(null); S2.bedL += 720; if (S2.bedLed) S2.bedLed.push(false); if (S2.bedCirc) S2.bedCirc.push(false); }
   for (let i = 0; i < (A.s || 0); i++) S2.sepN = (S2.sepN || 1) + 1;
   for (let i = 0; i < (A.d || 0); i++) { S2.drumN = (S2.drumN || S2.tanks || 1) + 1; S2.chipL = (S2.chipL || 0) + 100; }
   for (const K of XP_KINDS) if (A[K.k]) got.push(`${K.name.replace(/（.*$/, '')} x${A[K.k]}`);

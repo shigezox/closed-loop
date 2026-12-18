@@ -3453,6 +3453,15 @@
 "tpl": false
 },
 {
+"id": 2053,
+"ja": "どのベッドにももうサーキュレーターが付いています。",
+"files": [
+"sim.js"
+],
+"n": 1,
+"tpl": false
+},
+{
 "id": 376,
 "ja": "これ以上ベッドを置けません。大きい水槽にすると増やせます。",
 "files": [
@@ -8367,8 +8376,8 @@
 "tpl": false
 },
 {
-"id": 916,
-"ja": "葉に風を当てて蒸れを防ぐ",
+"id": 2054,
+"ja": "葉に風を当てて蒸れを防ぐ。本編は付けたベッドだけ（1台18W）",
 "files": [
 "trim.js"
 ],
@@ -10439,7 +10448,7 @@
 "files": [
 "robot.js"
 ],
-"n": 1,
+"n": 2,
 "tpl": false
 },
 {
@@ -10449,12 +10458,21 @@
 "robot.js",
 "setup.js"
 ],
-"n": 2,
+"n": 4,
 "tpl": false
 },
 {
 "id": 1144,
 "ja": "<div class=\"row dd\"><span>育成LEDを付けるベッド</span></div>{0}",
+"files": [
+"robot.js"
+],
+"n": 1,
+"tpl": true
+},
+{
+"id": 2055,
+"ja": "<div class=\"row dd\"><span>サーキュレーターを付けるベッド</span></div>{0}",
 "files": [
 "robot.js"
 ],
@@ -10480,8 +10498,8 @@
 "tpl": false
 },
 {
-"id": 1147,
-"ja": "<div class=\"q\">設備や消耗品を足しますか？{0}<div class=\"fact\">所持金 ¥{1}／{2}月</div></div>\n      <div class=\"eqs\">{3}</div>{4}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"equipok\"{5}>{6}</button><button data-rb=\"later\">今はいい</button></div>",
+"id": 2056,
+"ja": "<div class=\"q\">設備や消耗品を足しますか？{0}<div class=\"fact\">所持金 ¥{1}／{2}月</div></div>\n      <div class=\"eqs\">{3}</div>{4}{5}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"equipok\"{6}>{7}</button><button data-rb=\"later\">今はいい</button></div>",
 "files": [
 "robot.js"
 ],
@@ -12574,6 +12592,15 @@
 "files": [
 "setup.js"
 ],
+"n": 2,
+"tpl": false
+},
+{
+"id": 2057,
+"ja": "サーキュレーター ",
+"files": [
+"setup.js"
+],
 "n": 1,
 "tpl": false
 },
@@ -12624,8 +12651,8 @@
 "tpl": false
 },
 {
-"id": 1381,
-"ja": "<div class=\"q\">ほかに、最初から買っておく機材や消耗品はありますか？{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{4}</button></div>",
+"id": 2058,
+"ja": "<div class=\"q\">ほかに、最初から買っておく機材や消耗品はありますか？{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{5}</button></div>",
 "files": [
 "setup.js"
 ],

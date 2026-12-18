@@ -17,7 +17,7 @@ function xpRoom(S2) { return XP_KINDS.some(K => xpCanAdd(S2, {}, K)); }
 function xpApply(S2, A) {
   const got = [];
   for (let i = 0; i < (A.t || 0); i++) { S2.tanks = (S2.tanks || 1) + 1; S2.tankL += 1000; S2.cap += 1000; tapWater(S2, 1000); }
-  for (let i = 0; i < (A.b || 0); i++) { S2.slots++; S2.plants.push(null); S2.bedL += 720; if (S2.bedLed) S2.bedLed.push(false); }
+  for (let i = 0; i < (A.b || 0); i++) { S2.slots++; S2.plants.push(null); S2.bedL += 720; if (S2.bedLed) S2.bedLed.push(false); if (S2.bedCirc) S2.bedCirc.push(false); }
   for (let i = 0; i < (A.s || 0); i++) S2.sepN = (S2.sepN || 1) + 1;
   for (let i = 0; i < (A.d || 0); i++) { S2.drumN = (S2.drumN || S2.tanks || 1) + 1; S2.chipL = (S2.chipL || 0) + 100; }
   for (const K of XP_KINDS) if (A[K.k]) got.push(`${K.name.replace(/（.*$/, '')}${A[K.k]}台`);
