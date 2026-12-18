@@ -14,15 +14,17 @@ PATCH = [
  ("String(msg).match(/^(.+?がとう立ちし始めた。)明るい時間が1日(\\d+)時間/)", "String(msg).match(/^(.+? has started bolting\\.) With (\\d+) hours of daylight/)"),
  ("t = `${bolt[1]}Light hours: ${bolt[2]} per day.`", "t = `${bolt[1]} Daylight: ${bolt[2]} hours a day.`"),
  # 売り場：収穫の記録を「売り場に並べた」に書き換える（shop.js）
- ("msg.replace(/ ?¥[\\d,]+ で売りました/, 'put out at the farm stand')", "msg.replace(/ and sold (it|them) for ¥[\\d,]+/, ' and put out at the farm stand')"),
+ ("msg.replace(/ ?¥[\\d,]+ で売りました/, 'put out at the farm stand')", "msg.replace(/ and sold (it|them) for \\$[\\d,.]+/, ' and put out at the farm stand')"),
  ("msg.replace(/（品質(\\d+)）/, ", "msg.replace(/ \\(quality (\\d+)\\)/, "),
- ("msg.replace(/売ったのは(\\d+)株・¥[-\\d,]+。/, ", "msg.replace(/Sold (\\d+) plants · ¥[-\\d,]+\\./, "),
+ ("msg.replace(/売ったのは(\\d+)株・¥[-\\d,]+。/, ", "msg.replace(/Sold (\\d+) plants · \\$[-\\d,.]+\\./, "),
  ("L.msg.replace('put out at the farm stand', '').replace(/^(.*?)(摘んで|収穫して)/, (m0, a, v) => a + (v === 'picked' ? 'Picked' : 'Harvested')).replace(/。また伸びてきます。$/, '.') .replace(/。?$/, '') + tag + '.' + tail + (P.type === 'cut' ? 'It will grow back.' : '')",
   "L.msg.replace(/ and put out at the farm stand/, '').replace(/\\s*It will regrow\\.$/, '').replace(/\\.?$/, '') + tag + '. ' + tail + (P.type === 'cut' ? ' It will grow back.' : '')"),
  # 結果の画面：戻るボタンを消す（patch.js）
  ("/<button data-r=\"close\"[^>]*>戻る<\\/button>/", "/<button data-r=\"close\"[^>]*>Back<\\/button>/"),
  # タイトル画面の言語の切り替え：英語版からは日本語版へ
  ('href="https://shigezox.github.io/closed-loop/earth/aquaponics-en.html" hreflang="en" lang="en">English</a>', 'href="https://shigezox.github.io/closed-loop/earth/aquaponics.html" hreflang="ja" lang="ja">日本語</a>'),
+ # クリア条件の手元の金額（円は万単位、ドルは千単位）
+ ("(cash ¥${Math.round(S2.money / 10000)}0k / starting ¥3,000k)", "(cash $${Math.round(S2.money / 1000)}k / starting $${MAIN_FUND / 1000}k)"),
  # 狭い欄に収める
  ('<span class="l">Robot battery</span>', '<span class="l">Battery</span>'),
  # 画面の枠（body.html）
@@ -75,4 +77,48 @@ def apply(html):
     for a, b in PATCH:
         if a in html: html = html.replace(a, b)
         else: print('EN-PATCH MISS', a[:70])
-    return html
+    return usd_apply(html)
+
+# ---- 英語版のお金：アメリカの値段（2026-12-18）。直訳の換算ではなく、向こうで実際に払う・売れる値段 ----
+# 値段の表は i18n/usd_prices.json（調べた出どころつき）。日本語版の値段は変えない。日本語版に品物を足したら、この表にも足す
+USD_CONST = [  # (日本語版の定義, 英語版の定義) — 書き換えられない定数
+ ("const ELEC_YEN_PER_KWH = 31;", "const ELEC_YEN_PER_KWH = {ELEC_PER_KWH};"),
+ ("const URI_RENT = 10000;", "const URI_RENT = {URI_RENT};"),
+ ("const FRY_YEN = 200;", "const FRY_YEN = {FRY};"),
+ ("BSF_FRASS_YEN = 100;", "BSF_FRASS_YEN = {BSF_FRASS_PER_KG};"),
+ ("const SOL_SELL = 16;", "const SOL_SELL = {SOL_SELL};"),
+ ("const MAIN_FUND = 3000000;", "const MAIN_FUND = {MAIN_FUND};"),
+ ("const WAGE = 1350;", "const WAGE = {WAGE};"),
+ ("S.money -= add * 0.25; ledger(S, 'water', -add * 0.25); S.stats.waterBill = (S.stats.waterBill || 0) + add * 0.25;",
+  "S.money -= add * {WATER_PER_L}; ledger(S, 'water', -add * {WATER_PER_L}); S.stats.waterBill = (S.stats.waterBill || 0) + add * {WATER_PER_L};"),
+ # 小さい魚の値段（円の式 → ドル。食用は1gあたり、金魚は観賞用）
+ ("return isFood(f) ? Math.max(sp.fryPrice || 20, Math.round(f.w * 0.6)) : Math.max(20, Math.round(20 + f.w * 1.5));",
+  "return isFood(f) ? Math.max(sp.fryPrice || 0.15, Math.round(f.w * 0.011 * 100) / 100) : Math.max(0.15, Math.round((0.15 + f.w * 0.033) * 100) / 100);"),
+ # 売り場の値段は25セント刻み（1円刻みのままだと、トマト1個 $0.45 が $1 になる）
+ ("function uriUnitYen(S2, lot) { return Math.max(1, Math.round(lot.base * uriMul(S2))); }",
+  "function uriUnitYen(S2, lot) { return Math.max(0.25, Math.round(lot.base * uriMul(S2) * 4) / 4); }"),
+]
+def usd_apply(html):
+    import os
+    U = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'i18n', 'usd_prices.json'), encoding='utf-8'))
+    for a, b in USD_CONST:
+        for k, v in U.items():
+            if not isinstance(v, (dict, list)): b = b.replace('{' + k + '}', repr(v))
+        if a in html: html = html.replace(a, b)
+        else: print('USD MISS', a[:60])
+    data = {'shop': {k: v['usd'] for k, v in U['shop'].items()},
+            'plants': {k: [v['usd_per_harvest'], v['seed_usd']] for k, v in U['plants'].items()},
+            'fish': {k: [v['usd_per_lb_live'], v.get('usd_base_each', 0), v['fry_usd_each']] for k, v in U['fish'].items()},
+            'kit': U['MAIN_KIT'], 'mainFish': U['MAIN_FISH'], 'suShop': U['SU_SHOP'], 'sol': U['SOL_PKG'], 'kitFry': U['KIT_FRY'], 'kitSmall': U['KIT_SMALL']}
+    js = ('\n// ---- 英語版：アメリカの値段に差し替える（en_patch.py が作る） ----\n(function () { const U = ' + json.dumps(data) + ';\n'
+          '  const miss = []; for (const it of SHOP) { if (!(it.price > 0)) continue; if (U.shop[it.id] != null) it.price = U.shop[it.id]; else miss.push(it.id); } if (miss.length) console.warn("USD price missing", miss);\n'
+          '  for (const k in U.plants) if (PLANT[k]) { PLANT[k].price = U.plants[k][0]; PLANT[k].seed = U.plants[k][1]; }\n'
+          '  for (const k in U.fish) if (FISH[k]) { const [lb, base, fry] = U.fish[k]; FISH[k].sell = w => Math.round((base + w / 453.6 * lb) * 100) / 100; FISH[k].fryPrice = fry; }\n'
+          '  Object.assign(MAIN_KIT, U.kit); for (const k in U.mainFish) if (MAIN_FISH[k]) MAIN_FISH[k].price = U.mainFish[k];\n'
+          '  Object.assign(SU_SHOP, U.suShop); SOL_PKG.forEach((p, i) => { if (U.sol[i] != null) p.yen = U.sol[i]; }); KIT.FRY_YEN = U.kitFry; KIT.SMALL_YEN = U.kitSmall;\n'
+          '})();\n')
+    i = html.rindex('</script>')
+    html = html[:i] + js + html[i:]
+    # 通貨の記号。正規表現の中の ¥ は \$ にしてから、残りを $ に
+    html = html.replace("replace(/¥/g, '')", "replace(/\\$/g, '')").replace('[-¥\\d.,]', '[-$\\d.,]')
+    return html.replace('¥', '$')

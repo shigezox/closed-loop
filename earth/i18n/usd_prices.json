@@ -1,0 +1,498 @@
+{
+ "shop": {
+  "air": {
+   "usd": 18,
+   "src": "https://www.petsmart.com/fish/filters-and-pumps/air-and-water-pumps/tetra-whisper-aquarium-air-pump-for-aquarium-aeration-5094981.html",
+   "note": "Tetra Whisper 10-20 gal, PetSmart $17-20"
+  },
+  "airstone": {
+   "usd": 5,
+   "src": "https://www.amazon.com/s?k=air+stone+kit",
+   "note": "estimate: stone+tubing+splitter kit"
+  },
+  "air7": {
+   "usd": 35,
+   "src": "https://www.chewy.com/tetra-whisper-ul-air-pump-aquariums/dp/133147",
+   "note": "Tetra Whisper 60, Chewy $34.62"
+  },
+  "lp40": {
+   "usd": 175,
+   "src": "https://webbsonline.com/Item/Matala-Hakko-HK40LP-Linear-Air-Pump-MPN-HK40LP",
+   "note": "Hakko/Alita 40 LPM linear pump $170-185"
+  },
+  "heater": {
+   "usd": 25,
+   "src": "https://www.amazon.com/s?k=aqueon+pro+heater+100w",
+   "note": "estimate: Aqueon/Eheim 100 W adjustable"
+  },
+  "batt": {
+   "usd": 500,
+   "src": "https://dupple.com/blog/best-portable-power-station-2026",
+   "note": "1 kWh stations sell ~$400-550 in 2026"
+  },
+  "circ": {
+   "usd": 30,
+   "src": "https://www.amazon.com/s?k=vornado+small+circulator",
+   "note": "estimate: small Vornado-type fan"
+  },
+  "fan": {
+   "usd": 20,
+   "src": "https://www.amazon.com/s?k=aquarium+cooling+fan",
+   "note": "estimate"
+  },
+  "wormbin": {
+   "usd": 110,
+   "src": "https://www.localharvest.org/blog/37678/",
+   "note": "Worm Factory 360 ~$110 (worms extra in US; included here)"
+  },
+  "siphon": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=gravel+vacuum",
+   "note": "estimate: Python/Aqueon small siphon"
+  },
+  "timer": {
+   "usd": 10,
+   "src": "https://www.homedepot.com/s/24%20hour%20mechanical%20timer",
+   "note": "estimate: mechanical outlet timer"
+  },
+  "led": {
+   "usd": 100,
+   "src": "https://www.amazon.com/s?k=100w+led+grow+light",
+   "note": "estimate: Spider Farmer/Mars Hydro 100 W class"
+  },
+  "shell": {
+   "usd": 6,
+   "src": "https://www.tractorsupply.com/tsc/search/oyster%20shell",
+   "note": "estimate: poultry oyster shell, small bag"
+  },
+  "phctl": {
+   "usd": 250,
+   "src": "https://www.amazon.com/s?k=ph+controller+dosing+pump",
+   "note": "estimate: Milwaukee-type controller + peristaltic pump"
+  },
+  "phmeter": {
+   "usd": 40,
+   "src": "https://www.amazon.com/s?k=apera+ph+pen",
+   "note": "estimate: Apera/Hanna pocket pH pen"
+  },
+  "dometer": {
+   "usd": 350,
+   "src": "https://www.robotshop.com/products/atlas-scientific-dissolved-oxygen-sensor-kit",
+   "note": "Atlas Scientific DO kit $340-355"
+  },
+  "thermo": {
+   "usd": 4,
+   "src": "https://www.amazon.com/s?k=aquarium+glass+thermometer",
+   "note": "estimate"
+  },
+  "thermod": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=aquarium+digital+thermometer",
+   "note": "estimate"
+  },
+  "scope": {
+   "usd": 90,
+   "src": "https://www.amazon.com/s?k=amscope+student+microscope",
+   "note": "estimate: AmScope student 40-400x"
+  },
+  "feeder": {
+   "usd": 30,
+   "src": "https://www.amazon.com/s?k=eheim+automatic+feeder",
+   "note": "estimate: Eheim Everyday/drum feeder"
+  },
+  "pondfeeder": {
+   "usd": 120,
+   "src": "https://www.amazon.com/s?k=pond+automatic+feeder",
+   "note": "estimate"
+  },
+  "ato": {
+   "usd": 30,
+   "src": "https://www.amazon.com/s?k=float+valve+auto+top+off",
+   "note": "estimate: float valve + hose fittings"
+  },
+  "shade": {
+   "usd": 8,
+   "src": "https://www.amazon.com/s?k=aquarium+background+black",
+   "note": "estimate"
+  },
+  "uv": {
+   "usd": 60,
+   "src": "https://www.amazon.com/s?k=coralife+uv+sterilizer+9w",
+   "note": "estimate: Coralife/Green Killing Machine 9 W"
+  },
+  "vallis": {
+   "usd": 8,
+   "src": "https://www.petsmart.com/fish/",
+   "note": "estimate: bunch of live vallisneria"
+  },
+  "anubias": {
+   "usd": 12,
+   "src": "https://www.petsmart.com/fish/",
+   "note": "estimate: potted Anubias nana"
+  },
+  "cover": {
+   "usd": 20,
+   "src": "https://www.amazon.com/s?k=driftwood+java+moss",
+   "note": "estimate"
+  },
+  "net": {
+   "usd": 15,
+   "src": "https://www.amazon.com/s?k=insect+netting+garden",
+   "note": "estimate: small roll of insect mesh"
+  },
+  "bedled": {
+   "usd": 250,
+   "src": "https://www.amazon.com/s?k=150w+led+grow+light",
+   "note": "estimate: 150 W full-spectrum bar light"
+  },
+  "heatpump": {
+   "usd": 3000,
+   "src": "https://www.homedepot.com/p/HAYWARD-HeatPro-50-000-BTU-Above-Ground-Heat-Pump-Pool-Heater-W3HP50HA2-A/333778498",
+   "note": "50k BTU pool heat pump $1,400-2,600 + titanium heat exchanger"
+  },
+  "curtain": {
+   "usd": 1200,
+   "src": "https://www.greenhousemegastore.com/",
+   "note": "estimate: motorized shade/thermal curtain kit for a small hoop house"
+  },
+  "wellcool": {
+   "usd": 2000,
+   "src": "https://www.homedepot.com/s/well%20point",
+   "note": "estimate: DIY sand-point well + pump + coil"
+  },
+  "pollinator": {
+   "usd": 20,
+   "src": "https://www.amazon.com/s?k=vegibee+pollinator",
+   "note": "estimate: VegiBee-type vibrator"
+  },
+  "pump": {
+   "usd": 25,
+   "src": "https://www.amazon.com/s?k=submersible+pump+160+gph",
+   "note": "estimate: 160 GPH submersible"
+  },
+  "feed": {
+   "usd": 8,
+   "src": "https://www.petsmart.com/fish/",
+   "note": "estimate: ~7 oz floating sticks"
+  },
+  "feedsink": {
+   "usd": 15,
+   "src": "https://www.amazon.com/s?k=sinking+pellets+1+lb",
+   "note": "estimate"
+  },
+  "feed2": {
+   "usd": 25,
+   "src": "https://www.amazon.com/s?k=goldfish+pellets+bulk+5+lb",
+   "note": "estimate: ~4.4 lb bulk goldfish/koi pellets"
+  },
+  "strip": {
+   "usd": 13,
+   "src": "https://www.petsmart.com/fish/food-and-care/water-quality-testers/api-5-in-1-aquarium-test-strips-5113015.html",
+   "note": "API 5-in-1 25ct $13 PetSmart"
+  },
+  "nh3": {
+   "usd": 20,
+   "src": "https://www.walmart.com/ip/API-Nitrate-Test-Kit/21983231",
+   "note": "API ammonia liquid kit ~$20 Walmart"
+  },
+  "fetest": {
+   "usd": 18,
+   "src": "https://www.amazon.com/s?k=iron+test+kit+aquarium",
+   "note": "estimate: Salifert/Red Sea Fe test"
+  },
+  "salt": {
+   "usd": 1.5,
+   "src": "https://www.walmart.com/search?q=table+salt",
+   "note": "estimate: 26 oz salt canister"
+  },
+  "lime": {
+   "usd": 6,
+   "src": "https://www.lowes.com/search?searchTerm=hydrated+lime",
+   "note": "estimate: small bag hydrated lime"
+  },
+  "limebig": {
+   "usd": 15,
+   "src": "https://www.lowes.com/search?searchTerm=hydrated+lime",
+   "note": "estimate: 50 lb bag of hydrated lime"
+  },
+  "shellbig": {
+   "usd": 3,
+   "src": "",
+   "note": "estimate: free shells, gas money only"
+  },
+  "k2co3big": {
+   "usd": 45,
+   "src": "https://www.amazon.com/s?k=potassium+carbonate+10+lb",
+   "note": "estimate"
+  },
+  "k2co3": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=potassium+carbonate+1+lb",
+   "note": "estimate"
+  },
+  "fe": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=iron+dtpa+chelate",
+   "note": "estimate: 100 g Fe-DTPA"
+  },
+  "feedfe": {
+   "usd": 20,
+   "src": "https://www.amazon.com/s?k=fish+food+vitamin+fortified",
+   "note": "estimate"
+  },
+  "spray": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=chelated+iron+foliar+spray",
+   "note": "estimate"
+  },
+  "nails": {
+   "usd": 1,
+   "src": "",
+   "note": "estimate"
+  },
+  "dechlor": {
+   "usd": 6,
+   "src": "https://www.amazon.com/s?k=tetra+aquasafe",
+   "note": "estimate: Tetra AquaSafe small"
+  },
+  "starter": {
+   "usd": 12,
+   "src": "https://www.amazon.com/s?k=tetra+safestart",
+   "note": "estimate: Tetra SafeStart"
+  },
+  "predator": {
+   "usd": 40,
+   "src": "https://greenmethods.com/products/aphidius-colemani-parasitoid-mummies",
+   "note": "Aphidius colemani 500 ~$34-46"
+  },
+  "goldfish": {
+   "usd": 0.3,
+   "src": "https://www.bettacarefishguide.com/how-much-does-a-goldfish-cost-based-on-breed-other-factors/",
+   "note": "feeder comets well under $1"
+  },
+  "goldfish5": {
+   "usd": 1.25,
+   "src": "https://www.bettacarefishguide.com/how-much-does-a-goldfish-cost-based-on-breed-other-factors/",
+   "note": "5 feeders"
+  },
+  "feed10k": {
+   "usd": 35,
+   "src": "https://www.tractorsupply.com/tsc/search/fish%20feed",
+   "note": "estimate: ~22 lb commercial floating fish feed (Purina AquaMax 50 lb ~$45-55)"
+  },
+  "tilapia10": {
+   "usd": 18,
+   "src": "https://www.miami-aquaculture.com/tilapia",
+   "note": "1-inch mixed fingerlings $1.00 ea in bulk; small lots higher"
+  },
+  "trout10": {
+   "usd": 20,
+   "src": "https://files.constantcontact.com/081aa332801/b63cb3b4-59a5-46c1-b915-c0bb03f6afc2.pdf",
+   "note": "4-6 in rainbow trout $2.00 each"
+  },
+  "catfish10": {
+   "usd": 8,
+   "src": "https://www.fb.org/market-intel/americas-top-farm-raised-fish-faces-growing-pressures",
+   "note": "estimate: pond-stocking retail ~$0.75 ea (wholesale only ~2.5c/inch)"
+  },
+  "tilapia5": {
+   "usd": 9,
+   "src": "https://www.miami-aquaculture.com/tilapia",
+   "note": "~$1.50-2 each small lots"
+  },
+  "tilapiaM": {
+   "usd": 15,
+   "src": "https://www.miami-aquaculture.com/tilapia",
+   "note": "all-male premium"
+  },
+  "bed": {
+   "usd": 35,
+   "src": "https://www.amazon.com/s?k=hydroton+10l",
+   "note": "estimate: 10 L clay pebbles ~$20 + tray"
+  },
+  "tank120": {
+   "usd": 450,
+   "src": "https://www.petco.com/",
+   "note": "estimate: 75 gal tank ~$200 + stand ~$250"
+  },
+  "robot": {
+   "usd": 20000,
+   "src": "https://www.eweek.com/news/how-much-does-a-humanoid-robot-cost/",
+   "note": "1X NEO early access $20,000; Unitree G1 $13.5k"
+  },
+  "market": {
+   "usd": 50,
+   "src": "",
+   "note": "estimate: farmers market annual vendor application/membership"
+  },
+  "kitchen": {
+   "usd": 5000,
+   "src": "https://latestcost.com/cost-commercial-kitchen-equipment-item-project-size/",
+   "note": "reach-in freezer ~$1,700 + SS prep table ~$560 + fryer $800-3,500 + sink"
+  },
+  "worms": {
+   "usd": 30,
+   "src": "https://www.localharvest.org/blog/37678/",
+   "note": "~1 lb red wigglers $28-40"
+  }
+ },
+ "plants": {
+  "lettuce": {
+   "usd_per_harvest": 3.5,
+   "seed_usd": 0.75,
+   "src": "https://www.vdacs.virginia.gov/pdf/fmjuly2025.pdf",
+   "note": "VA farmers markets Jul 2025: lettuce $3-4/head; seedling ~ 6-pack $4"
+  },
+  "tomato": {
+   "usd_per_harvest": 0.45,
+   "seed_usd": 5.0,
+   "src": "https://www.homedepot.com/p/Bonnie-Plants-4-5-in-Big-Boy-Tomato-0203/300718706",
+   "note": "tomatoes ~$4/lb at market, cherry pint $3.50-6 -> ~50 g fruit $0.45; Bonnie tomato start $4.98"
+  },
+  "basil": {
+   "usd_per_harvest": 2.5,
+   "seed_usd": 0.75,
+   "src": "https://www.vdacs.virginia.gov/pdf/fmjuly2025.pdf",
+   "note": "herbs $2.50-4/bunch; 0.75 oz clamshell ~$2.50-3"
+  },
+  "chard": {
+   "usd_per_harvest": 1.75,
+   "seed_usd": 0.6,
+   "src": "https://www.vdacs.virginia.gov/pdf/fmjuly2025.pdf",
+   "note": "greens $3-3.50/bunch -> half bunch"
+  },
+  "cress": {
+   "usd_per_harvest": 3.0,
+   "seed_usd": 0.5,
+   "src": "https://www.vdacs.virginia.gov/pdf/fmjuly2025.pdf",
+   "note": "estimate: bunch of watercress ~$3 (greens/bunch price)"
+  },
+  "kangkong": {
+   "usd_per_harvest": 2.5,
+   "seed_usd": 0.4,
+   "src": "",
+   "note": "estimate: Asian-grocery bunch $2-3"
+  }
+ },
+ "fish": {
+  "goldfish": {
+   "usd_per_lb_live": 15,
+   "usd_base_each": 1.5,
+   "fry_usd_each": 0.15,
+   "src": "https://www.bettacarefishguide.com/how-much-does-a-goldfish-cost-based-on-breed-other-factors/",
+   "note": "estimate: pond comets sold as ornamentals: $1.50 + $15/lb (40 g ~$2.80, 1 kg ~$35)"
+  },
+  "tilapia": {
+   "usd_per_lb_live": 5.0,
+   "fry_usd_each": 1.5,
+   "src": "https://www.dnainfo.com/chicago/20160406/west-humboldt-park/humboldt-park-raised-tilapia-is-here-dont-worry-its-not-from-lagoon",
+   "note": "local aquaponic whole tilapia $3-5/lb (2016) ; aquaponics.com customers $4-5/lb; live at stand ~$5"
+  },
+  "trout": {
+   "usd_per_lb_live": 8.0,
+   "fry_usd_each": 0.75,
+   "src": "https://www.agmrc.org/commodities-products/aquaculture/aquaculture-fin-fish-species/trout",
+   "note": "estimate: farm-direct whole trout $7-10/lb"
+  },
+  "catfish": {
+   "usd_per_lb_live": 3.5,
+   "fry_usd_each": 0.5,
+   "src": "https://www.fb.org/market-intel/americas-top-farm-raised-fish-faces-growing-pressures",
+   "note": "estimate: farm-direct live catfish $3-4/lb"
+  }
+ },
+ "MAIN_KIT": {
+  "tank": 450,
+  "sep": 250,
+  "sump": 350,
+  "bed": {
+   "media": 800,
+   "nft": 350,
+   "dwc": 300
+  },
+  "pump": 150,
+  "blower": 175,
+  "heater": 150,
+  "pipes": 300,
+  "base": 700,
+  "meters": 250,
+  "feeder": 120,
+  "bsf": 100,
+  "backup": 70,
+  "house": 4000,
+  "chips": 300
+ },
+ "MAIN_KIT_notes": {
+  "tank": "~300 gal poly stock tank/IBC $330-595 (Uline/Home Depot/NTO)",
+  "sump": "new 275 gal IBC ~$340 (NTO)",
+  "bed.media": "tray + ~600 L clay pebbles (~$45/50 L)",
+  "house": "14x24 ft hoop house kit ~$3,100 (Migardener 14x20) + poly, anchors, labor",
+  "blower": "Hakko/Alita 40 LPM",
+  "chips": "estimate",
+  "base": "estimate: gravel pad + pavers",
+  "pipes": "estimate: PVC + fittings + valves"
+ },
+ "MAIN_FISH": {
+  "tilapia": 1.5,
+  "trout": 2.0,
+  "catfish": 0.75
+ },
+ "SU_SHOP": {
+  "shelf": 150,
+  "reg": 150
+ },
+ "URI_RENT": 150,
+ "ELEC_PER_KWH": 0.18,
+ "WATER_PER_L": 0.0045,
+ "WAGE": 15.5,
+ "SOL_PKG": [
+  14000,
+  25700,
+  38000
+ ],
+ "SOL_SELL": 0.07,
+ "KIT_FRY": 9.0,
+ "KIT_SMALL": 6.0,
+ "FRY": 1.5,
+ "BSF_FRASS_PER_KG": 3.0,
+ "MAIN_FUND": 25000,
+ "other_notes": {
+  "URI_RENT": "estimate: small roadside lot on town edge; farm cropland rent is only $147/acre/yr (NASS 2025) but a stand lot with frontage leases for ~$100-300/mo",
+  "ELEC": "EIA 2026 residential avg ~18 c/kWh",
+  "WATER": "avg water+sewer bill ~$86/4,800 gal => ~$17-18 per 1,000 gal",
+  "WAGE": "BLS May 2025 cashier median $15.81, counter workers $15.00",
+  "SOL_PKG": "EnergySage H1 2026: $2.57/W median, 5 kW ~$2.80/W; no federal 25D credit after 2025; battery ~$1,000-1,400/kWh installed",
+  "SOL_SELL": "export credits 2-12 c/kWh by utility (CA ~3, GA ~7, IL ~8-9)",
+  "KIT_FRY": "3-piece catfish basket $7-13",
+  "KIT_SMALL": "estimate: bag of fried smelt-style small fish",
+  "BSF_FRASS": "retail 1-2 lb bags $10-16/lb; farm bulk far cheaper; $3/kg = farm-stand bulk scoop, estimate",
+  "MAIN_FUND": "US kit (~$8k) + kitchen ($5k) roughly a third/half of fund, same ratio as JP ¥3M vs ~¥1.35M; $25k is a familiar \"savings to start a side business\" figure"
+ },
+ "sources": [
+  "https://www.eia.gov/outlooks/steo/report/elec_coal_renew.php",
+  "https://www.energysage.com/news/home-energy-market-h1-2026-highlights/",
+  "https://www.energysage.com/local-data/energy-storage-cost/",
+  "https://www.bls.gov/ooh/sales/cashiers.htm",
+  "https://www.wateronline.com/doc/national-water-and-sewer-bills-rise-outpacing-inflation-as-utilities-face-rising-cost-pressures-0001",
+  "https://www.vdacs.virginia.gov/pdf/fmjuly2025.pdf",
+  "https://www.miami-aquaculture.com/tilapia",
+  "https://files.constantcontact.com/081aa332801/b63cb3b4-59a5-46c1-b915-c0bb03f6afc2.pdf",
+  "https://www.fb.org/market-intel/americas-top-farm-raised-fish-faces-growing-pressures",
+  "https://www.dnainfo.com/chicago/20160406/west-humboldt-park/humboldt-park-raised-tilapia-is-here-dont-worry-its-not-from-lagoon",
+  "https://aquaponics.com/aquaponic-systems/commercial-systems/",
+  "https://www.ntotank.com/275gallon-nto-white-ibc-new-tote-tank-x2008473",
+  "https://migardener.com/products/all-metal-round-hoop-house-kit",
+  "https://www.eweek.com/news/how-much-does-a-humanoid-robot-cost/",
+  "https://latestcost.com/cost-commercial-kitchen-equipment-item-project-size/",
+  "https://webbsonline.com/Item/Matala-Hakko-HK40LP-Linear-Air-Pump-MPN-HK40LP",
+  "https://www.robotshop.com/products/atlas-scientific-dissolved-oxygen-sensor-kit",
+  "https://dupple.com/blog/best-portable-power-station-2026",
+  "https://www.arbico-organics.com/product/black-soldier-fly-frass-fertilizer/",
+  "https://data.nass.usda.gov/Publications/Highlights/2025/2025LandValuesCashRents_FINAL.pdf",
+  "https://help.palmetto.com/en/articles/11510645-illinois-utility-guide",
+  "https://www.homedepot.com/p/HAYWARD-HeatPro-50-000-BTU-Above-Ground-Heat-Pump-Pool-Heater-W3HP50HA2-A/333778498",
+  "https://www.petsmart.com/fish/food-and-care/water-quality-testers/api-5-in-1-aquarium-test-strips-5113015.html",
+  "https://www.chewy.com/tetra-whisper-ul-air-pump-aquariums/dp/133147",
+  "https://greenmethods.com/products/aphidius-colemani-parasitoid-mummies"
+ ]
+}

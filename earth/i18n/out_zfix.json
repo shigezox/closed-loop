@@ -21,7 +21,7 @@
 },
 {
 "id": 2052,
-"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and stay in the black (cash at or above the ¥3,000,000 starting funds) for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>"
+"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and stay in the black (cash at or above the $25,000 starting funds) for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>"
 },
 {
 "id": 1573,
@@ -197,11 +197,11 @@
 },
 {
 "id": 491,
-"en": "This game also treats the home stage as a hobby: you get a ¥15,000 allowance on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business."
+"en": "This game also treats the home stage as a hobby: you get a $100 allowance on the 1st of each month. Sales are for reputation and testing your skill. From stage 2 (greenhouse) it becomes a real business."
 },
 {
 "id": 646,
-"en": "I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about ¥60,000 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it's a hobby, so you get a ¥15,000 allowance on the 1st of each month."
+"en": "I set up a 90 cm tank (about 157 L), a pump, an air pump, a thermometer, and two clay pebble grow beds in the room (about $400 in all). You start with 8 goldfish and 2 lettuce seedlings. At home it's a hobby, so you get a $100 allowance on the 1st of each month."
 },
 {
 "id": 616,
@@ -394,5 +394,93 @@
 {
 "id": 2058,
 "en": "<div class=\"q\">Any other equipment or supplies to buy from the start?{0}</div>\n    <div class=\"eqs\">{1}</div>\n    {2}\n    {3}\n    {4}\n    <div class=\"opts\"><button class=\"go\" data-su=\"equip\">{5}</button></div>"
+},
+{
+"id": 262,
+"en": "Hang it over a bed. Makes up for weak winter sun (about 150 µmol). Only the bed it's on gets the light. At 12 hours a day, electricity is about $10 a month. Use a timer to set the hours."
+},
+{
+"id": 360,
+"en": "Price assumes mass production. Harvesting, planting, feeding, pest picking, top-ups, test strips, pH and iron adjustment, removing dead fish. No wages; electricity about 6¢ a day."
+},
+{
+"id": 481,
+"en": "1 g of larvae eats about 2.5 g of feed a day; 15% of what they eat becomes larvae and 30% becomes frass. The more you keep as seed stock when collecting (100 g, 300 g, 500 g), the more mouths there are, and the less food piles up. Uneaten food rots at 3% a day and shrinks. When feed and frass fill the bin (about 8 kg), it spills. Frass can be taken out once 2 kg builds up, and sells as fertilizer at $3 per kg."
+},
+{
+"id": 566,
+"en": "This grow light is 100 W. On a timer for 14 hours (6:00–20:00), electricity is about $8 a month. Without a timer, on 24 hours, $13 a month."
+},
+{
+"id": 1035,
+"en": "Robot: I bought test strips (25 for $13)."
+},
+{
+"id": 1049,
+"en": "Robot: I bought an iron test kit (about 20 uses, $18)."
+},
+{
+"id": 1085,
+"en": "<div class=\"q\">Test strips are out. Buy more?{0}<div class=\"fact\">6-in-1 test strips (25) $13 / Cash ¥{1}</div></div>\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, buy when they run out</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"buystripok\">Buy them</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1149,
+"en": "<div class=\"q\">When testing with strips, also test with the ammonia kit?{0}<div class=\"fact\">{1} tests left (20 tests $20){2}</div></div>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"nh3ok\">Test it</button><button data-rb=\"nh3no\">Don't test</button></div>"
+},
+{
+"id": 1299,
+"en": "Robot: Understood. I will test iron on strip days. I will buy reagent when it runs out (about 20 tests, $18)."
+},
+{
+"id": 170,
+"en": "$50 registration · 15% commission."
+},
+{
+"id": 210,
+"en": "Without a timer it is on/off only (on = 24 hours). Lettuce grows even in winter. Power costs about $13 a month."
+},
+{
+"id": 241,
+"en": "When the water level drops, the float sinks, the valve opens, and tap water flows in. Water costs about half a cent per liter."
+},
+{
+"id": 310,
+"en": "Each time the fish eat, iron enters the water. Used mixed with regular feed. 4¢ per gram."
+},
+{
+"id": 388,
+"en": "Sales $200"
+},
+{
+"id": 389,
+"en": "$350 saved for Stage 2 \"Greenhouse\""
+},
+{
+"id": 509,
+"en": "Above 8 g per liter the game shows \"overcrowded.\" Surplus fry can be taken off your hands with \"Cull small fish\" (15¢ per goldfish or tilapia)."
+},
+{
+"id": 621,
+"en": "Home electricity runs about 18¢ per kWh. A 100 W LED on 14 hours a day uses 1.4 kWh, about $8 a month. Heaters run longer the colder it is outside in winter. In large facilities, power and fuel costs make or break the business."
+},
+{
+"id": 622,
+"en": "Calculated at 18¢/kWh and deducted from your money every hour. At the start of each month, the previous month's total appears in the Log."
+},
+{
+"id": 631,
+"en": "For now you can hire a \"harvest part-timer\" ($15.50/hour, minimum 1 hour on each day they come, even with no work) and a \"humanoid robot.\" In Stage 3, work hours will vary with scale and growing method."
+},
+{
+"id": 645,
+"en": "Received a $70 startup grant and 5 ammonia tests."
+},
+{
+"id": 767,
+"en": "<div class=\"set\"><label>This month's electricity (18¢/kWh)</label><span class=\"num\">{0}</span></div>"
+},
+{
+"id": 1339,
+"en": "<div class=\"in\">\n    <div class=\"stgl\">{0}</div><h1>Clear</h1>\n    <p>Kept reputation above {1} and in the black for {2} days. Time since start: {3}.</p>\n    <div class=\"nums\">\n      <span class=\"k\">Sales (to date)</span><span class=\"v big\">{4}</span>\n      <span class=\"k\">  Vegetables</span><span class=\"v\">{5}</span><span class=\"k\">  Fish</span><span class=\"v\">{6}</span>\n      <span class=\"k\">Expenses (power, water, feed, seeds, etc.)</span><span class=\"v\">{7}</span>\n      <span class=\"k\">Gross profit (sales − expenses)</span><span class=\"v {8}\">{9}</span>\n      <span class=\"k\">Initial equipment and fish</span><span class=\"v\">{10}</span>\n      <span class=\"k\">Equipment and fish bought later</span><span class=\"v\">{11}</span>\n      <span class=\"k\">Net profit (cash − $25k starting funds)</span><span class=\"v big {12}\">{13}</span>\n      <span class=\"k\">Harvests / fish sold / fish lost</span><span class=\"v\">{14} / {15} / {16}</span>\n    </div>\n    {17}\n    <button class=\"sub\" data-c=\"stay\">Keep playing</button></div>"
 }
 ]
