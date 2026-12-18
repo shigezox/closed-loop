@@ -44,6 +44,7 @@ def en_head(html):
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "keywords": EN_KW}
     head = f'''<html lang="en">
 <meta charset="utf-8">
+<meta name="google-site-verification" content="bryzPAcWRN4Hwgt496mnyXiavkjmP55d1n6cCNNOclI" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Closed Loop — Aquaponics Simulator (free browser game)</title>
 <meta name="description" content="{EN_DESC}">
