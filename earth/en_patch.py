@@ -21,6 +21,8 @@ PATCH = [
   "L.msg.replace(/ and put out at the farm stand/, '').replace(/\\s*It will regrow\\.$/, '').replace(/\\.?$/, '') + tag + '. ' + tail + (P.type === 'cut' ? ' It will grow back.' : '')"),
  # 結果の画面：戻るボタンを消す（patch.js）
  ("/<button data-r=\"close\"[^>]*>戻る<\\/button>/", "/<button data-r=\"close\"[^>]*>Back<\\/button>/"),
+ # タイトル画面の言語の切り替え：英語版からは日本語版へ
+ ('href="https://shigezox.github.io/closed-loop/earth/aquaponics-en.html" hreflang="en" lang="en">English</a>', 'href="https://shigezox.github.io/closed-loop/earth/aquaponics.html" hreflang="ja" lang="ja">日本語</a>'),
  # 狭い欄に収める
  ('<span class="l">Robot battery</span>', '<span class="l">Battery</span>'),
  # 画面の枠（body.html）

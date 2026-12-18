@@ -1,3 +1,18 @@
+# Closed Loop — an aquaponics simulator
+
+**▶ Play in English (free, browser, phone or PC): https://shigezox.github.io/closed-loop/en/**
+
+Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.
+
+- Computed hourly from real numbers: water temperature, dissolved oxygen, pH, KH, ammonia, nitrite, nitrate, chloride, potassium, iron
+- Fish: tilapia, channel catfish, rainbow trout, goldfish. Vegetables: lettuce, tomato, basil, Swiss chard, watercress, water spinach
+- The robot states facts only; you make the calls. Three stages by climate (tropical, temperate, cold)
+- Pixel art, a single HTML file (no server)
+
+日本語は下に。
+
+---
+
 # Closed Loop — アクアポニックス育成シミュレーションゲーム
 
 **▶ 遊ぶ（無料・ブラウザ・スマホ対応）: https://shigezox.github.io/closed-loop/**
@@ -12,7 +27,7 @@
 - ロボットは事実だけを言い、判断はあなたがする。気候（熱帯・温暖地・寒冷地）ごとの3つのステージ
 - ドット絵、1枚のHTMLで動く（サーバー不要）
 
-English: *Closed Loop* is a browser simulation game about aquaponics — raise fish, and grow vegetables with their water. An English version is planned.
+
 
 ---
 

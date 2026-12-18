@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Closed Loop — Aquaponics Simulator (free browser game)</title>
+<meta name="description" content="Closed Loop is a free aquaponics simulator you play in the browser. Raise tilapia, catfish or trout, keep the nitrifying bacteria alive, and grow lettuce, tomatoes and basil in the fish water. Every hour of water chemistry is computed from real numbers.">
+<link rel="canonical" href="https://shigezox.github.io/closed-loop/en/">
+<link rel="alternate" hreflang="en" href="https://shigezox.github.io/closed-loop/en/">
+<link rel="alternate" hreflang="ja" href="https://shigezox.github.io/closed-loop/earth/aquaponics.html">
+<link rel="alternate" hreflang="x-default" href="https://shigezox.github.io/closed-loop/en/">
+<meta name="theme-color" content="#0f1a17">
+<meta property="og:site_name" content="Closed Loop">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Closed Loop — an aquaponics simulator">
+<meta property="og:description" content="Give orders to a robot and keep fish, plants and microbes in balance. A free aquaponics simulator in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shigezox.github.io/closed-loop/en/">
+<meta property="og:image" content="https://shigezox.github.io/closed-loop/earth/og.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="670">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shigezox.github.io/closed-loop/earth/og.jpg">
+<link rel="apple-touch-icon" href="../mars/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Closed Loop","url":"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html","image":"https://shigezox.github.io/closed-loop/earth/og.jpg","description":"A free aquaponics simulator in the browser: raise fish, grow vegetables in their water, and keep the nitrogen cycle running.","inLanguage":"en","genre":["Simulation","Farming"],"gamePlatform":["Web browser","Smartphone","PC"],"applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0c1113;--panel:#151c1f;--line:#243035;--ink:#e6e9ea;--mute:#9aa8ad;--acc:#9fd8c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 56px}
+h1{margin:0;font-size:34px;letter-spacing:.04em}
+.sub{margin:4px 0 20px;color:var(--mute)}
+p{margin:0 0 14px}
+.play{display:inline-block;background:var(--acc);color:#0f1517;font-weight:700;text-decoration:none;border-radius:12px;padding:14px 28px;margin:8px 0 28px}
+img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.shots{display:grid;gap:12px;margin:0 0 32px}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start}
+@media (max-width:560px){.pair{grid-template-columns:1fr}}
+h2{font-size:18px;margin:28px 0 10px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin:0 0 6px}
+.fine{color:var(--mute);font-size:14px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Closed Loop</h1>
+<p class="sub">An aquaponics simulator. Free, in your browser, on phone or PC.</p>
+<p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>
+<a class="play" href="../earth/aquaponics-en.html">Play</a>
+
+<div class="shots">
+<img src="shot-overview.jpg" width="1200" height="437" alt="A pixel-art greenhouse with a farm stand, two fish tanks, a solids separator and grow beds, with the robot at work">
+<div class="pair">
+<img src="shot-tank.jpg" width="1200" height="370" alt="Underwater camera view of tilapia in a tank with air stones">
+<img src="shot-phone.jpg" width="600" height="1298" alt="The game on a phone: the robot asks what temperature to set the heater to">
+</div>
+</div>
+
+<h2>What the game computes</h2>
+<ul>
+<li>Every hour: water temperature, dissolved oxygen, pH, KH, ammonia, nitrite, nitrate, chloride, potassium and iron.</li>
+<li>Nitrifying bacteria that grow slowly, depend on water temperature, pH and oxygen, and can crash.</li>
+<li>Fish: tilapia, channel catfish, rainbow trout and goldfish, each with its own temperature range, appetite, growth and breeding.</li>
+<li>Vegetables: romaine lettuce, tomatoes, basil, Swiss chard, watercress and water spinach. Light, temperature, nutrients and pH set their growth and quality.</li>
+<li>A farm stand where quality and reputation decide what sells.</li>
+<li>Three stages by climate: tropical, temperate and cold.</li>
+</ul>
+
+<h2>How it plays</h2>
+<p>The robot states facts only. It never tells you the answer. You decide how many tanks and beds, which fish, what to plant, how much to feed, when to change water, and what to do when something goes wrong. Keep reputation above 80 and stay in the black for 30 days in a row to clear a stage.</p>
+
+<p class="fine">Development playtest build. Content changes almost daily. <a href="../earth/aquaponics.html" lang="ja" hreflang="ja">日本語版</a> · Closed Loop: Mars is coming later.</p>
+</main>
+</body>
+</html>

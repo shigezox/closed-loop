@@ -31,6 +31,7 @@ function stageCss() {
 .stg .chips button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
 .stg .chips button[aria-pressed="true"]{background:#e6e9ea;color:#0f1517}
 .stg .chips button:disabled{opacity:.35}
+.stg .lang{align-self:center;color:#8fa0a6;font-size:13px;letter-spacing:.12em;text-decoration:none;padding:6px 10px}
 .stg .go{background:#9fd8c6;color:#0f1517;border:0;border-radius:12px;padding:15px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .stg .sub{background:#1f272b;color:#e6e9ea;border:1px solid #2c363b;border-radius:12px;padding:13px;font:inherit;font-size:15px;cursor:pointer}
 .stg .nums{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-variant-numeric:tabular-nums;font-size:14.5px;background:#151c1f;border:1px solid #243035;border-radius:12px;padding:12px 14px}
@@ -59,7 +60,8 @@ function titleOpen() {
     <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>
     <p>評判${CLEAR_REP}超えと黒字（手元が元手300万円以上）を、${CLEAR_DAYS}日続けて保てばクリア。お金が尽きたら終わり。</p>
     <div class="stgl">${stageName(TITLE.pick)}　${STAGES[TITLE.pick].place}</div>${chips}
-    <button class="go" data-t="go">はじめる</button></div>`;
+    <button class="go" data-t="go">はじめる</button>
+    <a class="lang" href="https://shigezox.github.io/closed-loop/earth/aquaponics-en.html" hreflang="en" lang="en">English</a></div>`; // 言語の切り替えは別のページへ（2026-12-18 英語版）
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#title button'); if (!b) return;

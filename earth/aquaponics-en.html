@@ -5070,6 +5070,7 @@ function stageCss() {
 .stg .chips button{background:#1f272b;border:1px solid #2c363b;color:#e6e9ea;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
 .stg .chips button[aria-pressed="true"]{background:#e6e9ea;color:#0f1517}
 .stg .chips button:disabled{opacity:.35}
+.stg .lang{align-self:center;color:#8fa0a6;font-size:13px;letter-spacing:.12em;text-decoration:none;padding:6px 10px}
 .stg .go{background:#9fd8c6;color:#0f1517;border:0;border-radius:12px;padding:15px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .stg .sub{background:#1f272b;color:#e6e9ea;border:1px solid #2c363b;border-radius:12px;padding:13px;font:inherit;font-size:15px;cursor:pointer}
 .stg .nums{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-variant-numeric:tabular-nums;font-size:14.5px;background:#151c1f;border:1px solid #243035;border-radius:12px;padding:12px 14px}
@@ -5098,7 +5099,8 @@ function titleOpen() {
     <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>
     <p>Keep reputation above ${CLEAR_REP} and stay in the black (cash at or above the ¥3,000,000 starting funds) for ${CLEAR_DAYS} days in a row to clear. If the money runs out, it's over.</p>
     <div class="stgl">${stageName(TITLE.pick)}  ${STAGES[TITLE.pick].place}</div>${chips}
-    <button class="go" data-t="go">Start</button></div>`;
+    <button class="go" data-t="go">Start</button>
+    <a class="lang" href="https://shigezox.github.io/closed-loop/earth/aquaponics.html" hreflang="ja" lang="ja">日本語</a></div>`; // 言語の切り替えは別のページへ（2026-12-18 英語版）
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#title button'); if (!b) return;

@@ -12185,8 +12185,8 @@
 "tpl": true
 },
 {
-"id": 1333,
-"ja": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>\n    <p>評判{3}超えと黒字（手元が元手300万円以上）を、{4}日続けて保てばクリア。お金が尽きたら終わり。</p>\n    <div class=\"stgl\">{5}　{6}</div>{7}\n    <button class=\"go\" data-t=\"go\">はじめる</button></div>",
+"id": 2052,
+"ja": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>魚を飼い、その水で野菜を育てる。魚のフンを菌が野菜の肥料に変え、野菜が水をきれいにして魚に返す。作業はロボットがして、決めることだけ聞いてくる。</p>\n    <p>評判{3}超えと黒字（手元が元手300万円以上）を、{4}日続けて保てばクリア。お金が尽きたら終わり。</p>\n    <div class=\"stgl\">{5}　{6}</div>{7}\n    <button class=\"go\" data-t=\"go\">はじめる</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>",
 "files": [
 "stage.js"
 ],
