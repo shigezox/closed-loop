@@ -27,6 +27,17 @@ PATCH = [
  ("(cash ¥${Math.round(S2.money / 10000)}0k / starting ¥3,000k)", "(cash $${Math.round(S2.money / 1000)}k / starting $${MAIN_FUND / 1000}k)"),
  # GoatCounter：英語版の節目は頭に en- を付けて、日本語版と分けて数える
  ("window.goatcounter.count({ path: name, title: title, event: true })", "window.goatcounter.count({ path: 'en-' + name, title: '[EN] ' + title, event: true })"),
+ # お金の短い書き方：円は「万」、ドルは「k」か、そのまま（2026-12-19 点検2回目）
+ ("const RM = n => Math.abs(n) >= 10000 ? (n / 10000).toFixed(Math.abs(n) >= 100000 ? 0 : 1) + '0k' : String(Math.round(n));", "const RM = n => Math.abs(n) >= 1000 ? (n / 1000).toFixed(Math.abs(n) >= 10000 ? 0 : 1) + 'k' : String(Math.round(n));"),
+ ("function xpMan(y) { return '¥' + (y / 10000).toFixed(y % 10000 ? 1 : 0) + '0k'; }", "function xpMan(y) { return '¥' + Math.round(y).toLocaleString(); }"),
+ ("function solMan(y) { return '¥' + (y / 10000).toLocaleString() + '0k'; }", "function solMan(y) { return '¥' + Math.round(y).toLocaleString(); }"),
+ ("Math.abs(v) >= 10000 ? (v / 10000).toFixed(v % 10000 ? 1 : 0) + '0k' : Math.round(v)}</text>", "Math.abs(v) >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : Math.round(v)}</text>"),
+ ("(solYear(S2, 5) * ELEC_YEN_PER_KWH).toLocaleString()", "Math.round(solYear(S2, 5) * ELEC_YEN_PER_KWH / 10) * 10"),
+ # 稚魚の値段など小さい金額はセントまで（据え付けの質問の Y）
+ ("Y = n => '¥' + Math.round(n).toLocaleString()", "Y = n => '¥' + (n < 100 && n % 1 ? n.toFixed(2) : Math.round(n).toLocaleString())"),
+ # 記号と単位
+ ("v >= lo && v <= hi ? '○' : v >= lo2 && v <= hi2 ? '△' : '×'", "v >= lo && v <= hi ? '✓' : v >= lo2 && v <= hi2 ? '~' : '✗'"),
+ ("v => v.toFixed(1) + 'kg/t']", "v => v.toFixed(1) + ' kg/m³']"),
  # 狭い欄に収める
  ('<span class="l">Robot battery</span>', '<span class="l">Battery</span>'),
  # 画面の枠（body.html）
@@ -128,4 +139,4 @@ def usd_apply(html):
     html = html[:i] + js + html[i:]
     # 通貨の記号。正規表現の中の ¥ は \$ にしてから、残りを $ に
     html = html.replace("replace(/¥/g, '')", "replace(/\\$/g, '')").replace('[-¥\\d.,]', '[-$\\d.,]')
-    return html.replace('¥', '$')
+    return html.replace('¥', '$').replace('℃', '°C')

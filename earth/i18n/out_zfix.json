@@ -21,7 +21,7 @@
 },
 {
 "id": 2052,
-"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and stay in the black (cash at or above the $100,000 starting funds) for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>"
+"en": "<div class=\"in\" style=\"min-height:100%;justify-content:center\">{0}\n    <h1 class=\"ttl\">{1}</h1>{2}\n    <p>Raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.</p>\n    <p>Keep reputation above {3} and keep your cash at or above the $100,000 you started with for {4} days in a row to clear. If the money runs out, it's over.</p>\n    <div class=\"stgl\">{5}  {6}</div>{7}\n    <button class=\"go\" data-t=\"go\">Start</button>\n    <a class=\"lang\" href=\"https://shigezox.github.io/closed-loop/earth/aquaponics-en.html\" hreflang=\"en\" lang=\"en\">English</a></div>"
 },
 {
 "id": 1573,
@@ -105,7 +105,7 @@
 },
 {
 "id": 1376,
-"en": "Portable power station "
+"en": "Portable power stations: "
 },
 {
 "id": 433,
@@ -161,7 +161,7 @@
 },
 {
 "id": 1372,
-"en": " unit(s)"
+"en": " ×"
 },
 {
 "id": 1072,
@@ -253,7 +253,7 @@
 },
 {
 "id": 1481,
-"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">Please set the fish rules.{1}<div class=\"fact\">Now {2} fish · {3} kg total · {4} kg per 1000 L</div></div>\n    <div class=\"crw\" style=\"grid-column:2/-1;min-width:0;display:flex;flex-direction:column;gap:6px\">{5}\n    {6}\n    {7}\n    <div class=\"opts\" style=\"margin-top:8px\"><button class=\"go\" data-rb=\"crowdok\" style=\"flex:1\">Set these</button></div>\n    <div class=\"row dd\"><button data-rb=\"crowdnow\">Set and ship now</button><button data-rb=\"later\">Not now</button><button data-rb=\"crowdquiet\">No, don't ask again</button></div></div>"
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">How should I handle the fish?{1}<div class=\"fact\">Now {2} fish · {3} kg total · {4} kg per 1000 L</div></div>\n    <div class=\"crw\" style=\"grid-column:2/-1;min-width:0;display:flex;flex-direction:column;gap:6px\">{5}\n    {6}\n    {7}\n    <div class=\"opts\" style=\"margin-top:8px\"><button class=\"go\" data-rb=\"crowdok\" style=\"flex:1\">Set these</button></div>\n    <div class=\"row dd\"><button data-rb=\"crowdnow\">Set and ship now</button><button data-rb=\"later\">Not now</button><button data-rb=\"crowdquiet\">No, don't ask again</button></div></div>"
 },
 {
 "id": 1518,
@@ -273,7 +273,7 @@
 },
 {
 "id": 1399,
-"en": "<div class=\"q\">{0}<div class=\"fact\">Cash {1}. I will ask about feeding times and what to plant as they come up.</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"start\"{2}>Start running it</button></div>"
+"en": "<div class=\"q\">{0}<div class=\"fact\">Cash {1}. I will ask about feeding times and what to plant as they come up.</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"start\"{2}>Start the farm</button></div>"
 },
 {
 "id": 137,
@@ -321,11 +321,11 @@
 },
 {
 "id": 2036,
-"en": "This, for that price."
+"en": "All this, at that price."
 },
 {
 "id": 2041,
-"en": "They've been wilted lately."
+"en": "They've been wilting lately."
 },
 {
 "id": 1540,
@@ -357,7 +357,7 @@
 },
 {
 "id": 1371,
-"en": "<div class=\"q\">Hello. I am the robot that will work here starting today.<div class=\"fact\">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is {0}. First I will build a pipe-frame greenhouse (33 m² · {1}).</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"hello\">Let's begin</button></div>"
+"en": "<div class=\"q\">Hello. I am the robot assigned to this farm as of today.<div class=\"fact\">We raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer, and the plants clean the water and return it to the fish. Tell me what to place and how many, and I will order and set it up. Cash on hand is {0}. First I will build a hoop house (33 m² · {1}).</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"hello\">Let's begin</button></div>"
 },
 {
 "id": 1018,
@@ -373,15 +373,15 @@
 },
 {
 "id": 2053,
-"en": "Every bed already has a circulator."
+"en": "Every bed already has a circulation fan."
 },
 {
 "id": 2054,
-"en": "Blows air over the leaves to prevent stuffiness. In the main game, only the beds it is on (18 W each)"
+"en": "Keeps air moving over the leaves. Works only on the beds it's fitted to (18 W each)"
 },
 {
 "id": 2055,
-"en": "<div class=\"row dd\"><span>Beds to fit circulators</span></div>{0}"
+"en": "<div class=\"row dd\"><span>Beds to fit with fans</span></div>{0}"
 },
 {
 "id": 2056,
@@ -389,7 +389,7 @@
 },
 {
 "id": 2057,
-"en": "Circulators "
+"en": "Circulation fans: "
 },
 {
 "id": 2058,
@@ -453,7 +453,7 @@
 },
 {
 "id": 389,
-"en": "$350 saved for Stage 2 \"Greenhouse\""
+"en": "Saved $350 toward the greenhouse"
 },
 {
 "id": 509,
@@ -482,5 +482,249 @@
 {
 "id": 1339,
 "en": "<div class=\"in\">\n    <div class=\"stgl\">{0}</div><h1>Clear</h1>\n    <p>Kept reputation above {1} and in the black for {2} days. Time since start: {3}.</p>\n    <div class=\"nums\">\n      <span class=\"k\">Sales (to date)</span><span class=\"v big\">{4}</span>\n      <span class=\"k\">  Vegetables</span><span class=\"v\">{5}</span><span class=\"k\">  Fish</span><span class=\"v\">{6}</span>\n      <span class=\"k\">Expenses (power, water, feed, seeds, etc.)</span><span class=\"v\">{7}</span>\n      <span class=\"k\">Gross profit (sales − expenses)</span><span class=\"v {8}\">{9}</span>\n      <span class=\"k\">Initial equipment and fish</span><span class=\"v\">{10}</span>\n      <span class=\"k\">Equipment and fish bought later</span><span class=\"v\">{11}</span>\n      <span class=\"k\">Net profit (cash − $100k starting funds)</span><span class=\"v big {12}\">{13}</span>\n      <span class=\"k\">Harvests / fish sold / fish lost</span><span class=\"v\">{14} / {15} / {16}</span>\n    </div>\n    {17}\n    <button class=\"sub\" data-c=\"stay\">Keep playing</button></div>"
+},
+{
+"id": 782,
+"en": "0k"
+},
+{
+"id": 445,
+"en": "When the level falls below 97% of full, it refills to full automatically. Uses no power. Water costs about half a cent per liter. A little KH and potassium from the tap water comes in too."
+},
+{
+"id": 466,
+"en": "Can be kept from a 60 cm tank (57 L). It is really a fish for 1-ton tanks, so the tank gets cramped as they grow. They stop eating below 16 °C and die below 12 °C. Sellable as food at 250 g or more (about $4 per lb live)."
+},
+{
+"id": 1720,
+"en": "<div class=\"q\">You have cash to spare. Install solar panels outside the greenhouse?{0}<div class=\"fact\">Daytime power runs the pumps, air and heaters, cutting the electricity bill. Excess power sells back at ¥{1}/kWh.<br>5kW makes about {2}kWh a year (worth ¥{3} if all used here). Electricity so far this month: ¥{4}.<br>On outage days, pumps and air run while the sun is out. At night too, with a battery.<br>Dirty panels lose output, so they need wiping now and then.</div>\n    <div class=\"opts\">{5}<button data-rb=\"solno\">No thanks</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1303,
+"en": "<button class=\"rbtip\" data-a=\"tip\" data-id=\"{0}\">About: {1}</button>"
+},
+{
+"id": 1373,
+"en": "<div class=\"q\">How many fish tanks (1,000 L)?{0}</div>{1}\n    <div class=\"fact\">{2} each. Heater, blower, sump (1,000 L), pump, gauges and plumbing come with them.<br><b>Total for {3}: {4}</b> (including the items ordered with the tanks)</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"tank\">Order these</button></div>"
+},
+{
+"id": 1384,
+"en": "<div class=\"q\">How many biofilters (200 L drums)?{0}</div>{1}\n    <div class=\"fact\">{2} each. Nitrifying bacteria live on the plastic chips inside and turn ammonia into nitrite and nitrate. More units give the bacteria more room to live.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"drum\">Order these</button></div>"
+},
+{
+"id": 1360,
+"en": "Biofilter"
+},
+{
+"id": 1618,
+"en": "Biofilter  {0}"
+},
+{
+"id": 1531,
+"en": "Biofilter"
+},
+{
+"id": 1388,
+"en": "DWC: plants float on foam rafts. Leafy greens grow fast. Roots rot if the air stops."
+},
+{
+"id": 1746,
+"en": "<img class=\"face\" src=\"{0}\" alt=\"Robot\"><div class=\"q\">Put oyster shell in the water?<div class=\"fact\">Cash ¥{1}. Oyster shell is calcium carbonate. When pH drops below 7 it slowly dissolves, adding KH and calcium; it never pushes pH above 7. The rule of thumb is 1 kg per 40 L, so {2}kg for this volume (¥{3}). It dissolves away over time.</div></div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"shellauto\">Add, and top up when low (¥{4})</button><button data-su=\"shellonce\">Add once (¥{5})</button><button data-su=\"shellno\">Don't add</button></div>"
+},
+{
+"id": 1382,
+"en": "<div class=\"q\">I will build a farm stand beside the greenhouse entrance.{0}</div>\n    <div class=\"fact\">Shelf (2 m wide, 3 tiers) {1} and checkout counter (50 cm) {2}. Harvested vegetables go on the shelf, and customers pay at the register.</div>\n    <div class=\"opts\"><button class=\"go\" data-su=\"shop\">Build it</button></div>"
+},
+{
+"id": 1397,
+"en": "Setting up. {0} jobs left."
+},
+{
+"id": 1403,
+"en": "Robot: Delivered: "
+},
+{
+"id": 1404,
+"en": "."
+},
+{
+"id": 1367,
+"en": "Stand shelving"
+},
+{
+"id": 1377,
+"en": " ("
+},
+{
+"id": 1374,
+"en": "Grow lights: "
+},
+{
+"id": 1375,
+"en": " (beds: "
+},
+{
+"id": 950,
+"en": "150 W, with timer. Adds winter light to the one bed it hangs over"
+},
+{
+"id": 1817,
+"en": "Slow media clogging"
+},
+{
+"id": 948,
+"en": "Heat pump water heater"
+},
+{
+"id": 1140,
+"en": "<div class=\"q\">{0}: what power level (%)?{1}<div class=\"fact\">{2} / Lower power cuts electricity</div></div>\n      {3}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"{4}ok\">Do it this way</button><button data-rb=\"later\">No change</button></div>"
+},
+{
+"id": 1134,
+"en": "<div class=\"q\">Bed grow lights: {0}{1}<div class=\"fact\">{2} units · {3} W / Day length today {4} h</div></div>\n      {5}\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"ledok\">{7}</button><button data-rb=\"ledoff\">Keep off</button></div>"
+},
+{
+"id": 1128,
+"en": "on? (No timer, so they stay on around the clock)"
+},
+{
+"id": 564,
+"en": "Grow lights"
+},
+{
+"id": 1478,
+"en": "Females: {0}"
+},
+{
+"id": 1479,
+"en": "Males: {0}"
+},
+{
+"id": 1469,
+"en": "broodfish: {0} F · {1} M"
+},
+{
+"id": 1157,
+"en": "<div class=\"q\">At what % of sludge in the separator should I drain it?{0}<div class=\"fact\">Now {1}% (about {2} g){3} / About 30 L of water goes out with it</div></div>\n      {4}\n      <div class=\"fact\">Or every</div>{5}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"drainok\">Do it this way</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1155,
+"en": " days"
+},
+{
+"id": 1090,
+"en": "<div class=\"q\">There are {0} fish now. Buy more fry?{1}<div class=\"fact\">{2} ({3}) 10 fish ¥{4} / Cash ¥{5}</div></div>\n      {6}\n      <label class=\"q2\"><input type=\"checkbox\" id=\"rbsame\"> From now on, restock to {7} whenever numbers drop below that</label>\n      <div class=\"opts\"><button class=\"go\" data-rb=\"restockok\">Buy {8} fish (¥{9})</button><button data-rb=\"later\">Not now</button></div>"
+},
+{
+"id": 1112,
+"en": "<div class=\"q\">Which KH powder, and how many days apart?{0}<div class=\"fact\">{1} / 1 scoop = hydrated lime {2} g, potassium carbonate {3} g (raises KH about 1 °dKH in {4} L of water)</div></div>\n      <div class=\"row dd dd4\">{5}</div>\n      {6}\n      <div class=\"opts\"><button class=\"go\" data-rb=\"powderok\">Do it this way</button><button data-rb=\"later\">Decide later</button></div>"
+},
+{
+"id": 1009,
+"en": "Under 10 g"
+},
+{
+"id": 1010,
+"en": "10–50 g"
+},
+{
+"id": 1011,
+"en": "50–200 g"
+},
+{
+"id": 1062,
+"en": "<div class=\"row\"><span style=\"min-width:5.5em\">{0}<small style=\"opacity:.7\">({1} fish)</small></span> % body wt <button data-rbz=\"{2}:-1\">−</button><span class=\"num\">{3}</span><button data-rbz=\"{4}:1\">+</button></div>"
+},
+{
+"id": 56,
+"en": "{0} died ({1} g). Cause: {2} Remove the carcass or the water will foul."
+},
+{
+"id": 110,
+"en": "{0}: white spots on the body (ich)."
+},
+{
+"id": 114,
+"en": "Electricity bill for month {0}: ¥{1}."
+},
+{
+"id": 1436,
+"en": "New month ({0}). Paid ¥{1} in land rent. Farm stand sales last month: ¥{2} ({3} items){4}."
+},
+{
+"id": 133,
+"en": "Gave the old hobby-tank fish to the neighbors."
+},
+{
+"id": 1672,
+"en": "Robot: Total weight passed {0}kg, so I shipped {2} fish ({1} first) (¥{3}, {4}kg left)."
+},
+{
+"id": 1443,
+"en": " items"
+},
+{
+"id": 668,
+"en": "Sunny"
+},
+{
+"id": 51,
+"en": "{1}/{2}/{0} {3}:00"
+},
+{
+"id": 1631,
+"en": "Outline"
+},
+{
+"id": 1632,
+"en": "Color fill"
+},
+{
+"id": 1221,
+"en": "Sludge drain"
+},
+{
+"id": 1316,
+"en": "not tested"
+},
+{
+"id": 1840,
+"en": "Stocking density"
+},
+{
+"id": 1835,
+"en": "Brooding"
+},
+{
+"id": 1827,
+"en": "Feed % body wt"
+},
+{
+"id": 960,
+"en": "Raises pH and KH · bulk size"
+},
+{
+"id": 962,
+"en": "KH and calcium. Bulk size"
+},
+{
+"id": 1990,
+"en": "The water temperature that turns it on."
+},
+{
+"id": 1972,
+"en": "How often to drain waste (sludge) from the separator."
+},
+{
+"id": 2028,
+"en": "Not like the supermarket's."
+},
+{
+"id": 1355,
+"en": "Early playtest build. Things change almost daily."
+},
+{
+"id": 1328,
+"en": "Edge of a town that is hot all year, with a rainy season"
 }
 ]

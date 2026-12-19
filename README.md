@@ -2,12 +2,12 @@
 
 **▶ Play in English (free, browser, phone or PC): https://shigezox.github.io/closed-loop/en/**
 
-Raise fish, and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.
+Raise fish and grow vegetables in their water. Bacteria turn fish waste into fertilizer for the plants, and the plants clean the water and return it to the fish. A robot does the work and asks you only for decisions.
 
 - Computed hourly from real numbers: water temperature, dissolved oxygen, pH, KH, ammonia, nitrite, nitrate, chloride, potassium, iron
-- Fish: tilapia, channel catfish, rainbow trout, goldfish. Vegetables: lettuce, tomato, basil, Swiss chard, watercress, water spinach
+- Fish: tilapia, channel catfish, rainbow trout. Vegetables: lettuce, tomato, basil, Swiss chard, watercress, water spinach
 - The robot states facts only; you make the calls. Three stages by climate (tropical, temperate, cold)
-- Pixel art, a single HTML file (no server)
+- Pixel art; runs from a single HTML file (no server needed)
 
 日本語は下に。
 
