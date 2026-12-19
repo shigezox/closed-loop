@@ -25,6 +25,8 @@ PATCH = [
  ('href="https://shigezox.github.io/closed-loop/earth/aquaponics-en.html" hreflang="en" lang="en">English</a>', 'href="https://shigezox.github.io/closed-loop/earth/aquaponics.html" hreflang="ja" lang="ja">日本語</a>'),
  # クリア条件の手元の金額（円は万単位、ドルは千単位）
  ("(cash ¥${Math.round(S2.money / 10000)}0k / starting ¥3,000k)", "(cash $${Math.round(S2.money / 1000)}k / starting $${MAIN_FUND / 1000}k)"),
+ # GoatCounter：英語版の節目は頭に en- を付けて、日本語版と分けて数える
+ ("window.goatcounter.count({ path: name, title: title, event: true })", "window.goatcounter.count({ path: 'en-' + name, title: '[EN] ' + title, event: true })"),
  # 狭い欄に収める
  ('<span class="l">Robot battery</span>', '<span class="l">Battery</span>'),
  # 画面の枠（body.html）
